@@ -1,0 +1,11 @@
+rt-22 exit=0 start=23:16:37 end=23:20:16 blind-run: 24 turns, $1.75, 3.7 min, 1-minute load median 5, max 8 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-22/log/report.md
+rt-29 exit=0 start=23:16:51 end=23:20:22 blind-run: 24 turns, $1.63, 3.5 min, 1-minute load median 4, max 7 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-29/log/report.md
+rt-23 exit=0 start=23:16:39 end=23:20:51 blind-run: 34 turns, $1.95, 4.2 min, 1-minute load median 7, max 8 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-23/log/report.md
+rt-26 exit=0 start=23:16:45 end=23:21:02 blind-run: 23 turns, $1.55, 4.3 min, 1-minute load median 7, max 8 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-26/log/report.md
+rt-30 exit=0 start=23:16:53 end=23:21:13 blind-run: 31 turns, $1.85, 4.3 min, 1-minute load median 7, max 8 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-30/log/report.md
+rt-24 exit=0 start=23:16:41 end=23:21:49 blind-run: 29 turns, $1.92, 5.1 min, 1-minute load median 7, max 10 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-24/log/report.md
+rt-28 exit=0 start=23:16:49 end=23:23:24 blind-run: 40 turns, $2.51, 6.6 min, 1-minute load median 8, max 27 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-28/log/report.md
+rt-21 exit=0 start=23:16:35 end=23:24:25 blind-run: 48 turns, $2.64, 7.8 min, 1-minute load median 7, max 25 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-21/log/report.md
+rt-25 exit=0 start=23:16:43 end=23:29:48 blind-run: 28 turns, $1.94, 13.1 min, 1-minute load median 23, max 32 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-25/log/report.md
+rt-27 exit=0 start=23:16:47 end=23:33:52 blind-run: 33 turns, $2.17, 17.1 min, 1-minute load median 22, max 32 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-27/log/report.md
+wave done 23:33:52

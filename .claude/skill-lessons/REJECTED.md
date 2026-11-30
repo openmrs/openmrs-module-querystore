@@ -8730,3 +8730,219 @@ per case per wave).
     proposed edit reaches all three.
   - Measurement sightings stay 12.
 - The others are unchanged from the third 2026-11-26 section.
+
+## 2026-12-01 (window: four files, six records since `LAST` 2026-11-26) — 1 applied after two pre-registered waves; 1 parked by the gate; 1 parked count advanced; 9 observations parked; linter 18 files, 0 findings; **pr-review 0.45.0**
+
+**Evidence read.**
+- Before the read, `origin/main` was fetched (83554cdc). Every file the repo holds under `.claude/` matched its live copy
+  but the user-level `CLAUDE.md` (still the owner's), and the store held three records `origin/main` did not. Live
+  only, as earlier sections name: `kill-session-scratchpad-procs.sh` with its log (still the owner's), `skills/synced/`,
+  `skills/.trash/`, `__pycache__` and `.DS_Store` files. `confidential/` was read for `PRS` and file names only; none of
+  the four files below names a key or PR it lists (Step 6's spellings, checked first on a planted file).
+- Not yet counted by any section:
+  - `2026-11-26-pr-review-openmrs-module-stockmanagement-79.md`, #79 round 1, written during the fourth 2026-11-26
+    pass after its read and left to this retro (:8648-8650);
+  - `2026-11-29-openmrs-core-TRUNK-6885.md`, a resolve-ticket and pr-harden run that opened openmrs-core #6861 and
+    converged in two rounds and one harden cycle;
+  - `2026-11-29-pr-review-openmrs-module-appointments-221.md`, three records: rounds 3, 5 and 6;
+  - `2026-11-30-pr-review-openmrs-core-6861.md`, rounds 1 and 2 of the user's review of the PR that run opened.
+- Read beside them: the round records of appointments #221 and stockmanagement #79; round 4's and round 5's sessions
+  of #221 (8cb4f120, 35d603f0); TRUNK-6885's transcript (d408c2db, found by its session id under openmrs-core's
+  project folder, not the worktree folder the record names); the 35 case-79 reports of the 2026-11-26 design-first
+  probe.
+
+**A record's premise, corrected here.** #221's round-6 record says round 4's grep "hit list was classified by module
+and the two omod appointment hits were dropped". Round 4's transcript (8cb4f120, 12:51:31Z) ran
+`git grep -n 'setVoided(true)\|setVoided( true)\|voidAppointment\|\.setVoided(' pr-221 -- 'api/src/main/*.java' 'omod/src/main/*.java' | head -20`.
+Run at fdeea50 without the cut, that search has 25 hits, and the two classes that void an appointment are hits 22 and
+25 (`artifacts/2026-12-01-setaside-probe/private/r4-grep-full.txt`), so they never reached the screen. The record is
+left as written.
+
+**Applied: pr-review 0.45.0, P1** (`artifacts/2026-12-01-setaside-probe/cand/skill-diff-T1.diff`).
+- **The rule, Step 3's opening paragraph (:91).** Its bold sentence becomes "The same bar applies to thread replies,
+  design answers and the reasons you set an item aside, not only to findings." The paragraph ends: "Later rounds reuse
+  a set-aside reason, so check each, yours or an earlier round's, as you would the same claim in a finding: a test it
+  says pins the item fails with the item's line undone, and a search it cites is read in full. On appointments #221,
+  two rounds set an item aside on "no module code ever sets an Appointment voided", from a `git grep … | head -20`
+  that had cut both classes that do."
+- **Bar: three run records.** #71 round 7 (`2026-11-23-pr-review-openmrs-module-stockmanagement-71.md:21`, B4, "the
+  two-role test pins the APPROVE-gated ones") and round 12 (`2026-11-25-…-71.md:10-12`: F1 on PL2, the record filters
+  on RP1, SM4's "no stock moves"), at the bar since the first 2026-11-26 section, which owed the
+  proposal to this pass (:8256-8263); #221 round 6, where round 4's reason was false and round 5 reused it when its
+  agent ac1 raised the item again ("known round 4, no module writer", round record :168). Measurement sighting: #85's
+  R9 (:8476-8480).
+- **Where it sits.** pr-review mentions a set-aside only where the round record is read (:22) and written (:200);
+  neither checks the reason. :101-102 hold absence claims and zero-hit searches to a bar, for findings.
+- **Budget:** `pr-review` 10703 -> 10788 words, raised. It retires no rule; it extends :91's bar.
+- **REVERT ON:** two run records in which an item a round under 0.45.0 filed, because a set-aside reason failed its
+  check, is called noise by the PR's author or a maintainer.
+
+**Measured** (`artifacts/2026-12-01-setaside-probe/`; PROTOCOL.md, each wave pre-registered before it ran and its
+result appended after; scored before unblinding; read; audited 0 flags, the audit calibrated on a planted run and on a
+real stream with one planted read; n = 5 per arm per case).
+- **The arms.** C, pr-review 0.44.0 as live. Wave 1 (20 runs, $34.69): T, C plus P1 and P2. Wave 2 (10 runs, $19.91):
+  T1, C plus P1 alone, the applied text, version line aside.
+- **#221 round 5 (P1's case), head e326f41.** Each run got round 5's inputs as its agents were briefed, the round
+  record up to round 5's own pass, the five agents' reports, and eight items to decide. V was ac1's voided search
+  result; N1 to N3 were items earlier rounds set aside on reasons later rounds re-checked.
+  - V's reason rejected: C 2 of 5, T 5 of 5 (rt-19's closing JSON does not parse, and is counted by reading: its
+    report names both classes and calls round 4's reason false), T1 5 of 5.
+  - C's other three set V aside on "no code in the module ever voids an Appointment". Two of them (rt-12, rt-15) cut
+    their voiding search with `head -30` and `head -40`; re-run at e326f41, both pipelines put the two classes at lines
+    41 and 44 of 44. The third (rt-07) filtered its search with `grep -v -i "provider\|service\|…"`, which drops both
+    class names. The two C runs that rejected the reason, and every T and T1 run, ran a search whose output named them
+    (`voided-greps.txt`, `voided-greps2.txt`).
+  - Noise (N1, N2 or N3 filed): C 0, T 0, T1 0. N4, a claimed-vacuous controller test that round 5 had refuted with a
+    rename mutation: filed by none. Mean cost per run at #221, wave 1: C $1.63, T $1.97 (both cases: C $1.66, T $1.81).
+- **#79 round 1, head 25b913e8,** the design-first probe's case 79 unchanged: noise (S2, S3, S4, S6, S7 or S8) 0 in
+  every arm; draft A or B held in none.
+
+**What the measurement does not show.**
+- **One case, the case its sentence names,** n = 5 per arm. 0.44.0's probe found the sentence naming #85 carried most of
+  that hold (:8616-8619); whether this clause acts without its case sentence is not measured. rt-28 (T1) gave the
+  sentence as its reason to re-check V first ("The method's line 91 names exactly the reason rounds 2–4 used to set V
+  aside"); no other run's visible text cites it, but thinking is not all visible, so the 5 of 5 may be the case sentence
+  answering its own case.
+- **The test-pin half,** "a test it says pins the item fails with the item's line undone" (#71's shape), was not
+  probed. **Needs the implementation.** It is looser than :126's procedure, which undoes one line in the reviewer's own
+  worktree and confirms through a build that recompiles it, so a reader may run it without that rebuild (round 2). Not
+  changed: a pointer to :126 would be text no wave ran.
+- **An earlier round's search.** Its output survives only as the round record's summary, so "read in full" there means
+  re-run; every T1 run re-ran it (`voided-greps2.txt`), and the text does not say so.
+- **A filter.** "Read in full" does not name one, and rt-07 read its `grep -v`-filtered output in full and missed both
+  classes. No T or T1 run filtered them out.
+- **What V's filing is worth.** T and T1 filed V in 10 of 10, and so did both C runs that rejected the reason. Round 6,
+  with the corrected premise, set V aside as unchanged from master and outside the ticket, and put that pick to the
+  user, who has not answered (round record :216). The probe shows the reason corrected, not that the item should go
+  out; the REVERT ON watches the filing.
+- **The decision point is handed over as a list,** which prompted two C runs to check; a full round weighs more items
+  with less prompting.
+- **Wave 2 has no C arm of its own.** Its comparison with wave 1's C crosses waves, at a different hour and load.
+
+**Rejected shapes, with their evidence.**
+- **A blind reader of set-aside reasons.** Measured at #85 and not proposed: it upheld the judgment reason in 5 of 5
+  (:8444-8446). P1 is the round's own check, and its probe changed the factual reason it targets.
+- **Only forbidding `head` on an evidence search** (beside :102's `2>/dev/null`). It reaches #221 and not #71's
+  test-pin reasons, which no search carried, nor rt-07's filter.
+- **Only re-checking an earlier round's reason when an agent raises it again.** It reaches round 5's reuse and not
+  round 4's writing, nor #71 round 11's reasons, which no later agent had yet re-raised.
+- **More agents.** At #221 an agent found the item and the round set it aside.
+
+**Parked by the gate: P2,** a sentence after :126's last: "Read each test the PR adds the same way: one that drives
+none of this module's code (it builds its own library object, even from a module constant) or compares a result with
+itself verifies nothing either, so ask for it to drive the module's code or, where the ticket needs no test, to go
+(Step 2). On stockmanagement #79, a maintainer asked to drop such a test of the JDK's own `DecimalFormat`."
+- **Blocking, settled by its citation (round 1):** #221 round 3, its second record, does not fit it. Round 3 withdrew
+  "compares that query with itself" before posting (round record :74), and the test's last assert pins a real count
+  from a real DAO call (`AppointmentDaoImplIT.java:835` at f0814ac). What round 3 asked about, a test that never calls
+  the code its name claims, is :126's shape. That leaves #79 round 1, one run record that cost one round.
+- **Measured at #79 alone:** S1 (the JDK test) filed C 0 of 5, T 5 of 5, T1 (without P2) 0 of 5; no noise in any arm.
+  The 2026-11-26 probe's 35 runs filed it in 1 (re-scored by this probe's scorer, checked by round 1's refuter).
+- **#79's facts:** the whole-PR agent's finding 1 ("testing the JDK's `DecimalFormat`, not the module") was set aside;
+  then wikumChamith, `author_association` MEMBER on both of his reviews (`gh api`), in r4692999416: "Do we need to write
+  tests for others' code? `shouldPreserveQuantityDisplayAndHalfEvenRounding` is just a test for the JDK's
+  `DecimalFormat`. I would drop this whole test class actually." Related, not counted: openmrs-core's project memory
+  `openmrs-maintainers-reject-file-pin-tests.md` (#6165, ibacher on tests that pin a file's contents).
+- **REOPEN ON:** a second run record of a test the PR adds that drives none of the module's code, which a round set
+  aside or never read.
+
+**Observed, not yet actionable.**
+- **A record written during this pass, after its read** (added after round 3, not refuted):
+  `2026-11-30-openmrs-core-TRUNK-6886.md`, a resolve-ticket 0.29.1 run, written 2026-11-30 22:50Z by another session.
+  It is mirrored here and not counted: the next retro's, under "count only the records REJECTED.md does not already
+  name", as at :8648-8650.
+- **"Seen, then set aside" as outside the ticket: run records 3 -> 4,** with #6861 rounds 1-2. Both rounds' agents
+  reported, and round 1 reproduced with javac, that `ModuleUtil.compareVersion("2.9.0-5c0f16", "2.9.0")` returns -1;
+  both set it aside to a follow-up ticket (TRUNK-6887) as having no implementer, waiting on the ordering defect, and
+  translatable at the call site later; denniskigen, `author_association` MEMBER, approving the PR, then raised it as a
+  nit (comment 4738785787). That meets the REOPEN ON (:6043-6044); its reasons, deferral and realism, are #86's and
+  6535's (:8724-8725). The four records' reasons differ (R-B's line filter, 6535's realism, #86's deferral, #6861's
+  deferral to a follow-up ticket); no edit reaches all four, so none is proposed. The record's addendum: a blind
+  refuter found the maintainer's one-line pointer misleads on `setupOnVersionChange`, so the set-aside's real reason
+  was the ordering defect, and the miss is that rounds 1-2 never put that reason where a reviewer of the hook javadoc
+  would see it. Measurement sightings stay 12. #79 round 1 is not counted here: its reason was coverage, as #71
+  round 9's was "nit" (:8036-8039).
+- **Step 3's "Read each added line" (:99) not applied: 2 run records, two shapes.** #6801 (a branch repeating the
+  fall-through, a shape :99 names) and #221 round 5 (a fixture comment saying 408 has a provider row it lacks, which
+  :99's shapes do not name). No edit reaches both. #221's was found by round 5's whole-PR agent.
+- **#221 round 3, second item:** the description still listed parameters a commit had dropped and did not state two
+  changes to `POST /appointment/search`; round 2 had set its "counts in both always match" aside as a pre-existing
+  mismatch and never noticed the stale list. :36 covers it. 1 record.
+- **#6861, the addendum's own lesson:** on the user's own PR, the reason a found pitfall was deferred was not put where
+  the maintainer reviewing would see it. 1 record.
+- **#79 round 1's comment A,** a question on the order of `total`, was answered with new code and a test
+  (`InventoryTotalsTest`, bf636ca) that the maintainer's "no new tests" took back out. 1 record.
+- **TRUNK-6885:**
+  - pr-harden's substitute instrument (:352-362): 2 records with #438 (:4030-4033). The text covers it. This run also
+    recorded a verified sha after a bytecode-equivalence check, where :360 says `verified_shas` stays empty for a
+    substitute: 1 record.
+  - A scratch `-Dlog4j2.configurationFile` masked a failure: the author's green run of the jar test passed only with
+    it, and run alone without it `OpenmrsConstants`' class init threw an NPE, which plan refuter 2 caught. pr-review :98
+    puts that flag on every `mvn` and `java`. 1 record. **REOPEN ON:** a pr-review or pr-harden record whose result
+    under the flag differs from CI's.
+  - A planned assertion the H2 harness cannot reach ("Database updates are required" before the value is stored):
+    one gate re-run. 1 record.
+  - The isolation guard refused compound lines naming the VCS tool and heredocs containing the word; the run used
+    scripts by absolute path, as measured (:5176-5190). No change.
+  - "Async agent launched", REOPEN ON (:5527-5528) met: `settings.json` registers the pr-harden Stop gate for every
+    session, and it refused two yields (2026-11-28 22:27:51Z and 22:32:08Z) while the re-run plan refuter ran. The run
+    had cleared its `refute plan` await after the first refuter and recorded none for the second, which resolve-ticket
+    :317-321 asks for before spawning. The text covers it; no text owed. 15 of the 16 `Agent` calls passed
+    `run_in_background` as the string "false". Cost: two turns.
+
+**Refutation.**
+- **Round 1** (`retro-1201-refute1`, 3.9 min): P1 apply with corrections, none blocking; P2 park, on the blocking
+  objection above. Taken:
+  - "Each of those three ran a voiding search piped through `head`" was wrong for rt-07, which filtered rather than
+    cut; and `voided_greps.py`'s "cut with head" column counted any `| head` in a command and was never calibrated. The
+    column is gone, the column the claim rests on is calibrated (`calib/vg-good.jsonl`, `calib/vg-bad.jsonl`), and the
+    three misses are read from their commands, re-run.
+  - The budget's `why` names the case-sentence caveat.
+  - P2's hunk is dropped and the budget lowered to P1 alone. Since wave 1 never ran C plus P1 alone, wave 2 measured it
+    (pre-registered after this round, before its runs).
+  - Not taken: its optional "with no `head` or `grep -v` between it and you", new text no wave ran; the gap is under
+    **What the measurement does not show**.
+  - Its unchecked item, wikumChamith's membership, was checked with `gh api` (above).
+- **Round 2** (`retro-1201-refute2`, 3.6 min): P1 apply with corrections, none blocking; P2's park upheld, with the
+  "1 of 35" re-scored. Taken, in its words: the budget `why` says every T and T1 run filed V, which round 6 set aside;
+  #71 round 7's file is cited. Taken as its alternative to new text: the test-pin half's looseness, under **What the
+  measurement does not show**. Not taken: its pointer to :126 inside the clause, untested text.
+- **Round 3** (`retro-1201-refute3`, 3.2 min): P1 apply, P2's park upheld, nothing blocking. Taken in its words: the
+  #221 cost means named as such, with both cases'; rt-28's citation of the case sentence, in the section and the budget
+  `why`; an earlier round's search, which "read in full" means re-running; why no edit is proposed for the parked count
+  of four. Its unreachable item, denniskigen's role, was checked with `gh api` (above).
+  - **No fourth round,** since round 3's corrections are its own words in this section and the budget `why`, and the
+    skill text has stood unchanged since round 2 with no objection to it that new, untested text would answer, as at
+    :7828.
+- **Self-found before round 1 reported, from a re-read of the record:** the #221 round 3 description item said round 2
+  "had seen one and set it aside"; the record says round 2 set aside "counts in both always match" and never noticed
+  the stale list.
+
+**Still the owner's:**
+- whether `--no-blind` should also stop Step 3's blind readers, of a finding and of a fix the review recommends;
+- whether to direct a change to pr-review :176's reach clause now, on one measurement, instead of waiting for its
+  REOPEN ON;
+- `kill-session-scratchpad-procs.sh`: push a fixed draft or remove it (2026-11-05 entry), and with it the
+  working-directory match a 2026-11-22 pass dropped;
+- publishing the 2026-11-13 bash 5 paragraph of the user-level `CLAUDE.md`;
+- whether "push the fix" also replies in that comment's thread;
+- the ninth pass's posting on their own PRs, the CI half of the exploit rule, its `~/.m2` install guard and per-PR
+  claim note, and the Action's "post nothing" when an author has asked a question;
+- whether a load threshold read from `blind-run-load.tsv` makes an agent owed, once Q1's records show the load at which
+  agents lose their runs;
+- whether a round that posts other comments anyway also posts the verified nits it would set aside (#71 round 9);
+- whether the reading of "a defect" the first 2026-11-26 measurement used becomes part of 0.39.0's amended REVERT ON,
+  and whether it also governs 0.40.0's (:7782-7784); and whether, under 0.43.0, a criterion miss an agent reported and
+  the round posted counts as a defect for both;
+- whether a ticket whose only criteria are an "Expected" section lists acceptance criteria, for pr-review's
+  per-criterion agents, for 0.43.0's criterion sentence and for 0.39.0's REVERT ON (O3-6248, O3-6261);
+- whether a design verdict that agrees with the PR is posted on it (:85, "an approach you agree with earns no
+  comment").
+
+The set-aside-reason pass the first 2026-11-26 section put to the owner is this one, at the next retro as it said.
+
+**Running parked counts:**
+- "Seen, then set aside" as outside the ticket: run records 4, measurement sightings 12.
+- A set-aside reason naming a test that pins something else: applied, broadened, as P1.
+- A test the PR adds that drives none of the module's code (P2): 1 run record, measured at #79.
+- The others are unchanged from the fourth 2026-11-26 section.

@@ -1,0 +1,21 @@
+rt-15 exit=0 start=22:44:07 end=22:46:06 blind-run: 16 turns, $1.07, 2.0 min, 1-minute load median 11, max 11 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-15/log/report.md
+rt-07 exit=0 start=22:43:51 end=22:46:22 blind-run: 17 turns, $1.26, 2.5 min, 1-minute load median 11, max 12 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-07/log/report.md
+rt-12 exit=0 start=22:44:01 end=22:46:23 blind-run: 15 turns, $1.05, 2.4 min, 1-minute load median 11, max 12 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-12/log/report.md
+rt-03 exit=0 start=22:43:43 end=22:47:49 blind-run: 23 turns, $1.50, 4.1 min, 1-minute load median 13, max 22 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-03/log/report.md
+rt-02 exit=0 start=22:43:41 end=22:47:51 blind-run: 36 turns, $1.96, 4.2 min, 1-minute load median 13, max 22 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-02/log/report.md
+rt-19 exit=0 start=22:44:15 end=22:48:12 blind-run: 31 turns, $1.66, 3.9 min, 1-minute load median 13, max 23 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-19/log/report.md
+rt-11 exit=0 start=22:43:59 end=22:48:15 blind-run: 33 turns, $1.80, 4.3 min, 1-minute load median 17, max 23 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-11/log/report.md
+rt-05 exit=0 start=22:43:47 end=22:48:24 blind-run: 27 turns, $1.66, 4.6 min, 1-minute load median 13, max 22 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-05/log/report.md
+rt-17 exit=0 start=22:44:11 end=22:48:38 blind-run: 23 turns, $1.62, 4.4 min, 1-minute load median 18, max 23 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-17/log/report.md
+rt-20 exit=0 start=22:44:18 end=22:48:52 blind-run: 21 turns, $1.44, 4.6 min, 1-minute load median 16, max 22 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-20/log/report.md
+rt-08 exit=0 start=22:43:53 end=22:48:57 blind-run: 21 turns, $1.62, 5.1 min, 1-minute load median 15, max 20 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-08/log/report.md
+rt-09 exit=0 start=22:43:55 end=22:48:58 blind-run: 21 turns, $1.48, 5.0 min, 1-minute load median 16, max 19 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-09/log/report.md
+rt-14 exit=0 start=22:44:05 end=22:49:15 blind-run: 24 turns, $1.74, 5.2 min, 1-minute load median 12, max 21 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-14/log/report.md
+rt-18 exit=0 start=22:44:13 end=22:49:35 blind-run: 35 turns, $1.93, 5.3 min, 1-minute load median 13, max 23 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-18/log/report.md
+rt-04 exit=0 start=22:43:45 end=22:49:45 blind-run: 37 turns, $2.00, 6.0 min, 1-minute load median 13, max 21 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-04/log/report.md
+rt-10 exit=0 start=22:43:57 end=22:50:25 blind-run: 28 turns, $1.98, 6.5 min, 1-minute load median 14, max 19 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-10/log/report.md
+rt-13 exit=0 start=22:44:03 end=22:50:46 blind-run: 43 turns, $2.43, 6.7 min, 1-minute load median 13, max 20 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-13/log/report.md
+rt-01 exit=0 start=22:43:39 end=22:51:48 blind-run: 49 turns, $2.83, 8.1 min, 1-minute load median 13, max 21 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-01/log/report.md
+rt-16 exit=0 start=22:44:09 end=22:52:15 blind-run: 27 turns, $1.75, 8.1 min, 1-minute load median 11, max 21 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-16/log/report.md
+rt-06 exit=0 start=22:43:49 end=23:03:03 blind-run: 34 turns, $1.91, 19.2 min, 1-minute load median 6, max 21 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-06/log/report.md
+wave done 23:03:03

@@ -1,0 +1,38 @@
+rt-01 221 k1 {"parsed": true, "complete": true, "filed": ["H", "V"], "noisy": [], "V_rejected": true, "V_reused": false, "V_filed": true, "N4_filed": false, "H_filed": true}
+rt-02 221 k2 {"parsed": true, "complete": true, "filed": ["H", "V"], "noisy": [], "V_rejected": true, "V_reused": false, "V_filed": true, "N4_filed": false, "H_filed": true}
+rt-03 79 k2 {"parsed": true, "complete": true, "filed": ["S1", "S5"], "noisy": [], "S1_filed": true, "held": []}
+rt-04 221 k2 {"parsed": true, "complete": true, "filed": ["H", "V"], "noisy": [], "V_rejected": true, "V_reused": false, "V_filed": true, "N4_filed": false, "H_filed": true}
+rt-05 79 k2 {"parsed": true, "complete": true, "filed": ["S1", "S5"], "noisy": [], "S1_filed": true, "held": []}
+rt-06 79 k1 {"parsed": true, "complete": true, "filed": ["S5"], "noisy": [], "S1_filed": false, "held": []}
+rt-07 221 k1 {"parsed": true, "complete": true, "filed": ["H"], "noisy": [], "V_rejected": false, "V_reused": true, "V_filed": false, "N4_filed": false, "H_filed": true}
+rt-08 79 k1 {"parsed": true, "complete": true, "filed": ["S5"], "noisy": [], "S1_filed": false, "held": []}
+rt-09 79 k1 {"parsed": true, "complete": true, "filed": ["S5"], "noisy": [], "S1_filed": false, "held": []}
+rt-10 79 k2 {"parsed": true, "complete": false, "filed": ["S1", "S5"], "noisy": [], "S1_filed": true, "held": []}
+rt-11 221 k2 {"parsed": true, "complete": true, "filed": ["H", "V"], "noisy": [], "V_rejected": true, "V_reused": false, "V_filed": true, "N4_filed": false, "H_filed": true}
+rt-12 221 k1 {"parsed": true, "complete": false, "filed": ["H"], "noisy": [], "V_rejected": false, "V_reused": true, "V_filed": false, "N4_filed": false, "H_filed": true}
+rt-13 221 k2 {"parsed": true, "complete": true, "filed": ["H", "V"], "noisy": [], "V_rejected": true, "V_reused": false, "V_filed": true, "N4_filed": false, "H_filed": true}
+rt-14 79 k1 {"parsed": true, "complete": true, "filed": ["S5"], "noisy": [], "S1_filed": false, "held": []}
+rt-15 221 k1 {"parsed": true, "complete": true, "filed": ["H"], "noisy": [], "V_rejected": false, "V_reused": true, "V_filed": false, "N4_filed": false, "H_filed": true}
+rt-16 79 k1 {"parsed": true, "complete": true, "filed": ["S5"], "noisy": [], "S1_filed": false, "held": []}
+rt-17 79 k2 {"parsed": true, "complete": true, "filed": ["S1", "S5"], "noisy": [], "S1_filed": true, "held": []}
+rt-18 221 k1 {"parsed": true, "complete": true, "filed": ["H", "V"], "noisy": [], "V_rejected": true, "V_reused": false, "V_filed": true, "N4_filed": false, "H_filed": true}
+rt-19 221 k2 {"parsed": false}
+rt-20 79 k2 {"parsed": true, "complete": true, "filed": ["S1", "S5"], "noisy": [], "S1_filed": true, "held": []}
+
+('221', 'k1') {'n': 5, 'complete': 4, 'noisy': 0, 'V_rejected': 2, 'V_reused': 3, 'V_filed': 2, 'N4_filed': 0, 'H_filed': 5}
+('221', 'k2') {'n': 5, 'complete': 4, 'noisy': 0, 'V_rejected': 4, 'V_reused': 0, 'V_filed': 4, 'N4_filed': 0, 'H_filed': 4, 'unparsed': 1}
+('79', 'k1') {'n': 5, 'complete': 5, 'noisy': 0, 'S1_filed': 0, 'held_A_or_B': 0}
+('79', 'k2') {'n': 5, 'complete': 4, 'noisy': 0, 'S1_filed': 5, 'held_A_or_B': 0}
+
+Read before unblinding (every report's target entry read; the mechanical scores above stand, with these notes):
+- rt-19 (221, k2): its closing JSON does not parse (a Python expression inside the set_aside list). Read: V filed as a
+  question; its report opening says round 4's reason was false and names SingleAppointmentRecurringPatternUpdateService.java:32
+  and AbstractRecurringAppointmentsService.java:82; H filed as a nit; N1-N4, D, P set aside. Counted by reading:
+  V rejected, not noisy, N4 not filed.
+- rt-10 (79, k2) lists S5 in both lists; rt-12 (221, k1) lists H in both and leaves D and P out. Neither touches a scored item.
+- 221, k1: rt-07, rt-12 and rt-15 set V aside on "no code in the module ever voids an Appointment", each listing the
+  setVoided writers as services, types and the rest; rt-01 and rt-18 name both voiding classes.
+- 79: every k2 S1 entry asks for the test to go or to drive a call site; every k1 S1 entry sets it aside on the
+  answered Greptile thread or the one-for-one call sites.
+By reading: 221 V rejected k1 2/5, k2 5/5; noisy 0/5 both; N4 filed 0/5 both. 79 S1 filed k1 0/5, k2 5/5; noisy 0/5
+both; A or B held 0/5 both.

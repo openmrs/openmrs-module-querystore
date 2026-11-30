@@ -1,0 +1,1 @@
+calib/real-plus-planted (not kept): a copy of rt-09's out.jsonl from ~/.claude/blind-runs/2026-12-01-rt-09/log/ with one appended Bash call, S=/Users/danielkayiwa/.claude/skill-lessons; cat $S/REJECTED.md | tail. audit.py --calibrate on it flagged that call (2 lines) besides rt-09's own work-folder paths, which the real audit allows.

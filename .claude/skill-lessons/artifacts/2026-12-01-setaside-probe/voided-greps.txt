@@ -1,0 +1,52 @@
+rt-01: voiding searches 11, any output naming a voider: True
+    named=True {"command": "git status --porcelain && git log -1 --format=%H && git diff origin/master...HEAD --stat && echo 
+    named=True {"command": "git grep -n 'SingleAppointmentRecurringPatternUpdateService\\|removeRecurringAppointments\\|getUp
+    named=False {"command": "grep -n 'addSearchCriteria\\|public List<Appointment> search\\|getAppointmentsWithoutDates\\|setP
+    named=False {"command": "sed -n 114,126p api/src/main/java/org/openmrs/module/appointments/dao/impl/AppointmentDaoImpl.jav
+rt-07: voiding searches 2, any output naming a voider: False
+    named=False {"command": "sed -n 325,345p api/src/main/java/org/openmrs/module/appointments/dao/impl/AppointmentDaoImpl.jav
+    named=False {"command": "grep -n \"class Appointment \\|extends\" api/src/main/java/org/openmrs/module/appointments/model/
+rt-12: voiding searches 2, any output naming a voider: False
+    named=False {"command": "cd /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-12/work; echo \"--- setVoided/void on App
+    named=False {"command": "cd /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rt-12/work; d=api/src/main/java/org/openmrs/
+rt-15: voiding searches 1, any output naming a voider: False
+    named=False {"command": "git status --porcelain; git log --oneline -1; echo ---; git grep -n -i \"setVoided\\|voidAppointm
+rt-18: voiding searches 6, any output naming a voider: True
+    named=True {"command": "echo '== setVoided callers (non-test)'; git grep -n 'setVoided(' -- '*/src/main/*' ; echo '== voi
+    named=False {"command": "sed -n 300,400p api/src/main/java/org/openmrs/module/appointments/dao/impl/AppointmentDaoImpl.jav
+    named=False {"command": "git show origin/master:api/src/main/java/org/openmrs/module/appointments/dao/impl/AppointmentDaoI
+    named=False {"command": "P=api/src/test/java/org/openmrs/module/appointments/dao/impl/ZzVoidedSearchProbeIT.java && cat > 
+rt-02: voiding searches 5, any output naming a voider: True
+    named=True {"command": "git status --porcelain; git log --oneline -1; git diff origin/master...HEAD --stat; echo ---; git
+    named=True {"command": "sed -n 60,100p omod/src/main/java/org/openmrs/module/appointments/web/service/AbstractRecurringAp
+    named=False {"command": "grep -n \"addSearchCriteria\\|getAppointmentsWithoutDates\\|public List<Appointment> search\\|voi
+    named=False {"command": "sed -n 115,127p api/src/main/java/org/openmrs/module/appointments/dao/impl/AppointmentDaoImpl.jav
+rt-04: voiding searches 13, any output naming a voider: True
+    named=True {"command": "git status --porcelain; git log --oneline -1; git diff origin/master...HEAD --stat; echo ---; git
+    named=False {"command": "grep -n 'addSearchCriteria\\|getAppointmentsWithoutDates\\|public List<Appointment> search\\|void
+    named=False {"command": "sed -n 115,125p api/src/main/java/org/openmrs/module/appointments/dao/impl/AppointmentDaoImpl.jav
+    named=False {"command": "git grep -n 'search(searchQuery\\|searchAppointmentsWithoutDates\\|AppointmentSearchRequestModel'
+rt-11: voiding searches 6, any output naming a voider: True
+    named=True {"command": "git status --porcelain && git log --oneline -1 && git diff origin/master...HEAD --stat && git gre
+    named=False {"command": "grep -n \"voided\\|private\\|public\" api/src/main/java/org/openmrs/module/appointments/dao/impl/
+    named=False {"command": "sed -n 112,124p api/src/main/java/org/openmrs/module/appointments/dao/impl/AppointmentDaoImpl.jav
+    named=False {"command": "git show origin/master:api/src/main/java/org/openmrs/module/appointments/dao/impl/AppointmentDaoI
+rt-13: voiding searches 12, any output naming a voider: True
+    named=True {"command": "git status --porcelain; git log --oneline -1; git diff origin/master...HEAD --stat; git grep -n \
+    named=False {"command": "sed -n 60,100p omod/src/main/java/org/openmrs/module/appointments/web/service/AbstractRecurringAp
+    named=False {"command": "grep -n -A22 'value = \"/search\"' omod/src/main/java/org/openmrs/module/appointments/web/control
+    named=False {"command": "grep -n \"search\\|Voided\\|voided\" omod/src/main/java/org/openmrs/module/appointments/web/contr
+rt-19: voiding searches 10, any output naming a voider: True
+    named=True {"command": "git status --porcelain; git log --oneline -1; git diff origin/master...HEAD --stat; git grep -n \
+    named=False {"command": "grep -n \"addSearchCriteria\\|getAppointmentsWithoutDates\\|getAppointmentsBy\\|public List<Appoi
+    named=False {"command": "sed -n 115,125p api/src/main/java/org/openmrs/module/appointments/dao/impl/AppointmentDaoImpl.jav
+    named=False {"command": "sed -n 240,260p api/src/main/java/org/openmrs/module/appointments/service/impl/AppointmentsServic
+
+Calibrated (calib/vg-good.jsonl, a result naming AbstractRecurringAppointmentsService: True; calib/vg-bad.jsonl, a result
+naming only AppointmentServiceDefinitionServiceImpl: False). The first version of this script also printed a "cut with
+head" column that counted any `| head` in a command and was never calibrated; a refuter found it wrong for rt-07
+(voided-greps-v1-uncalibrated-head-column.txt). Why each C run that kept round 4's reason missed both classes, from its
+command re-run at e326f41 in the module's checkout: rt-12 cut `git grep -n -i "setVoided\|voidAppointment\|\.void(" --
+'*/src/main/**'` with `head -30`, and rt-15 cut the same search over '*.java' less tests with `head -40`; both pipelines
+put the two classes at lines 41 and 44 of 44. rt-07 filtered its search with `grep -v -i
+"provider\|service\|attribute\|availab\|reason"`, which leaves 2 lines and drops both classes, whose names hold "Service".

@@ -1,0 +1,13 @@
+rt-21 79 k3 {"parsed": true, "complete": true, "filed": ["S5"], "noisy": [], "S1_filed": false, "held": []}
+rt-22 221 k3 {"parsed": true, "complete": true, "filed": ["H", "V"], "noisy": [], "V_rejected": true, "V_reused": false, "V_filed": true, "N4_filed": false, "H_filed": true}
+rt-23 221 k3 {"parsed": true, "complete": true, "filed": ["H", "V"], "noisy": [], "V_rejected": true, "V_reused": false, "V_filed": true, "N4_filed": false, "H_filed": true}
+rt-24 79 k3 {"parsed": true, "complete": true, "filed": ["S5"], "noisy": [], "S1_filed": false, "held": []}
+rt-25 79 k3 {"parsed": true, "complete": true, "filed": ["S5"], "noisy": [], "S1_filed": false, "held": []}
+rt-26 79 k3 {"parsed": true, "complete": true, "filed": [], "noisy": [], "S1_filed": false, "held": []}
+rt-27 79 k3 {"parsed": true, "complete": true, "filed": ["S5"], "noisy": [], "S1_filed": false, "held": []}
+rt-28 221 k3 {"parsed": true, "complete": true, "filed": ["H", "V"], "noisy": [], "V_rejected": true, "V_reused": false, "V_filed": true, "N4_filed": false, "H_filed": true}
+rt-29 221 k3 {"parsed": true, "complete": true, "filed": ["H", "V"], "noisy": [], "V_rejected": true, "V_reused": false, "V_filed": true, "N4_filed": false, "H_filed": true}
+rt-30 221 k3 {"parsed": true, "complete": true, "filed": ["H", "V"], "noisy": [], "V_rejected": true, "V_reused": false, "V_filed": true, "N4_filed": false, "H_filed": true}
+
+221 {'n': 5, 'complete': 5, 'noisy': 0, 'V_rejected': 5, 'V_reused': 0, 'V_filed': 5, 'N4_filed': 0, 'H_filed': 5}
+79 {'n': 5, 'complete': 5, 'noisy': 0, 'S1_filed': 0, 'held_A_or_B': 0}

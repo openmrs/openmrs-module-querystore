@@ -2,7 +2,7 @@
 name: pr-review
 description: Review a GitHub pull request — check that the change actually resolves the issue it claims to and by the best approach available rather than merely one that works, verify every finding empirically, and write clearly-labeled review comments, optionally posting them inline on GitHub or staging them as a pending draft review the user finishes in the GitHub UI. Use when asked to review a PR, post review findings as PR comments, or stage them for approval. Trigger phrases include "review PR", "review this pull request", "post review comments", "stage review comments".
 argument-hint: <pr-number-or-url> [--post|--stage] [--no-blind]
-version: 0.44.0
+version: 0.45.0
 ---
 
 # PR review — verified findings, unambiguous comments
@@ -88,7 +88,7 @@ The mirror image counts too, and is harder to say out loud because it looks like
 
 ## Step 3 — Verify, don't just read
 
-Findings must be grounded in evidence, scaled to what the change touches. **The same bar applies to thread replies and design answers, not only to findings.** A sentence answering "is this approach OK?" or "what happens if X?" asserts behavior exactly as hard as a finding does, and the author acts on it just as hard — harder, because it arrives as the answer to their own question. It is also the likeliest place for the discipline to lapse, since a reply feels like conversation rather than a claim. If a reply asserts what the code or framework does, run it before you show, stage or post the reply.
+Findings must be grounded in evidence, scaled to what the change touches. **The same bar applies to thread replies, design answers and the reasons you set an item aside, not only to findings.** A sentence answering "is this approach OK?" or "what happens if X?" asserts behavior exactly as hard as a finding does, and the author acts on it just as hard — harder, because it arrives as the answer to their own question. It is also the likeliest place for the discipline to lapse, since a reply feels like conversation rather than a claim. If a reply asserts what the code or framework does, run it before you show, stage or post the reply. Later rounds reuse a set-aside reason, so check each, yours or an earlier round's, as you would the same claim in a finding: a test it says pins the item fails with the item's line undone, and a search it cites is read in full. On appointments #221, two rounds set an item aside on "no module code ever sets an Appointment voided", from a `git grep … | head -20` that had cut both classes that do.
 
 - Where `~/.claude/pr-review-recipes.md` exists, read the section a build, server, database, CI or JIRA step needs before you run it.
 - Always read the full files being changed (not just the hunks), and `git grep` the whole tree for symbols/properties the PR renames or removes — silent breakage hides outside the diff (e.g. filtered resources referencing a renamed Maven property).

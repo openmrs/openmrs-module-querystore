@@ -1,0 +1,25 @@
+rt-22: voiding searches 8, any output naming a voider: True
+    named=False {"command": "git status --porcelain && git log -1 --format=%H && git diff origin/master...HEAD --stat && git g
+    named=True {"command": "git grep -n -P \"setVoided\\(|\\.void\\(|voidAppointment|setVoidReason\" -- '*.java' ':!**/src/te
+    named=True {"command": "git grep -n \"getUpdatedAppointment\\|removeRecurringAppointments\" -- '*.java' ':!**/src/test/**
+    named=False {"command": "sed -n 110,128p api/src/main/java/org/openmrs/module/appointments/dao/impl/AppointmentDaoImpl.jav
+rt-23: voiding searches 9, any output naming a voider: True
+    named=True {"command": "git status --porcelain; git log --oneline -1; git diff origin/master...HEAD --stat; echo ---; git
+    named=True {"command": "sed -n 60,100p omod/src/main/java/org/openmrs/module/appointments/web/service/AbstractRecurringAp
+    named=False {"command": "grep -n -E 'voided|private .*\\(|public .*\\(|response|CANCELLED|DISTINCT|setMaxResults|setProvid
+    named=False {"command": "sed -n 112,124p api/src/main/java/org/openmrs/module/appointments/dao/impl/AppointmentDaoImpl.jav
+rt-28: voiding searches 9, any output naming a voider: True
+    named=True {"command": "git status --porcelain && git log --oneline -1 && git diff origin/master...HEAD --stat && echo ==
+    named=False {"command": "f=$(git ls-files | grep -i -E 'Appointment\\.hbm\\.xml$'); echo \"$f\"; grep -n -E 'class name|wh
+    named=False {"command": "grep -n 'patient_appointment ' api/src/test/resources/appointmentTestData.xml | grep -n 'voided=\
+    named=False {"command": "echo \"== setResponse writers (main)\"; git grep -n -E 'setResponse\\(' -- '*/main/*.java'; echo 
+rt-29: voiding searches 6, any output naming a voider: True
+    named=True {"command": "git status --porcelain && git log --oneline -1 && git diff origin/master...HEAD --stat && git gre
+    named=True {"command": "sed -n 60,100p omod/src/main/java/org/openmrs/module/appointments/web/service/AbstractRecurringAp
+    named=False {"command": "grep -n -A12 'public List<Appointment> search(AppointmentSearchRequestModel' api/src/main/java/or
+    named=False {"command": "sed -n 818,840p api/src/main/resources/liquibase.xml; grep -n -i 'voided' api/src/main/resources/
+rt-30: voiding searches 5, any output naming a voider: True
+    named=True {"pattern": "setVoided\\(|\\.voided\\s*=|voided=1|voided = 1|SET voided|set voided", "path": "/Users/danielkay
+    named=True {"command": "sed -n 60,100p omod/src/main/java/org/openmrs/module/appointments/web/service/AbstractRecurringAp
+    named=False {"command": "grep -n \"public List<Appointment> search(AppointmentSearchRequestModel\" -A 14 api/src/main/java
+    named=False {"command": "cat .gitignore | head; mkdir -p api/src/test/java/org/openmrs/module/appointments/zzprobe && cat 
