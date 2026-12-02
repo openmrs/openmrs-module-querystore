@@ -181,7 +181,9 @@ public interface QueryStoreService extends OpenmrsService {
 	/**
 	 * Patient-scoped query with a retrieval mode, type filter, sort, collapse-by-concept, facets and
 	 * paging (prototype consumer API for the omnibar; see {@link QuerySpec}). Same authorization as
-	 * {@link #searchByPatient}. A cold patient is projected first when {@link QuerySpec#isWait()},
+	 * {@link #searchByPatient}, and like it keeps to the types the caller may read through core: a spec
+	 * naming no type is narrowed to them, and one naming a type the caller cannot read throws
+	 * {@link org.openmrs.api.APIAuthenticationException}. A cold patient is projected first when {@link QuerySpec#isWait()},
 	 * else answered at once with an empty result whose {@link IndexStatus} says why: a background warm
 	 * is started where one can be, and a patient whose last warm failed is not retried here.
 	 * Throws {@link IllegalArgumentException} for a type no

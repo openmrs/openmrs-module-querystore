@@ -135,6 +135,16 @@ public final class QuerySpec {
 		return new Builder(patientUuid);
 	}
 
+	/** This spec, searching {@code types} instead of its own. */
+	public QuerySpec withTypes(List<String> types) {
+		Builder b = new Builder(patientUuid).query(query).mode(mode).types(types).sort(sort).collapse(collapse)
+		        .limit(limit).offset(offset).wait(wait);
+		for (Facet facet : facets) {
+			b.facet(facet);
+		}
+		return b.build();
+	}
+
 	public static final class Builder {
 
 		private final String patientUuid;

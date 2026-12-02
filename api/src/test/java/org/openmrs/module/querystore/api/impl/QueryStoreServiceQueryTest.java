@@ -33,6 +33,10 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.junit.After;
+import org.openmrs.api.APIAuthenticationException;
+import org.openmrs.api.context.Context;
+import org.openmrs.api.context.UserContext;
+import org.openmrs.util.PrivilegeConstants;
 import org.junit.Before;
 import org.junit.Test;
 import org.openmrs.module.querystore.api.IndexStatus;
@@ -666,6 +670,78 @@ public class QueryStoreServiceQueryTest {
 		assertEquals(1, service.query(spec("cd4").mode(QuerySpec.Mode.KEYWORD).build()).getHits().size());
 	}
 
+	// ---------- the caller's readable types (Decision 14 point 4) ----------
+
+	@Test
+	public void query_keepsToTheTypesTheCallerCanRead_inHitsGroupsAndFacets() {
+		index(obs("obs-1", MALARIA, "Diagnosis: Malaria", null, "2026-01-01"));
+		index(doc("condition", "cond-1", MALARIA, "Condition: Malaria, active", "2026-01-02"));
+
+		QueryResult hits = asCallerWithout(PrivilegeConstants.GET_OBS, () -> service.query(spec("malaria")
+		        .mode(QuerySpec.Mode.KEYWORD).facet(QuerySpec.Facet.RESOURCE_TYPE).build()));
+		QueryResult groups = asCallerWithout(PrivilegeConstants.GET_OBS, () -> service.query(spec("malaria")
+		        .mode(QuerySpec.Mode.KEYWORD).collapse(QuerySpec.Collapse.CONCEPT).build()));
+		QueryResult recent = asCallerWithout(PrivilegeConstants.GET_OBS,
+		    () -> service.query(QuerySpec.forPatient(PATIENT).sort(QuerySpec.Sort.RECENT).build()));
+
+		assertEquals(Collections.singletonList("cond-1"), uuids(hits.getHits()));
+		assertEquals(Collections.singletonMap("condition", 1), hits.getResourceTypeCounts());
+		assertEquals(Collections.singletonList("cond-1"),
+		    groups.getGroups().get(0).getRecent().stream().map(QueryDocument::getResourceUuid).collect(Collectors.toList()));
+		assertEquals(Collections.singletonList("cond-1"), uuids(recent.getHits()));
+	}
+
+	@Test
+	public void query_namingATypeTheCallerCannotRead_isRefused() {
+		try {
+			asCallerWithout(PrivilegeConstants.GET_OBS, () -> service.query(spec("cd4").mode(QuerySpec.Mode.KEYWORD)
+			        .types(Collections.singletonList("obs")).build()));
+			fail("naming a type the caller cannot read must be refused, not answered with nothing");
+		}
+		catch (APIAuthenticationException expected) {
+			assertTrue(expected.getMessage(), expected.getMessage().contains(PrivilegeConstants.GET_OBS));
+		}
+	}
+
+	@Test
+	public void query_keepsAModuleTypeWhichHasNoCorePrivilege() {
+		bootstrap.types = Arrays.asList("obs", "condition", "encounter", "appointments_appointment");
+		backend.ensureSchema("appointments_appointment", SchemaSpec.builder(4).build());
+		index(obs("obs-1", MALARIA, "Diagnosis: Malaria", null, "2026-01-01"));
+		index(doc("appointments_appointment", "appt-1", null, "Appointment: malaria follow-up", "2026-01-03"));
+
+		QueryResult hits = asCallerWithout(PrivilegeConstants.GET_OBS,
+		    () -> service.query(spec("malaria").mode(QuerySpec.Mode.KEYWORD).build()));
+
+		assertEquals(Collections.singletonList("appt-1"), uuids(hits.getHits()));
+	}
+
+	@Test
+	public void query_byACallerWhoCanReadEveryType_isNotNarrowed() {
+		index(obs("obs-1", MALARIA, "Diagnosis: Malaria", null, "2026-01-01"));
+
+		QueryResult hits = asCallerWithout("No Such Privilege",
+		    () -> service.query(spec("malaria").mode(QuerySpec.Mode.KEYWORD).build()));
+
+		assertEquals(Collections.singletonList("obs-1"), uuids(hits.getHits()));
+	}
+
+	private static <T> T asCallerWithout(String deniedPrivilege, java.util.function.Supplier<T> read) {
+		Context.setUserContext(new UserContext(null) {
+
+			@Override
+			public boolean hasPrivilege(String privilege) {
+				return !deniedPrivilege.equals(privilege);
+			}
+		});
+		try {
+			return read.get();
+		}
+		finally {
+			Context.clearUserContext();
+		}
+	}
+
 	// ---------- a chart that sync alone wrote to ----------
 
 	@Test
@@ -916,7 +992,9 @@ public class QueryStoreServiceQueryTest {
 		@Override public void bootstrap() { }
 		@Override public void bootstrap(String resourceType) { }
 		@Override public void resyncType(String resourceType) { }
-		@Override public List<String> getResourceTypeNames() { return Arrays.asList("obs", "condition", "encounter"); }
+		List<String> types = Arrays.asList("obs", "condition", "encounter");
+
+		@Override public List<String> getResourceTypeNames() { return types; }
 		@Override public void ensureIndexed(String patientUuid) {
 			ensureIndexedCalls.add(patientUuid);
 			if (onEnsureIndexed != null) {

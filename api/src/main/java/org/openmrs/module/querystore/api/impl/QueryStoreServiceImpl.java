@@ -30,6 +30,7 @@ import java.util.regex.Pattern;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.context.Context;
 import org.openmrs.api.impl.BaseOpenmrsService;
 import org.openmrs.module.querystore.QueryStoreConstants;
@@ -630,6 +631,7 @@ public class QueryStoreServiceImpl extends BaseOpenmrsService implements QuerySt
 			return QueryResult.empty(IndexStatus.NOT_INDEXED, spec);
 		}
 		requireKnownTypes(spec.getTypes());
+		spec = keepToReadableTypes(spec);
 		String patientUuid = spec.getPatientUuid();
 		IndexStatus status = getIndexStatus(patientUuid);
 		if (status != IndexStatus.INDEXED) {
@@ -682,6 +684,40 @@ public class QueryStoreServiceImpl extends BaseOpenmrsService implements QuerySt
 			emitRetrievalLog(spec.getQuery(), logged);
 		}
 		return new QueryResult(status, hits, groups, typeCounts);
+	}
+
+	/**
+	 * Keeps {@code spec} to the types the caller may read through core, as the other reads keep their
+	 * results to them (Decision 14 point 4). The spec is narrowed, not the hits, so the withheld types
+	 * stay out of the concept groups, which read the whole chart, and out of the facet counts. A named
+	 * type the caller cannot read is refused, as the REST layer refuses it; an all-types spec becomes
+	 * the registered types less the withheld ones. A module's type has no core read privilege and stays,
+	 * behind the Get Patients gate, as on the other reads.
+	 */
+	private QuerySpec keepToReadableTypes(QuerySpec spec) {
+		Set<String> withheld = typesWithheldFromCaller(CORE_READ_PRIVILEGES.keySet());
+		if (withheld.isEmpty()) {
+			return spec;
+		}
+		if (!spec.getTypes().isEmpty()) {
+			for (String type : spec.getTypes()) {
+				if (withheld.contains(type)) {
+					throw new APIAuthenticationException("Privileges required: " + CORE_READ_PRIVILEGES.get(type));
+				}
+			}
+			return spec;
+		}
+		List<String> readable = new ArrayList<>();
+		for (String type : bootstrapService().getResourceTypeNames()) {
+			if (!withheld.contains(type)) {
+				readable.add(type);
+			}
+		}
+		if (readable.isEmpty()) {
+			// An empty list would mean every type: the opposite of what this caller may read.
+			throw new APIAuthenticationException("The caller may read none of the registered resource types");
+		}
+		return spec.withTypes(readable);
 	}
 
 	/**
