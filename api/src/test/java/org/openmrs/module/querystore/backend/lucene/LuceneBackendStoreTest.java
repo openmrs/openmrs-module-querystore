@@ -93,6 +93,23 @@ public class LuceneBackendStoreTest {
 	}
 
 	@Test
+	public void bm25_readsAnUpperCaseAndOrNot_asWords_notOperators() {
+		// Type-ahead sends the query as it is typed, so "cd4 AND" arrives before the word that would
+		// follow. The parser took the upper-case words as operators and failed to parse each of these.
+		QueryDocument cd4 = doc("obs", "patient-A", "CD4 count: 350 cells per microlitre", null);
+		assertTrue(backend.upsert(cd4).isSucceeded());
+
+		for (String typed : java.util.Arrays.asList("cd4 AND", "NOT", "HIV OR", "AND cd4", "cd4 AND NOT OR")) {
+			SearchResult result = backend.bm25(SearchRequest.builder().resourceType("obs").queryText(typed).limit(10)
+			        .filter(Filter.patientScope("patient-A")).build());
+			if (typed.contains("cd4")) {
+				assertEquals(typed, 1, result.getHits().size());
+				assertEquals(typed, cd4.getResourceUuid(), result.getHits().get(0).getDocument().getResourceUuid());
+			}
+		}
+	}
+
+	@Test
 	public void bm25_matchesOnSynonymsField() {
 		// ADR Decision 6: synonyms are BM25-indexed as a top-level companion of text on the
 		// Lucene tier so an alternate-term query surfaces docs whose stored text uses the

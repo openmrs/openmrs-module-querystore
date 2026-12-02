@@ -22,10 +22,13 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.Set;
 
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.lucene.analysis.standard.StandardAnalyzer;
 import org.apache.lucene.document.Document;
@@ -108,6 +111,8 @@ public class LuceneBackendStore implements BackendStore, Closeable {
 	private final Path indexRoot;
 
 	private final LuceneSchemaManager schemaManager;
+
+	private static final Log log = LogFactory.getLog(LuceneBackendStore.class);
 
 	private final StandardAnalyzer analyzer = new StandardAnalyzer();
 
@@ -436,7 +441,9 @@ public class LuceneBackendStore implements BackendStore, Closeable {
 			bm25Query = buildBm25Query(req.getQueryText(), filterQuery);
 		}
 		catch (ParseException e) {
-			throw new IllegalStateException("BM25 query parse failed for: " + req.getQueryText(), e);
+			// The query is the user's own text, so it stays off the message, which reaches the logs.
+			log.debug("BM25 query parse failed for: " + req.getQueryText());
+			throw new IllegalStateException("BM25 query parse failed", e);
 		}
 		PriorityQueue<Hit> heap = TopKHits.heap(req.getLimit());
 		for (String resourceType : resolveResourceTypes(req)) {
@@ -728,8 +735,11 @@ public class LuceneBackendStore implements BackendStore, Closeable {
 		// is treated as a natural-language phrase, not a Lucene DSL expression. The MultiField
 		// parser ORs matches across {@code text}, {@code synonyms}, and {@code description} so an
 		// alternate-term or category-word query surfaces docs whose preferred name doesn't carry
-		// the matching term (e.g. "kidney" hits BUN via its description) per ADR Decision 6.
-		Query textQuery = parser.parse(QueryParser.escape(queryText));
+		// the matching term (e.g. "kidney" hits BUN via its description) per ADR Decision 6. Lower-cased
+		// first: escape() leaves the words AND, OR and NOT alone, and the parser reads them upper-case as
+		// operators, so "cd4 AND", typed on the way to a longer query, failed to parse. The analyzer
+		// lower-cases every term, so the terms searched are the same.
+		Query textQuery = parser.parse(QueryParser.escape(queryText.toLowerCase(Locale.ROOT)));
 		if (filterQuery == null) {
 			return textQuery;
 		}
