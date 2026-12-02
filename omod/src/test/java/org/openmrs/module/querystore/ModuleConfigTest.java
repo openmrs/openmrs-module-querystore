@@ -28,7 +28,11 @@ public class ModuleConfigTest {
 
 	@Test
 	public void requireVersion_admitsCore29AndLater_andRefuses28() throws Exception {
-		String required = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+		// No external DTD: config.xml names one on resources.openmrs.org, and fetching it made the build
+		// fail wherever that host could not be reached.
+		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+		factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+		String required = factory.newDocumentBuilder()
 		        .parse(new File("src/main/resources/config.xml")).getElementsByTagName("require_version").item(0)
 		        .getTextContent().trim();
 
