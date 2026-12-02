@@ -80,10 +80,6 @@ public class BootstrapServiceImpl extends BaseOpenmrsService implements Bootstra
 		}
 	}
 
-	// Patients whose reindexPatient has started and not yet deleted their old documents (see
-	// isDeletePending). An entry exists only while such a call runs.
-	private final Set<String> deletePending = ConcurrentHashMap.newKeySet();
-
 	// How far each patient's running per-patient projection has got. An entry exists only while one
 	// runs (under the patient's lock), so the map holds at most one per running projection.
 	private final Map<String, ProjectionProgress> projectionProgress = new ConcurrentHashMap<>();
@@ -254,21 +250,6 @@ public class BootstrapServiceImpl extends BaseOpenmrsService implements Bootstra
 		if (patientUuid == null || patientUuid.isEmpty()) {
 			return;
 		}
-		deletePending.add(patientUuid);
-		try {
-			reindexPatientUnderLock(patientUuid, afterDelete);
-		}
-		finally {
-			deletePending.remove(patientUuid);
-		}
-	}
-
-	@Override
-	public boolean isDeletePending(String patientUuid) {
-		return patientUuid != null && deletePending.contains(patientUuid);
-	}
-
-	private void reindexPatientUnderLock(String patientUuid, Runnable afterDelete) {
 		synchronized (patientLock(patientUuid)) {
 			// Force a full re-projection (repairs a partially-indexed patient, which ensureIndexed's
 			// existsByPatient gate refuses to touch). Delete FIRST: this clears stale rows AND means
@@ -284,7 +265,6 @@ public class BootstrapServiceImpl extends BaseOpenmrsService implements Bootstra
 			if (deleted == null || deleted.hasFailures()) {
 				throw new IllegalStateException("Deleting the patient's documents did not finish; not re-projecting");
 			}
-			deletePending.remove(patientUuid);
 			afterDelete.run();
 			reportProjection(patientUuid, projectAllTypesForPatient(patientUuid), "Re-projection");
 		}
@@ -311,7 +291,8 @@ public class BootstrapServiceImpl extends BaseOpenmrsService implements Bootstra
 
 	/** The per-type per-patient projection loop shared by {@link #ensureIndexed} and
 	 *  {@link #reindexPatient}. Per-type and per-record failures are isolated and logged so one
-	 *  type's failure doesn't abort the rest. Caller holds the per-patient lock.
+	 *  type's failure doesn't abort the rest. Caller holds the per-patient lock. Its progress names
+	 *  the types finished with every record written, which a search of the projecting chart keeps to.
 	 *
 	 *  @return what was not projected, as "N type(s) failed, M record(s) not projected", or
 	 *          {@code null} when every type ran and every record was written */
@@ -321,17 +302,23 @@ public class BootstrapServiceImpl extends BaseOpenmrsService implements Bootstra
 		int failedTypes = 0;
 		int failedRecords = 0;
 		int done = 0;
+		List<String> finished = new ArrayList<>();
 		try {
 			for (String resourceType : resourceTypes) {
-				projectionProgress.put(patientUuid, new ProjectionProgress(done++, resourceTypes.size()));
+				projectionProgress.put(patientUuid, new ProjectionProgress(done++, resourceTypes.size(), finished));
 				try {
-					failedRecords += runOneForPatient(resourceType, patientUuid, providers);
+					int failed = runOneForPatient(resourceType, patientUuid, providers);
+					failedRecords += failed;
+					if (failed == 0) {
+						finished.add(resourceType);
+					}
 				}
 				catch (UnsupportedOperationException noPerPatientImpl) {
 					// Bootstrapper declared no per-patient story (TypeBootstrapper.fetchPageForPatient
 					// default throw). Legitimate no-op for reference-data SPI types that don't carry a
 					// patient association — log at debug so a deployment with several such providers
-					// doesn't spam warnings on every cold searchByPatient.
+					// doesn't spam warnings on every cold searchByPatient. Nothing of it is on its way.
+					finished.add(resourceType);
 					if (log.isDebugEnabled()) {
 						log.debug("Skipping " + resourceType + " for patient " + patientUuid
 						        + " — no per-patient projection implemented");

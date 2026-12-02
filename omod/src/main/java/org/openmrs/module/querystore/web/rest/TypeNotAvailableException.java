@@ -11,7 +11,7 @@ package org.openmrs.module.querystore.web.rest;
 
 /**
  * A named type the caller may not search: not registered, or registered and not readable by the
- * caller. One exception and one answer (403) for both, so the answer does not say which.
+ * caller. One exception and one answer (403) for both, which echoes no name.
  */
 class TypeNotAvailableException extends RuntimeException {
 

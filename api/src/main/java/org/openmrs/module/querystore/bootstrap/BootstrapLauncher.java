@@ -79,10 +79,11 @@ public class BootstrapLauncher {
 	// module start.
 	private volatile Semaphore projectionSlots = new Semaphore(DEFAULT_MAX_CONCURRENT_PROJECTIONS);
 
-	// Patients with a projection in flight (a background warm, or a synchronous one holding a slot),
-	// each with a latch released when it finishes: the per-patient in-flight guard, the source of the
-	// "projecting" index status, and what a second projection for the patient waits on instead of
-	// taking a slot of its own. An entry exists only while its projection holds a slot.
+	// Patients with a projection in flight (a background warm, a synchronous one holding a slot, or a
+	// merge's reindex, which runs without one), each with a latch released when it finishes: the
+	// per-patient in-flight guard, the source of the "projecting" index status, and what a second
+	// projection for the patient waits on instead of taking a slot of its own. An entry exists only
+	// while its projection runs.
 	private final ConcurrentHashMap<String, CountDownLatch> inFlight = new ConcurrentHashMap<>();
 
 	// Taken to publish an in-flight entry, and by launchPatientWarm to decide that none is in flight,
@@ -98,7 +99,8 @@ public class BootstrapLauncher {
 	/** Longest wait between retries: each failure in a row doubles the wait, up to this. */
 	public static final long MAX_RETRY_BACKOFF_MILLIS = 60 * 60_000L;
 
-	private volatile LongSupplier clock = System::currentTimeMillis;
+	// Monotonic, so stepping the wall clock neither stretches a backoff past its cap nor cuts it short.
+	private volatile LongSupplier clock = () -> TimeUnit.NANOSECONDS.toMillis(System.nanoTime());
 
 	private volatile Predicate<String> failedChartDropper = patientUuid -> false;
 
@@ -201,6 +203,53 @@ public class BootstrapLauncher {
 				return true;
 			}
 		}
+		return runInFlight(patientUuid, work, done, slots);
+	}
+
+	/**
+	 * Runs one patient's projection ({@code work}) on the calling thread without taking a projection
+	 * slot, after waiting, however long it takes, for any projection of the patient already in
+	 * flight: for the sync thread that reconciles a patient merge, which must re-project the winner
+	 * rather than give up, and whose two threads already bound how many such runs there are.
+	 * Otherwise it is {@link #runExclusiveProjection}: the patient reads as warming while it runs, a
+	 * second projection for the patient waits for it, a {@code work} that re-projected the whole
+	 * chart clears a recorded failure, and a thrown exception records one ({@link #hasFailed}) and
+	 * propagates. An interrupted wait records one too: the projection never ran, so the chart is not
+	 * what it should be, and a later warm retries it.
+	 *
+	 * @return {@code true} when {@code work} ran; {@code false} only when the wait was interrupted
+	 */
+	public boolean runWithoutSlot(String patientUuid, BooleanSupplier work) {
+		CountDownLatch done = new CountDownLatch(1);
+		while (patientUuid != null) {
+			CountDownLatch other;
+			synchronized (launchLock) {
+				other = inFlight.putIfAbsent(patientUuid, done);
+			}
+			if (other == null) {
+				break;
+			}
+			try {
+				other.await();
+			}
+			catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+				// No drop past the bound here: its delete may be refused on an interrupted thread. The
+				// next failure brings the set back to its bound.
+				recordFailure(patientUuid);
+				return false;
+			}
+		}
+		return runInFlight(patientUuid, work, done, null);
+	}
+
+	/**
+	 * Runs {@code work} for a patient already registered in flight under {@code done}, and records
+	 * its outcome. Releases the entry, then the slot when there is one, and only then forgets failures
+	 * past the bound, so a drop that waits for another patient's lock holds neither.
+	 */
+	private boolean runInFlight(String patientUuid, BooleanSupplier work, CountDownLatch done, Semaphore slots) {
+		boolean failed = false;
 		try {
 			if (work.getAsBoolean() && patientUuid != null) {
 				failedPatients.remove(patientUuid);
@@ -210,6 +259,7 @@ public class BootstrapLauncher {
 		catch (RuntimeException e) {
 			if (patientUuid != null) {
 				recordFailure(patientUuid);
+				failed = true;
 			}
 			throw e;
 		}
@@ -218,7 +268,12 @@ public class BootstrapLauncher {
 				inFlight.remove(patientUuid, done);
 			}
 			done.countDown();
-			slots.release();
+			if (slots != null) {
+				slots.release();
+			}
+			if (failed) {
+				forgetPastTheBound();
+			}
 		}
 	}
 
@@ -393,6 +448,7 @@ public class BootstrapLauncher {
 		log.debug("Patient warm starting (" + inFlight.size() + " in flight)");
 		try {
 			daemonExecutor.execute(() -> {
+				boolean failed = false;
 				try {
 					if (work.getAsBoolean()) {
 						failedPatients.remove(patientUuid);
@@ -401,6 +457,7 @@ public class BootstrapLauncher {
 				catch (RuntimeException e) {
 					// Fire-and-forget: no caller upstack, so the failure is kept for the status read.
 					recordFailure(patientUuid);
+					failed = true;
 					SafeLog.warn(BootstrapLauncher.class, "Background patient warm failed (patient uuid at DEBUG)", e);
 					log.debug("Background warm failed for patient " + patientUuid);
 				}
@@ -408,6 +465,10 @@ public class BootstrapLauncher {
 					inFlight.remove(patientUuid, done);
 					done.countDown();
 					slots.release();
+				}
+				// Once the slot is free: a drop may wait for another patient's lock.
+				if (failed) {
+					forgetPastTheBound();
 				}
 			}, token);
 		}
@@ -422,8 +483,8 @@ public class BootstrapLauncher {
 	}
 
 	/**
-	 * True while a projection for this patient is running: a {@link #launchPatientWarm}, or a
-	 * synchronous one through {@link #runWithProjectionSlot}.
+	 * True while a projection for this patient is running: a {@link #launchPatientWarm}, a
+	 * synchronous one through {@link #runWithProjectionSlot}, or one through {@link #runWithoutSlot}.
 	 */
 	public boolean isWarming(String patientUuid) {
 		return patientUuid != null && inFlight.containsKey(patientUuid);
@@ -454,23 +515,25 @@ public class BootstrapLauncher {
 		return Math.max(0, failure.atMillis + backoff - clock.getAsLong());
 	}
 
+	/** Records a failure; the caller then runs {@link #forgetPastTheBound}, once it holds no slot. */
 	private void recordFailure(String patientUuid) {
 		synchronized (failedPatients) {
 			// Removed and put back, so the bound forgets the least recently failed first.
 			Failure previous = failedPatients.remove(patientUuid);
 			failedPatients.put(patientUuid, new Failure(previous == null ? 1 : previous.inARow + 1, clock.getAsLong()));
 		}
-		forgetPastTheBound();
 	}
 
 	/**
 	 * Brings the failure map back to {@link #MAX_FAILED_PATIENTS}, least recently failed first. A
 	 * patient is forgotten only once {@link #setFailedChartDropper its chart has been dropped}: until
 	 * then it reads failed, so a search during the drop serves none of its rows. The drop runs outside
-	 * the map lock. One that does not succeed keeps the failure as it was (no extra failure counted),
-	 * moves it to the back so the next attempt tries another patient, and stops this round, so a
-	 * backend that cannot delete is not hammered. The map then runs past its bound by the charts that
-	 * could not be dropped, each a real patient with documents, and shrinks back once drops work.
+	 * the map lock, and after the failing projection has released its in-flight entry and its slot,
+	 * since it may wait for the lock of a patient another projection holds. One that does not succeed
+	 * keeps the failure as it was (no extra failure counted), moves it to the back so the next attempt
+	 * tries another patient, and stops this round, so a backend that cannot delete is not hammered.
+	 * The map then runs past its bound by the charts that could not be dropped, each a real patient
+	 * with documents, and shrinks back once drops work.
 	 */
 	private void forgetPastTheBound() {
 		while (true) {
@@ -515,7 +578,10 @@ public class BootstrapLauncher {
 		this.failedChartDropper = dropper;
 	}
 
-	/** Package-private test seam: the time, in epoch millis, the retry backoff is measured against. */
+	/**
+	 * Package-private test seam: the clock, in milliseconds, the retry backoff is measured against.
+	 * Only differences between its readings count, so production reads {@link System#nanoTime()}.
+	 */
 	void setClock(LongSupplier clock) {
 		this.clock = clock;
 	}

@@ -11,9 +11,6 @@ package org.openmrs.module.querystore.events;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 
 import java.util.Date;
 
@@ -29,7 +26,6 @@ import org.openmrs.aop.event.SaveServiceEvent;
 import org.openmrs.aop.event.UnvoidServiceEvent;
 import org.openmrs.aop.event.VoidServiceEvent;
 import org.openmrs.person.PersonMergeLog;
-import org.openmrs.module.querystore.bootstrap.BootstrapService;
 import org.openmrs.module.querystore.sync.AfterCommitDispatcher;
 import org.openmrs.module.querystore.sync.RecordIndexer;
 import org.openmrs.module.querystore.sync.SyncTestSupport.ImmediateDispatcher;
@@ -47,8 +43,6 @@ public class CoreServiceEventListenerTest {
 
 	private RecordingService service;
 
-	private BootstrapService bootstrapService;
-
 	private ImmediateDispatcher dispatcher;
 
 	private TestableListener listener;
@@ -56,11 +50,10 @@ public class CoreServiceEventListenerTest {
 	@Before
 	public void setUp() {
 		service = new RecordingService();
-		bootstrapService = mock(BootstrapService.class);
 		dispatcher = new ImmediateDispatcher();
 		RecordIndexer indexer = new RecordIndexer(service, new ZeroEmbedder());
 		listener = new TestableListener(indexer, dispatcher,
-		    EventsTestSupport.registryOf(new EncounterRecordSerializer()), bootstrapService);
+		    EventsTestSupport.registryOf(new EncounterRecordSerializer()), service);
 	}
 
 	@Test
@@ -125,7 +118,7 @@ public class CoreServiceEventListenerTest {
 		assertEquals(1, dispatcher.count);
 		assertEquals(1, service.bulkDeletedPatients.size());
 		assertEquals("loser-uuid", service.bulkDeletedPatients.get(0));
-		verify(bootstrapService).reindexPatient("winner-uuid");
+		assertEquals(java.util.Collections.singletonList("winner-uuid"), service.reindexedAfterMerge);
 		// Routed to reconcile, not normal projection — the merge log itself is never indexed.
 		assertTrue(service.indexed.isEmpty());
 		assertTrue(service.deleted.isEmpty());
@@ -139,7 +132,7 @@ public class CoreServiceEventListenerTest {
 		listener.onSave(new SaveServiceEvent<>(malformed));
 
 		assertTrue(service.bulkDeletedPatients.isEmpty());
-		verifyNoInteractions(bootstrapService);
+		assertTrue(service.reindexedAfterMerge.isEmpty());
 	}
 
 	private static PersonMergeLog mergeLog(String winnerUuid, String loserUuid) {
@@ -182,14 +175,14 @@ public class CoreServiceEventListenerTest {
 
 		private final SerializerRegistry registry;
 
-		private final BootstrapService bootstrapService;
+		private final RecordingService queryStore;
 
 		TestableListener(RecordIndexer indexer, AfterCommitDispatcher dispatcher, SerializerRegistry registry,
-		        BootstrapService bootstrapService) {
+		        RecordingService queryStore) {
 			this.indexer = indexer;
 			this.dispatcher = dispatcher;
 			this.registry = registry;
-			this.bootstrapService = bootstrapService;
+			this.queryStore = queryStore;
 		}
 
 		@Override
@@ -208,8 +201,8 @@ public class CoreServiceEventListenerTest {
 		}
 
 		@Override
-		BootstrapService bootstrapService() {
-			return bootstrapService;
+		org.openmrs.module.querystore.api.QueryStoreService queryStoreService() {
+			return queryStore;
 		}
 	}
 }

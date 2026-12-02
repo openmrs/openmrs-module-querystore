@@ -39,6 +39,13 @@ public final class SyncTestSupport {
 
 		public final List<String> bulkDeletedPatients = new ArrayList<>();
 
+		public final List<String> reindexedAfterMerge = new ArrayList<>();
+
+		@Override
+		public void reindexAfterMerge(String patientUuid) {
+			reindexedAfterMerge.add(patientUuid);
+		}
+
 		@Override
 		public WriteResult index(QueryDocument document) {
 			indexed.add(document);

@@ -768,6 +768,40 @@ public class QueryStoreRestControllerTest {
 	}
 
 	@Test
+	public void aTypeTheCallerHoldsTheReadPrivilegeFor_butNothingRegisters_isThe403Too() {
+		// The registered check is not left to the privilege check: the Lucene and MySQL backends create an
+		// index or table for any well-formed type a search names, so encounter, which this caller could
+		// read, is refused where no provider registers it.
+		Context.setUserContext(new UserContext(null) {
+
+			@Override
+			public User getAuthenticatedUser() {
+				return new User();
+			}
+
+			@Override
+			public boolean isAuthenticated() {
+				return true;
+			}
+
+			@Override
+			public boolean hasPrivilege(String privilege) {
+				return PrivilegeConstants.GET_PATIENTS.equals(privilege) || PrivilegeConstants.GET_OBS.equals(privilege)
+				        || PrivilegeConstants.GET_ENCOUNTERS.equals(privilege);
+			}
+		});
+		BootstrapService bootstrap = mock(BootstrapService.class);
+		when(bootstrap.getResourceTypeNames()).thenReturn(Collections.singletonList("obs"));
+		controller.setBootstrapService(bootstrap);
+		QueryStoreService queryStore = mock(QueryStoreService.class);
+		controller.setQueryStoreService(queryStore);
+
+		assertTypeNotAvailable(() -> controller.search("p", "visit", null, "encounter", null, null, null, null, null, true));
+		assertTypeNotAvailable(() -> controller.recent("p", null, "encounter", false));
+		org.mockito.Mockito.verifyNoInteractions(queryStore);
+	}
+
+	@Test
 	public void search_searchesOnlyTypesTheCallerCanReadThroughCore() {
 		// Get Patients and Get Observations, but not Get Conditions: an unnamed condition type is left
 		// out of the search, and naming it is a 403.

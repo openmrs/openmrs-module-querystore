@@ -26,7 +26,7 @@ import org.openmrs.aop.event.VoidServiceEvent;
 import org.openmrs.api.context.Context;
 import org.openmrs.person.PersonMergeLog;
 import org.openmrs.module.querystore.SafeLog;
-import org.openmrs.module.querystore.bootstrap.BootstrapService;
+import org.openmrs.module.querystore.api.QueryStoreService;
 import org.openmrs.module.querystore.model.QueryDocument;
 import org.openmrs.module.querystore.sync.AfterCommitDispatcher;
 import org.openmrs.module.querystore.sync.ObsVersions;
@@ -144,10 +144,13 @@ public class CoreServiceEventListener {
 	 * the merge incidentally fires: those cover the types core re-saves through a proxy (encounter,
 	 * visit, non-encounter obs, patient program) but not orders/conditions/allergies/diagnoses or
 	 * encounter-contained obs, which would otherwise linger under the loser uuid. So we sweep the
-	 * loser's documents and re-project the winner's now-complete chart via {@code reindexPatient}
-	 * (delete + unconditional re-projection under the per-patient lock) — idempotent and independent
-	 * of which reassignments happened to emit events. Person and Patient share a uuid, so the person
-	 * uuid is the document {@code patient_uuid}.
+	 * loser's documents and re-project the winner's now-complete chart via
+	 * {@link QueryStoreService#reindexAfterMerge} (delete + unconditional re-projection under the
+	 * per-patient lock) — idempotent and independent of which reassignments happened to emit events.
+	 * That runs as a projection the patient endpoints see, as an admin reindex does: the winner reads
+	 * projecting while it rebuilds and failed if it throws, and its old rows are hidden from the
+	 * moment the reindex is asked for, including while it waits behind another merge of the same
+	 * winner. Person and Patient share a uuid, so the person uuid is the document {@code patient_uuid}.
 	 *
 	 * <p>The whole reconcile is deferred after-commit on the sync executor's daemon thread (like every
 	 * projection) so the heavy re-projection neither runs against uncommitted merge state nor blocks
@@ -164,7 +167,7 @@ public class CoreServiceEventListener {
 		String loserUuid = loser.getUuid();
 		dispatcher().dispatch(() -> {
 			indexer().bulkDeleteByPatient(loserUuid);
-			bootstrapService().reindexPatient(winnerUuid);
+			queryStoreService().reindexAfterMerge(winnerUuid);
 		});
 	}
 
@@ -212,8 +215,9 @@ public class CoreServiceEventListener {
 		return Context.getRegisteredComponent("querystore.serializerRegistry", SerializerRegistry.class);
 	}
 
-	BootstrapService bootstrapService() {
-		return Context.getService(BootstrapService.class);
+	/** The bare service, not its authorization proxy, as the sync indexer injects it. */
+	QueryStoreService queryStoreService() {
+		return Context.getRegisteredComponent("queryStoreService", QueryStoreService.class);
 	}
 
 	RecordIndexer indexer() {

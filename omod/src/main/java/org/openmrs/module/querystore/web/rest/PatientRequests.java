@@ -102,9 +102,9 @@ final class PatientRequests {
 	 * records the caller could read through core ({@link #READ_PRIVILEGE}). Duplicates are dropped. A
 	 * named type that is not registered (the Lucene and MySQL backends create an index or table for
 	 * any well-formed type a search names) and a named type the caller may not read get the same 403
-	 * ({@link TypeNotAvailableException}), so the answer does not tell a caller which types are
-	 * registered; an unnamed unreadable one is left out. An empty result means every type; a caller
-	 * who can read none of them gets a 403, never an empty list.
+	 * ({@link TypeNotAvailableException}), one answer that echoes no name; an unnamed unreadable one is
+	 * left out. An empty result means every type; a caller who can read none of them gets a 403, never
+	 * an empty list.
 	 */
 	static List<String> readableTypes(String csv, List<String> known) {
 		List<String> requested = splitList(csv);

@@ -464,10 +464,11 @@ public class QueryStoreServiceQueryTest {
 
 	@Test
 	public void aProjectingChart_servesTheRowsAlreadyIndexed_withinTheRequestedTypesOnly() {
-		// A warm is part way: obs and a condition have landed. The caller may read obs only, so the REST
+		// A warm is part way: obs and conditions have finished. The caller may read obs only, so the REST
 		// layer asks for obs; the partial answer must not carry the condition.
 		index(obs("cd4-1", CD4, "CD4 count: 350.0 cells/µL", 350.0, "2026-03-12"));
 		index(doc("condition", "cond-1", CD4, "Condition: CD4 lymphocytopenia", "2026-03-01"));
+		bootstrap.progress = new ProjectionProgress(2, 3, Arrays.asList("obs", "condition"));
 		launcher.warming = true;
 		List<String> obsOnly = Collections.singletonList("obs");
 
@@ -519,8 +520,9 @@ public class QueryStoreServiceQueryTest {
 	}
 
 	@Test
-	public void aProgressLookupThatFails_leavesProgressOut_andStillAnswersTheSearch() {
-		// code r1 N3: the hits are already computed; progress is a hint, not worth failing them over.
+	public void aProgressLookupThatFails_answersProjectingWithNoRows_ratherThanFailTheSearch() {
+		// code r1 N3: a failed lookup is not worth failing the search over. Without progress nothing says
+		// which types have finished, so no row is safe to serve.
 		index(obs("cd4-1", CD4, "CD4 count: 350.0 cells/µL", 350.0, "2026-03-12"));
 		bootstrap.progressFailure = new IllegalStateException("no BootstrapService");
 		launcher.warming = true;
@@ -528,7 +530,7 @@ public class QueryStoreServiceQueryTest {
 		QueryResult result = service.query(spec("cd4").mode(QuerySpec.Mode.KEYWORD).partialResults(true).wait(false).build());
 
 		assertEquals(IndexStatus.PROJECTING, result.getStatus());
-		assertEquals(Collections.singletonList("cd4-1"), uuids(result.getHits()));
+		assertTrue(result.getHits().isEmpty());
 		assertFalse(result.toMap().containsKey("progress"));
 	}
 
@@ -539,8 +541,9 @@ public class QueryStoreServiceQueryTest {
 		launcher.warming = true;
 
 		Map<String, Object> projecting = service.query(spec("cd4").mode(QuerySpec.Mode.KEYWORD).partialResults(true).wait(false).build()).toMap();
+		// Progress is still on offer once the chart is indexed (another projection's, say), and still
+		// left out of an indexed answer.
 		launcher.warming = false;
-		bootstrap.progress = null;
 		Map<String, Object> indexed = service.query(spec("cd4").mode(QuerySpec.Mode.KEYWORD).partialResults(true).wait(false).build()).toMap();
 
 		assertEquals("projecting", projecting.get("status"));
@@ -560,6 +563,7 @@ public class QueryStoreServiceQueryTest {
 		service.setBootstrapLauncher(launcher);
 		service.setSyncProjectionWaitMillis(20);
 		index(obs("cd4-1", CD4, "CD4 count: 350.0 cells/µL", 350.0, "2026-03-12"));
+		bootstrap.progress = new ProjectionProgress(1, 3, Collections.singletonList("obs"));
 
 		QueryResult waited = service.query(spec("cd4").mode(QuerySpec.Mode.KEYWORD).partialResults(true).wait(true).build());
 
@@ -618,6 +622,7 @@ public class QueryStoreServiceQueryTest {
 				Thread.currentThread().interrupt();
 			}
 		};
+		bootstrap.progress = new ProjectionProgress(1, 3, Collections.singletonList("obs"));
 		Thread search = new Thread(() -> service.searchByPatient(PATIENT, "cd4", 5));
 		search.start();
 		assertTrue("the projection reached its half-written point", written.await(10, java.util.concurrent.TimeUnit.SECONDS));
@@ -777,11 +782,12 @@ public class QueryStoreServiceQueryTest {
 			index(obs("cd4-2", CD4, "CD4 count: 410.0 cells/µL", 410.0, "2026-04-01"));
 			midway[0] = service.query(spec("cd4").mode(QuerySpec.Mode.KEYWORD).partialResults(true).wait(false).build());
 		};
+		bootstrap.progress = new ProjectionProgress(1, 3, Collections.singletonList("obs"));
 
 		parked.remove(0).run();
 
 		assertEquals(IndexStatus.PROJECTING, midway[0].getStatus());
-		assertEquals("the old rows are gone, the rebuilt one is served", Collections.singletonList("cd4-2"),
+		assertEquals("the old rows are gone, the rebuilt one's finished type is served", Collections.singletonList("cd4-2"),
 		    uuids(midway[0].getHits()));
 		assertFalse(service.isRetryPendingDelete(PATIENT));
 	}
@@ -992,6 +998,55 @@ public class QueryStoreServiceQueryTest {
 	}
 
 	@Test
+	public void aFailedChartWhoseRetryIsInFlight_isNotDroppedPastTheBound() {
+		// The failure is still recorded while the retry runs, so only the in-flight check keeps the drop
+		// from deleting the chart the retry is writing.
+		long[] now = { 1_000_000L };
+		List<Runnable> parked = new java.util.concurrent.CopyOnWriteArrayList<>();
+		BootstrapLauncher launcher = SynchronousLaunchers.parked(2, parked, () -> now[0]);
+		service.setBootstrapLauncher(launcher);
+		index(obs("cd4-1", CD4, "CD4 count: 350.0 cells/µL", 350.0, "2026-03-12"));
+		assertTrue(launcher.launchPatientWarm(PATIENT, () -> {
+			throw new IllegalStateException("conditions failed");
+		}));
+		parked.remove(0).run();
+		now[0] += BootstrapLauncher.RETRY_BACKOFF_BASE_MILLIS;
+		assertEquals("the retry is launched and parked", IndexStatus.PROJECTING, service.warm(PATIENT));
+		bootstrap.onForget = uuid -> {
+			backend.bulkDeleteByPatient(uuid);
+			return !backend.existsByPatient(uuid);
+		};
+
+		for (int i = 0; i < BootstrapLauncher.MAX_FAILED_PATIENTS; i++) {
+			try {
+				launcher.runWithProjectionSlot("other-" + i, () -> {
+					throw new IllegalStateException("x");
+				}, 1000);
+			}
+			catch (IllegalStateException expected) {
+				// pass
+			}
+		}
+
+		assertTrue("not dropped while its retry runs", bootstrap.forgetCalls.isEmpty());
+		assertTrue(backend.existsByPatient(PATIENT));
+		assertTrue(launcher.hasFailed(PATIENT));
+	}
+
+	@Test
+	public void aDropThatFails_leavesNoTombstone_soALaterFullProjectionReadsIndexed() {
+		BootstrapLauncher launcher = failedPartialChart();
+		bootstrap.onForget = uuid -> false;
+		failOthersPastTheBound(launcher);
+		assertEquals(Collections.singletonList(PATIENT), bootstrap.forgetCalls);
+		assertEquals("kept, since its chart is not gone", IndexStatus.FAILED, service.getIndexStatus(PATIENT));
+
+		assertTrue("a full projection clears the failure", launcher.runWithProjectionSlot(PATIENT, () -> true, 1000));
+
+		assertEquals(IndexStatus.INDEXED, service.getIndexStatus(PATIENT));
+	}
+
+	@Test
 	public void retryAfterMillis_isTheFailedChartsRemainingBackoff() {
 		long[] now = { 1_000_000L };
 		service.setBootstrapLauncher(SynchronousLaunchers.create(() -> now[0]));
@@ -1126,23 +1181,304 @@ public class QueryStoreServiceQueryTest {
 	}
 
 	@Test
-	public void anIndexedChartWhoseMergeReindexHasNotDeletedYet_servesNoRows() {
-		// code r3 S3, the merge path: reconcileMerge calls reindexPatient with no slot, so the chart reads
-		// indexed; the bootstrap service reports its delete pending until it lands.
+	public void anIndexedChartWhoseMergeReindexHasNotDeletedYet_servesNoRows() throws Exception {
+		// The merge path: reindexAfterMerge marks the winner's rows before anything else, so until its
+		// delete lands no search serves them, and a caller who cannot read every type gets the bare status.
+		service.setBootstrapLauncher(SynchronousLaunchers.create());
 		index(obs("cd4-1", CD4, "CD4 count: 350.0 cells/µL", 350.0, "2026-03-12"));
-		bootstrap.deletePending = true;
+		java.util.concurrent.CountDownLatch atDelete = new java.util.concurrent.CountDownLatch(1);
+		java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+		bootstrap.onDelete = uuid -> {
+			atDelete.countDown();
+			awaitQuietly(release);
+			backend.bulkDeleteByPatient(uuid);
+		};
+		bootstrap.onEnsureIndexed = uuid -> index(obs("cd4-2", CD4, "CD4 count: 410.0 cells/µL", 410.0, "2026-04-01"));
+		bootstrap.progress = new ProjectionProgress(1, 3, Collections.singletonList("obs"));
+		Thread merge = new Thread(() -> service.reindexAfterMerge(PATIENT));
+		merge.start();
+		assertTrue(atDelete.await(10, java.util.concurrent.TimeUnit.SECONDS));
 
 		QueryResult during = service.query(spec("cd4").mode(QuerySpec.Mode.KEYWORD).partialResults(true).wait(false).build());
-		QueryResult restricted = service.query(spec("cd4").mode(QuerySpec.Mode.KEYWORD).wait(false).build());
-		bootstrap.deletePending = false;
+		Map<String, Object> restricted = service.query(spec("cd4").mode(QuerySpec.Mode.KEYWORD)
+		        .collapse(QuerySpec.Collapse.CONCEPT).facet(QuerySpec.Facet.RESOURCE_TYPE).wait(false).build()).toMap();
+		boolean chartReadTruncated = service.getPatientChartRead(PATIENT).isTruncated();
+		release.countDown();
+		merge.join(10_000);
+		bootstrap.progress = null;
 		QueryResult after = service.query(spec("cd4").mode(QuerySpec.Mode.KEYWORD).wait(false).build());
 
 		assertEquals(IndexStatus.PROJECTING, during.getStatus());
 		assertTrue(during.getHits().isEmpty());
-		assertEquals(IndexStatus.PROJECTING, restricted.getStatus());
-		assertTrue(restricted.getHits().isEmpty());
+		Map<String, Object> bare = new java.util.LinkedHashMap<>();
+		bare.put("status", "projecting");
+		bare.put("hits", Collections.emptyList());
+		assertEquals("no groups or facets for a caller who cannot read every type", bare, restricted);
+		assertTrue("the full-chart read does not take the rows about to go as the whole chart", chartReadTruncated);
 		assertEquals(IndexStatus.INDEXED, after.getStatus());
-		assertEquals(1, after.getHits().size());
+		assertEquals(Collections.singletonList("cd4-2"), uuids(after.getHits()));
+		assertFalse(service.isRetryPendingDelete(PATIENT));
+		assertFalse(service.getPatientChartRead(PATIENT).isTruncated());
+	}
+
+	@Test
+	public void aMergesReindex_readsProjectingWhileItRebuilds_andServesOnlyTheTypesItHasFinished() throws Exception {
+		// Once the merge's delete lands it is still in flight, so the winner reads projecting, not
+		// indexed: a caller who cannot read every type gets the bare status, and one who can gets the
+		// types the rebuild has finished, not the one part way through.
+		java.util.concurrent.CountDownLatch conditionLanding = new java.util.concurrent.CountDownLatch(1);
+		java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+		ProjectingBootstrapper obsType = new ProjectingBootstrapper("obs",
+		        () -> index(obs("cd4-2", CD4, "CD4 count: 410.0 cells/µL", 410.0, "2026-04-01")));
+		ProjectingBootstrapper conditionType = new ProjectingBootstrapper("condition", () -> {
+			index(doc("condition", "cond-1", MALARIA, "Condition: Malaria, active", "2026-01-02"));
+			conditionLanding.countDown();
+			awaitQuietly(release);
+		});
+		service.setBootstrapServiceOverride(org.openmrs.module.querystore.bootstrap.RealBootstraps.create(service, backend,
+		    obsType, conditionType));
+		service.setBootstrapLauncher(SynchronousLaunchers.create());
+		index(obs("cd4-1", CD4, "CD4 count: 350.0 cells/µL", 350.0, "2026-03-12"));
+		index(doc("condition", "cond-0", MALARIA, "Condition: Malaria, resolved", "2025-01-02"));
+
+		Thread merge = new Thread(() -> service.reindexAfterMerge(PATIENT));
+		merge.start();
+		assertTrue(conditionLanding.await(10, java.util.concurrent.TimeUnit.SECONDS));
+		IndexStatus during = service.getIndexStatus(PATIENT);
+		Map<String, Object> restricted = service.query(spec("cd4").mode(QuerySpec.Mode.KEYWORD)
+		        .types(Collections.singletonList("obs")).wait(false).build()).toMap();
+		QueryResult cd4 = service.query(spec("cd4").mode(QuerySpec.Mode.KEYWORD).partialResults(true).wait(false).build());
+		QueryResult malaria = service.query(spec("malaria").mode(QuerySpec.Mode.KEYWORD).partialResults(true).wait(false).build());
+		boolean chartReadTruncated = service.getPatientChartRead(PATIENT).isTruncated();
+		release.countDown();
+		merge.join(10_000);
+
+		assertEquals(IndexStatus.PROJECTING, during);
+		assertTrue("the full-chart read does not take the half-rebuilt chart as whole", chartReadTruncated);
+		Map<String, Object> bare = new java.util.LinkedHashMap<>();
+		bare.put("status", "projecting");
+		bare.put("hits", Collections.emptyList());
+		assertEquals(bare, restricted);
+		assertEquals(IndexStatus.PROJECTING, cd4.getStatus());
+		assertEquals("obs has finished", Collections.singletonList("cd4-2"), uuids(cd4.getHits()));
+		assertEquals(1, cd4.getProgress().getDone());
+		assertEquals(2, cd4.getProgress().getTotal());
+		assertEquals(IndexStatus.PROJECTING, malaria.getStatus());
+		assertTrue("conditions are part way through", malaria.getHits().isEmpty());
+		assertEquals(IndexStatus.INDEXED, service.getIndexStatus(PATIENT));
+		assertEquals(Collections.singletonList("cond-1"),
+		    uuids(service.query(spec("malaria").mode(QuerySpec.Mode.KEYWORD).wait(false).build()).getHits()));
+	}
+
+	@Test
+	public void aMergesReindexWhoseDeleteDoesNotFinish_readsFailed_andTheWarmASearchMakesRebuildsIt() {
+		// The delete reports a failed index, so the reindex throws before re-projecting. Run in flight,
+		// the throw is recorded: the half-deleted winner reads failed, not indexed, serves no rows, reads
+		// truncated through the full-chart read, and is rebuilt by a warm once its backoff has run out.
+		QueryStoreServiceImpl deletesNothingOnce = org.mockito.Mockito.spy(service);
+		org.mockito.Mockito.doReturn(new org.openmrs.module.querystore.backend.BulkWriteResult(1, 0,
+		    Collections.singletonList(new org.openmrs.module.querystore.backend.DocFailure("obs", PATIENT, "IOException", true))))
+		        .doCallRealMethod().when(deletesNothingOnce).bulkDeleteByPatient(PATIENT);
+		ProjectingBootstrapper obsType = new ProjectingBootstrapper(
+		        () -> index(obs("cd4-2", CD4, "CD4 count: 410.0 cells/µL", 410.0, "2026-04-01")));
+		service.setBootstrapServiceOverride(org.openmrs.module.querystore.bootstrap.RealBootstraps.create(deletesNothingOnce,
+		    backend, obsType));
+		long[] now = { 1_000_000L };
+		service.setBootstrapLauncher(SynchronousLaunchers.create(() -> now[0]));
+		index(obs("cd4-1", CD4, "CD4 count: 350.0 cells/µL", 350.0, "2026-03-12"));
+
+		try {
+			service.reindexAfterMerge(PATIENT);
+			fail("the merge's reindex must report the delete that did not finish");
+		}
+		catch (IllegalStateException expected) {
+			// the sync dispatcher logs it
+		}
+
+		assertEquals(IndexStatus.FAILED, service.getIndexStatus(PATIENT));
+		QueryResult failed = service.query(spec("cd4").mode(QuerySpec.Mode.KEYWORD).partialResults(true).wait(false).build());
+		assertEquals(IndexStatus.FAILED, failed.getStatus());
+		assertTrue(failed.getHits().isEmpty());
+		assertTrue("the full-chart read reports the gap", service.getPatientChartRead(PATIENT).isTruncated());
+		assertEquals("nothing re-projected over the undeleted chart", 0, obsType.projections);
+		assertFalse(service.isRetryPendingDelete(PATIENT));
+
+		now[0] += BootstrapLauncher.RETRY_BACKOFF_BASE_MILLIS;
+		QueryResult rebuilt = service.query(spec("cd4").mode(QuerySpec.Mode.KEYWORD).partialResults(true).wait(false).build());
+
+		assertEquals(IndexStatus.INDEXED, rebuilt.getStatus());
+		assertEquals(Collections.singletonList("cd4-2"), uuids(rebuilt.getHits()));
+		assertFalse(service.getPatientChartRead(PATIENT).isTruncated());
+	}
+
+	@Test
+	public void twoMergesIntoOneWinner_theSecondKeepsItsMarkWhileItWaits_soNoSearchServesRowsItWillDelete() throws Exception {
+		// Core saves one merge log per loser, and the sync pool runs two reconciles at once. The second
+		// merge's reindex marks the winner before it waits for the first, so the first's finished types,
+		// which the second will delete, are not served while the first is still rebuilding.
+		java.util.concurrent.atomic.AtomicInteger runs = new java.util.concurrent.atomic.AtomicInteger();
+		java.util.concurrent.CountDownLatch firstAtConditions = new java.util.concurrent.CountDownLatch(1);
+		java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+		ProjectingBootstrapper obsType = new ProjectingBootstrapper("obs", () -> {
+			int run = runs.incrementAndGet();
+			index(obs("cd4-" + (run + 1), CD4, "CD4 count: 410.0 cells/µL", 410.0, "2026-04-0" + run));
+		});
+		ProjectingBootstrapper conditionType = new ProjectingBootstrapper("condition", () -> {
+			if (runs.get() == 1) {
+				firstAtConditions.countDown();
+				awaitQuietly(release);
+			}
+		});
+		service.setBootstrapServiceOverride(org.openmrs.module.querystore.bootstrap.RealBootstraps.create(service, backend,
+		    obsType, conditionType));
+		service.setBootstrapLauncher(SynchronousLaunchers.create());
+		index(obs("cd4-1", CD4, "CD4 count: 350.0 cells/µL", 350.0, "2026-03-12"));
+
+		Thread first = new Thread(() -> service.reindexAfterMerge(PATIENT));
+		first.start();
+		assertTrue(firstAtConditions.await(10, java.util.concurrent.TimeUnit.SECONDS));
+		Thread second = new Thread(() -> service.reindexAfterMerge(PATIENT));
+		second.start();
+		awaitState(second, Thread.State.WAITING);
+
+		QueryResult during = service.query(spec("cd4").mode(QuerySpec.Mode.KEYWORD).partialResults(true).wait(false).build());
+		release.countDown();
+		first.join(10_000);
+		second.join(10_000);
+
+		assertEquals(IndexStatus.PROJECTING, during.getStatus());
+		assertTrue("the first rebuild's obs, which the second merge deletes", during.getHits().isEmpty());
+		assertEquals("both merges re-projected", 2, runs.get());
+		assertEquals(IndexStatus.INDEXED, service.getIndexStatus(PATIENT));
+		assertEquals(Collections.singletonList("cd4-3"),
+		    uuids(service.query(spec("cd4").mode(QuerySpec.Mode.KEYWORD).wait(false).build()).getHits()));
+		assertFalse(service.isRetryPendingDelete(PATIENT));
+	}
+
+	@Test
+	public void aReindexThatMarkedWhileARetryRan_keepsItsMarkWhenTheRetrysDeleteLands() throws Exception {
+		// The mark is a count, and each call drops its own once. A retry and an admin reindex overlap: the
+		// reindex marks while the retry is in flight and waits for it. The retry's delete, and its end,
+		// must drop only the retry's mark, so the retry's rebuilt rows, which the reindex is deleting,
+		// are not served. Progress says obs has finished, so only the mark keeps them back.
+		long[] now = { 1_000_000L };
+		List<Runnable> parked = new java.util.concurrent.CopyOnWriteArrayList<>();
+		BootstrapLauncher launcher = SynchronousLaunchers.parked(2, parked, () -> now[0]);
+		service.setBootstrapLauncher(launcher);
+		index(obs("cd4-1", CD4, "CD4 count: 350.0 cells/µL", 350.0, "2026-03-12"));
+		assertTrue(launcher.launchPatientWarm(PATIENT, () -> {
+			throw new IllegalStateException("conditions failed");
+		}));
+		parked.remove(0).run();
+		now[0] += BootstrapLauncher.RETRY_BACKOFF_BASE_MILLIS;
+		assertEquals("the retry marks and parks", IndexStatus.PROJECTING, service.warm(PATIENT));
+		assertEquals(1, parked.size());
+		java.util.concurrent.atomic.AtomicInteger deletes = new java.util.concurrent.atomic.AtomicInteger();
+		java.util.concurrent.CountDownLatch atSecondDelete = new java.util.concurrent.CountDownLatch(1);
+		java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+		bootstrap.onDelete = uuid -> {
+			if (deletes.incrementAndGet() == 2) {
+				atSecondDelete.countDown();
+				awaitQuietly(release);
+			}
+			backend.bulkDeleteByPatient(uuid);
+		};
+		bootstrap.onEnsureIndexed = uuid -> index(obs("cd4-" + (deletes.get() + 1), CD4, "CD4 count: 410.0 cells/µL", 410.0,
+		    "2026-04-01"));
+		bootstrap.progress = new ProjectionProgress(1, 3, Collections.singletonList("obs"));
+		Thread reindex = new Thread(() -> service.reindex(PATIENT));
+		reindex.start();
+		awaitState(reindex, Thread.State.TIMED_WAITING);
+		parked.remove(0).run();
+		assertTrue(atSecondDelete.await(10, java.util.concurrent.TimeUnit.SECONDS));
+
+		QueryResult during = service.query(spec("cd4").mode(QuerySpec.Mode.KEYWORD).partialResults(true).wait(false).build());
+		release.countDown();
+		reindex.join(10_000);
+
+		assertEquals(IndexStatus.PROJECTING, during.getStatus());
+		assertTrue("not the retry's rows, which the reindex is deleting", during.getHits().isEmpty());
+		assertFalse(service.isRetryPendingDelete(PATIENT));
+	}
+
+	@Test
+	public void aProjectingChart_servesOnlyTheTypesItsProjectionHasFinished_soALatestIsNeverAnOlderValueStillLanding() {
+		// A type's records land 200 at a time, earliest entered first: part way through obs, the chart
+		// holds a 2020 CD4 while the 2026 one is pages away. Served, its group would call the 2020 value
+		// the latest. Conditions have finished, so they are served.
+		index(obs("cd4-2020", CD4, "CD4 count: 450.0 cells/µL", 450.0, "2020-05-01"));
+		index(doc("condition", "cond-1", MALARIA, "Condition: Malaria, active", "2026-01-02"));
+		bootstrap.progress = new ProjectionProgress(1, 3, Collections.singletonList("condition"));
+		launcher.warming = true;
+
+		QueryResult cd4 = service.query(spec("cd4").mode(QuerySpec.Mode.KEYWORD).collapse(QuerySpec.Collapse.CONCEPT)
+		        .partialResults(true).wait(false).build());
+		QueryResult recent = service.query(QuerySpec.forPatient(PATIENT).sort(QuerySpec.Sort.RECENT).limit(5)
+		        .partialResults(true).wait(false).build());
+		QueryResult obsOnly = service.query(QuerySpec.forPatient(PATIENT).sort(QuerySpec.Sort.RECENT)
+		        .types(Collections.singletonList("obs")).partialResults(true).wait(false).build());
+
+		assertEquals(IndexStatus.PROJECTING, cd4.getStatus());
+		assertTrue("no CD4 group until obs has finished", cd4.getGroups().isEmpty());
+		assertEquals(Collections.singletonList("cond-1"), uuids(recent.getHits()));
+		assertTrue(obsOnly.getHits().isEmpty());
+		assertEquals("progress still travels with an empty answer", 1, obsOnly.getProgress().getDone());
+
+		index(obs("cd4-2026", CD4, "CD4 count: 120.0 cells/µL", 120.0, "2026-10-01"));
+		bootstrap.progress = new ProjectionProgress(2, 3, Arrays.asList("condition", "obs"));
+		QueryResult obsDone = service.query(spec("cd4").mode(QuerySpec.Mode.KEYWORD).collapse(QuerySpec.Collapse.CONCEPT)
+		        .partialResults(true).wait(false).build());
+
+		assertEquals(1, obsDone.getGroups().size());
+		assertEquals("cd4-2026", obsDone.getGroups().get(0).getLatest().getDocument().getResourceUuid());
+	}
+
+	@Test
+	public void aReindexWaitingForASlot_makesTheFullChartReadTruncated_forTheRowsItWillDelete() throws Exception {
+		// Every slot is busy with another patient, so the reindex has marked the chart but is not in
+		// flight yet: only its mark says these rows are about to go.
+		List<Runnable> parked = new java.util.concurrent.CopyOnWriteArrayList<>();
+		BootstrapLauncher launcher = SynchronousLaunchers.parked(1, parked);
+		service.setBootstrapLauncher(launcher);
+		index(obs("cd4-1", CD4, "CD4 count: 350.0 cells/µL", 350.0, "2026-03-12"));
+		assertTrue(launcher.launchPatientWarm("patient-other", () -> true));
+		Thread reindex = new Thread(() -> service.reindex(PATIENT));
+		reindex.start();
+		awaitState(reindex, Thread.State.TIMED_WAITING);
+
+		boolean truncated = service.getPatientChartRead(PATIENT).isTruncated();
+		parked.remove(0).run();
+		reindex.join(10_000);
+
+		assertTrue(truncated);
+		assertEquals(Collections.singletonList(PATIENT), bootstrap.reindexCalls);
+		assertFalse(service.getPatientChartRead(PATIENT).isTruncated());
+	}
+
+	@Test
+	public void aDroppedChart_readsTruncatedThroughTheFullChartRead_untilAFullReindexRebuildsIt() {
+		// After the drop a synced record writes one document. The status says not indexed; the full-chart
+		// read, which serves what is there, must not present that one record as the whole chart.
+		BootstrapLauncher launcher = failedPartialChart();
+		assertTrue("a failed chart is truncated too", service.getPatientChartRead(PATIENT).isTruncated());
+		bootstrap.onForget = uuid -> {
+			backend.bulkDeleteByPatient(uuid);
+			return !backend.existsByPatient(uuid);
+		};
+		failOthersPastTheBound(launcher);
+		index(obs("cd4-9", CD4, "CD4 count: 500.0 cells/µL", 500.0, "2026-05-01"));
+
+		org.openmrs.module.querystore.backend.PatientChartRead dropped = service.getPatientChartRead(PATIENT);
+		assertEquals(Collections.singletonList("cd4-9"), docUuids(dropped.getDocuments()));
+		assertTrue(dropped.isTruncated());
+
+		bootstrap.onDelete = uuid -> backend.bulkDeleteByPatient(uuid);
+		bootstrap.onEnsureIndexed = uuid -> {
+			index(obs("cd4-2", CD4, "CD4 count: 410.0 cells/µL", 410.0, "2026-04-01"));
+			index(obs("cd4-9", CD4, "CD4 count: 500.0 cells/µL", 500.0, "2026-05-01"));
+		};
+		assertEquals(IndexStatus.INDEXED, service.reindex(PATIENT));
+		assertFalse(service.getPatientChartRead(PATIENT).isTruncated());
 	}
 
 	@Test
@@ -1247,18 +1583,25 @@ public class QueryStoreServiceQueryTest {
 		assertFalse(service.isRetryPendingDelete(PATIENT));
 	}
 
-	/** An obs bootstrapper whose per-patient projection runs {@code onProject} and fetches nothing. */
+	/** A bootstrapper (obs unless named) whose per-patient projection runs {@code onProject} and fetches nothing. */
 	private static final class ProjectingBootstrapper extends org.openmrs.module.querystore.bootstrap.TypeBootstrapper<Object> {
+
+		private final String type;
 
 		private final Runnable onProject;
 
 		int projections;
 
 		ProjectingBootstrapper(Runnable onProject) {
+			this("obs", onProject);
+		}
+
+		ProjectingBootstrapper(String type, Runnable onProject) {
+			this.type = type;
 			this.onProject = onProject;
 		}
 
-		@Override public String getResourceType() { return "obs"; }
+		@Override public String getResourceType() { return type; }
 		@Override protected org.openmrs.module.querystore.serialization.ClinicalRecordSerializer<Object> getSerializer() { return null; }
 		@Override protected List<Object> fetchPage(java.time.Instant after, String afterUuid, int pageSize) {
 			return Collections.emptyList();
@@ -1440,6 +1783,30 @@ public class QueryStoreServiceQueryTest {
 		return d;
 	}
 
+	private static List<String> docUuids(List<QueryDocument> documents) {
+		List<String> out = new ArrayList<>();
+		documents.forEach(d -> out.add(d.getResourceUuid()));
+		return out;
+	}
+
+	private static void awaitQuietly(java.util.concurrent.CountDownLatch latch) {
+		try {
+			latch.await(10, java.util.concurrent.TimeUnit.SECONDS);
+		}
+		catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+		}
+	}
+
+	/** Waits, up to five seconds, for {@code thread} to reach {@code state}, and fails if it does not. */
+	private static void awaitState(Thread thread, Thread.State state) throws InterruptedException {
+		long deadline = System.currentTimeMillis() + 5000;
+		while (thread.getState() != state && System.currentTimeMillis() < deadline) {
+			Thread.sleep(5);
+		}
+		assertEquals(state, thread.getState());
+	}
+
 	private static List<String> uuids(List<QueryResult.Hit> hits) {
 		List<String> out = new ArrayList<>();
 		hits.forEach(h -> out.add(h.getDocument().getResourceUuid()));
@@ -1564,10 +1931,6 @@ public class QueryStoreServiceQueryTest {
 		}
 
 		java.util.function.Consumer<String> onDelete;
-
-		boolean deletePending;
-
-		@Override public boolean isDeletePending(String patientUuid) { return deletePending; }
 
 		@Override public void reindexPatient(String patientUuid, Runnable afterDelete) {
 			reindexCalls.add(patientUuid);

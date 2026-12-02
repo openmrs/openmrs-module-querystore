@@ -1132,39 +1132,63 @@ public class BootstrapServiceImplTest {
 	}
 
 	@Test
-	public void reindexPatient_reportsItsDeletePending_fromEntryUntilTheDeleteLands_orTheReindexEnds() {
-		// code r3 S3: the merge path reindexes with no slot, so nothing else marks the delete.
-		List<String> events = new java.util.ArrayList<String>();
-		final boolean[] fail = { false };
-		service.setQueryStoreService(new RecordingQueryStoreService(events) {
+	public void projectionProgress_namesTheTypesFinishedWithEveryRecordWritten_notOneThatFailedOrLeftARecordOut() {
+		// A projecting chart is searched over these types alone: a type part way through, or one that
+		// left a record out, would answer with an older value as its newest. A type with no per-patient
+		// projection has nothing on its way, so it counts as finished.
+		List<String> seen = new java.util.ArrayList<String>();
+		java.util.function.Consumer<String> record = t -> seen.add(t + " sees "
+		        + service.getProjectionProgress("patient-uuid").getFinishedTypes());
+		EmptyPageBootstrapper obs = new EmptyPageBootstrapper("obs");
+		obs.onFetch = record;
+		EmptyPageBootstrapper enc = new EmptyPageBootstrapper("encounter");
+		enc.onFetch = record;
+		enc.perPatientFailure = new IllegalStateException("encounters failed");
+		TypeBootstrapper<String> cond = new TypeBootstrapper<String>() {
+
+			@Override public String getResourceType() { return "condition"; }
+			@Override protected Instant getDateChanged(String e) { return Instant.EPOCH; }
+			@Override protected String getUuid(String e) { return e; }
+			@Override protected List<String> fetchPage(Instant a, String u, int p) { return Collections.emptyList(); }
 
 			@Override
-			public org.openmrs.module.querystore.backend.BulkWriteResult bulkDeleteByPatient(String patientUuid) {
-				events.add("delete, pending=" + service.isDeletePending(patientUuid));
-				if (fail[0]) {
-					throw new IllegalStateException("delete blew up");
+			protected List<String> fetchPageForPatient(String patientUuid, Instant after, String afterUuid, int pageSize) {
+				if (afterUuid != null) {
+					return Collections.emptyList();
 				}
-				return super.bulkDeleteByPatient(patientUuid);
+				record.accept("condition");
+				return Collections.singletonList("cond-1");
 			}
-		});
-		EmptyPageBootstrapper obs = new EmptyPageBootstrapper("obs");
-		obs.onFetch = t -> events.add("project, pending=" + service.isDeletePending("patient-uuid"));
-		service.setBootstrappers(Collections.singletonList(obs));
 
-		assertFalse(service.isDeletePending("patient-uuid"));
-		service.reindexPatient("patient-uuid");
-		fail[0] = true;
+			@Override
+			protected ClinicalRecordSerializer<String> getSerializer() {
+				return new ClinicalRecordSerializer<String>() {
+					@Override public String getResourceType() { return "condition"; }
+					@Override public Class<String> getSupportedType() { return String.class; }
+					@Override public QueryDocument serialize(String uuid) {
+						throw new IllegalStateException("cannot serialize " + uuid);
+					}
+				};
+			}
+		};
+		EmptyPageBootstrapper allergy = new EmptyPageBootstrapper("allergy");
+		allergy.onFetch = record;
+		EmptyPageBootstrapper reference = new EmptyPageBootstrapper("reference");
+		reference.perPatientFailure = new UnsupportedOperationException("no per-patient projection");
+		EmptyPageBootstrapper visit = new EmptyPageBootstrapper("visit");
+		visit.onFetch = record;
+		service.setBootstrappers(Arrays.<TypeBootstrapper<?>> asList(obs, enc, cond, allergy, reference, visit));
+
 		try {
 			service.reindexPatient("patient-uuid");
-			fail("expected the delete's failure");
+			fail("expected the failed type and the left-out record to be reported");
 		}
-		catch (IllegalStateException expected) {
+		catch (IncompleteProjectionException expected) {
 			// pass
 		}
 
-		assertEquals(Arrays.asList("delete, pending=true", "delete", "project, pending=false", "delete, pending=true"),
-		    events);
-		assertFalse("cleared when the reindex ends, however it ends", service.isDeletePending("patient-uuid"));
+		assertEquals(Arrays.asList("obs sees []", "encounter sees [obs]", "condition sees [obs]", "allergy sees [obs]",
+		    "visit sees [obs, allergy, reference]"), seen);
 	}
 
 	@Test

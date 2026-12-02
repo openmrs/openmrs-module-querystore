@@ -92,6 +92,14 @@ public class QueryStoreServiceAuthorizationTest extends BaseModuleContextSensiti
 	 * BaseModuleContextSensitiveTest authenticates as a super-user in setUp; drop that so the
 	 * {@code @Authorized(GET_PATIENTS)} gate is exercised by a caller that lacks the privilege.
 	 */
+	@Test(expected = APIAuthenticationException.class)
+	public void reindexAfterMerge_shouldEnforceItsPrivilege() {
+		// It takes no projection slot and waits as long as it must: only the merge's sync task, which
+		// reaches the bare service, may run it unprivileged.
+		dropPrivileges();
+		Context.getService(QueryStoreService.class).reindexAfterMerge("00000000-0000-0000-0000-000000000000");
+	}
+
 	private void dropPrivileges() {
 		Context.logout();
 	}

@@ -126,8 +126,8 @@ lookup. They differ from `/patientrecord` on purpose:
 - **Privilege:** `Get Patients`, plus each type's core read privilege, as for `/patientrecord`
   (obs needs `Get Observations`, and so on). A type with no mapped privilege, such as one a module
   contributes, is never searched. Naming a type in `types` that the caller can't read, or that isn't
-  registered, gets the same `403`, so the answer doesn't say which types exist. A caller who can read
-  no registered type gets a `403` too.
+  registered, gets the same `403`, which doesn't echo the name. A caller who can read no registered
+  type gets a `403` too.
 
 Errors are `{"error": "..."}` with `400`, `403` or `404`. A server or backend message is never
 echoed.
@@ -146,7 +146,8 @@ failed, and returns at once.
 A `failed` chart is retried with a full re-projection, but only once its backoff has run out: 30
 seconds after one failure, doubling with each failure in a row, up to an hour. A retry deletes the
 chart first, so until that delete lands every search on the patient answers `projecting` with no
-hits rather than rows that are about to go.
+hits rather than rows that are about to go. An admin reindex does the same from the moment it is
+asked for, and a patient merge's reindex of the surviving patient once its sync task gets to it.
 
 ### GET `.../patient/{uuid}/status`
 
@@ -159,10 +160,12 @@ projecting and failed states are held per JVM.
 The patient's newest records: `limit` (default 5, at most 50), `types` (comma-separated), and
 `wait` (default `false`). A cold patient is warmed and answered `projecting` unless `wait=true`.
 
-While a chart is `projecting`, a caller who can read every registered type gets the records indexed
-so far with the `projecting` status, plus `progress: {"done", "total"}` counted in resource types.
-Any other caller gets `projecting` with no hits and no progress until the chart is indexed, because
-rows land type by type, and their timing would show how much of an unreadable type the patient has.
+While a chart is `projecting`, a caller who can read every registered type gets the records of the
+types whose indexing has finished, with the `projecting` status, plus `progress: {"done", "total"}`
+counted in resource types. A type still indexing is left out: its records land 200 at a time,
+earliest entered first, so its newest record so far can be an old one. Any other caller gets
+`projecting` with no hits and no progress until the chart is indexed, because rows land type by
+type, and their timing would show how much of an unreadable type the patient has.
 
 A `failed` patient is answered `failed` with no hits. The warm a search makes retries it once its
 backoff has run out, as `POST warm` does.
@@ -183,7 +186,7 @@ backoff has run out, as `POST warm` does.
 The body is `{"status", "hits": [...]}`, with `groups` when `collapse=concept` and `facets` when
 asked for. A hit carries `resourceType`, `resourceUuid`, `date`, `snippet` (the stored text) and
 `score` (not comparable across queries), plus `conceptUuid`, `conceptName`, `valueNumeric` and
-`units` when the record has them. A `projecting` or `failed` chart is answered as for `recent`: the rows indexed so far and `progress` only for a caller who can read every type, no hits otherwise.
+`units` when the record has them. A `projecting` chart is answered as for `recent`: the finished types' rows and `progress` only for a caller who can read every type, no hits otherwise. A `failed` chart gets no hits.
 
 - **`collapse=concept`** groups hits by concept. Each group carries `count` and `latest` (that
   concept's newest value) and `recentValues` (its last five values with dates). Both come from the

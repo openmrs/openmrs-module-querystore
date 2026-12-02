@@ -135,10 +135,11 @@ public final class QuerySpec {
 	}
 
 	/**
-	 * Whether a {@link IndexStatus#PROJECTING} chart is searched as far as it has landed, with its
-	 * progress. Off by default: then a projecting chart answers its bare status, no hits, groups,
-	 * facets or progress. Turn it on only for a caller who can read every registered type: rows and
-	 * progress arrive type by type, so their timing marks when each type, readable or not, finished.
+	 * Whether a {@link IndexStatus#PROJECTING} chart is searched over the types its projection has
+	 * finished, with its progress. Off by default: then a projecting chart answers its bare status, no
+	 * hits, groups, facets or progress. Turn it on only for a caller who can read every registered
+	 * type: rows and progress arrive type by type, so their timing marks when each type, readable or
+	 * not, finished.
 	 */
 	public boolean isPartialResults() {
 		return partialResults;
@@ -146,6 +147,14 @@ public final class QuerySpec {
 
 	public static Builder forPatient(String patientUuid) {
 		return new Builder(patientUuid);
+	}
+
+	/** This spec, over {@code types} instead of its own. */
+	public QuerySpec withTypes(List<String> types) {
+		Builder b = new Builder(patientUuid).query(query).mode(mode).types(types).sort(sort).collapse(collapse)
+		        .limit(limit).offset(offset).wait(wait).partialResults(partialResults);
+		facets.forEach(b::facet);
+		return b.build();
 	}
 
 	public static final class Builder {

@@ -167,10 +167,11 @@ public class QueryStoreServiceImpl extends BaseOpenmrsService implements QuerySt
 		this.syncProjectionWaitMillis = Math.max(0, Math.min(MAX_SYNC_PROJECTION_WAIT_SECONDS * 1000L, millis));
 	}
 
-	// Patients whose failed-chart retry has been launched, or whose reindex has been asked for, and
-	// that has not yet deleted the old chart, with how many such calls hold a mark. Each call adds one
-	// just before its launch or wait and drops only its own, once its delete returns or the call ends
-	// without one, so a call that gives up cannot clear another's mark nor leave its own behind.
+	// Patients whose failed-chart retry has been launched, or whose reindex (an admin's or a merge's)
+	// has been asked for, and that has not yet deleted the old chart, with how many such calls hold a
+	// mark. Each call adds one just before its launch or wait and drops only its own, once its delete
+	// returns or the call ends without one, so a call that gives up cannot clear another's mark nor
+	// leave its own behind, and a merge queued behind another keeps its mark while it waits.
 	private final Map<String, Integer> retryPendingDelete = new java.util.concurrent.ConcurrentHashMap<>();
 
 	// Patients whose chart was dropped to forget a failure, and that no full reindex has rebuilt
@@ -480,15 +481,29 @@ public class QueryStoreServiceImpl extends BaseOpenmrsService implements QuerySt
 		// projected are missing from this read, which is exactly what truncated means. Neither the
 		// backend's read-side bit nor the deployment-wide projection state can see a failed touch,
 		// and a touch that projected some types leaves documents behind, so needsColdTouch keeps
-		// such a patient cold and every read projects it again until nothing is left out.
+		// such a patient cold and every read projects it again until nothing is left out. A chart
+		// that another projection is rewriting (a warm, a retry, a reindex or a merge's), whose last
+		// projection failed without leaving it cold (a reindex whose delete did not finish leaves part
+		// of the old chart), or that was dropped and has only records synced since, is read as it is
+		// and reported truncated.
 		boolean coldTouchFailed = false;
 		if (needsColdTouch(patientUuid)) {
 			coldTouchFailed = !ensureIndexedSafely(patientUuid);
 		}
 		PatientChartRead chartRead = backend.findPatientChart(patientUuid);
 		return new PatientChartRead(readableByCaller(chartRead.getDocuments()),
-		        chartRead.isTruncated() || coldTouchFailed, isProjectionComplete(),
+		        chartRead.isTruncated() || coldTouchFailed || knownPartial(patientUuid), isProjectionComplete(),
 		        typesWithheldFromCaller(CORE_READ_PRIVILEGES.keySet()));
+	}
+
+	/**
+	 * Whether this JVM knows the chart may be missing records: a projection is rewriting it or is about
+	 * to delete it, its last projection failed, or it was dropped.
+	 */
+	private boolean knownPartial(String patientUuid) {
+		return droppedCharts.contains(patientUuid) || isRetryPendingDelete(patientUuid)
+		        || (bootstrapLauncher != null
+		                && (bootstrapLauncher.isWarming(patientUuid) || bootstrapLauncher.hasFailed(patientUuid)));
 	}
 
 	@Override
@@ -603,11 +618,7 @@ public class QueryStoreServiceImpl extends BaseOpenmrsService implements QuerySt
 		// Marked on this thread, before the projection registers, so no search serves the rows the
 		// delete is about to remove; this call's mark is dropped once that delete lands.
 		Runnable unmark = markPendingDelete(patientUuid);
-		BooleanSupplier work = () -> {
-			bootstrapService().reindexPatient(patientUuid, unmark);
-			droppedCharts.remove(patientUuid);
-			return true;
-		};
+		BooleanSupplier work = reindexWork(patientUuid, unmark);
 		try {
 			boolean ran = bootstrapLauncher != null
 			        ? bootstrapLauncher.runExclusiveProjection(patientUuid, work, syncProjectionWaitMillis)
@@ -624,6 +635,46 @@ public class QueryStoreServiceImpl extends BaseOpenmrsService implements QuerySt
 			// failed first). Any other call's mark is its own to drop.
 			unmark.run();
 		}
+	}
+
+	/**
+	 * Marked like {@link #reindex}, before waiting, so a merge queued behind another projection of the
+	 * winner (core saves one merge log per loser, and the sync pool runs two at once) hides the rows
+	 * it will delete. It then runs in flight, so the winner reads projecting while it rebuilds and
+	 * failed when it throws, which a later warm retries.
+	 */
+	@Override
+	public void reindexAfterMerge(String patientUuid) {
+		if (patientUuid == null) {
+			return;
+		}
+		if (backend == null) {
+			log.warn("No BackendStore wired; ignoring a merge's reindex");
+			return;
+		}
+		Runnable unmark = markPendingDelete(patientUuid);
+		try {
+			BooleanSupplier work = reindexWork(patientUuid, unmark);
+			if (bootstrapLauncher == null) {
+				work.getAsBoolean();
+			} else if (!bootstrapLauncher.runWithoutSlot(patientUuid, work)) {
+				// Recorded as failed, so a later warm reindexes the winner.
+				log.warn("A merge's reindex was interrupted before it ran; the patient reads failed (patient uuid at DEBUG)");
+				log.debug("Merge reindex interrupted for patient " + patientUuid);
+			}
+		}
+		finally {
+			unmark.run();
+		}
+	}
+
+	/** A reindex: delete and re-project, dropping {@code unmark}'s mark once the delete lands. */
+	private BooleanSupplier reindexWork(String patientUuid, Runnable unmark) {
+		return () -> {
+			bootstrapService().reindexPatient(patientUuid, unmark);
+			droppedCharts.remove(patientUuid);
+			return true;
+		};
 	}
 
 	/**
@@ -693,23 +744,12 @@ public class QueryStoreServiceImpl extends BaseOpenmrsService implements QuerySt
 		return launched ? IndexStatus.PROJECTING : status;
 	}
 
-	/** Whether a failed chart's retry, or a reindex, has started here and not yet deleted the old chart. */
+	/**
+	 * Whether a failed chart's retry, a reindex or a merge's reindex has started here and not yet
+	 * deleted the old chart.
+	 */
 	boolean isRetryPendingDelete(String patientUuid) {
 		return retryPendingDelete.containsKey(patientUuid);
-	}
-
-	/** {@link #isRetryPendingDelete}, or a reindex the bootstrap service is running (a merge's). */
-	private boolean deletePending(String patientUuid) {
-		if (retryPendingDelete.containsKey(patientUuid)) {
-			return true;
-		}
-		try {
-			return bootstrapService().isDeletePending(patientUuid);
-		}
-		catch (RuntimeException e) {
-			log.debug("Bootstrap service unavailable; taking no delete as pending", e);
-			return false;
-		}
 	}
 
 	/**
@@ -746,23 +786,35 @@ public class QueryStoreServiceImpl extends BaseOpenmrsService implements QuerySt
 			}
 			status = getIndexStatus(patientUuid);
 		}
-		// A projecting chart is served as far as it has landed, labelled projecting: the caller says
-		// "still indexing", since a partial chart answers "no CD4" for obs that haven't landed yet. A
-		// failed chart gets no hits (it may be partial, with nothing on its way to fill it), and a
-		// chart with nothing indexed has none to give.
+		// A projecting chart is served over the types its projection has finished, labelled
+		// projecting: the caller says "still indexing", since a partial chart answers "no CD4" for obs
+		// that haven't landed yet. A type part way through is left out, since its records land 200 at
+		// a time, earliest entered first, and would answer with an older value as the newest. A failed
+		// chart gets no hits (it may be partial, with nothing on its way to fill it), and a chart with
+		// nothing indexed has none to give.
 		if (status == IndexStatus.FAILED || status == IndexStatus.NOT_INDEXED) {
 			return QueryResult.empty(status, spec);
 		}
-		if ((status == IndexStatus.PROJECTING || status == IndexStatus.INDEXED) && deletePending(patientUuid)) {
+		if ((status == IndexStatus.PROJECTING || status == IndexStatus.INDEXED) && isRetryPendingDelete(patientUuid)) {
 			// A retry, a reindex or a merge's reindex is under way and has not yet deleted the old chart,
 			// so the rows there now are about to go: answer as for a chart being projected, waiting or
-			// not. (A merge's reindex takes no slot, so its chart still reads indexed.) Once the delete
-			// lands, the rebuilt chart's rows are served as they arrive.
+			// not. (Each marks before it waits, so the chart may still read indexed.) Once the delete
+			// lands, the rebuilt chart's finished types are served.
 			return spec.isPartialResults() ? QueryResult.empty(IndexStatus.PROJECTING, spec)
 			        : QueryResult.statusOnly(IndexStatus.PROJECTING);
 		}
 		if (status == IndexStatus.PROJECTING && !spec.isPartialResults()) {
 			return QueryResult.statusOnly(status);
+		}
+		ProjectionProgress progress = null;
+		if (status == IndexStatus.PROJECTING) {
+			// With no type finished, or no progress to say which, there is nothing safe to serve yet.
+			progress = projectionProgress(patientUuid);
+			List<String> finished = finishedTypes(spec, progress);
+			if (finished.isEmpty()) {
+				return QueryResult.empty(status, spec).withProgress(progress);
+			}
+			spec = spec.withTypes(finished);
 		}
 
 		List<QueryResult.Hit> pool = candidates(spec);
@@ -796,10 +848,27 @@ public class QueryStoreServiceImpl extends BaseOpenmrsService implements QuerySt
 			emitRetrievalLog(spec.getQuery(), logged);
 		}
 		QueryResult result = new QueryResult(status, hits, groups, typeCounts);
-		return status == IndexStatus.PROJECTING ? result.withProgress(projectionProgress(patientUuid)) : result;
+		return progress != null ? result.withProgress(progress) : result;
 	}
 
-	/** The patient's projection progress, or null when it can't be had: a hint, not worth failing a search over. */
+	/** The spec's types (every type, when it names none) that the projection has finished. */
+	private static List<String> finishedTypes(QuerySpec spec, ProjectionProgress progress) {
+		if (progress == null) {
+			return Collections.emptyList();
+		}
+		List<String> finished = new ArrayList<>();
+		for (String type : progress.getFinishedTypes()) {
+			if (spec.getTypes().isEmpty() || spec.getTypes().contains(type)) {
+				finished.add(type);
+			}
+		}
+		return finished;
+	}
+
+	/**
+	 * The patient's projection progress, or null when it can't be had: then a projecting chart is
+	 * answered with its status alone, not worth failing a search over.
+	 */
 	private ProjectionProgress projectionProgress(String patientUuid) {
 		try {
 			return bootstrapService().getProjectionProgress(patientUuid);

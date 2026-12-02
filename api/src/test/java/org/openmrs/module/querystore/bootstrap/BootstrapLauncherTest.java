@@ -428,6 +428,8 @@ public class BootstrapLauncherTest {
 		assertTrue("a chart that could not be dropped still reads failed", launcher.hasFailed("stuck"));
 		assertEquals("and its failure is untouched: no extra failure counted", backoff, launcher.millisUntilRetry("stuck"));
 		assertTrue("each new failure tried one drop and stopped at it", attempts.size() <= 4);
+		assertEquals("each tried a different chart: one that cannot be dropped goes to the back, not first again",
+		    attempts.size(), new java.util.HashSet<>(attempts).size());
 
 		works[0] = true;
 		attempts.clear();
@@ -440,6 +442,62 @@ public class BootstrapLauncherTest {
 		}
 		assertEquals(0, remembered);
 		assertTrue(launcher.hasFailed("patient-last"));
+	}
+
+	@Test
+	public void aRepeatFailure_makesThePatientTheMostRecentlyFailed_forTheBound() {
+		BootstrapLauncher launcher = SynchronousLaunchers.create();
+		List<String> dropped = new ArrayList<>();
+		launcher.setFailedChartDropper(dropped::add);
+		for (int i = 0; i < BootstrapLauncher.MAX_FAILED_PATIENTS; i++) {
+			failWarm(launcher, "patient-" + i);
+		}
+		failWarm(launcher, "patient-0");
+
+		failWarm(launcher, "patient-new");
+
+		assertEquals("the least recently failed goes, not the one that failed again", java.util.Collections.singletonList("patient-1"),
+		    dropped);
+		assertTrue(launcher.hasFailed("patient-0"));
+	}
+
+	@Test
+	public void withNoDropperWired_noFailureIsForgotten_pastTheBound() {
+		// Its chart may still be there, partial, and would read indexed once nothing says it failed.
+		BootstrapLauncher launcher = SynchronousLaunchers.create();
+		for (int i = 0; i <= BootstrapLauncher.MAX_FAILED_PATIENTS; i++) {
+			failWarm(launcher, "patient-" + i);
+		}
+
+		assertTrue(launcher.hasFailed("patient-0"));
+	}
+
+	@Test
+	public void aFailureRecordedWhileItsChartIsBeingDropped_isKept() throws Exception {
+		// The drop deleted what was there, but a projection of the patient failed again meanwhile and may
+		// have written more: that newer failure stands.
+		BootstrapLauncher launcher = SynchronousLaunchers.create();
+		java.util.concurrent.CountDownLatch dropping = new java.util.concurrent.CountDownLatch(1);
+		java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+		launcher.setFailedChartDropper(uuid -> {
+			if ("patient-0".equals(uuid)) {
+				dropping.countDown();
+				awaitQuietly(release);
+			}
+			return true;
+		});
+		for (int i = 0; i < BootstrapLauncher.MAX_FAILED_PATIENTS; i++) {
+			failWarm(launcher, "patient-" + i);
+		}
+		Thread overTheBound = new Thread(() -> failWarm(launcher, "patient-new"));
+		overTheBound.start();
+		assertTrue(dropping.await(5, java.util.concurrent.TimeUnit.SECONDS));
+
+		failWarm(launcher, "patient-0");
+		release.countDown();
+		overTheBound.join(5000);
+
+		assertTrue(launcher.hasFailed("patient-0"));
 	}
 
 	@Test
@@ -503,6 +561,180 @@ public class BootstrapLauncherTest {
 
 		assertTrue(result[0]);
 		assertTrue("a forced reindex runs its own projection after the warm", ran[0]);
+	}
+
+	@Test
+	public void runWithoutSlot_runsWhileEverySlotIsBusy_andTheChartReadsAsWarmingMeanwhile() {
+		// A merge's reindex on the sync thread: it takes no slot, so it runs whatever the warms hold.
+		java.util.List<Runnable> parked = new java.util.ArrayList<>();
+		BootstrapLauncher launcher = SynchronousLaunchers.parked(1, parked);
+		assertTrue(launcher.launchPatientWarm("patient-other", () -> true));
+		final boolean[] warmingDuring = { false };
+
+		assertTrue(launcher.runWithoutSlot("patient-1", () -> warmingDuring[0] = launcher.isWarming("patient-1")));
+
+		assertTrue("the patient endpoints see it as a projection", warmingDuring[0]);
+		assertFalse(launcher.isWarming("patient-1"));
+	}
+
+	@Test
+	public void runWithoutSlot_waitsForTheProjectionInFlight_withNoTimeLimit_thenRunsItsOwn() throws Exception {
+		java.util.List<Runnable> parked = new java.util.ArrayList<>();
+		BootstrapLauncher launcher = SynchronousLaunchers.parked(1, parked);
+		assertTrue(launcher.launchPatientWarm("patient-1", () -> true));
+		final boolean[] ran = { false };
+		Thread merge = new Thread(() -> launcher.runWithoutSlot("patient-1", () -> ran[0] = true));
+		merge.start();
+		awaitState(merge, Thread.State.WAITING);
+		assertFalse("not while the warm runs", ran[0]);
+
+		parked.get(0).run();
+		merge.join(5000);
+
+		assertTrue("its own projection, after the warm's: a merge is never skipped", ran[0]);
+	}
+
+	@Test
+	public void runWithoutSlot_recordsAFailure_thatALaterFullProjectionClears() {
+		long[] now = { 1_000_000L };
+		BootstrapLauncher launcher = SynchronousLaunchers.create(() -> now[0]);
+		try {
+			launcher.runWithoutSlot("patient-1", () -> {
+				throw new IllegalStateException("the delete did not finish");
+			});
+			fail("the failure propagates to the sync task, which logs it");
+		}
+		catch (IllegalStateException expected) {
+			// pass
+		}
+
+		assertTrue(launcher.hasFailed("patient-1"));
+		assertFalse(launcher.isWarming("patient-1"));
+		assertEquals(BootstrapLauncher.RETRY_BACKOFF_BASE_MILLIS, launcher.millisUntilRetry("patient-1"));
+		assertTrue(launcher.runWithoutSlot("patient-1", () -> true));
+		assertFalse(launcher.hasFailed("patient-1"));
+	}
+
+	@Test
+	public void runWithoutSlot_interruptedWhileItWaits_runsNothing_readsFailed_andKeepsTheInterrupt() throws Exception {
+		java.util.List<Runnable> parked = new java.util.ArrayList<>();
+		BootstrapLauncher launcher = SynchronousLaunchers.parked(1, parked);
+		assertTrue(launcher.launchPatientWarm("patient-1", () -> true));
+		final boolean[] outcome = { true, false, false };
+		Thread merge = new Thread(() -> {
+			outcome[0] = launcher.runWithoutSlot("patient-1", () -> outcome[1] = true);
+			outcome[2] = Thread.currentThread().isInterrupted();
+		});
+		merge.start();
+		awaitState(merge, Thread.State.WAITING);
+
+		merge.interrupt();
+		merge.join(5000);
+
+		assertFalse("reported as not run", outcome[0]);
+		assertFalse(outcome[1]);
+		assertTrue("the interrupt is kept for the caller", outcome[2]);
+		assertTrue("the warm it waited for is untouched", launcher.isWarming("patient-1"));
+		assertTrue("a merge that never ran is not skipped silently: a later warm retries it", launcher.hasFailed("patient-1"));
+	}
+
+	@Test
+	public void aFailedRequestsDropPastTheBound_runsOnceItHasLeftFlightAndFreedItsSlot() throws Exception {
+		// The drop waits for the patient lock, which may be a stripe another patient's projection holds:
+		// the failed request must not keep reading as projecting, nor hold a slot, while it waits.
+		java.util.List<Runnable> parked = new java.util.concurrent.CopyOnWriteArrayList<>();
+		BootstrapLauncher launcher = SynchronousLaunchers.parked(1, parked);
+		fillToTheBound(launcher);
+		java.util.concurrent.CountDownLatch dropping = new java.util.concurrent.CountDownLatch(1);
+		java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+		launcher.setFailedChartDropper(uuid -> {
+			dropping.countDown();
+			awaitQuietly(release);
+			return true;
+		});
+		Thread request = new Thread(() -> {
+			try {
+				launcher.runExclusiveProjection("patient-q", () -> {
+					throw new IllegalStateException("q failed");
+				}, 1000);
+			}
+			catch (IllegalStateException expected) {
+				// pass
+			}
+		});
+		request.start();
+		assertTrue(dropping.await(5, java.util.concurrent.TimeUnit.SECONDS));
+
+		boolean stillInFlight = launcher.isWarming("patient-q");
+		boolean slotFree = launcher.launchPatientWarm("patient-z", () -> true);
+		release.countDown();
+		request.join(5000);
+
+		assertFalse("out of flight before the drop", stillInFlight);
+		assertTrue("and its slot free", slotFree);
+		assertTrue(launcher.hasFailed("patient-q"));
+	}
+
+	@Test
+	public void aFailedWarmsDropPastTheBound_runsOnceItHasLeftFlightAndFreedItsSlot() throws Exception {
+		java.util.List<Runnable> parked = new java.util.concurrent.CopyOnWriteArrayList<>();
+		BootstrapLauncher launcher = SynchronousLaunchers.parked(1, parked);
+		fillToTheBound(launcher);
+		java.util.concurrent.CountDownLatch dropping = new java.util.concurrent.CountDownLatch(1);
+		java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+		launcher.setFailedChartDropper(uuid -> {
+			dropping.countDown();
+			awaitQuietly(release);
+			return true;
+		});
+		assertTrue(launcher.launchPatientWarm("patient-q", () -> {
+			throw new IllegalStateException("q failed");
+		}));
+		Runnable warm = parked.remove(0);
+		Thread daemon = new Thread(warm);
+		daemon.start();
+		assertTrue(dropping.await(5, java.util.concurrent.TimeUnit.SECONDS));
+
+		boolean stillInFlight = launcher.isWarming("patient-q");
+		boolean slotFree = launcher.launchPatientWarm("patient-z", () -> true);
+		release.countDown();
+		daemon.join(5000);
+
+		assertFalse("out of flight before the drop", stillInFlight);
+		assertTrue("and its slot free", slotFree);
+		assertTrue(launcher.hasFailed("patient-q"));
+	}
+
+	/** Exactly {@link BootstrapLauncher#MAX_FAILED_PATIENTS} failures, so the next one goes past the bound. */
+	private static void fillToTheBound(BootstrapLauncher launcher) {
+		for (int i = 0; i < BootstrapLauncher.MAX_FAILED_PATIENTS; i++) {
+			try {
+				launcher.runWithProjectionSlot("patient-" + i, () -> {
+					throw new IllegalStateException("x");
+				}, 1000);
+			}
+			catch (IllegalStateException expected) {
+				// pass
+			}
+		}
+	}
+
+	private static void awaitQuietly(java.util.concurrent.CountDownLatch latch) {
+		try {
+			latch.await(10, java.util.concurrent.TimeUnit.SECONDS);
+		}
+		catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+		}
+	}
+
+	/** Waits, up to five seconds, for {@code thread} to reach {@code state}, and fails if it does not. */
+	private static void awaitState(Thread thread, Thread.State state) throws InterruptedException {
+		long deadline = System.currentTimeMillis() + 5000;
+		while (thread.getState() != state && System.currentTimeMillis() < deadline) {
+			Thread.sleep(5);
+		}
+		assertEquals(state, thread.getState());
 	}
 
 	@Test

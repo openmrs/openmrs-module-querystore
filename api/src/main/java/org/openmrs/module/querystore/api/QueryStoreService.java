@@ -187,8 +187,9 @@ public interface QueryStoreService extends OpenmrsService {
 	 * {@link #searchByPatient}. A cold patient is projected first when {@link QuerySpec#isWait()},
 	 * else answered at once with its {@link IndexStatus}: a background warm is started where one can
 	 * be, and a patient whose last warm failed is retried only once its retry backoff has run out
-	 * (see {@link #warm}). A {@link IndexStatus#PROJECTING} chart is searched as far as it has landed;
-	 * a {@link IndexStatus#FAILED} or {@link IndexStatus#NOT_INDEXED} one gets an empty result.
+	 * (see {@link #warm}). A {@link IndexStatus#PROJECTING} chart is searched over the types its
+	 * projection has finished; a {@link IndexStatus#FAILED} or {@link IndexStatus#NOT_INDEXED} one gets
+	 * an empty result.
 	 * Throws {@link IllegalArgumentException} for a type no
 	 * provider registers.
 	 *
@@ -241,6 +242,21 @@ public interface QueryStoreService extends OpenmrsService {
 	@Authorized(PrivilegeConstants.MANAGE_GLOBAL_PROPERTIES)
 	default IndexStatus reindex(String patientUuid) {
 		throw new UnsupportedOperationException("reindex is not implemented by " + getClass().getName());
+	}
+
+	/**
+	 * {@link #reindex}, for the sync thread that reconciles a patient merge: marks the winner's old
+	 * documents pending delete before anything else, so no search serves the rows it is about to
+	 * delete, then deletes and re-projects them as a projection the patient endpoints see, reading
+	 * {@link IndexStatus#PROJECTING} while it runs and {@link IndexStatus#FAILED} if it throws. It
+	 * takes no projection slot (the sync pool's threads bound it) and waits as long as a projection
+	 * of the patient already in flight takes, rather than give up and leave the merge unreconciled.
+	 * A failure is recorded, then rethrown; a wait interrupted before the reindex runs is recorded as a
+	 * failure too, and returns.
+	 */
+	@Authorized(PrivilegeConstants.MANAGE_GLOBAL_PROPERTIES)
+	default void reindexAfterMerge(String patientUuid) {
+		throw new UnsupportedOperationException("reindexAfterMerge is not implemented by " + getClass().getName());
 	}
 
 	/**
