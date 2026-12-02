@@ -27,10 +27,16 @@ public enum IndexStatus {
 	 */
 	FAILED,
 
-	/** At least one document is indexed for the patient. */
+	/**
+	 * The patient's whole chart is indexed: it has documents, and a projection of the chart, or the
+	 * global bootstrap, completed (recorded, so it holds across a restart).
+	 */
 	INDEXED,
 
-	/** Nothing is indexed and no projection is running. */
+	/**
+	 * No projection is running and the chart is not known to be whole: nothing is indexed, or only
+	 * records sync wrote one at a time for a patient never projected. A warm projects it.
+	 */
 	NOT_INDEXED;
 
 	/** Wire form: {@code indexed}, {@code projecting}, {@code failed}, {@code not_indexed}. */

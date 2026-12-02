@@ -204,7 +204,8 @@ public interface QueryStoreService extends OpenmrsService {
 	}
 
 	/**
-	 * Starts projecting a never-indexed patient on a background thread and returns at once.
+	 * Starts projecting a patient whose chart is not indexed ({@link IndexStatus#NOT_INDEXED}) on a
+	 * background thread and returns at once.
 	 * Idempotent: an indexed patient, or one already being projected, starts nothing. A patient whose
 	 * last warm failed ({@link IndexStatus#FAILED}) is retried with a full re-projection. Returns the
 	 * status after the call; {@link IndexStatus#NOT_INDEXED} or {@link IndexStatus#FAILED} means
@@ -219,8 +220,8 @@ public interface QueryStoreService extends OpenmrsService {
 	/**
 	 * Deletes the patient's documents and re-projects every type, under the per-patient lock and
 	 * inside a projection slot: the bounded form of {@code BootstrapService.reindexPatient}, for a
-	 * request thread. Returns the patient's status after it ran ({@link IndexStatus#INDEXED}, or
-	 * {@link IndexStatus#FAILED} when a type failed), or {@link IndexStatus#NOT_INDEXED} when no slot
+	 * request thread. Returns {@link IndexStatus#INDEXED} once it ran, a uuid with no records included,
+	 * {@link IndexStatus#FAILED} when a type failed, or {@link IndexStatus#NOT_INDEXED} when no slot
 	 * came free within {@code querystore.projection.syncWaitSeconds} and nothing ran.
 	 */
 	@Authorized(PrivilegeConstants.MANAGE_GLOBAL_PROPERTIES)

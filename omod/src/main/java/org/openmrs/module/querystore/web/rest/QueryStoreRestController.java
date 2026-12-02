@@ -516,7 +516,7 @@ public class QueryStoreRestController {
 	static final int WARM_RETRY_AFTER_SECONDS = 5;
 
 	/**
-	 * Starts projecting a never-indexed patient in the background, or retries one whose last warm
+	 * Starts projecting a patient whose chart is not indexed in the background, or retries one whose last warm
 	 * failed, and returns at once: {@code 200 {"status": "indexed"}} when there was nothing to do,
 	 * {@code 202 {"status": "projecting"}} when a warm started or is already running, and {@code 503}
 	 * with a {@code Retry-After} header when none could start (the daemon isn't up, or every
@@ -549,7 +549,7 @@ public class QueryStoreRestController {
 
 	/**
 	 * The patient's newest documents: {@code {"status", "hits": [...]}}. Doesn't block on a cold
-	 * patient unless {@code wait=true}: a never-indexed one is warmed and answered {@code projecting}
+	 * patient unless {@code wait=true}: one whose chart is not indexed is warmed and answered {@code projecting}
 	 * with no hits, and one whose last warm failed is answered {@code failed} with no hits and not
 	 * retried (that takes a {@code POST warm}).
 	 */
