@@ -25,6 +25,7 @@ import org.openmrs.module.querystore.api.impl.QueryStoreServiceImpl;
 import org.openmrs.module.querystore.backend.BackendStore;
 import org.openmrs.module.querystore.backend.BackendStoreSelector;
 import org.openmrs.module.querystore.bootstrap.BootstrapLauncher;
+import org.openmrs.module.querystore.bootstrap.PatientProjectionDao;
 import org.openmrs.module.querystore.embedding.OnnxEmbeddingProvider;
 import org.openmrs.module.querystore.sync.AfterCommitDispatcher;
 import org.openmrs.module.querystore.model.QueryDocument;
@@ -286,5 +287,29 @@ public class QueryStoreActivatorTest {
 		};
 		// Must not throw.
 		failingLookup.stopped();
+	}
+
+	@Test
+	public void started_forgetsTheProjectionRecordsOfEveryOtherBackend() {
+		// A store switched away from and back to missed the writes in between, so the records it wrote
+		// before must not make its patients read complete.
+		PatientProjectionDao projections = mock(PatientProjectionDao.class);
+		BackendStoreSelector selector = mock(BackendStoreSelector.class);
+		when(selector.currentBackendName()).thenReturn("lucene");
+
+		activator.forgetOtherBackendsProjections(projections, selector);
+
+		verify(projections).deleteOtherBackends("lucene");
+	}
+
+	@Test
+	public void started_startsEvenWhenTheOtherBackendsRecordsCannotBeForgotten() {
+		PatientProjectionDao projections = mock(PatientProjectionDao.class);
+		when(projections.deleteOtherBackends(org.mockito.ArgumentMatchers.anyString()))
+		        .thenThrow(new IllegalStateException("database unavailable"));
+		BackendStoreSelector selector = mock(BackendStoreSelector.class);
+		when(selector.currentBackendName()).thenReturn("lucene");
+
+		activator.forgetOtherBackendsProjections(projections, selector);
 	}
 }

@@ -144,6 +144,33 @@ public class PatientChartCompletenessTest extends BaseModuleContextSensitiveTest
 		assertEquals(IndexStatus.NOT_INDEXED, newService().getIndexStatus(patientUuid));
 	}
 
+	@Test
+	public void theRecordsOfOtherBackends_areForgotten_andThisBackendsKept() {
+		PatientProjectionDao projections = new PatientProjectionDao(sessionFactory);
+		java.time.Instant at = java.time.Instant.parse("2026-12-01T10:15:30.250Z");
+		projections.save("patient-on-lucene", new PatientProjectionDao.Projection("lucene", Arrays.asList("obs", "patient"), at));
+		projections.save("patient-on-mysql", new PatientProjectionDao.Projection("mysql", Arrays.asList("obs"), at));
+
+		assertEquals(1, projections.deleteOtherBackends("lucene"));
+
+		assertNull(projections.find("patient-on-mysql"));
+		PatientProjectionDao.Projection kept = projections.find("patient-on-lucene");
+		assertEquals("lucene", kept.getBackend());
+		assertEquals(new java.util.HashSet<String>(Arrays.asList("obs", "patient")), kept.getResourceTypes());
+		assertEquals("the completion time round-trips", at, kept.getCompletedAt());
+	}
+
+	@Test
+	public void saving_replacesAPatientsEarlierRecord() {
+		PatientProjectionDao projections = new PatientProjectionDao(sessionFactory);
+		java.time.Instant at = java.time.Instant.parse("2026-12-01T10:15:30Z");
+		projections.save("patient-1", new PatientProjectionDao.Projection("mysql", Arrays.asList("obs"), at));
+
+		projections.save("patient-1", new PatientProjectionDao.Projection("lucene", Arrays.asList("obs", "condition"), at));
+
+		assertEquals("lucene", projections.find("patient-1").getBackend());
+	}
+
 	private QueryStoreServiceImpl newService() {
 		QueryStoreServiceImpl service = new QueryStoreServiceImpl();
 		service.setBackend(lucene);

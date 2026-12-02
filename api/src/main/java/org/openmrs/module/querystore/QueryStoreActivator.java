@@ -23,6 +23,7 @@ import org.openmrs.module.querystore.api.impl.QueryStoreServiceImpl;
 import org.openmrs.module.querystore.backend.BackendStore;
 import org.openmrs.module.querystore.backend.BackendStoreSelector;
 import org.openmrs.module.querystore.bootstrap.BootstrapLauncher;
+import org.openmrs.module.querystore.bootstrap.PatientProjectionDao;
 import org.openmrs.module.querystore.sync.AfterCommitDispatcher;
 import org.openmrs.module.querystore.embedding.EmbeddingProvider;
 import org.openmrs.module.querystore.embedding.OnnxEmbeddingProvider;
@@ -63,6 +64,9 @@ public class QueryStoreActivator extends BaseModuleActivator implements DaemonTo
 		wireBackend(
 		    Context.getRegisteredComponent("querystore.backend.selector", BackendStoreSelector.class),
 		    Context.getRegisteredComponent("queryStoreService", QueryStoreServiceImpl.class));
+		forgetOtherBackendsProjections(
+		    Context.getRegisteredComponent("querystore.bootstrap.patientProjectionDao", PatientProjectionDao.class),
+		    Context.getRegisteredComponent("querystore.backend.selector", BackendStoreSelector.class));
 		// The after-commit dispatcher's pool threads have no UserContext; embedder reads of querystore
 		// global properties (provider bean, model/vocab paths) need one, so hand it the daemon token
 		// before the events consumer can dispatch an index. Activator owns the token (via
@@ -184,6 +188,27 @@ public class QueryStoreActivator extends BaseModuleActivator implements DaemonTo
 		// shutdown coordination is a follow-up if real deployments hit it.
 		closeOnnxEmbeddingProvider();
 		log.info("Query Store module stopped");
+	}
+
+	/**
+	 * Forgets the per-patient completeness records ({@code querystore_patient_projection}) another
+	 * backend wrote. The backend is wired only here, and a store this module stopped writing to falls
+	 * behind: one switched away from and back to would otherwise read complete for patients whose later
+	 * records it never received. A failure is logged and the module starts anyway; the records it
+	 * leaves can only make such a patient read complete, as before they existed.
+	 */
+	void forgetOtherBackendsProjections(PatientProjectionDao projections, BackendStoreSelector selector) {
+		try {
+			String backend = selector.currentBackendName();
+			int forgotten = projections.deleteOtherBackends(backend);
+			if (forgotten > 0) {
+				log.info("Forgot " + forgotten + " per-patient projection record(s) written for a backend other than "
+				        + backend);
+			}
+		}
+		catch (RuntimeException e) {
+			SafeLog.warn(QueryStoreActivator.class, "Could not forget per-patient projection records of other backends", e);
+		}
 	}
 
 	/**

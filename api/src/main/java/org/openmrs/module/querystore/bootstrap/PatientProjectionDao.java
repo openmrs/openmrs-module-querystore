@@ -134,6 +134,26 @@ public class PatientProjectionDao {
 		}
 	}
 
+	/**
+	 * Forgets every recorded projection another backend wrote.
+	 *
+	 * @return how many were forgotten
+	 */
+	public int deleteOtherBackends(String backend) {
+		try {
+			return JdbcSupport.inTransaction(sessionFactory, conn -> {
+				try (PreparedStatement ps = conn
+				        .prepareStatement("DELETE FROM querystore_patient_projection WHERE backend <> ?")) {
+					ps.setString(1, backend);
+					return ps.executeUpdate();
+				}
+			});
+		}
+		catch (RuntimeException e) {
+			throw new IllegalStateException("Could not forget the projections other backends recorded", e);
+		}
+	}
+
 	// Resource type names are validated lower-case identifiers (ResourceTypeNames), so a comma never
 	// occurs in one. Sorted, so the same set always reads the same.
 	static String joinTypes(Collection<String> types) {
