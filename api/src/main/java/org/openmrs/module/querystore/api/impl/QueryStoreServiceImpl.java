@@ -274,6 +274,14 @@ public class QueryStoreServiceImpl extends BaseOpenmrsService implements QuerySt
 			return;
 		}
 		backend.bulkDeleteByPatient(patientUuid);
+		try {
+			// The chart is gone, so it is no longer complete: records that come back later through
+			// sync (an unvoided merge loser, say) must not read as the whole chart.
+			bootstrapService().forgetPatientProjection(patientUuid);
+		}
+		catch (RuntimeException e) {
+			SafeLog.warn(QueryStoreServiceImpl.class, "Could not forget a deleted patient's completed projection", e);
+		}
 	}
 
 	@Override
@@ -543,7 +551,13 @@ public class QueryStoreServiceImpl extends BaseOpenmrsService implements QuerySt
 		if (bootstrapLauncher != null && bootstrapLauncher.hasFailed(patientUuid)) {
 			return IndexStatus.FAILED;
 		}
-		return backend.existsByPatient(patientUuid) ? IndexStatus.INDEXED : IndexStatus.NOT_INDEXED;
+		if (!backend.existsByPatient(patientUuid)) {
+			return IndexStatus.NOT_INDEXED;
+		}
+		// Documents alone are not a chart: sync writes a never-projected patient's new record without
+		// the rest, and with autostart off (the default) nothing else projects it. Indexed means a
+		// projection of this patient, or the global bootstrap, completed.
+		return bootstrapService().isPatientProjected(patientUuid) ? IndexStatus.INDEXED : IndexStatus.NOT_INDEXED;
 	}
 
 	/**

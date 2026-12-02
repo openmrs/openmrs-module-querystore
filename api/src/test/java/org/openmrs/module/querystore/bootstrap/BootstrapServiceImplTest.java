@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -45,11 +46,15 @@ public class BootstrapServiceImplTest {
 
 	private InMemoryDao dao;
 
+	private InMemoryProjectionDao projections;
+
 	@Before
 	public void setUp() {
 		service = new BootstrapServiceImpl();
 		dao = new InMemoryDao();
 		service.setProgressDao(dao);
+		projections = new InMemoryProjectionDao();
+		service.setPatientProjectionDao(projections);
 		service.setQueryStoreService(new NullQueryStoreService());
 		service.setEmbeddingProvider(new ZeroEmbedder());
 		// Tests run without a live OpenMRS Spring context; pinning an empty provider list keeps
@@ -996,6 +1001,149 @@ public class BootstrapServiceImplTest {
 		t2.join(2000);
 	}
 
+	// ---------- the per-patient completeness marker ----------
+
+	@Test
+	public void ensureIndexed_projectsAPatientWithDocumentsWhoseChartIsNotKnownComplete() {
+		// Sync wrote one new record for a never-projected patient: it has documents, and with the
+		// global bootstrap not run nothing says its chart is complete. Taking existence for
+		// completeness left the rest of the chart out of every read.
+		EmptyPageBootstrapper obs = new EmptyPageBootstrapper("obs");
+		service.setBootstrappers(Collections.singletonList(obs));
+		CountingBackendStore backend = installBackend();
+		backend.hasDocuments = true;
+
+		assertFalse(service.isPatientProjected("patient-uuid"));
+		assertTrue(service.projectIfNotIndexed("patient-uuid"));
+		assertEquals(1, obs.fetchForPatientCount);
+
+		assertTrue("the completed projection is recorded", service.isPatientProjected("patient-uuid"));
+		assertFalse("and the next touch skips", service.projectIfNotIndexed("patient-uuid"));
+		assertEquals(1, obs.fetchForPatientCount);
+	}
+
+	@Test
+	public void ensureIndexed_recordsTheBackendAndTheTypesItProjected() {
+		service.setBootstrappers(Arrays.asList(new EmptyPageBootstrapper("obs"), new EmptyPageBootstrapper("encounter")));
+		installBackend().hasDocuments = true;
+
+		service.ensureIndexed("patient-uuid");
+
+		PatientProjectionDao.Projection recorded = projections.store.get("patient-uuid");
+		assertEquals("test-backend", recorded.getBackend());
+		assertEquals(new HashSet<String>(Arrays.asList("obs", "encounter")), recorded.getResourceTypes());
+		assertNotNull(recorded.getCompletedAt());
+	}
+
+	@Test
+	public void ensureIndexed_thatLeftRecordsOut_recordsNothing() {
+		EmptyPageBootstrapper failing = new EmptyPageBootstrapper("condition");
+		failing.perPatientFailure = new RuntimeException("serializer bug");
+		service.setBootstrappers(Arrays.<TypeBootstrapper<?>> asList(failing, new EmptyPageBootstrapper("obs")));
+		installBackend().hasDocuments = true;
+
+		assertColdTouchFails("patient-uuid");
+
+		assertTrue(projections.store.isEmpty());
+		assertFalse(service.isPatientProjected("patient-uuid"));
+	}
+
+	@Test
+	public void ensureIndexed_thatLeftNoDocuments_recordsNothing() {
+		// A uuid that is no live patient's projects nothing: no row for it.
+		service.setBootstrappers(Collections.singletonList(new EmptyPageBootstrapper("obs")));
+		installBackend().hasDocuments = false;
+
+		service.ensureIndexed("not-a-patient");
+
+		assertTrue(projections.store.isEmpty());
+	}
+
+	@Test
+	public void ensureIndexed_aRecordThatCannotBeWritten_isLogged_andTheTouchStillSucceeds() {
+		service.setBootstrappers(Collections.singletonList(new EmptyPageBootstrapper("obs")));
+		installBackend().hasDocuments = true;
+		projections.saveFailure = new IllegalStateException("database unavailable");
+
+		try (org.openmrs.module.querystore.LogCapture warn = org.openmrs.module.querystore.LogCapture
+		        .of(BootstrapServiceImpl.class.getName())) {
+			assertTrue(service.projectIfNotIndexed("patient-uuid"));
+			assertTrue(warn.lines().stream().anyMatch(l -> l.contains("Could not record a completed per-patient projection")));
+		}
+		assertFalse(service.isPatientProjected("patient-uuid"));
+	}
+
+	@Test
+	public void isPatientProjected_ignoresAProjectionRecordedForAnotherBackend() {
+		service.setBootstrappers(Collections.singletonList(new EmptyPageBootstrapper("obs")));
+		projections.store.put("patient-uuid", new PatientProjectionDao.Projection("mysql",
+		        Collections.singletonList("obs"), Instant.parse("2026-01-01T00:00:00Z")));
+
+		assertFalse(service.isPatientProjected("patient-uuid"));
+		service.setBackendNameSupplierOverride(() -> "mysql");
+		assertTrue(service.isPatientProjected("patient-uuid"));
+	}
+
+	@Test
+	public void isPatientProjected_ignoresAProjectionThatPredatesARegisteredType() {
+		// A type registered since (a module that contributes one) was not projected for this patient.
+		service.setBootstrappers(Collections.singletonList(new EmptyPageBootstrapper("obs")));
+		service.setProvidersOverride(Collections.<ResourceTypeProvider> singletonList(
+		    new TestProvider("appointments_appointment", new EmptyPageBootstrapper("appointments_appointment"))));
+		projections.store.put("patient-uuid", new PatientProjectionDao.Projection("test-backend",
+		        Collections.singletonList("obs"), Instant.parse("2026-01-01T00:00:00Z")));
+
+		assertFalse(service.isPatientProjected("patient-uuid"));
+	}
+
+	@Test
+	public void isPatientProjected_countsACompletedGlobalBootstrap() {
+		service.setBootstrappers(Collections.singletonList(new EmptyPageBootstrapper("obs")));
+		assertFalse(service.isPatientProjected("patient-uuid"));
+
+		service.bootstrap();
+
+		assertTrue("every type bootstrapped covers every patient", service.isPatientProjected("patient-uuid"));
+		assertTrue(projections.store.isEmpty());
+	}
+
+	@Test
+	public void reindexPatient_forgetsTheProjectionBeforeDeleting_andRecordsItAfter() {
+		List<String> events = new java.util.ArrayList<String>();
+		RecordingQueryStoreService qs = new RecordingQueryStoreService(events);
+		qs.beforeDelete = patientUuid -> events.add(projections.store.containsKey(patientUuid) ? "recorded" : "not-recorded");
+		service.setQueryStoreService(qs);
+		service.setBootstrappers(Collections.singletonList(new EmptyPageBootstrapper("obs")));
+		installBackend().hasDocuments = true;
+		service.ensureIndexed("patient-uuid");
+		assertTrue(service.isPatientProjected("patient-uuid"));
+
+		service.reindexPatient("patient-uuid");
+
+		assertEquals("a re-projection that dies after the delete must leave no record", "not-recorded", events.get(0));
+		assertTrue(service.isPatientProjected("patient-uuid"));
+	}
+
+	@Test
+	public void reindexPatient_thatLeftRecordsOut_leavesNoRecord() {
+		service.setQueryStoreService(new RecordingQueryStoreService(new java.util.ArrayList<String>()));
+		EmptyPageBootstrapper obs = new EmptyPageBootstrapper("obs");
+		service.setBootstrappers(Collections.singletonList(obs));
+		installBackend().hasDocuments = true;
+		service.ensureIndexed("patient-uuid");
+		obs.perPatientFailure = new RuntimeException("boom");
+
+		try {
+			service.reindexPatient("patient-uuid");
+			fail("a re-projection that left records out must report it");
+		}
+		catch (IllegalStateException expected) {
+			// reported
+		}
+
+		assertFalse(service.isPatientProjected("patient-uuid"));
+	}
+
 	@Test
 	public void reindexPatient_deletesExistingDocsThenReprojectsEveryType() {
 		List<String> events = new java.util.ArrayList<String>();
@@ -1078,12 +1226,17 @@ public class BootstrapServiceImplTest {
 
 		String lastDeletedPatient;
 
+		java.util.function.Consumer<String> beforeDelete;
+
 		RecordingQueryStoreService(List<String> events) {
 			this.events = events;
 		}
 
 		@Override
 		public void bulkDeleteByPatient(String patientUuid) {
+			if (beforeDelete != null) {
+				beforeDelete.accept(patientUuid);
+			}
 			bulkDeleteCount++;
 			lastDeletedPatient = patientUuid;
 			events.add("delete");
@@ -1388,6 +1541,35 @@ public class BootstrapServiceImplTest {
 	private static final class ZeroEmbedder implements EmbeddingProvider {
 		@Override public int getDimensions() { return 8; }
 		@Override public float[] embed(String text) { return new float[8]; }
+	}
+
+	private static final class InMemoryProjectionDao extends PatientProjectionDao {
+
+		final Map<String, PatientProjectionDao.Projection> store = new HashMap<>();
+
+		RuntimeException saveFailure;
+
+		InMemoryProjectionDao() {
+			super(null);
+		}
+
+		@Override
+		public PatientProjectionDao.Projection find(String patientUuid) {
+			return store.get(patientUuid);
+		}
+
+		@Override
+		public void save(String patientUuid, PatientProjectionDao.Projection projection) {
+			if (saveFailure != null) {
+				throw saveFailure;
+			}
+			store.put(patientUuid, projection);
+		}
+
+		@Override
+		public void delete(String patientUuid) {
+			store.remove(patientUuid);
+		}
 	}
 
 	private static final class InMemoryDao extends BootstrapProgressDao {

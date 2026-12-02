@@ -133,8 +133,8 @@ echoed.
 
 ### POST `.../patient/{uuid}/warm`
 
-Projects a never-indexed patient on a background thread, or retries one whose last projection
-failed, and returns at once.
+Projects a patient whose chart is not indexed on a background thread, or retries one whose last
+projection failed, and returns at once.
 
 | Status | Body | Meaning |
 |---|---|---|
@@ -146,7 +146,10 @@ failed, and returns at once.
 
 `{"status": "indexed" | "projecting" | "not_indexed" | "failed"}`. A patient reads `projecting`
 while any projection of it runs, and `failed` when its last one threw or left records out. The
-projecting and failed states are held per JVM.
+projecting and failed states are held per JVM. `indexed` means a projection of the patient's whole
+chart completed, or the global bootstrap did; it is recorded in the database, so it holds across a
+restart. A patient whose only documents came from sync (a record saved since the module started,
+with the global bootstrap not run) reads `not_indexed` until then.
 
 ### GET `.../patient/{uuid}/recent`
 

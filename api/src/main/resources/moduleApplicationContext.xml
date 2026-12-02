@@ -100,6 +100,11 @@
         <constructor-arg ref="dbSessionFactory"/>
     </bean>
 
+    <bean id="querystore.bootstrap.patientProjectionDao"
+          class="org.openmrs.module.querystore.bootstrap.PatientProjectionDao">
+        <constructor-arg ref="dbSessionFactory"/>
+    </bean>
+
     <bean id="querystore.bootstrap.obs"
           class="org.openmrs.module.querystore.bootstrap.ObsBootstrapper">
         <constructor-arg ref="querystore.serializer.obs"/>
@@ -202,6 +207,7 @@
     <bean id="bootstrapService"
           class="org.openmrs.module.querystore.bootstrap.BootstrapServiceImpl">
         <property name="progressDao" ref="querystore.bootstrap.progressDao"/>
+        <property name="patientProjectionDao" ref="querystore.bootstrap.patientProjectionDao"/>
         <property name="queryStoreService" ref="queryStoreService"/>
         <property name="embeddingProvider" ref="querystore.embedding.dispatcher"/>
         <property name="backendSelector" ref="querystore.backend.selector"/>

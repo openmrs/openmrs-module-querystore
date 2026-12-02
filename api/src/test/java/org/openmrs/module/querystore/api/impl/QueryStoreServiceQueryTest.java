@@ -637,6 +637,50 @@ public class QueryStoreServiceQueryTest {
 		assertEquals(1, service.query(spec("cd4").mode(QuerySpec.Mode.KEYWORD).build()).getHits().size());
 	}
 
+	// ---------- a chart that sync alone wrote to ----------
+
+	@Test
+	public void aPatientWithOnlySyncedDocuments_isNotIndexed_andAWarmProjectsTheWholeChart() {
+		// The default autostart=false never projects a patient until something asks. Sync then writes
+		// one new weight obs for them: they have a document, but not their CD4 counts.
+		service.setBootstrapLauncher(SynchronousLaunchers.create());
+		bootstrap.projected = new java.util.HashSet<String>();
+		index(obs("weight-1", "concept-weight", "Weight: 72.0 kg", 72.0, "2026-03-12"));
+		bootstrap.onEnsureIndexed = uuid -> index(obs("cd4-1", CD4, "CD4 count: 350.0 cells/µL", 350.0, "2026-01-10"));
+
+		assertEquals(IndexStatus.NOT_INDEXED, service.getIndexStatus(PATIENT));
+		QueryResult keystroke = service.query(spec("cd4").mode(QuerySpec.Mode.KEYWORD).wait(false).build());
+		assertEquals("the keystroke warms the patient instead of answering from one record",
+		    IndexStatus.PROJECTING, keystroke.getStatus());
+		assertTrue(keystroke.getHits().isEmpty());
+		assertEquals(Collections.singletonList(PATIENT), bootstrap.ensureIndexedCalls);
+
+		assertEquals(IndexStatus.INDEXED, service.getIndexStatus(PATIENT));
+		assertEquals(1, service.query(spec("cd4").mode(QuerySpec.Mode.KEYWORD).wait(false).build()).getHits().size());
+	}
+
+	@Test
+	public void aWaitingSearch_onAPatientWithOnlySyncedDocuments_projectsFirst() {
+		service.setBootstrapLauncher(SynchronousLaunchers.create());
+		bootstrap.projected = new java.util.HashSet<String>();
+		index(obs("weight-1", "concept-weight", "Weight: 72.0 kg", 72.0, "2026-03-12"));
+		bootstrap.onEnsureIndexed = uuid -> index(obs("cd4-1", CD4, "CD4 count: 350.0 cells/µL", 350.0, "2026-01-10"));
+
+		QueryResult waited = service.query(spec("cd4").mode(QuerySpec.Mode.KEYWORD).wait(true).build());
+
+		assertEquals(IndexStatus.INDEXED, waited.getStatus());
+		assertEquals(1, waited.getHits().size());
+	}
+
+	@Test
+	public void bulkDeleteByPatient_forgetsThatThePatientWasProjected() {
+		bootstrap.projected = new java.util.HashSet<String>(Collections.singletonList(PATIENT));
+
+		service.bulkDeleteByPatient(PATIENT);
+
+		assertFalse(bootstrap.projected.contains(PATIENT));
+	}
+
 	@Test
 	public void reindex_thatRanButIndexedNothing_reportsThatItRan_notThatNoSlotWasFree() {
 		// A mistyped uuid: the re-projection runs and writes nothing. NOT_INDEXED is the "no slot came
@@ -836,6 +880,10 @@ public class QueryStoreServiceQueryTest {
 
 		java.util.function.Consumer<String> onEnsureIndexed;
 
+		// Patients whose chart is known complete; null keeps the interface default, under which a
+		// patient with documents is complete. A projection that returns normally adds its patient.
+		java.util.Set<String> projected;
+
 		@Override public void bootstrap() { }
 		@Override public void bootstrap(String resourceType) { }
 		@Override public void resyncType(String resourceType) { }
@@ -845,11 +893,25 @@ public class QueryStoreServiceQueryTest {
 			if (onEnsureIndexed != null) {
 				onEnsureIndexed.accept(patientUuid);
 			}
+			if (projected != null) {
+				projected.add(patientUuid);
+			}
 		}
 		@Override public void reindexPatient(String patientUuid) {
 			reindexCalls.add(patientUuid);
 			if (onEnsureIndexed != null) {
 				onEnsureIndexed.accept(patientUuid);
+			}
+			if (projected != null) {
+				projected.add(patientUuid);
+			}
+		}
+		@Override public boolean isPatientProjected(String patientUuid) {
+			return projected == null || projected.contains(patientUuid);
+		}
+		@Override public void forgetPatientProjection(String patientUuid) {
+			if (projected != null) {
+				projected.remove(patientUuid);
 			}
 		}
 		@Override public List<BootstrapProgress> getStatus() { return Collections.emptyList(); }
