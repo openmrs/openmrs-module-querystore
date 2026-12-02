@@ -187,6 +187,23 @@ public class BootstrapLauncherTest {
 	}
 
 	@Test
+	public void launchPatientWarm_aDuplicateGivesBackTheSlotItTook() {
+		// A duplicate warm takes a slot before it finds the patient in flight; it must hand the slot
+		// back, or every duplicate leaks one until no warm can start.
+		BootstrapLauncher launcher = new BootstrapLauncher();
+		launcher.setMaxConcurrentProjections(2);
+		final List<Runnable> tasks = new ArrayList<>();
+		launcher.setDaemonExecutor((task, token) -> tasks.add(task));
+		launcher.setDaemonToken(new DaemonToken("token-warm-duplicate"));
+
+		assertTrue(launcher.launchPatientWarm("patient-1", () -> true));
+		assertTrue("the duplicate reports the warm in flight", launcher.launchPatientWarm("patient-1", () -> true));
+		assertTrue("the second slot is free again for another patient", launcher.launchPatientWarm("patient-2", () -> true));
+		assertEquals(2, tasks.size());
+		assertFalse("and now both are taken", launcher.launchPatientWarm("patient-3", () -> true));
+	}
+
+	@Test
 	public void launchPatientWarm_collapsesRepeatsPerPatient_andReportsWarmingUntilTheTaskEnds() {
 		BootstrapLauncher launcher = new BootstrapLauncher();
 		final List<Runnable> tasks = new ArrayList<>();
