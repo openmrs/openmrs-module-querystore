@@ -15,11 +15,11 @@ import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.spi.ExtendedLogger;
 
 /**
- * Logs a failure at WARN or ERROR without the exception's stack, any uuid or any line break: an
- * exception message can quote anything (a Hibernate "No row with the given identifier exists", a
- * backend error echoing a document), and WARN and ERROR reach production logs by default. The line
- * carries the caller's message and the exception types and messages, all uuid-scrubbed; the full
- * throwable and the message as written go to DEBUG, like the [QSEVAL] lines.
+ * Logs a failure at WARN or ERROR without the exception's text or stack, any uuid or any line break:
+ * an exception message can quote anything (a Hibernate "No row with the given identifier exists", a
+ * backend error echoing a document, a user's query), and WARN and ERROR reach production logs by
+ * default. The line carries the caller's message, uuid-scrubbed, and the class names of the exception
+ * and its causes; the full throwable and the message as written go to DEBUG, like the [QSEVAL] lines.
  *
  * <p>Logs to the owner class's logger, the same one its {@code log} field uses, and names this class
  * as the logging boundary so the line's location is the caller's, not this class's (OpenMRS's log
@@ -63,7 +63,7 @@ public final class SafeLog {
 		return text == null ? "" : SkipLogFormat.scrubUuids(text).replace('\n', ' ').replace('\r', ' ');
 	}
 
-	/** {@code " [Type: message; caused by Type: message]"}, uuids scrubbed; empty for no throwable. */
+	/** {@code " [Type; caused by Type (stack at DEBUG)]"}: class names only; empty for no throwable. */
 	static String describe(Throwable t) {
 		if (t == null) {
 			return "";
@@ -75,9 +75,6 @@ public final class SafeLog {
 				sb.append("; caused by ");
 			}
 			sb.append(c.getClass().getName());
-			if (c.getMessage() != null) {
-				sb.append(": ").append(scrub(c.getMessage()));
-			}
 		}
 		return sb.append(" (stack at DEBUG)]").toString();
 	}

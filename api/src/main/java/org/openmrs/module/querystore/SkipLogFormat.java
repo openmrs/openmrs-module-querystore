@@ -20,8 +20,9 @@ import org.openmrs.module.querystore.backend.DocFailure;
  * Single source of truth for the per-record skip log line emitted whenever a write does not land
  * (bootstrap and sync alike). The line is grep-able by the {@code [querystore-skip]} token and
  * carries {@code key=value} fields so an operator (or log-shipper) can extract the per-record
- * context — layer, resource type, resource uuid, retryable hint, and the backend's failure
- * message — without parsing prose.
+ * context — layer, resource type, resource uuid, retryable hint, and what failed — without parsing
+ * prose. The reason names the failure; it never quotes an exception's or the backend's message,
+ * which a WARN line does not carry (call sites log that at DEBUG).
  *
  * <p>This is the deliberately minimal alternative to a durable failures table (see fix #3 scope
  * discussion in the commit history): no schema, no API surface, no automated retry. Operators
@@ -46,6 +47,9 @@ public final class SkipLogFormat {
 	/** Stands in for a uuid a WARN line must not carry. */
 	public static final String OMITTED = "<omitted>";
 
+	/** The reason a skip line gives for a write the backend refused; its message goes to DEBUG. */
+	public static final String BACKEND_REFUSED = "the backend refused the write (its message at DEBUG)";
+
 	// Resource types whose uuid identifies a patient or an encounter. WARN reaches production logs by
 	// default, so these uuids appear only at DEBUG, like the [QSEVAL] retrieval lines.
 	private static final Set<String> IDENTIFYING_TYPES = new HashSet<String>(Arrays.asList("patient", "encounter"));
@@ -66,9 +70,9 @@ public final class SkipLogFormat {
 
 	/**
 	 * Convenience overload for the WriteResult-failed call sites that already hold a {@link
-	 * DocFailure}. Reads resource type, resource uuid, retryable hint, and error message off the
-	 * failure object so the call sites don't repeat the {@code f != null ? f.getX() : null}
-	 * ternary pair. The catch-RuntimeException site has no DocFailure and uses the explicit-args
+	 * DocFailure}. Reads resource type, resource uuid and retryable hint off the failure object so the
+	 * call sites don't repeat the {@code f != null ? f.getX() : null} ternary pair; the reason is
+	 * {@link #BACKEND_REFUSED}, since the failure's error message is the backend's exception text. The catch-RuntimeException site has no DocFailure and uses the explicit-args
 	 * overload below.
 	 *
 	 * @param layer "bootstrap" or "sync"
@@ -80,8 +84,7 @@ public final class SkipLogFormat {
 		if (f == null) {
 			return format(layer, null, null, null, null);
 		}
-		return format(layer, f.getResourceType(), f.getResourceUuid(),
-		        f.isRetryable(), f.getErrorMessage());
+		return format(layer, f.getResourceType(), f.getResourceUuid(), f.isRetryable(), BACKEND_REFUSED);
 	}
 
 	/**
@@ -97,8 +100,9 @@ public final class SkipLogFormat {
 	 *                     "unknown"</b>: {@code false} renders as the backend's explicit
 	 *                     non-retryable verdict, which downstream alerting rules treat
 	 *                     differently from {@code unknown}.
-	 * @param reason       the backend's error message or the thrown exception's message; null
-	 *                     renders as {@code "no failure detail"} so the parser still sees a value
+	 * @param reason       what failed, in the module's own words, never an exception's or the
+	 *                     backend's message; null renders as {@code "no failure detail"} so the
+	 *                     parser still sees a value
 	 */
 	public static String format(String layer, String resourceType, String resourceUuid,
 	                            Boolean retryable, String reason) {

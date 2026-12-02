@@ -27,7 +27,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.querystore.QueryStoreConstants;
 import org.openmrs.module.querystore.SafeLog;
-import org.openmrs.module.querystore.SkipLogFormat;
 import org.openmrs.module.querystore.embedding.WordPieceTokenizer.TokenizedInput;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -320,8 +319,8 @@ public class OnnxEmbeddingProvider implements EmbeddingProvider {
 			// External data resolution failed — fall back to byte-array load, which doesn't need
 			// to resolve a .data file path. Only works for self-contained models (no external
 			// initializers).
-			log.warn("ONNX session creation failed with path '{}', trying byte array fallback: {}",
-					canonical, SkipLogFormat.scrubUuids(e.getMessage()));
+			SafeLog.warn(OnnxEmbeddingProvider.class,
+			    "ONNX session creation failed with path '" + canonical + "', trying byte array fallback", e);
 			try {
 				byte[] modelBytes = Files.readAllBytes(Paths.get(canonical));
 				return ortEnv.createSession(modelBytes, options);

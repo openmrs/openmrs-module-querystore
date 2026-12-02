@@ -12,7 +12,6 @@ package org.openmrs.module.querystore.sync;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
-import org.apache.commons.logging.Log;
 import org.openmrs.api.context.Daemon;
 import org.openmrs.module.DaemonToken;
 import org.springframework.transaction.support.TransactionSynchronization;

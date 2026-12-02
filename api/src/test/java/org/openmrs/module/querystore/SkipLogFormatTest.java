@@ -88,17 +88,19 @@ public class SkipLogFormatTest {
 	}
 
 	@Test
-	public void format_docFailureOverloadProducesIdenticalLineToExplicitArgs() {
+	public void format_docFailureOverloadProducesTheExplicitArgsLine_withoutTheBackendsMessage() {
 		// The DocFailure overload exists to collapse the WriteResult-failed call sites; if it ever
 		// produced a different line shape than the explicit-args version for the same inputs, the
 		// two write paths (bootstrap and sync) would emit subtly different formats and operators'
-		// grok rules would break asymmetrically.
+		// grok rules would break asymmetrically. The failure's error message is the backend's
+		// exception text, which a WARN line does not carry (O3-6239); the call sites log it at DEBUG.
 		org.openmrs.module.querystore.backend.DocFailure f =
 		        new org.openmrs.module.querystore.backend.DocFailure(
-		                "condition", "abc-uuid", "Connection refused", true);
-		assertEquals(SkipLogFormat.format("bootstrap", "condition", "abc-uuid",
-		                Boolean.TRUE, "Connection refused"),
-		        SkipLogFormat.format("bootstrap", f));
+		                "condition", "abc-uuid", "Duplicate entry 'Hypertension, Jane Doe' for key", true);
+		String line = SkipLogFormat.format("bootstrap", f);
+		assertEquals(SkipLogFormat.format("bootstrap", "condition", "abc-uuid", Boolean.TRUE,
+		    SkipLogFormat.BACKEND_REFUSED), line);
+		assertTrue(line, !line.contains("Jane Doe"));
 	}
 
 	@Test

@@ -340,7 +340,7 @@ public abstract class TypeBootstrapper<T> {
 			catch (RuntimeException e) {
 				// retryable=null → "unknown": a thrown exception, not a DocFailure-bearing WriteResult.
 				SafeLog.warn(TypeBootstrapper.class, SkipLogFormat.format("bootstrap", getResourceType(), getUuid(entity),
-				        null, e.getMessage()), e);
+				        null, "the record could not be projected"), e);
 				outcome.failed++;
 				continue;
 			}
@@ -356,6 +356,8 @@ public abstract class TypeBootstrapper<T> {
 			// Grep-able by the [querystore-skip] tag; operators filter retryable=true to find candidates
 			// to re-project after a transient backend incident.
 			log.warn(SkipLogFormat.format("bootstrap", failure));
+			log.debug("The backend refused " + failure.getResourceType() + "/" + failure.getResourceUuid() + ": "
+			        + failure.getErrorMessage());
 		}
 		outcome.written = result.getSucceeded();
 		outcome.failed += result.getFailures().size();

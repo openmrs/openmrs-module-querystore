@@ -27,7 +27,6 @@ import org.apache.commons.logging.LogFactory;
 import org.openmrs.api.context.Context;
 import org.openmrs.api.impl.BaseOpenmrsService;
 import org.openmrs.module.querystore.SafeLog;
-import org.openmrs.module.querystore.SkipLogFormat;
 import org.openmrs.module.querystore.api.QueryStoreService;
 import org.openmrs.module.querystore.backend.BackendStore;
 import org.openmrs.module.querystore.backend.BackendStoreSelector;
@@ -567,9 +566,8 @@ public class BootstrapServiceImpl extends BaseOpenmrsService implements Bootstra
 				accepted.put(name, p);
 			}
 			catch (RuntimeException e) {
-				log.warn("Skipping malformed ResourceTypeProvider bean " + p.getClass().getName()
-				        + (name != null ? " (resource type '" + name + "')" : "")
-				        + " — " + SkipLogFormat.scrubUuids(e.getMessage()));
+				SafeLog.warn(BootstrapServiceImpl.class, "Skipping malformed ResourceTypeProvider bean "
+				        + p.getClass().getName() + (name != null ? " (resource type '" + name + "')" : ""), e);
 			}
 		}
 		return accepted;

@@ -20,7 +20,7 @@ public class SafeLogTest {
 	private static final String PATIENT = "0c1d2e3f-4a5b-4c6d-8e7f-901234567890";
 
 	@Test
-	public void warn_keepsTheExceptionsTypesAndScrubbedMessages_andPutsTheStackAtDebug() {
+	public void warn_keepsOnlyTheExceptionsTypes_andPutsItsTextAndStackAtDebug() {
 		RuntimeException failure = new IllegalStateException("projection failed",
 		        new IllegalArgumentException("No row with the given identifier exists for patient " + PATIENT));
 
@@ -31,9 +31,8 @@ public class SafeLogTest {
 			String warn = capture.at("WARN").get(0);
 			assertFalse(warn, warn.contains(PATIENT));
 			assertFalse("no stack at WARN", warn.endsWith(LogCapture.THROWN));
-			assertTrue(warn, warn.startsWith("Per-patient projection of obs failed [java.lang.IllegalStateException: "
-			        + "projection failed; caused by java.lang.IllegalArgumentException: No row with the given "
-			        + "identifier exists for patient <uuid> (stack at DEBUG)]"));
+			assertEquals("no exception text at WARN (O3-6239)", "Per-patient projection of obs failed "
+			        + "[java.lang.IllegalStateException; caused by java.lang.IllegalArgumentException (stack at DEBUG)]", warn);
 			assertTrue("the full throwable is at DEBUG",
 			    capture.at("DEBUG").contains("Per-patient projection of obs failed" + LogCapture.THROWN));
 		}
@@ -53,12 +52,11 @@ public class SafeLogTest {
 	}
 
 	@Test
-	public void error_isScrubbedTheSameWay() {
+	public void error_carriesNoExceptionTextEither() {
 		try (LogCapture capture = LogCapture.of(SafeLogTest.class)) {
 			SafeLog.error(SafeLogTest.class, "Unexpected error", new RuntimeException("bad uuid " + PATIENT));
 
-			assertEquals("Unexpected error [java.lang.RuntimeException: bad uuid <uuid> (stack at DEBUG)]",
-			    capture.at("ERROR").get(0));
+			assertEquals("Unexpected error [java.lang.RuntimeException (stack at DEBUG)]", capture.at("ERROR").get(0));
 		}
 	}
 

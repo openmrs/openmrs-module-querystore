@@ -56,18 +56,18 @@ public class WarnLogHygieneTest {
 				}
 			}
 		}
-		assertTrue("the scan found no WARN statements, so it isn't scanning anything", scanned > 20);
+		// Most failures now log through SafeLog (the last test scans those); 20 plain WARNs remain.
+		assertTrue("the scan found no WARN statements, so it isn't scanning anything", scanned > 10);
 		assertEquals("WARN statements that log a patient or encounter uuid", new ArrayList<String>(), offenders);
 	}
 
 	/**
-	 * A WARN or ERROR line must not carry an exception's stack or raw message: either can quote any
-	 * uuid. Failures go through {@link SafeLog}, which scrubs the message and puts the stack at DEBUG;
-	 * a message spliced into the text goes through {@link SkipLogFormat#scrubUuids} (or
-	 * {@link SkipLogFormat#format}, which scrubs its reason).
+	 * A WARN or ERROR line carries no exception text (O3-6239): no stack and no message, scrubbed or
+	 * not, since a message can quote a uuid, a record's content or a user's query. Failures go through
+	 * {@link SafeLog}, which keeps the exception's class names and puts the rest at DEBUG.
 	 */
 	@Test
-	public void noWarnOrErrorStatementCarriesARawException() throws IOException {
+	public void noWarnOrErrorStatementCarriesExceptionText() throws IOException {
 		List<String> offenders = new ArrayList<>();
 		int scanned = 0;
 		for (Path file : sourceFiles()) {
@@ -90,24 +90,23 @@ public class WarnLogHygieneTest {
 						passesException = true;
 					}
 				}
-				boolean splicesRawMessage = args.contains("getMessage()") && !args.contains("scrubUuids(")
-				        && !args.contains("SkipLogFormat.format(");
-				if (passesException || splicesRawMessage) {
+				boolean splicesMessage = args.contains("getMessage()") || args.contains("getErrorMessage()");
+				if (passesException || splicesMessage) {
 					offenders.add(file.getFileName() + ": log." + statement.group(1) + "(" + args.replaceAll("\\s+", " ") + ")");
 				}
 			}
 		}
-		assertTrue("the scan found no WARN or ERROR statements, so it isn't scanning anything", scanned > 20);
-		assertEquals("WARN/ERROR statements that carry a raw exception; use SafeLog", new ArrayList<String>(), offenders);
+		assertTrue("the scan found no WARN or ERROR statements, so it isn't scanning anything", scanned > 10);
+		assertEquals("WARN/ERROR statements that carry exception text; use SafeLog", new ArrayList<String>(), offenders);
 	}
 
 	/**
 	 * SafeLog scrubs uuids from its message at runtime; this keeps the call sites honest too, so a
-	 * patient or encounter uuid, or an exception's raw text, is not handed to it in the first place.
-	 * The message is every argument between the owner class and the throwable.
+	 * patient or encounter uuid, or an exception's text, is not handed to it in the first place. The
+	 * message is every argument between the owner class and the throwable.
 	 */
 	@Test
-	public void noSafeLogMessageCarriesAPatientOrEncounterUuidOrARawException() throws IOException {
+	public void noSafeLogMessageCarriesAPatientOrEncounterUuidOrExceptionText() throws IOException {
 		List<String> offenders = new ArrayList<>();
 		int scanned = 0;
 		for (Path file : sourceFiles()) {
@@ -131,15 +130,14 @@ public class WarnLogHygieneTest {
 						splices = true;
 					}
 				}
-				boolean rawMessage = message.contains("getMessage()") && !message.contains("scrubUuids(")
-				        && !message.contains("SkipLogFormat.format(");
-				if (IDENTIFYING_VARIABLE.matcher(message).find() || splices || rawMessage) {
+				boolean exceptionText = message.contains("getMessage()") || message.contains("getErrorMessage()");
+				if (IDENTIFYING_VARIABLE.matcher(message).find() || splices || exceptionText) {
 					offenders.add(file.getFileName() + ": SafeLog." + call.group(1) + "(" + args.replaceAll("\\s+", " ") + ")");
 				}
 			}
 		}
 		assertTrue("the scan found no SafeLog calls, so it isn't scanning anything", scanned > 20);
-		assertEquals("SafeLog messages that carry a patient or encounter uuid or an exception's raw text",
+		assertEquals("SafeLog messages that carry a patient or encounter uuid or an exception's text",
 		    new ArrayList<String>(), offenders);
 	}
 

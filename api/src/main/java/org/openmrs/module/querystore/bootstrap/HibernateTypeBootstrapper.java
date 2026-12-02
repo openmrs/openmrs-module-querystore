@@ -182,7 +182,7 @@ public abstract class HibernateTypeBootstrapper<T> extends TypeBootstrapper<T> {
 			catch (RuntimeException rowError) {
 				skipped++;
 				SafeLog.warn(HibernateTypeBootstrapper.class, SkipLogFormat.format("bootstrap", getResourceType(), uuid, null,
-				    "skipped dump-orphaned record (dangling FK): " + rowError.getMessage()), rowError);
+				    "skipped dump-orphaned record (dangling FK)"), rowError);
 			}
 		}
 		Object[] last = descriptors.get(descriptors.size() - 1);
