@@ -74,8 +74,12 @@ final class PatientRequests {
 	 * refused although its clinical documents can remain indexed: voiding a patient removes only its
 	 * patient document (ADR Decision 10 deletes voided records, and the obs are not themselves
 	 * voided). One 404 for a bad shape, an unknown uuid and a voided patient, before any index call.
+	 *
+	 * @return the patient's uuid as core stores it, for every read and warm that follows, as
+	 *         {@code /patientrecord} does: MySQL finds the patient for a uuid in another case, but the
+	 *         Lucene and Elasticsearch backends match {@code patient_uuid} exactly
 	 */
-	static void requirePatient(PatientService patients, String patientUuid) {
+	static String requirePatient(PatientService patients, String patientUuid) {
 		if (patientUuid == null || !PATIENT_UUID_SHAPE.matcher(patientUuid).matches()) {
 			throw new PatientNotFoundException();
 		}
@@ -83,6 +87,7 @@ final class PatientRequests {
 		if (patient == null || Boolean.TRUE.equals(patient.getVoided())) {
 			throw new PatientNotFoundException();
 		}
+		return patient.getUuid();
 	}
 
 	/** The query text, trimmed: required, and at most {@link #MAX_QUERY_LENGTH} characters (400). */

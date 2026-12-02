@@ -526,8 +526,7 @@ public class QueryStoreRestController {
 	@ResponseBody
 	public ResponseEntity<Object> warm(@PathVariable("patientUuid") String patientUuid) {
 		Context.requirePrivilege(PrivilegeConstants.GET_PATIENTS);
-		requirePatient(patientUuid);
-		IndexStatus status = queryStoreService().warm(patientUuid);
+		IndexStatus status = queryStoreService().warm(requirePatient(patientUuid));
 		if (status == IndexStatus.INDEXED) {
 			return statusResponse(status, HttpStatus.OK);
 		}
@@ -545,8 +544,7 @@ public class QueryStoreRestController {
 	@ResponseBody
 	public ResponseEntity<Object> status(@PathVariable("patientUuid") String patientUuid) {
 		Context.requirePrivilege(PrivilegeConstants.GET_PATIENTS);
-		requirePatient(patientUuid);
-		return statusResponse(queryStoreService().getIndexStatus(patientUuid), HttpStatus.OK);
+		return statusResponse(queryStoreService().getIndexStatus(requirePatient(patientUuid)), HttpStatus.OK);
 	}
 
 	/**
@@ -562,8 +560,7 @@ public class QueryStoreRestController {
 	        @RequestParam(value = "types", required = false) String types,
 	        @RequestParam(value = "wait", required = false, defaultValue = "false") boolean wait) {
 		Context.requirePrivilege(PrivilegeConstants.GET_PATIENTS);
-		requirePatient(patientUuid);
-		QuerySpec spec = QuerySpec.forPatient(patientUuid).sort(QuerySpec.Sort.RECENT).types(readableTypes(types))
+		QuerySpec spec = QuerySpec.forPatient(requirePatient(patientUuid)).sort(QuerySpec.Sort.RECENT).types(readableTypes(types))
 		        .limit(pageSize(limit, 5)).wait(wait).build();
 		return new ResponseEntity<Object>(queryStoreService().query(spec).toMap(), HttpStatus.OK);
 	}
@@ -588,8 +585,7 @@ public class QueryStoreRestController {
 	        @RequestParam(value = "offset", required = false) Integer offset,
 	        @RequestParam(value = "wait", required = false, defaultValue = "true") boolean wait) {
 		Context.requirePrivilege(PrivilegeConstants.GET_PATIENTS);
-		requirePatient(patientUuid);
-		QuerySpec.Builder spec = QuerySpec.forPatient(patientUuid).query(PatientRequests.requireQuery(q))
+		QuerySpec.Builder spec = QuerySpec.forPatient(requirePatient(patientUuid)).query(PatientRequests.requireQuery(q))
 		        .mode(parse(QuerySpec.Mode.class, "mode", mode, QuerySpec.Mode.HYBRID))
 		        .sort(parse(QuerySpec.Sort.class, "sort", sort, QuerySpec.Sort.RELEVANCE))
 		        .collapse(parse(QuerySpec.Collapse.class, "collapse", collapse, QuerySpec.Collapse.NONE))
@@ -609,8 +605,9 @@ public class QueryStoreRestController {
 		return new ResponseEntity<Object>(queryStoreService().query(spec.build()).toMap(), HttpStatus.OK);
 	}
 
-	private void requirePatient(String patientUuid) {
-		PatientRequests.requirePatient(patientService(), patientUuid);
+	/** The patient's stored uuid, or a 404; see {@link PatientRequests#requirePatient}. */
+	private String requirePatient(String patientUuid) {
+		return PatientRequests.requirePatient(patientService(), patientUuid);
 	}
 
 	private List<String> readableTypes(String csv) {

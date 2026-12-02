@@ -51,7 +51,9 @@ public class QueryStoreRestDispatchTest {
 	public void setUp() {
 		QueryStoreRestController controller = new QueryStoreRestController();
 		PatientService patients = mock(PatientService.class);
-		when(patients.getPatientByUuid(PATIENT)).thenReturn(new Patient());
+		Patient patient = new Patient();
+		patient.setUuid(PATIENT);
+		when(patients.getPatientByUuid(PATIENT)).thenReturn(patient);
 		controller.setPatientService(patients);
 		BootstrapService bootstrap = mock(BootstrapService.class);
 		when(bootstrap.getResourceTypeNames()).thenReturn(Arrays.asList("obs", "condition"));

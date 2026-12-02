@@ -69,13 +69,13 @@ public class QueryStoreRestControllerTest {
 
 	/**
 	 * The patient endpoints first ask core for the patient. Every uuid but {@link #UNKNOWN_PATIENT} is
-	 * one core returns, and the registered types are obs and condition; tests that need otherwise
-	 * inject their own.
+	 * one core returns, stored as asked for, and the registered types are obs and condition; tests
+	 * that need otherwise inject their own.
 	 */
 	@Before
 	public void knownPatientsAndTypes() {
 		PatientService patients = mock(PatientService.class);
-		when(patients.getPatientByUuid(org.mockito.ArgumentMatchers.anyString())).thenReturn(new Patient());
+		when(patients.getPatientByUuid(org.mockito.ArgumentMatchers.anyString())).thenAnswer(ask -> storedAs(ask.getArgument(0)));
 		when(patients.getPatientByUuid(UNKNOWN_PATIENT)).thenReturn(null);
 		Patient voided = new Patient();
 		voided.setVoided(true);
@@ -87,6 +87,12 @@ public class QueryStoreRestControllerTest {
 	}
 
 	private static final String UNKNOWN_PATIENT = "no-such-patient";
+
+	private static Patient storedAs(String uuid) {
+		Patient patient = new Patient();
+		patient.setUuid(uuid);
+		return patient;
+	}
 
 	/** Core's getPatientByUuid returns voided patients too. */
 	private static final String VOIDED_PATIENT = "voided-patient";
@@ -676,6 +682,37 @@ public class QueryStoreRestControllerTest {
 		assertEquals("projecting", ((Map<?, ?>) warm.getBody()).get("status"));
 		assertEquals(HttpStatus.OK, status.getStatusCode());
 		assertEquals("not_indexed", ((Map<?, ?>) status.getBody()).get("status"));
+	}
+
+	@Test
+	public void everyPatientEndpoint_readsWithTheUuidCoreStores_notTheCaseItWasAskedIn() {
+		// MySQL finds the patient for an upper-cased uuid, but Lucene and Elasticsearch match
+		// patient_uuid exactly: asked as typed, a search found nothing and every waiting one projected again.
+		authenticate();
+		PatientService patients = mock(PatientService.class);
+		when(patients.getPatientByUuid("DD75C020-1691-11DF-97A5-7038C432AABF"))
+		        .thenReturn(storedAs("dd75c020-1691-11df-97a5-7038c432aabf"));
+		controller.setPatientService(patients);
+		QueryStoreService queryStore = mock(QueryStoreService.class);
+		when(queryStore.warm(org.mockito.ArgumentMatchers.anyString())).thenReturn(IndexStatus.PROJECTING);
+		when(queryStore.getIndexStatus(org.mockito.ArgumentMatchers.anyString())).thenReturn(IndexStatus.INDEXED);
+		when(queryStore.query(org.mockito.ArgumentMatchers.any(QuerySpec.class)))
+		        .thenReturn(QueryResult.empty(IndexStatus.INDEXED, QuerySpec.forPatient("p").query("x").build()));
+		controller.setQueryStoreService(queryStore);
+		String asked = "DD75C020-1691-11DF-97A5-7038C432AABF";
+
+		controller.warm(asked);
+		controller.status(asked);
+		controller.recent(asked, null, null, false);
+		controller.search(asked, "cd4", null, null, null, null, null, null, null, true);
+
+		String stored = "dd75c020-1691-11df-97a5-7038c432aabf";
+		verify(queryStore).warm(stored);
+		verify(queryStore).getIndexStatus(stored);
+		ArgumentCaptor<QuerySpec> captor = ArgumentCaptor.forClass(QuerySpec.class);
+		verify(queryStore, org.mockito.Mockito.times(2)).query(captor.capture());
+		assertEquals(stored, captor.getAllValues().get(0).getPatientUuid());
+		assertEquals(stored, captor.getAllValues().get(1).getPatientUuid());
 	}
 
 	@Test
