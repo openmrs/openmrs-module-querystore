@@ -222,6 +222,35 @@ public class QueryStoreServiceQueryTest {
 	}
 
 	@Test
+	public void collapseByConcept_takesLatestFromTheResults_notFromATestOrderPlacedSince() {
+		// A CD4 test order shares the CD4 count's concept. Ordered after the last result, it was the
+		// group's newest record, so the row showed it as the latest CD4, with no value.
+		backend.ensureSchema("test_order", SchemaSpec.builder(4).build());
+		index(obs("cd4-1", CD4, "CD4 count: 350.0 cells/µL", 350.0, "2026-01-10"));
+		index(doc("test_order", "order-1", CD4, "Test order: CD4 count, routine", "2026-03-01"));
+
+		QueryResult.ConceptGroup group = service.query(spec("cd4").mode(QuerySpec.Mode.KEYWORD)
+		        .collapse(QuerySpec.Collapse.CONCEPT).build()).getGroups().get(0);
+
+		assertEquals("cd4-1", group.getLatest().getDocument().getResourceUuid());
+		assertEquals(1, group.getCount());
+		assertEquals(Collections.singletonList("cd4-1"),
+		    group.getRecent().stream().map(QueryDocument::getResourceUuid).collect(Collectors.toList()));
+	}
+
+	@Test
+	public void collapseByConcept_aConceptWithNoResultYet_showsItsOrder() {
+		backend.ensureSchema("test_order", SchemaSpec.builder(4).build());
+		index(doc("test_order", "order-1", CD4, "Test order: CD4 count, routine", "2026-03-01"));
+
+		QueryResult.ConceptGroup group = service.query(spec("cd4").mode(QuerySpec.Mode.KEYWORD)
+		        .collapse(QuerySpec.Collapse.CONCEPT).build()).getGroups().get(0);
+
+		assertEquals("order-1", group.getLatest().getDocument().getResourceUuid());
+		assertEquals(1, group.getCount());
+	}
+
+	@Test
 	public void collapseByConcept_takesLatestAndCountFromTheWholeChart_notJustTheMatches() {
 		// The newest CD4's text doesn't contain "count", so it can't match the query, but the row must
 		// still show it as the latest value.

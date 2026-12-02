@@ -179,7 +179,8 @@ asked for. A hit carries `resourceType`, `resourceUuid`, `date`, `snippet` (the 
 - **`collapse=concept`** groups hits by concept. Each group carries `count` and `latest` (that
   concept's newest value) and `recentValues` (its last five values with dates). Both come from the
   patient's whole chart, not only from the hits, because a relevance-ranked pool need not hold the
-  newest value. A group whose concept's name or synonym is the query comes first.
+  newest value, and from the concept's obs when it has any, so a test order placed since the last
+  result does not stand in for it. A group whose concept's name or synonym is the query comes first.
 - **`sort=recent` and facets** run over the keyword matches only, since a hybrid pool has no
   "matches" boundary. The facet counts are marked `approximate`.
 

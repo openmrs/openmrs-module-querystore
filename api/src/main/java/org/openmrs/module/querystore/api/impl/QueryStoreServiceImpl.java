@@ -790,6 +790,13 @@ public class QueryStoreServiceImpl extends BaseOpenmrsService implements QuerySt
 				}
 				recent.sort(NEWEST_DOC);
 			}
+			// A concept's group holds more than its results: a CD4 test order shares the CD4 count's
+			// concept. The row shows a value, so when the group has obs, latest, count and recent values
+			// come from them, and an order placed since the last result does not stand in for it.
+			List<QueryDocument> results = observations(recent);
+			if (!results.isEmpty()) {
+				recent = results;
+			}
 			QueryDocument latest = recent.get(0);
 			Double best = null;
 			for (QueryResult.Hit m : members) {
@@ -863,6 +870,17 @@ public class QueryStoreServiceImpl extends BaseOpenmrsService implements QuerySt
 	}
 
 	/** The patient's chart (within the spec's types), newest first, indexed by concept. */
+	/** The obs among {@code records}, in their order. */
+	private static List<QueryDocument> observations(List<QueryDocument> records) {
+		List<QueryDocument> obs = new ArrayList<>(records.size());
+		for (QueryDocument d : records) {
+			if ("obs".equals(d.getResourceType())) {
+				obs.add(d);
+			}
+		}
+		return obs;
+	}
+
 	private Map<String, List<QueryDocument>> chartByConcept(QuerySpec spec, List<QueryResult.Hit> pool) {
 		// A recency browse's pool already is the chart within the spec's types; read it again only for a
 		// search, whose pool holds just the matches.
