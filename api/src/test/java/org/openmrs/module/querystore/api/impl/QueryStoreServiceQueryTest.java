@@ -638,6 +638,17 @@ public class QueryStoreServiceQueryTest {
 	}
 
 	@Test
+	public void reindex_thatRanButIndexedNothing_reportsThatItRan_notThatNoSlotWasFree() {
+		// A mistyped uuid: the re-projection runs and writes nothing. NOT_INDEXED is the "no slot came
+		// free" answer, which the REST layer turns into 503 with Retry-After, so a client would repeat
+		// a reindex that already ran.
+		service.setBootstrapLauncher(SynchronousLaunchers.create());
+
+		assertEquals(IndexStatus.INDEXED, service.reindex("no-such-patient"));
+		assertEquals(Collections.singletonList("no-such-patient"), bootstrap.reindexCalls);
+	}
+
+	@Test
 	public void reindex_withNoSlotFree_reportsNotIndexed_andRunsNothing() {
 		List<Runnable> parked = new ArrayList<>();
 		BootstrapLauncher launcher = SynchronousLaunchers.parked(1, parked);

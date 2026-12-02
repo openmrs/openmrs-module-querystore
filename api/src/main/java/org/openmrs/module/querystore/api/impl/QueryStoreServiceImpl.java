@@ -564,7 +564,9 @@ public class QueryStoreServiceImpl extends BaseOpenmrsService implements QuerySt
 			boolean ran = bootstrapLauncher != null
 			        ? bootstrapLauncher.runExclusiveProjection(patientUuid, work, syncProjectionWaitMillis)
 			        : work.getAsBoolean();
-			return ran ? getIndexStatus(patientUuid) : IndexStatus.NOT_INDEXED;
+			// Not the status read: a reindex that ran but left nothing indexed (a uuid that is no live
+			// patient's) reads not_indexed there, which the caller would take for "no slot free".
+			return ran ? IndexStatus.INDEXED : IndexStatus.NOT_INDEXED;
 		}
 		catch (RuntimeException e) {
 			SafeLog.warn(QueryStoreServiceImpl.class, "Patient reindex failed (patient uuid at DEBUG)", e);
