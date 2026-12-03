@@ -9,13 +9,9 @@
  */
 package org.openmrs.module.querystore.events;
 
-import java.util.Collections;
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
 
-import org.openmrs.module.querystore.bootstrap.BootstrapProgress;
-import org.openmrs.module.querystore.bootstrap.BootstrapService;
-import org.openmrs.module.querystore.bootstrap.DriftReport;
+import org.openmrs.module.querystore.api.QueryStoreService;
 import org.openmrs.module.querystore.sync.AfterCommitDispatcher;
 import org.openmrs.module.querystore.sync.RecordIndexer;
 import org.openmrs.module.querystore.sync.SyncTestSupport.ImmediateDispatcher;
@@ -48,22 +44,20 @@ public class RecordingMergeListener extends CoreServiceEventListener {
 
 	private final SerializerRegistry emptyRegistry = EventsTestSupport.registryOf();
 
-	private final RecordingBootstrapService bootstrap = new RecordingBootstrapService();
-
 	/** Loser uuids handed to {@code bulkDeleteByPatient} by the reconcile, in order. */
 	List<String> sweptLoserUuids() {
 		return service.bulkDeletedPatients;
 	}
 
-	/** Winner uuids handed to {@code reindexPatient} by the reconcile, in order. */
+	/** Winner uuids handed to {@code reindexAfterMerge} by the reconcile, in order. */
 	List<String> reindexedWinnerUuids() {
-		return bootstrap.reindexed;
+		return service.reindexedAfterMerge;
 	}
 
 	/** Clear captures so an assertion sees only this test's merge, regardless of context reuse. */
 	void reset() {
 		service.bulkDeletedPatients.clear();
-		bootstrap.reindexed.clear();
+		service.reindexedAfterMerge.clear();
 	}
 
 	@Override
@@ -82,72 +76,7 @@ public class RecordingMergeListener extends CoreServiceEventListener {
 	}
 
 	@Override
-	BootstrapService bootstrapService() {
-		return bootstrap;
-	}
-
-	/** Records {@code reindexPatient} calls; inert for every other {@link BootstrapService} method. */
-	static final class RecordingBootstrapService implements BootstrapService {
-
-		final List<String> reindexed = new CopyOnWriteArrayList<>();
-
-		@Override
-		public void reindexPatient(String patientUuid) {
-			reindexed.add(patientUuid);
-		}
-
-		@Override
-		public void bootstrap() {
-		}
-
-		@Override
-		public void bootstrap(String resourceType) {
-		}
-
-		@Override
-		public void resyncType(String resourceType) {
-		}
-
-		@Override
-		public List<String> getResourceTypeNames() {
-			return Collections.emptyList();
-		}
-
-		@Override
-		public void ensureIndexed(String patientUuid) {
-		}
-
-		@Override
-		public boolean isPatientProjectionIncomplete(String patientUuid) {
-			return false;
-		}
-
-		@Override
-		public List<BootstrapProgress> getStatus() {
-			return Collections.emptyList();
-		}
-
-		@Override
-		public BootstrapProgress getStatus(String resourceType) {
-			return null;
-		}
-
-		@Override
-		public org.openmrs.module.querystore.bootstrap.BootstrapStatusReport getStatusReport() {
-			return org.openmrs.module.querystore.bootstrap.BootstrapStatusReport.from(getStatus());
-		}
-
-		@Override
-		public DriftReport getDrift() {
-			return null;
-		}
-
-		@Override
-		public void onStartup() {
-		}
-
-		@Override
-		public void onShutdown() {
-		}
+	QueryStoreService queryStoreService() {
+		return service;
 	}
 }
