@@ -15,6 +15,8 @@ import java.util.List;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.openmrs.BaseOpenmrsData;
+import org.openmrs.module.querystore.SafeLog;
+import org.openmrs.module.querystore.SkipLogFormat;
 import org.openmrs.module.querystore.model.QueryDocument;
 import org.openmrs.module.querystore.serialization.ClinicalRecordSerializer;
 
@@ -127,8 +129,8 @@ public final class RecordProjector {
 						}
 					}
 					catch (RuntimeException e) {
-						log.warn("Skipping the replacement of " + resourceType + "/" + node.getUuid()
-						        + " due to failure", e);
+						SafeLog.warn(RecordProjector.class, "Skipping the replacement of " + resourceType + "/"
+						        + SkipLogFormat.loggableUuid(resourceType, node.getUuid()) + " due to failure", e);
 					}
 				}
 			}
@@ -141,8 +143,8 @@ public final class RecordProjector {
 						indexer.index(doc);
 					}
 					catch (RuntimeException e) {
-						log.warn("Skipping index for " + resourceType + "/" + doc.getResourceUuid()
-						        + " due to failure", e);
+						SafeLog.warn(RecordProjector.class, "Skipping index for " + resourceType + "/"
+						        + SkipLogFormat.loggableUuid(resourceType, doc.getResourceUuid()) + " due to failure", e);
 					}
 				}
 				for (String uuid : voided) {
@@ -150,7 +152,8 @@ public final class RecordProjector {
 						indexer.delete(resourceType, uuid);
 					}
 					catch (RuntimeException e) {
-						log.warn("Skipping delete for " + resourceType + "/" + uuid + " due to failure", e);
+						SafeLog.warn(RecordProjector.class, "Skipping delete for " + resourceType + "/"
+						        + SkipLogFormat.loggableUuid(resourceType, uuid) + " due to failure", e);
 					}
 				}
 				for (QueryDocument doc : replacements) {
@@ -158,8 +161,8 @@ public final class RecordProjector {
 						indexer.index(doc);
 					}
 					catch (RuntimeException e) {
-						log.warn("Skipping index for " + resourceType + "/" + doc.getResourceUuid()
-						        + " due to failure", e);
+						SafeLog.warn(RecordProjector.class, "Skipping index for " + resourceType + "/"
+						        + SkipLogFormat.loggableUuid(resourceType, doc.getResourceUuid()) + " due to failure", e);
 					}
 				}
 				for (String uuid : toDelete) {
@@ -167,7 +170,8 @@ public final class RecordProjector {
 						indexer.delete(resourceType, uuid);
 					}
 					catch (RuntimeException e) {
-						log.warn("Skipping delete for " + resourceType + "/" + uuid + " due to failure", e);
+						SafeLog.warn(RecordProjector.class, "Skipping delete for " + resourceType + "/"
+						        + SkipLogFormat.loggableUuid(resourceType, uuid) + " due to failure", e);
 					}
 				}
 				if (bulkDeletePatientUuid != null) {
@@ -175,8 +179,7 @@ public final class RecordProjector {
 						indexer.bulkDeleteByPatient(bulkDeletePatientUuid);
 					}
 					catch (RuntimeException e) {
-						log.warn("Skipping bulk-delete-by-patient for " + bulkDeletePatientUuid
-						        + " due to failure", e);
+						SafeLog.warn(RecordProjector.class, "Skipping bulk-delete-by-patient due to failure", e);
 					}
 				}
 			};
