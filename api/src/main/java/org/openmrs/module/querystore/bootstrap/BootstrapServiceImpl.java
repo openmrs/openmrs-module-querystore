@@ -61,14 +61,28 @@ public class BootstrapServiceImpl extends BaseOpenmrsService implements Bootstra
 
 	// Per-patient lock so concurrent ensureIndexed(uuid) calls for the same patient serialize. The
 	// cross-JVM race is absorbed by the Decision 3 version invariant (conditional upsert on
-	// last_modified); this lock prevents redundant projection work within one JVM. Map grows by one
-	// entry per ever-touched patient and is bounded in practice by deployment patient count — see
-	// the ADR "Lazy per-patient projection" sub-question for the trade-off discussion.
-	private final Map<String, Object> patientLocks = new ConcurrentHashMap<>();
+	// last_modified); this lock prevents redundant projection work within one JVM. Striped, not one
+	// lock per patient: a map of locks grew by one entry per uuid any caller tried and was never
+	// evicted. Two patients share a stripe about one time in PATIENT_LOCK_STRIPES and then project
+	// one after the other, which costs time, not correctness.
+	static final int PATIENT_LOCK_STRIPES = 256;
+
+	private final Object[] patientLockStripes = new Object[PATIENT_LOCK_STRIPES];
+
+	{
+		for (int i = 0; i < PATIENT_LOCK_STRIPES; i++) {
+			patientLockStripes[i] = new Object();
+		}
+	}
+
+	/** The lock a patient's projections serialize on; the same object for the same uuid. */
+	Object patientLock(String patientUuid) {
+		return patientLockStripes[Math.floorMod(patientUuid.hashCode(), PATIENT_LOCK_STRIPES)];
+	}
 
 	// Patients whose last per-patient projection left records out. Such a patient has documents, so
 	// the existence probe alone would read its chart as complete; this set keeps it cold until a
-	// projection completes. In-memory like patientLocks: a restart forgets it, and the next global
+	// projection completes. In-memory like the patient locks: a restart forgets it, and the next global
 	// bootstrap or reindex is then the repair path.
 	private final Set<String> incompletePatients = ConcurrentHashMap.newKeySet();
 
@@ -171,8 +185,7 @@ public class BootstrapServiceImpl extends BaseOpenmrsService implements Bootstra
 		if (patientUuid == null || patientUuid.isEmpty()) {
 			return;
 		}
-		Object lock = patientLocks.computeIfAbsent(patientUuid, k -> new Object());
-		synchronized (lock) {
+		synchronized (patientLock(patientUuid)) {
 			// Re-probe inside the lock: callers (QueryStoreServiceImpl.searchByPatient /
 			// getPatientChart) test existsByPatient BEFORE entering this method, so two concurrent
 			// cold-touches on the same never-indexed patient both see false and both invoke
@@ -216,8 +229,7 @@ public class BootstrapServiceImpl extends BaseOpenmrsService implements Bootstra
 		if (patientUuid == null || patientUuid.isEmpty()) {
 			return;
 		}
-		Object lock = patientLocks.computeIfAbsent(patientUuid, k -> new Object());
-		synchronized (lock) {
+		synchronized (patientLock(patientUuid)) {
 			// Force a full re-projection (repairs a partially-indexed patient, which ensureIndexed's
 			// existsByPatient gate refuses to touch). Delete FIRST: this clears stale rows AND means
 			// the projection isn't gated by existing docs. Order is load-bearing — projecting before

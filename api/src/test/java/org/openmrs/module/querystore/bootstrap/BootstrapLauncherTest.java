@@ -168,17 +168,21 @@ public class BootstrapLauncherTest {
 	}
 
 	@Test
-	public void launchResyncAsync_doesNotCollapse_eachCallHandsOffSeparately() {
-		// Deliberate contrast with launchAsync: a per-type re-sync has no in-flight guard, so repeated
-		// requests each hand off (the service serializes same-type work on its per-type lock and the
-		// scan is idempotent, so a duplicate is at worst redundant, never corrupting).
+	public void launchResyncAsync_collapsesWhileOneIsRunning_andRunsAgainAfter() {
+		// Single-flight per type: repeated requests while a re-sync runs join it rather than piling up
+		// daemon threads on the type lock; once it finishes, the next request starts a new one.
 		BootstrapLauncher launcher = new BootstrapLauncher();
-		final int[] launches = { 0 };
-		launcher.setDaemonExecutor((task, token) -> launches[0]++);
+		final java.util.List<Runnable> tasks = new java.util.ArrayList<>();
+		launcher.setDaemonExecutor((task, token) -> tasks.add(task));
 		launcher.setDaemonToken(new DaemonToken("token-resync-twice"));
 
 		assertTrue(launcher.launchResyncAsync("obs"));
+		assertTrue("a duplicate reports the running re-sync", launcher.launchResyncAsync("obs"));
+		assertTrue("another type runs alongside", launcher.launchResyncAsync("condition"));
+		assertEquals(2, tasks.size());
+
+		tasks.get(0).run(); // finishes (its service lookup throws without a context; the flag still clears)
 		assertTrue(launcher.launchResyncAsync("obs"));
-		assertEquals("re-sync does not collapse overlapping requests (unlike launchAsync)", 2, launches[0]);
+		assertEquals(3, tasks.size());
 	}
 }

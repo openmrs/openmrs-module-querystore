@@ -9,6 +9,8 @@
  */
 package org.openmrs.module.querystore.bootstrap;
 
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.apache.commons.logging.Log;
@@ -48,6 +50,9 @@ public class BootstrapLauncher {
 	// concurrent runs from corrupting progress bookkeeping; this additionally stops redundant daemon
 	// threads from piling up parked on those locks and re-scanning an already-complete cursor.
 	private final AtomicBoolean running = new AtomicBoolean(false);
+
+	// Resource types with a launchResyncAsync running, so repeated requests share one scan.
+	private final Set<String> resyncing = ConcurrentHashMap.newKeySet();
 
 	public void setDaemonToken(DaemonToken token) {
 		this.daemonToken = token;
@@ -115,13 +120,13 @@ public class BootstrapLauncher {
 	 * needs the {@link DaemonToken} for the daemon-user {@code UserContext} the scan's GP reads
 	 * require, and resolves the service on the daemon thread.
 	 *
-	 * <p>No global running-flag guard (unlike {@link #launchAsync()}): a re-sync is scoped to one
-	 * type, the service serializes same-type work on its per-type lock, and the scan is idempotent —
-	 * so a duplicate request is at worst redundant, not corrupting. The caller is expected to have
-	 * validated {@code resourceType} (e.g. against {@link BootstrapService#getResourceTypeNames()}).
+	 * <p>Single-flight per type: a request for a type whose re-sync is already running joins it and
+	 * starts nothing, so repeated requests cannot pile up daemon threads, each holding a session and a
+	 * full scan, on the type's lock. The caller is expected to have validated {@code resourceType}
+	 * (e.g. against {@link BootstrapService#getResourceTypeNames()}).
 	 *
-	 * @return {@code true} once the re-sync is handed to a daemon thread; {@code false} only when no
-	 *         {@link DaemonToken} is wired yet, in which case nothing runs.
+	 * @return {@code true} once a re-sync of the type is running (newly launched or already);
+	 *         {@code false} only when no {@link DaemonToken} is wired yet, in which case nothing runs.
 	 */
 	public boolean launchResyncAsync(String resourceType) {
 		DaemonToken token = this.daemonToken;
@@ -130,18 +135,31 @@ public class BootstrapLauncher {
 			        + " (BootstrapService.resyncType(String) can still be called programmatically)");
 			return false;
 		}
-		daemonExecutor.execute(() -> {
-			try {
-				log.info("Type re-sync starting for " + resourceType);
-				Context.getService(BootstrapService.class).resyncType(resourceType);
-				log.info("Type re-sync completed for " + resourceType);
-			}
-			catch (RuntimeException e) {
-				// Fire-and-forget on a daemon thread — no caller upstack to surface to, so log here
-				// (mirrors the after-commit sync path's log-and-swallow per ADR Decision 12).
-				log.error("Type re-sync failed for " + resourceType, e);
-			}
-		}, token);
+		if (!resyncing.add(resourceType)) {
+			log.info("Type re-sync already running for " + resourceType + "; ignoring duplicate request");
+			return true;
+		}
+		try {
+			daemonExecutor.execute(() -> {
+				try {
+					log.info("Type re-sync starting for " + resourceType);
+					Context.getService(BootstrapService.class).resyncType(resourceType);
+					log.info("Type re-sync completed for " + resourceType);
+				}
+				catch (RuntimeException e) {
+					// Fire-and-forget on a daemon thread — no caller upstack to surface to, so log here
+					// (mirrors the after-commit sync path's log-and-swallow per ADR Decision 12).
+					log.error("Type re-sync failed for " + resourceType, e);
+				}
+				finally {
+					resyncing.remove(resourceType);
+				}
+			}, token);
+		}
+		catch (RuntimeException e) {
+			resyncing.remove(resourceType);
+			throw e;
+		}
 		return true;
 	}
 

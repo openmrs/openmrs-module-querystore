@@ -21,6 +21,7 @@ import org.openmrs.module.querystore.serialization.ClinicalRecordSerializer;
 /**
  * The {@code serialize → partition → dispatch} projection the events consumer
  * ({@code CoreServiceEventListener}) runs to write a saved/voided/purged record into the read store.
+ * Obs other than a purge take {@link ObsVersions}' committed-state path instead.
  * (It was originally shared with the AOP migration bridge to guarantee parity; the bridge has since
  * been removed and events is the sole sync path — ADR Decision 12.)
  *
