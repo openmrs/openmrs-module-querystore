@@ -1,0 +1,159 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "127430",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/127430",
+ "key": "O3-6257",
+ "fields": {
+  "summary": "Stock management: Overview shows zero counts when the data fails to load",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+   "id": "10029",
+   "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+   "name": "Bug",
+   "subtask": false,
+   "avatarId": 10303,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "127201",
+   "key": "O3-6191",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127201",
+   "fields": {
+    "summary": "Stock Management Improvements 2026",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/10077",
+     "description": "(Migrated on 26 Nov 2023 13:58 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "To Do",
+     "id": "10077",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+      "id": 2,
+      "key": "new",
+      "colorName": "blue-gray",
+      "name": "To Do"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+     "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+     "name": "TBD",
+     "id": "10005"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-11-11T19:05:51.028+1100",
+  "description": "*Summary*\nIf the batch or operation requests fail, the Overview page shows zeros instead of an error, so \"nothing is expiring\" looks the same as \"we couldn't load the data\".\n\n*Steps to reproduce*\n\nReproduced on stock-management-app main {{1864aac}} against a local backend on stockmanagement 3.0.0.\n\n* Make {{GET /stockmanagement/stockbatch}} return HTTP 503 (for example by stopping the backend after the item list loads, or with a request override in DevTools).\n* Open Stock management, Overview.\n* Expiring stock and \"In 6 months\" both show 0, and the Inventory Alerts card shows only \"View All\". There's no error message or retry.\n* If the batches were loaded earlier in the session, a failed reload keeps the old counts on screen, also with no error.\n\n*Current behaviour*\n{{src/stock-home/stock-home-metrics.component.tsx}} only renders {{ErrorState}} for the error from {{useStockList}} (the item request). The errors returned by {{useStockInventory}} (batches) and {{useStockOperations}} (via {{useDisposalList}}) are thrown away. {{stock-home-inventory-card.component.tsx}} doesn't read either hook's {{error}}.\n\n*Expected behaviour*\nWhen a request fails, the affected tile or card shows an error state with a way to retry, not a zero.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+   "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+   "name": "TBD",
+   "id": "10005"
+  },
+  "resolution": null,
+  "labels": [
+   "stock-management"
+  ],
+  "resolutiondate": null,
+  "issuelinks": [],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127430/comment/198457",
+     "id": "198457",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+      },
+      "displayName": "Automation for Jira",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "app"
+     },
+     "body": "This item is being transitioned to \"In Progress\" as [a PR|https://github.com/openmrs/openmrs-esm-stock-management-app/pull/746] has been opened for it.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+      },
+      "displayName": "Automation for Jira",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "app"
+     },
+     "created": "2026-11-12T04:56:12.886+1100",
+     "updated": "2026-11-12T04:56:12.886+1100",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127430/comment",
+   "maxResults": 1,
+   "total": 1,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A17dcd46e-f3c6-4448-9913-5b5d69728aa8",
+   "accountId": "712020:17dcd46e-f3c6-4448-9913-5b5d69728aa8",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png",
+    "24x24": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png",
+    "16x16": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png",
+    "32x32": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png"
+   },
+   "displayName": "Bhavya Aggarwal",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-11-12T04:56:14.000+1100",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+   "description": "This work item is being actively worked on at the moment by the assignee.",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+   "name": "In Progress",
+   "id": "3",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+    "id": 4,
+    "key": "indeterminate",
+    "colorName": "yellow",
+    "name": "In Progress"
+   }
+  }
+ }
+}

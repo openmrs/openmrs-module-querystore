@@ -1,0 +1,93 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "125774",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/125774",
+ "key": "TRUNK-6754",
+ "fields": {
+  "summary": "Remove the deprecated getPossibleValues() and findPossibleValues() from Attributable",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10030",
+   "id": "10030",
+   "description": "(Migrated on 22 Nov 2023 12:27 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10310?size=medium",
+   "name": "Enhancement",
+   "subtask": false,
+   "avatarId": 10310,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "91524",
+   "key": "TRUNK-6427",
+   "fields": {
+    "summary": "Modernize OpenMRS core codebase",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+     "description": "This work item is being actively worked on at the moment by the assignee.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+     "name": "In Progress",
+     "id": "3",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-08-07T00:19:57.724+1000",
+  "description": "h2. Background\n\n{{Attributable}} declares two deprecated methods: {{getPossibleValues()}} and {{findPossibleValues(String)}}. The deprecation notes that the data they provide is better obtained from the appropriate service at the point of use, rather than from the domain object itself.\n\nh2. Requested change\n\nRemove {{getPossibleValues()}} and {{findPossibleValues(String)}} from {{Attributable}} and from its implementations: {{User}}, {{Location}} and {{Concept}} along with {{AttributableDate}}'s stub implementations of them. Callers needing candidate values should query the relevant service directly.\n\nThe interface and its remaining three methods stay.\n\nh2. Acceptance criteria\n\n* {{getPossibleValues()}} and {{findPossibleValues(String)}} are gone from {{Attributable}} and all core implementations.\n* {{hydrate}}, {{serialize}} and {{getDisplayString}} are unaffected.\n* Person attribute values still round-trip correctly through {{hydrate}}/{{serialize}}.\n* Automated tests cover attribute value round-tripping for each core {{Attributable}} implementation.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+   "name": "Could",
+   "id": "10003"
+  },
+  "resolution": null,
+  "labels": [
+   "tech-debt"
+  ],
+  "resolutiondate": null,
+  "issuelinks": [],
+  "comment": {
+   "comments": [],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/125774/comment",
+   "maxResults": 0,
+   "total": 0,
+   "startAt": 0
+  },
+  "assignee": null,
+  "updated": "2026-08-07T11:07:06.000+1000",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/10054",
+   "description": "An initial spot-check review of the code is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+   "name": "Ready for Work",
+   "id": "10052",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+    "id": 4,
+    "key": "indeterminate",
+    "colorName": "yellow",
+    "name": "Ready for Work"
+   }
+  }
+ }
+}

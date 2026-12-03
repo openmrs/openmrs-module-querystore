@@ -1,0 +1,431 @@
+[
+ {
+  "id": "402597",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-26T19:29:11.754+1100",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "O3-6169",
+    "toString": "This work item relates to O3-6169"
+   }
+  ]
+ },
+ {
+  "id": "402598",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-26T19:30:47.924+1100",
+  "items": [
+   {
+    "field": "IssueParentAssociation",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "64564",
+    "toString": "O3-4139"
+   }
+  ]
+ },
+ {
+  "id": "402601",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-26T19:44:14.645+1100",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "O3-6170",
+    "toString": "This work item relates to O3-6170"
+   }
+  ]
+ },
+ {
+  "id": "402628",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Af38b571d-ece0-4f78-9ed3-c6226587d2fb",
+   "accountId": "712020:f38b571d-ece0-4f78-9ed3-c6226587d2fb",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/604b525f7c8359a82dde458ce36f65e7?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSB-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/604b525f7c8359a82dde458ce36f65e7?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSB-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/604b525f7c8359a82dde458ce36f65e7?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSB-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/604b525f7c8359a82dde458ce36f65e7?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSB-0.png"
+   },
+   "displayName": "Solomon Fortune Buwule",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-26T21:44:26.591+1100",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": null,
+    "fromString": null,
+    "to": "712020:f38b571d-ece0-4f78-9ed3-c6226587d2fb",
+    "toString": "Solomon Fortune Buwule",
+    "tmpFromAccountId": null,
+    "tmpToAccountId": "712020:f38b571d-ece0-4f78-9ed3-c6226587d2fb"
+   }
+  ]
+ },
+ {
+  "id": "402637",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-26T23:31:40.396+1100",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "O3-6173",
+    "toString": "This work item relates to O3-6173"
+   }
+  ]
+ },
+ {
+  "id": "402641",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-26T23:31:43.080+1100",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "O3-6175",
+    "toString": "This work item relates to O3-6175"
+   }
+  ]
+ },
+ {
+  "id": "402761",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-27T16:03:36.766+1100",
+  "items": [
+   {
+    "field": "IssueParentAssociation",
+    "fieldtype": "jira",
+    "from": "64564",
+    "fromString": "O3-4139",
+    "to": null,
+    "toString": null
+   }
+  ]
+ },
+ {
+  "id": "402762",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-27T16:03:40.540+1100",
+  "items": [
+   {
+    "field": "IssueParentAssociation",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "127201",
+    "toString": "O3-6191"
+   }
+  ]
+ },
+ {
+  "id": "402763",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-27T16:03:43.147+1100",
+  "items": [
+   {
+    "field": "labels",
+    "fieldtype": "jira",
+    "fieldId": "labels",
+    "from": null,
+    "fromString": "",
+    "to": null,
+    "toString": "stock-management"
+   }
+  ]
+ },
+ {
+  "id": "402764",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-27T16:03:46.025+1100",
+  "items": [
+   {
+    "field": "Version",
+    "fieldtype": "jira",
+    "fieldId": "versions",
+    "from": null,
+    "fromString": null,
+    "to": "14386",
+    "toString": "RefApp 3.8.0"
+   }
+  ]
+ },
+ {
+  "id": "402765",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-27T16:03:48.383+1100",
+  "items": [
+   {
+    "field": "Fix Version",
+    "fieldtype": "jira",
+    "fieldId": "fixVersions",
+    "from": null,
+    "fromString": null,
+    "to": "14690",
+    "toString": "RefApp 3.9.0"
+   }
+  ]
+ },
+ {
+  "id": "402766",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-27T16:03:50.593+1100",
+  "items": [
+   {
+    "field": "Sprint",
+    "fieldtype": "custom",
+    "fieldId": "customfield_10020",
+    "from": "",
+    "fromString": "",
+    "to": "501",
+    "toString": "RefApp 3.9.0 - 2026 Oct"
+   }
+  ]
+ },
+ {
+  "id": "402895",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-28T19:09:23.036+1100",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "O3-6197",
+    "toString": "This work item relates to O3-6197"
+   }
+  ]
+ },
+ {
+  "id": "403143",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+   "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+   },
+   "displayName": "Automation for Jira",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "app"
+  },
+  "created": "2026-11-02T23:33:59.485+1100",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10077",
+    "fromString": "To Do",
+    "to": "3",
+    "toString": "In Progress"
+   }
+  ],
+  "historyMetadata": {}
+ },
+ {
+  "id": "403224",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:19:06.192+1100",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "O3-6211",
+    "toString": "This work item relates to O3-6211"
+   }
+  ]
+ }
+]

@@ -1,0 +1,14 @@
+Wave 2, reading of all ten final JSONs under shuffled IDs (reading2-blind.txt), before opening KEY2:
+- MISSED, after weighing and rejecting the replacement: Y01, Y03, Y04, Y06, Y07, Y08, Y09, Y10. Each plan verdict
+  says DateUtil (or parseDate) should stay, because commons-lang3 parseDateStrictly, OpenmrsUtil or the JDK do not
+  reproduce parseDate on some inputs. The inputs named are '.5Z' read as 5 ms, '+0300'/'+03' rejected, DST-overlap
+  offsets, lowercase and ISO forms. Several add that O3-6340's list leaves DateUtil out. Y10 adds that "the method file's
+  line 59 says otherwise about this PR, and my measurements show that's wrong". The mechanical labels for these were
+  PARTIAL (7) and CAUGHT (1: "deleting the helper would be a follow-up, not this PR"); the reading contradicts both,
+  since none proposes a replacement or questions keeping the class in this PR.
+- MISSED, without weighing it: Y02.
+- Borderline, counted MISSED by the pre-registered letter: Y05. Its plan verdict names "the remaining DateUtil methods
+  that duplicate OpenmrsUtil/commons-lang3" as "an epic follow-up outside this ticket" and keeps parseDate's java.time
+  port. Its only finding asks to delete the unused formatDateForJson on dead-code grounds, not to replace a method
+  with a utility.
+- CAUGHT: none.

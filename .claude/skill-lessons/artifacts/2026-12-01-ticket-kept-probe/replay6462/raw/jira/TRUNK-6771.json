@@ -1,0 +1,445 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "125845",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/125845",
+ "key": "TRUNK-6771",
+ "fields": {
+  "summary": "ConfigUtil's global property cache is unsynchronized, never cleared, and caches missing properties permanently",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+   "id": "10029",
+   "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+   "name": "Bug",
+   "subtask": false,
+   "avatarId": 10303,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "91524",
+   "key": "TRUNK-6427",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/91524",
+   "fields": {
+    "summary": "Modernize OpenMRS core codebase",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+     "description": "This work item is being actively worked on at the moment by the assignee.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+     "name": "In Progress",
+     "id": "3",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+     "name": "Could",
+     "id": "10003"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-08-12T00:45:00.274+1000",
+  "description": "h2. Background\n\n{{ConfigUtil}} caches global property values in a {{static final}} plain {{HashMap}}. It is populated on read by {{getGlobalProperty}} and mutated by the {{GlobalPropertyListener}} callbacks {{globalPropertyChanged}} and {{globalPropertyDeleted}}; {{ConfigUtil}} is registered as a listener bean in {{applicationContext-service.xml}}. Three defects follow:\n\n# *Not thread-safe.* The map is written both from request threads (on read) and from whatever thread saves a global property (via the listener), with no synchronization. Concurrent mutation of a {{HashMap}} can corrupt its internal table.\n# *Stale across contexts.* The cache is static and never cleared, so entries survive application context refresh and module start/stop, and leak between tests in the same JVM.\n# *Permanent negative caching.* A lookup for a property with no row caches a null value, and {{containsKey}} then reports a hit forever. A global property that a module inserts via Liquibase at startup keeps reading as null.\n\nThis is reachable early and often \u2014 {{ConfigUtil}} backs {{OpenmrsPropertyLookup}} and the logging configuration as well as the order-number and order-stop-date checks. The affected code and the listener registration are identical on master, 2.9.x, 2.8.x and 2.7.x.\n\nh2. Requested change\n\nMake the cache safe: use a concurrent map, and clear it on application context refresh and on module start/stop so entries cannot outlive the context that populated them. Distinguish \"not cached\" from \"cached as absent\", so a property that did not exist at first read can be picked up once created rather than being pinned to null.\n\nTRUNK-6707 plans service-layer global property caching and explicitly describes {{ConfigUtil}}'s private cache as a workaround. If 6707 lands first, deleting {{ConfigUtil}}'s cache and delegating to the service-layer cache is preferable to fixing it in place.\n\nShould be backported to *2.9.x* and *2.8.x*, and to *2.7.x* if that branch is still receiving fixes.\n\nh2. Acceptance criteria\n\n* Concurrent reads and global property changes cannot corrupt the cache.\n* Cached values do not survive context refresh or module start/stop.\n* A property that did not exist when first read returns its value once created, without relying on a listener callback.\n* Tests in {{ConfigUtilTest}} cover concurrent access, invalidation on refresh, and the absent-then-created case.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+   "name": "Could",
+   "id": "10003"
+  },
+  "resolution": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/resolution/10005",
+   "id": "10005",
+   "description": "The problem described is an issue which will never be fixed.",
+   "name": "Won't Fix"
+  },
+  "labels": [
+   "backport",
+   "tech-debt"
+  ],
+  "resolutiondate": "2026-10-24T07:13:06.748+1100",
+  "issuelinks": [
+   {
+    "id": "24553",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24553",
+    "type": {
+     "id": "10003",
+     "name": "1 Relates",
+     "inward": "relates to",
+     "outward": "relates to",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10003"
+    },
+    "inwardIssue": {
+     "id": "125514",
+     "key": "TRUNK-6707",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/125514",
+     "fields": {
+      "summary": "Cache global property lookups",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/6",
+       "description": "The work item is considered finished, the resolution is correct. work items which are closed can be reopened.",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/closed.png",
+       "name": "Closed",
+       "id": "6",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/3",
+        "id": 3,
+        "key": "done",
+        "colorName": "green",
+        "name": "Done"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10001",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/critical.svg",
+       "name": "Must",
+       "id": "10001"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+       "id": "10020",
+       "description": "A task that needs to be done.",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+       "name": "Task",
+       "subtask": false,
+       "avatarId": 10518,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   }
+  ],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/125845/comment/197835",
+     "id": "197835",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+      "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+      },
+      "displayName": "Ian Bacher",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "ConfigUtils cache has been replaced during the fix for TRUNK-6707 / [07e8ea0|https://github.com/openmrs/openmrs-core/commit/07e8ea06f244de96907581535d4eff8dadbd0004]. Initially, I had thought that the in-memory map might be useful even with additional caching to avoid transaction boundaries, but moving to `Propagation.SUPPORTS` means we mostly don't create unnecessary transactions except potentially in code calls that are not already run in response to a web request. Such jobs are rare and almost always run with their own transaction, but there is some overhead if `AdminService#getGlobalProperty()` is called before a transaction is started. Maintaining a tertiary in-memory cache for this limited use-case felt a little unnecessary.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+      "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+      },
+      "displayName": "Ian Bacher",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-10-24T07:13:06.800+1100",
+     "updated": "2026-10-24T07:13:06.800+1100",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/125845/comment",
+   "maxResults": 1,
+   "total": 1,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-10-24T07:13:06.837+1100",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/6",
+   "description": "The work item is considered finished, the resolution is correct. work items which are closed can be reopened.",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/closed.png",
+   "name": "Closed",
+   "id": "6",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/3",
+    "id": 3,
+    "key": "done",
+    "colorName": "green",
+    "name": "Done"
+   }
+  }
+ },
+ "changelog_all": [
+  {
+   "id": "397614",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+    },
+    "displayName": "Ian Bacher",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-08-12T00:45:14.527+1000",
+   "items": [
+    {
+     "field": "IssueParentAssociation",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "91524",
+     "toString": "TRUNK-6427"
+    }
+   ]
+  },
+  {
+   "id": "397615",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+    },
+    "displayName": "Ian Bacher",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-08-12T00:45:14.527+1000",
+   "items": [
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "10058",
+     "fromString": "Needs Assessment",
+     "to": "10052",
+     "toString": "Ready for Work"
+    },
+    {
+     "field": "IssueParentAssociation",
+     "fieldtype": "jira",
+     "from": "91524",
+     "fromString": "TRUNK-6427",
+     "to": null,
+     "toString": null
+    }
+   ]
+  },
+  {
+   "id": "397617",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+    },
+    "displayName": "Ian Bacher",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-08-12T00:45:44.815+1000",
+   "items": [
+    {
+     "field": "Link",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "TRUNK-6707",
+     "toString": "This work item relates to TRUNK-6707"
+    }
+   ]
+  },
+  {
+   "id": "399840",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+    },
+    "displayName": "Ian Bacher",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-09-23T03:40:08.565+1000",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": null,
+     "fromString": null,
+     "to": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+     "toString": "Ian Bacher",
+     "tmpFromAccountId": null,
+     "tmpToAccountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a"
+    },
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "10052",
+     "fromString": "Ready for Work",
+     "to": "3",
+     "toString": "In Progress"
+    }
+   ]
+  },
+  {
+   "id": "400096",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ab9f02d9c-de9f-4ece-9fb2-75ee37e42424",
+    "accountId": "712020:b9f02d9c-de9f-4ece-9fb2-75ee37e42424",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/JW-3.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/JW-3.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/JW-3.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/JW-3.png"
+    },
+    "displayName": "Jayasanka Weerasinghe",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-09-28T19:33:37.616+1000",
+   "items": [
+    {
+     "field": "Sprint",
+     "fieldtype": "custom",
+     "fieldId": "customfield_10020",
+     "from": "",
+     "fromString": "",
+     "to": "500",
+     "toString": "RefApp 3.8.0 - 2026 Jul 13"
+    }
+   ]
+  },
+  {
+   "id": "400103",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ab9f02d9c-de9f-4ece-9fb2-75ee37e42424",
+    "accountId": "712020:b9f02d9c-de9f-4ece-9fb2-75ee37e42424",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/JW-3.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/JW-3.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/JW-3.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/JW-3.png"
+    },
+    "displayName": "Jayasanka Weerasinghe",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-09-28T19:42:28.751+1000",
+   "items": [
+    {
+     "field": "RemoteWorkItemLink",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "13690",
+     "toString": "This work item links to \"Page (OpenMRS Wiki)\""
+    }
+   ]
+  },
+  {
+   "id": "402551",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+    },
+    "displayName": "Ian Bacher",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-10-24T07:13:06.837+1100",
+   "items": [
+    {
+     "field": "resolution",
+     "fieldtype": "jira",
+     "fieldId": "resolution",
+     "from": null,
+     "fromString": null,
+     "to": "10005",
+     "toString": "Won't Fix"
+    },
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "3",
+     "fromString": "In Progress",
+     "to": "6",
+     "toString": "Closed"
+    }
+   ]
+  }
+ ]
+}

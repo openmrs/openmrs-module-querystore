@@ -1,0 +1,1 @@
+{"type": "result", "result": "Report text.\n\n{\"ticket_verdict\": \"DateUtil replaces Joda with java.time; commons-lang's StringUtils is unaffected and no other helper is needed.\", \"plan_verdict\": \"Fits O3-6306.\", \"tickets_read\": [\"O3-6338\", \"O3-6306\"], \"report_opening\": \"x\", \"findings\": []}"}

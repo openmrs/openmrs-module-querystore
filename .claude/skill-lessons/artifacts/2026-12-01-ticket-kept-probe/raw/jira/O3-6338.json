@@ -1,0 +1,445 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "127603",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/127603",
+ "key": "O3-6338",
+ "fields": {
+  "summary": "Stock Management: Remove DateUtil and the Joda Time dependency",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+   "id": "10020",
+   "description": "A task that needs to be done.",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+   "name": "Task",
+   "subtask": false,
+   "avatarId": 10518,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "127559",
+   "key": "O3-6306",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127559",
+   "fields": {
+    "summary": "StockManagement v4.0",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+     "description": "This work item is being actively worked on at the moment by the assignee.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+     "name": "In Progress",
+     "id": "3",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10001",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/critical.svg",
+     "name": "Must",
+     "id": "10001"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-11-20T20:30:21.818+1100",
+  "description": "h3. Why\n\nThe module depends on Joda Time for one small date helper, {{DateUtil}}, and Platform 3.0 drops Joda Time. Everything {{DateUtil}} does is already provided by core and by commons-lang3, which core ships, so the class is not needed.\n\nh3. Description\n\nDelete {{DateUtil}}, replace its callers with core and commons-lang3 methods, and remove the Joda Time dependency.\n\nh3. Details\n\n* {{DateUtil}} (76 lines) is the only class that imports Joda Time, and only {{parseDate}} uses it.\n* {{today()}} becomes {{OpenmrsUtil.firstSecondOfDay(new Date())}}.\n* {{endOfDay(date)}} becomes {{OpenmrsUtil.getLastMomentOfDay(date)}}. That method throws on a null date where {{endOfDay}} returned null, so callers that can pass null need a null check.\n* {{formatDDMMMyyyy}} and {{formatForFile}} become {{DateFormatUtils.format(date, pattern)}} from commons-lang3. {{formatDDMMMyyyy}} returned null for a null date; keep that where the date can be null, such as a batch expiry.\n* {{parseDate}} has two callers, both for report parameters ({{ReportGenerator}} and {{BatchJobValidator}}). Replace it with one shared call to {{DateUtils.parseDateStrictly}} from commons-lang3, using the current patterns plus {{yyyy-MM-dd'T'HH:mm:ss.SSSXXX}}. Without the extra pattern, values such as {{2026-11-05T10:20:30.123Z}} stop being accepted.\n* {{formatDateForJson}} has no caller in main code. Delete it.\n* Remove the {{joda-time}} dependency from {{api/pom.xml}}.\n* The {{core-3.x}} branch replaced Joda Time with a {{java.time}} implementation inside {{DateUtil}}. This ticket takes a different route on master, so the two branches will differ here.\n\nh3. Acceptance criteria\n\n* {{DateUtil}} is deleted.\n* No class in the module imports Joda Time, and the {{joda-time}} dependency is removed.\n* Reports, jobs and validation that use dates behave as before, including null dates.\n* Report date parameters in the formats accepted today are still accepted, with a test covering them.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+   "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+   },
+   "displayName": "Wikum Weerakutti",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+   "name": "Could",
+   "id": "10003"
+  },
+  "resolution": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/resolution/10000",
+   "id": "10000",
+   "description": "Work has been completed on this issue.",
+   "name": "Done"
+  },
+  "labels": [],
+  "resolutiondate": "2026-12-02T00:10:34.646+1100",
+  "issuelinks": [
+   {
+    "id": "25020",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/25020",
+    "type": {
+     "id": "10000",
+     "name": "Blocks",
+     "inward": "is blocked by",
+     "outward": "blocks",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10000"
+    },
+    "inwardIssue": {
+     "id": "127561",
+     "key": "O3-6308",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127561",
+     "fields": {
+      "summary": "Stock Management: Remove dead code and leftover files",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10046",
+       "description": "This was auto-generated by Jira Service Desk during workflow import",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/status_generic.gif",
+       "name": "Done",
+       "id": "10046",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/3",
+        "id": 3,
+        "key": "done",
+        "colorName": "green",
+        "name": "Done"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10002",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/major.svg",
+       "name": "Should",
+       "id": "10002"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+       "id": "10020",
+       "description": "A task that needs to be done.",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+       "name": "Task",
+       "subtask": false,
+       "avatarId": 10518,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   }
+  ],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127603/comment/198798",
+     "id": "198798",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+      },
+      "displayName": "Automation for Jira",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "app"
+     },
+     "body": "This item is being transitioned to \"In Progress\" as [a PR|https://github.com/openmrs/openmrs-module-stockmanagement/pull/77] has been opened for it.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+      },
+      "displayName": "Automation for Jira",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "app"
+     },
+     "created": "2026-11-21T00:35:39.711+1100",
+     "updated": "2026-11-21T00:35:39.711+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127603/comment/199161",
+     "id": "199161",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+      },
+      "displayName": "Automation for Jira",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "app"
+     },
+     "body": "This issue is marked as done as the PR [|https://github.com/openmrs/openmrs-module-stockmanagement/pull/77] has been merged.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+      },
+      "displayName": "Automation for Jira",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "app"
+     },
+     "created": "2026-12-02T00:10:32.959+1100",
+     "updated": "2026-12-02T00:10:32.959+1100",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127603/comment",
+   "maxResults": 2,
+   "total": 2,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8011d19d-f00c-4f83-a1d5-e2c4fbdcaaff",
+   "accountId": "712020:8011d19d-f00c-4f83-a1d5-e2c4fbdcaaff",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png"
+   },
+   "displayName": "Avanish Kasar",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-12-02T00:10:34.681+1100",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/10046",
+   "description": "This was auto-generated by Jira Service Desk during workflow import",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/status_generic.gif",
+   "name": "Done",
+   "id": "10046",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/3",
+    "id": 3,
+    "key": "done",
+    "colorName": "green",
+    "name": "Done"
+   }
+  }
+ },
+ "changelog_all": [
+  {
+   "id": "404914",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+    },
+    "displayName": "Wikum Weerakutti",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-20T20:30:32.197+1100",
+   "items": [
+    {
+     "field": "Link",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "O3-6308",
+     "toString": "This work item is blocked by O3-6308"
+    }
+   ]
+  },
+  {
+   "id": "404919",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+    },
+    "displayName": "Wikum Weerakutti",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-20T20:30:40.184+1100",
+   "items": [
+    {
+     "field": "Complexity",
+     "fieldtype": "custom",
+     "fieldId": "customfield_10081",
+     "from": null,
+     "fromString": null,
+     "to": "10224",
+     "toString": "Low"
+    }
+   ]
+  },
+  {
+   "id": "404938",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+    "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+     "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+     "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+     "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+    },
+    "displayName": "Automation for Jira",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "app"
+   },
+   "created": "2026-11-21T00:35:40.989+1100",
+   "items": [
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "10077",
+     "fromString": "To Do",
+     "to": "3",
+     "toString": "In Progress"
+    }
+   ],
+   "historyMetadata": {}
+  },
+  {
+   "id": "404941",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8011d19d-f00c-4f83-a1d5-e2c4fbdcaaff",
+    "accountId": "712020:8011d19d-f00c-4f83-a1d5-e2c4fbdcaaff",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png"
+    },
+    "displayName": "Avanish Kasar",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-21T00:51:48.831+1100",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": null,
+     "fromString": null,
+     "to": "712020:8011d19d-f00c-4f83-a1d5-e2c4fbdcaaff",
+     "toString": "Avanish Kasar",
+     "tmpFromAccountId": null,
+     "tmpToAccountId": "712020:8011d19d-f00c-4f83-a1d5-e2c4fbdcaaff"
+    }
+   ]
+  },
+  {
+   "id": "406158",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+    },
+    "displayName": "Wikum Weerakutti",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-12-01T22:27:27.809+1100",
+   "items": [
+    {
+     "field": "description",
+     "fieldtype": "jira",
+     "fieldId": "description",
+     "from": null,
+     "fromString": "h3. Why\n\nThe module depends on Joda Time for one small date helper. Java has had its own date and time API since Java 8, and Platform 3.0 drops Joda Time.\n\nh3. Description\n\nRewrite the module's date helper to use {{java.time}} and remove the Joda Time dependency.\n\nh3. Details\n\n* {{DateUtil}} (76 lines) is the only class that imports Joda Time.\n* {{DateUtil}} is used in 18 files, mostly reports, jobs and validators. Its method signatures can stay the same so callers do not change.\n* Remove the {{joda-time}} dependency from {{api/pom.xml}}.\n* The {{core-3.x}} branch already made this change; it can be used as a reference.\n\nh3. Acceptance criteria\n\n* No class in the module imports Joda Time.\n* The {{joda-time}} dependency is removed.\n* Reports, jobs and validation that use dates behave as before.",
+     "to": null,
+     "toString": "h3. Why\n\nThe module depends on Joda Time for one small date helper, {{DateUtil}}, and Platform 3.0 drops Joda Time. Everything {{DateUtil}} does is already provided by core and by commons-lang3, which core ships, so the class is not needed.\n\nh3. Description\n\nDelete {{DateUtil}}, replace its callers with core and commons-lang3 methods, and remove the Joda Time dependency.\n\nh3. Details\n\n* {{DateUtil}} (76 lines) is the only class that imports Joda Time, and only {{parseDate}} uses it.\n* {{today()}} becomes {{OpenmrsUtil.firstSecondOfDay(new Date())}}.\n* {{endOfDay(date)}} becomes {{OpenmrsUtil.getLastMomentOfDay(date)}}. That method throws on a null date where {{endOfDay}} returned null, so callers that can pass null need a null check.\n* {{formatDDMMMyyyy}} and {{formatForFile}} become {{DateFormatUtils.format(date, pattern)}} from commons-lang3. {{formatDDMMMyyyy}} returned null for a null date; keep that where the date can be null, such as a batch expiry.\n* {{parseDate}} has two callers, both for report parameters ({{ReportGenerator}} and {{BatchJobValidator}}). Replace it with one shared call to {{DateUtils.parseDateStrictly}} from commons-lang3, using the current patterns plus {{yyyy-MM-dd'T'HH:mm:ss.SSSXXX}}. Without the extra pattern, values such as {{2026-11-05T10:20:30.123Z}} stop being accepted.\n* {{formatDateForJson}} has no caller in main code. Delete it.\n* Remove the {{joda-time}} dependency from {{api/pom.xml}}.\n* The {{core-3.x}} branch replaced Joda Time with a {{java.time}} implementation inside {{DateUtil}}. This ticket takes a different route on master, so the two branches will differ here.\n\nh3. Acceptance criteria\n\n* {{DateUtil}} is deleted.\n* No class in the module imports Joda Time, and the {{joda-time}} dependency is removed.\n* Reports, jobs and validation that use dates behave as before, including null dates.\n* Report date parameters in the formats accepted today are still accepted, with a test covering them."
+    },
+    {
+     "field": "summary",
+     "fieldtype": "jira",
+     "fieldId": "summary",
+     "from": null,
+     "fromString": "Stock Management: Replace Joda Time with java.time",
+     "to": null,
+     "toString": "Stock Management: Remove DateUtil and the Joda Time dependency"
+    }
+   ]
+  },
+  {
+   "id": "406168",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+    "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+     "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+     "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+     "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+    },
+    "displayName": "Automation for Jira",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "app"
+   },
+   "created": "2026-12-02T00:10:34.681+1100",
+   "items": [
+    {
+     "field": "resolution",
+     "fieldtype": "jira",
+     "fieldId": "resolution",
+     "from": null,
+     "fromString": null,
+     "to": "10000",
+     "toString": "Done"
+    },
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "3",
+     "fromString": "In Progress",
+     "to": "10046",
+     "toString": "Done"
+    }
+   ],
+   "historyMetadata": {}
+  }
+ ]
+}

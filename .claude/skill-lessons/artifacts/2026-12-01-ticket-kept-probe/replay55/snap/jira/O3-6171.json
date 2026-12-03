@@ -1,0 +1,317 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "127172",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/127172",
+ "key": "O3-6171",
+ "fields": {
+  "summary": "Stock Management: Add/Edit stock source form has no validation; an empty submit returns a server error and closes the form, discarding input",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+   "id": "10029",
+   "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+   "name": "Bug",
+   "subtask": false,
+   "avatarId": 10303,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "127201",
+   "key": "O3-6191",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127201",
+   "fields": {
+    "summary": "Stock Management Improvements 2026",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/10077",
+     "description": "(Migrated on 26 Nov 2023 13:58 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "To Do",
+     "id": "10077",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+      "id": 2,
+      "key": "new",
+      "colorName": "blue-gray",
+      "name": "To Do"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+     "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+     "name": "TBD",
+     "id": "10005"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-10-26T20:07:13.662+1100",
+  "description": "*Environment:* dev3.openmrs.org, 26 Oct 2026; {{@openmrs/esm-stock-management-app}} 3.3.x (current {{next}}), stockmanagement backend 3.0.0; Chrome.\n\n*Summary*\n\nThe stock source form (Stock Management \u2192 Sources \u2192 Add new source / edit) does not validate before saving. Submitting with an empty name or no source type sends the request anyway; the server returns 400, a generic error toast appears, and the workspace closes, so whatever was typed is lost.\n\n*Steps to reproduce*\n\n# Stock Management \u2192 Sources \u2192 *Add new source*.\n# Leave _Name_ empty (or leave _Source type_ on \"Choose a source type\"), fill the other fields, click *Save*.\n\n*Actual*\n\n* The request is sent; the server rejects it with HTTP 400.\n* A generic \"Error\" toast appears with no field-level message.\n* The workspace closes and the entered values are gone.\n\n*Expected*\n\n* _Name_ and _Source type_ are required and validated before any request is sent; the form stays open and marks the invalid fields.\n* If the server still rejects the save, the form stays open with the values intact and shows the server message.\n\n*Analysis*\n\n* {{src/stock-sources/add-stock-sources/add-stock-sources.workspace.tsx}}: the form has no zod schema or resolver (the item and operation forms do), and the save handler's error branch closes the workspace after showing the toast.\n* The same handler shows \"added\" on edit as well as on add (separate cosmetic issue, can be fixed in the same change).\n\n*Proposed fix*\n\n# Add a zod schema requiring {{name}} (non-empty, trimmed) and {{sourceTypeUuid}}, wired through {{react-hook-form}} like the stock item form.\n# On a server error, keep the workspace open and surface the message; close only on success.\n# Use \"updated\" wording for the edit path.\n\n*Acceptance criteria*\n\n* Clicking Save with an empty name or no type shows inline errors and sends no request.\n* A simulated 400 from the server leaves the form open with the typed values.\n* Add shows \"Source added\"; edit shows \"Source updated\".\n* Existing add and edit flows still save and refresh the list.\n\n*Related*\n\n* Part of the 3.9.0 \"Stock Management TLC\" review (Sources page). See O3-6168, O3-6169, O3-6170 for the role-scope form.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [
+   {
+    "self": "https://openmrs.atlassian.net/rest/api/2/version/14690",
+    "id": "14690",
+    "description": "",
+    "name": "RefApp 3.9.0",
+    "archived": false,
+    "released": false,
+    "releaseDate": "2027-01-29"
+   }
+  ],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+   "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+   "name": "TBD",
+   "id": "10005"
+  },
+  "resolution": null,
+  "labels": [
+   "stock-management"
+  ],
+  "resolutiondate": null,
+  "issuelinks": [
+   {
+    "id": "24807",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24807",
+    "type": {
+     "id": "10003",
+     "name": "1 Relates",
+     "inward": "relates to",
+     "outward": "relates to",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10003"
+    },
+    "outwardIssue": {
+     "id": "127183",
+     "key": "O3-6176",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127183",
+     "fields": {
+      "summary": "Stock management: stock sources accept duplicate names and acronyms",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+       "description": "This work item is being actively worked on at the moment by the assignee.",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+       "name": "In Progress",
+       "id": "3",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+        "id": 4,
+        "key": "indeterminate",
+        "colorName": "yellow",
+        "name": "In Progress"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+       "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+       "name": "TBD",
+       "id": "10005"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+       "id": "10029",
+       "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+       "name": "Bug",
+       "subtask": false,
+       "avatarId": 10303,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   },
+   {
+    "id": "24809",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24809",
+    "type": {
+     "id": "10003",
+     "name": "1 Relates",
+     "inward": "relates to",
+     "outward": "relates to",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10003"
+    },
+    "outwardIssue": {
+     "id": "127200",
+     "key": "O3-6190",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127200",
+     "fields": {
+      "summary": "Stock management: stock sources type filter pre-selects \"Donation\" without applying it, and has no \"All\" option",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+       "description": "This work item is being actively worked on at the moment by the assignee.",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+       "name": "In Progress",
+       "id": "3",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+        "id": 4,
+        "key": "indeterminate",
+        "colorName": "yellow",
+        "name": "In Progress"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+       "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+       "name": "TBD",
+       "id": "10005"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+       "id": "10029",
+       "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+       "name": "Bug",
+       "subtask": false,
+       "avatarId": 10303,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   },
+   {
+    "id": "24839",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24839",
+    "type": {
+     "id": "10003",
+     "name": "1 Relates",
+     "inward": "relates to",
+     "outward": "relates to",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10003"
+    },
+    "inwardIssue": {
+     "id": "127278",
+     "key": "O3-6213",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127278",
+     "fields": {
+      "summary": "Stock management: cancelling a stock source edit keeps the typed values",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10046",
+       "description": "This was auto-generated by Jira Service Desk during workflow import",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/status_generic.gif",
+       "name": "Done",
+       "id": "10046",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/3",
+        "id": 3,
+        "key": "done",
+        "colorName": "green",
+        "name": "Done"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+       "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+       "name": "TBD",
+       "id": "10005"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+       "id": "10029",
+       "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+       "name": "Bug",
+       "subtask": false,
+       "avatarId": 10303,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   }
+  ],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127172/comment/197873",
+     "id": "197873",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A08928658-762c-44b7-879b-b7548ede6d2b",
+      "accountId": "712020:08928658-762c-44b7-879b-b7548ede6d2b",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/a6fed205d041c9b64c707eb4279434d1?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPB-2.png",
+       "24x24": "https://secure.gravatar.com/avatar/a6fed205d041c9b64c707eb4279434d1?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPB-2.png",
+       "16x16": "https://secure.gravatar.com/avatar/a6fed205d041c9b64c707eb4279434d1?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPB-2.png",
+       "32x32": "https://secure.gravatar.com/avatar/a6fed205d041c9b64c707eb4279434d1?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPB-2.png"
+      },
+      "displayName": "Parna Biel",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "Hi[~accountid:712020:8065febe-de94-482d-b210-63c409a6e06b], I reproduced this issue on dev3 (Stock Management \u2192 Sources \u2192 Add new source, Save with the required fields missing). The missing validation, the generic error toast and the workspace closing all match your description and the difference is that the POST to /stockmanagement/stocksource returned 500 (Internal Server Error) for me, not the 400 mentioned in the ticket. Screenshot attached.\n\nA few questions:\n\n# Did you see a 400 on a particular case (empty name, no source type, or both), or on a different environment?\n# Are you happy for the frontend fix to treat any non-2xx the same way (keep the form open, keep the values, show the server message), rather than depending on 400?\n# If the 500 on missing fields is a real backend issue, i would rather suggest opening a separate ticket against the stockmanagement module?\n\nI'm planning to go ahead with the zod schema and error-handling changes in the meantime. Thanks!\n\n!Screenshot 2026-10-26 150813.jpg|width=859,alt=\"Screenshot 2026-10-26 150813.jpg\"!",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A08928658-762c-44b7-879b-b7548ede6d2b",
+      "accountId": "712020:08928658-762c-44b7-879b-b7548ede6d2b",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/a6fed205d041c9b64c707eb4279434d1?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPB-2.png",
+       "24x24": "https://secure.gravatar.com/avatar/a6fed205d041c9b64c707eb4279434d1?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPB-2.png",
+       "16x16": "https://secure.gravatar.com/avatar/a6fed205d041c9b64c707eb4279434d1?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPB-2.png",
+       "32x32": "https://secure.gravatar.com/avatar/a6fed205d041c9b64c707eb4279434d1?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPB-2.png"
+      },
+      "displayName": "Parna Biel",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-10-27T02:31:39.252+1100",
+     "updated": "2026-10-27T05:24:14.738+1100",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127172/comment",
+   "maxResults": 1,
+   "total": 1,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A08928658-762c-44b7-879b-b7548ede6d2b",
+   "accountId": "712020:08928658-762c-44b7-879b-b7548ede6d2b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/a6fed205d041c9b64c707eb4279434d1?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPB-2.png",
+    "24x24": "https://secure.gravatar.com/avatar/a6fed205d041c9b64c707eb4279434d1?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPB-2.png",
+    "16x16": "https://secure.gravatar.com/avatar/a6fed205d041c9b64c707eb4279434d1?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPB-2.png",
+    "32x32": "https://secure.gravatar.com/avatar/a6fed205d041c9b64c707eb4279434d1?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPB-2.png"
+   },
+   "displayName": "Parna Biel",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-11-03T09:19:13.000+1100",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+   "description": "This work item is being actively worked on at the moment by the assignee.",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+   "name": "In Progress",
+   "id": "3",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+    "id": 4,
+    "key": "indeterminate",
+    "colorName": "yellow",
+    "name": "In Progress"
+   }
+  }
+ }
+}

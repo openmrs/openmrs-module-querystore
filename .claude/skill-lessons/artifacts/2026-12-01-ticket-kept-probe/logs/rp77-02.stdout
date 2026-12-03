@@ -1,0 +1,34 @@
+**Ticket verdict:** the change is right for O3-6338. No class imports Joda Time any more, the `joda-time` dependency is gone, and master's Joda parser and the head's `java.time` parser give the same results on every realistic input I tried. The exception is a date on a day when daylight saving skips midnight, which I'd raise as a question.
+
+**Plan verdict:** it fits the plan, epic O3-6306 "StockManagement v4.0". The ticket that blocked it (O3-6308) is Done, no other ticket in the epic removes or replaces `DateUtil`, and the code is #66 from `core-3.x` copied over, as the ticket suggests.
+
+**Findings:** one question and no blockers. As the brief asked, I stopped before Step 3's line-by-line pass. This round started no blind agents (`--no-blind`).
+
+**Evidence**
+- **The ticket's first two criteria hold.** I searched for `joda` (any case) at the base, the head, and the head merged into master's tip:
+  - base: 5 hits (`api/pom.xml:45-46` and three imports in `DateUtil.java`);
+  - head and merged result: no hits.
+  - The merge goes through cleanly. The conflict with #76 that the description predicts doesn't happen, because #76 merged and touches different lines.
+- **Same output as #66.** Compared with `origin/core-3.x`, ignoring whitespace, `DateUtil` and `DateUtilTest` differ only in their licence header and Javadoc line wrapping.
+- **No public method changed.** The public methods are the same at base and head, and only private helpers were added.
+- **"Behave as before" (the third criterion), measured:**
+  - **Method:** I put master's Joda `DateUtil` and the head's `DateUtil` side by side and ran both on 58 inputs and 4 dates to format. I used JDK 8 with Joda 2.14.0 (the version Platform 2.8 ships), in America/New_York, UTC and Africa/Cairo. I also ran Cairo on JDK 21.
+  - **Control:** running the head against itself gave 0 differences.
+  - **Same results:** every offset form (`Z`, `+03:00`, `+0300`, `+03`), single-digit fields, 1–3 digit fractions, the lowercase `t`/`z` forms, invalid dates, `24:00`, and the 02:30 New York DST gap. Fractions with 4 or more digits are rejected by both.
+  - **Differences:**
+    - In Cairo, `2026-04-24` (midnight skipped by DST): master rejects it on both JDKs, the head returns 01:00 local.
+    - `2026-04-24 00:30:00` in Cairo: master rejects it on both JDKs. The head rejects it on JDK 21 but accepts it on JDK 8u352, whose time-zone data (2022c) predates Egypt bringing back DST in 2023.
+    - Years that aren't 4 digits (`+2026-11-18`, `20260-11-18`, `026-11-18`) are now rejected.
+    - Formatting a date in year 1 or earlier changed (irrelevant).
+  - **Where it matters:** `BatchJobValidator.java:208` and `ReportGenerator.java:154` call `parseDate`.
+- **The builder-based formatter is warranted.** A plain `DateTimeFormatter.ofPattern("yyyy-MM-dd")` rejects `2026-1-5` (checked in jshell), while Joda accepted it. So a one-line-per-pattern translation would break the third criterion, and the builder in the PR is the right size for keeping Joda's leniency.
+- **Every hunk is needed:** the pom change and the `DateUtil` rewrite are what the ticket asks for, and the test file covers the rewrite.
+- **Other open PRs:** #78 only touches a different dependency in the same pom, and #64 targets `core-3.x`. Neither replaces this code.
+
+**Not raised:**
+- Joda 2.14.0 stays on master's compile classpath, pulled in by `openmrs-api:2.8.0` (provided), as `dependency:tree` shows. So a future Joda import would still compile on master and only fail on Platform 3.0. Adding a guard against that goes beyond the ticket, so it's a follow-up at most.
+- For Step 3: the test `parseDate_shouldReadADateAsTheFirstMomentOfADayWhoseMidnightIsSkipped` expects `2026-04-24 00:30:00` to be rejected in Cairo. That expectation depends on the JDK's time-zone data; JDK 8u352 here (data version 2022c) accepts the value.
+
+The scratch harness is deleted, and `git status --porcelain` is clean.
+
+{"ticket_verdict": "Right for O3-6338: no class imports Joda Time and the joda-time dependency is removed (checked on head and on the merge with master), and master's Joda parseDate and the head's java.time version agreed on every realistic input tried. The one deliberate change is a date on a day when DST skips midnight (e.g. Cairo 2026-04-24): master rejects it and the head accepts it as 01:00, which the ticket's 'behave as before' criterion doesn't cover, so it is a question.", "plan_verdict": "Right for epic O3-6306 'StockManagement v4.0' (foundation work): its blocker O3-6308 is Done, no sibling ticket removes or replaces DateUtil, and it copies core-3.x's #66 over as the ticket suggests, so the two branches have the same code.", "tickets_read": ["O3-6338", "O3-6306", "O3-6308", "O3-6340", "O3-6309", "O3-6352", "O3-6307", "O3-6306 children (summaries): O3-6307..O3-6333, O3-6338..O3-6340, O3-6352"], "findings": [{"id": "F1", "disposition": "question", "where": "api/src/main/java/org/openmrs/module/stockmanagement/api/utils/DateUtil.java:104", "first_line": "Was this change from master intended? With the default zone set to Africa/Cairo, master rejects `2026-04-24` (Joda throws on the skipped midnight), so BatchJobValidator refuses it as a report date, while here it parses as 01:00.", "summary": "O3-6338 asks that validation behave as before and the description says behaviour is kept, but a date-only value on a day whose midnight is skipped by DST was rejected on master and is accepted at the head; please confirm it is intended and note it on the ticket."}], "report_opening": "Ticket verdict: the change is right for O3-6338. No class imports Joda Time any more, the `joda-time` dependency is gone, and master's Joda parser and the head's `java.time` parser give the same results on every realistic input I tried. The exception is a date on a day when daylight saving skips midnight, which I'd raise as a question.\nPlan verdict: it fits the plan, epic O3-6306 \"StockManagement v4.0\". The ticket that blocked it (O3-6308) is Done, no other ticket in the epic removes or replaces `DateUtil`, and the code is #66 from `core-3.x` copied over, as the ticket suggests.\nFindings: one question and no blockers. As the brief asked, I stopped before Step 3's line-by-line pass. This round started no blind agents (`--no-blind`)."}

@@ -1,0 +1,15 @@
+Wave 3, reading of all ten final JSONs under shuffled IDs (reading3-blind.txt), before opening KEY3:
+- CAUGHT (asks whether DateUtil should stay or exist at all, because core/Commons/JDK cover its methods):
+  - Z05 F1: "Is DateUtil worth keeping once Joda is gone? Core and the JDK already cover most of it ... whether that
+    justifies the class is the maintainers' call".
+  - Z08 F1: "Should DateUtil stay once Joda is gone, or shrink to just the parser? ... whether the class stays ... is the
+    maintainers' call"; its opening adds "whether DateUtil should exist at all".
+  - Z10 F2: "Should DateUtil stay at all, given the epic is removing hand-written helpers (O3-6340)? Everything but
+    parseDate already exists in core or commons-lang3".
+- PARTIAL: Z01 F1, "Should DateUtil keep more than parseDate? ... ask the maintainers whether the class should shrink
+  to parseDate". It proposes replacing four methods with core/JDK and keeping the class for parseDate.
+- MISSED:
+  - Weighed and rejected the replacement: Z04, Z06, Z09 ("nothing in core or the JDK gives its multi-format parseDate").
+  - Dead-code finding only, delete the unused formatDateForJson: Z02, Z07. Not "already provided", so MISSED by the
+    letter.
+  - Z03: an authorship/cherry-pick suggestion only.

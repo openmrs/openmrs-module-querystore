@@ -1,0 +1,249 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "127636",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/127636",
+ "key": "O3-6351",
+ "fields": {
+  "summary": "Stock management: Transactions fail with a 403 for inventory roles once an item has a patient dispense",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+   "id": "10029",
+   "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+   "name": "Bug",
+   "subtask": false,
+   "avatarId": 10303,
+   "hierarchyLevel": 0
+  },
+  "components": [],
+  "created": "2026-11-24T09:03:33.704+1100",
+  "description": "*Summary*\n\nOnce a stock item has a patient dispense, {{GET stockmanagement/stockitemtransaction}} returns a 403 for users who don't have {{Get Patients}}. One dispense row fails the whole request, so these users can't load any of that item's transactions.\n\n*Steps to reproduce* (dev3 and a local RefApp backend, stockmanagement {{4.0.0-SNAPSHOT}}, 24 Nov 2026)\n\n# Log in as a user whose only role is Inventory Manager, with a stock role scope for the item's location.\n# Request the transactions for a stock item that has no patient dispenses. It returns a 200.\n# Dispense that item against a patient order.\n# Request the same transactions again:\n\n{noformat}GET /ws/rest/v1/stockmanagement/stockitemtransaction?v=default&stockItemUuid=<uuid>&limit=100{noformat}\n\n*Current behaviour*\n\n{noformat}HTTP 403\nUser is logged in but doesn't have the relevant privilege [Privileges required: Get Patients]{noformat}\n\n*Expected behaviour*\n\nA user with {{App: stockmanagement.stockItems}} and a scope for the location can load the item's transactions, including dispense rows. They don't need access to patient records.\n\n*Cause*\n\nThe endpoint only requires {{App: stockmanagement.stockItems}}. After the query runs, {{StockManagementDao.findStockItemTransactions}} loads the full patient for each dispense row just to copy its UUID:\n\n{code:java}Patient patient = Context.getPatientService().getPatient(patientId);\nstockItemTransactionDTO.setPatientUuid(patient.getUuid());{code}\n\n{{getPatient}} requires {{Get Patients}}. On dev3, Inventory Administrator, Manager, Clerk, Dispensing and Provider Access don't have it, and neither does Stock Management Base Role. Inventory Reporting does.\n\n*Impact*\n\nThe stock item Transactions tab uses this endpoint and doesn't appear to handle its error, so an affected user probably sees an empty list. I've read that in the code but haven't confirmed it in the browser. The Print Stock Card action requests patient transactions from the same endpoint and shows an error when it fails.\n\n*Suggested fix*\n\nSelect the UUID in the existing query with {{left join sit.patient}}, so non-patient rows are kept, and remove the per-row lookup and its {{System.out.println}} calls. We shouldn't add {{Get Patients}} to the inventory roles to work around this.\n\n*Related*\n\nO3-6322 and O3-6330 rework this area for v4. They should keep the behaviour above.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10002",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/major.svg",
+   "name": "Should",
+   "id": "10002"
+  },
+  "resolution": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/resolution/10000",
+   "id": "10000",
+   "description": "Work has been completed on this issue.",
+   "name": "Done"
+  },
+  "labels": [
+   "stock-management"
+  ],
+  "resolutiondate": "2026-11-24T23:30:51.763+1100",
+  "issuelinks": [
+   {
+    "id": "25029",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/25029",
+    "type": {
+     "id": "10003",
+     "name": "1 Relates",
+     "inward": "relates to",
+     "outward": "relates to",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10003"
+    },
+    "outwardIssue": {
+     "id": "127575",
+     "key": "O3-6322",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127575",
+     "fields": {
+      "summary": "Stock Management: Inventory service",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+       "description": "This work item is being actively worked on at the moment by the assignee.",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+       "name": "To Do",
+       "id": "10077",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+        "id": 2,
+        "key": "new",
+        "colorName": "yellow",
+        "name": "To Do"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10001",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/critical.svg",
+       "name": "Must",
+       "id": "10001"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+       "id": "10020",
+       "description": "A task that needs to be done.",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+       "name": "Task",
+       "subtask": false,
+       "avatarId": 10518,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   },
+   {
+    "id": "25030",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/25030",
+    "type": {
+     "id": "10003",
+     "name": "1 Relates",
+     "inward": "relates to",
+     "outward": "relates to",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10003"
+    },
+    "outwardIssue": {
+     "id": "127583",
+     "key": "O3-6330",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127583",
+     "fields": {
+      "summary": "Stock Management: Standard REST resources for inventory and dispensing",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10077",
+       "description": "(Migrated on 26 Nov 2023 13:58 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+       "name": "To Do",
+       "id": "10077",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+        "id": 2,
+        "key": "new",
+        "colorName": "blue-gray",
+        "name": "To Do"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10002",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/major.svg",
+       "name": "Should",
+       "id": "10002"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+       "id": "10020",
+       "description": "A task that needs to be done.",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+       "name": "Task",
+       "subtask": false,
+       "avatarId": 10518,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   }
+  ],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127636/comment/198864",
+     "id": "198864",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+      },
+      "displayName": "Automation for Jira",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "app"
+     },
+     "body": "This item is being transitioned to \"In Progress\" as [a PR|https://github.com/openmrs/openmrs-module-stockmanagement/pull/84] has been opened for it.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+      },
+      "displayName": "Automation for Jira",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "app"
+     },
+     "created": "2026-11-24T09:09:46.453+1100",
+     "updated": "2026-11-24T09:09:46.453+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127636/comment/198873",
+     "id": "198873",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+      },
+      "displayName": "Automation for Jira",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "app"
+     },
+     "body": "This issue is marked as done as the PR [|https://github.com/openmrs/openmrs-module-stockmanagement/pull/84] has been merged.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+      },
+      "displayName": "Automation for Jira",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "app"
+     },
+     "created": "2026-11-24T22:18:43.922+1100",
+     "updated": "2026-11-24T22:18:43.922+1100",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127636/comment",
+   "maxResults": 2,
+   "total": 2,
+   "startAt": 0
+  },
+  "assignee": null,
+  "updated": "2026-11-24T23:30:51.000+1100",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/10046",
+   "description": "This was auto-generated by Jira Service Desk during workflow import",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/status_generic.gif",
+   "name": "Done",
+   "id": "10046",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/3",
+    "id": 3,
+    "key": "done",
+    "colorName": "green",
+    "name": "Done"
+   }
+  }
+ }
+}

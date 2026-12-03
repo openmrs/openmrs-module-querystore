@@ -8946,3 +8946,338 @@ The set-aside-reason pass the first 2026-11-26 section put to the owner is this 
 - A set-aside reason naming a test that pins something else: applied, broadened, as P1.
 - A test the PR adds that drives none of the module's code (P2): 1 run record, measured at #79.
 - The others are unchanged from the fourth 2026-11-26 section.
+
+## 2026-12-03 (owner-directed pass: on the user's own PR, a review comment or finding its ticket does not need is listed apart before any code changes) — 1 applied after revision; nine refutation rounds; five records counted, five observations parked; linter 18 files, 0 findings; **pr-review 0.47.0**
+
+**Evidence read.**
+- Before the read, `origin/main` was fetched (e8dc0171). Every file the repo holds under `.claude/skills/` and
+  `.claude/hooks/` (48) matched its live copy, as did `proposing-fixes.md` and `skill-budgets.json`. The user-level
+  `CLAUDE.md` differs by its 2026-11-13 bash 5 paragraph (still the owner's). Live only, as earlier sections name:
+  `kill-session-scratchpad-procs.sh` with its log (still the owner's), `skills/synced/`, `skills/.trash/`, `__pycache__`
+  and `.DS_Store` files.
+- The store held four records and one artifacts folder `origin/main` did not:
+  `2026-12-01-pr-review-openmrs-core-6862.md`, `2026-12-01-pr-review-openmrs-module-stockmanagement-77.md`,
+  `2026-12-01-pr-review-openmrs-module-stockmanagement-94.md`, `2026-12-02-pr-review-openmrs-module-stockmanagement-97.md`,
+  and `artifacts/2026-12-01-ticket-kept-probe/` (864 files, cited by the #77 record; its `.pyc` files stay out). This
+  commit mirrors them. None names a key or PR `confidential/PRS` lists (Step 6's spellings, a planted line found first),
+  and none holds a token or an email address (a planted token found first).
+- `confidential/` was read for `PRS` and file names only. This pass also wrote one hand-written capture there for the
+  owner, and draws nothing from it.
+- Counted: five records, five runs. `2026-11-30-openmrs-core-TRUNK-6886.md` (named at :8851 and left to this retro), and
+  the four above.
+- Read beside them for the owner's question: the openmrs-core project memory `pr-review-flag-unrelated-changes.md`, its
+  last section; the querystore feedback memory on follow-up issue chains; and this session's measurement of the case
+  behind that section, in a `/tmp` scratchpad that will not last (its (f) entries).
+
+**The owner's direction** (session 8d8948c7, 2026-12-03T09:09Z), verbatim but for the private PR's number: *"Let us
+move the … rule into the skill"*. It came right after an answer that named the rule (the memory's last section, which
+loads only in sessions whose folder is openmrs-core). That answer also said the rule was one case, under the two-record
+bar, and that its "propose a separate ticket" conflicts with the 2026-09-23 direction against follow-up issue chains
+(:3791).
+
+**APPLIED after revision · pr-review 0.47.0 — on the user's own PR, each review comment or finding is sorted before any
+code changes (P1).** Bar: owner-directed.
+- The text, at the end of :202, the paragraph on addressing review comments: "On the user's own PR, before you change
+  its code for a comment or a finding, say whether its ticket, or its description where it has none, needs it. List
+  apart, each with its evidence, those whose code or behavior the base already has, or whose case the ticket never
+  reported, unless they only shrink what the PR itself adds or fix a blocking defect the PR's own lines introduce.
+  Change none of those until the user picks from that list: a blanket ask to fix all or to address them is a pick only
+  once they have seen it, and one naming the item is."
+- :204's offer to apply the findings gains "sorted as the paragraph above says".
+- The case, without its name: the owner found a private openmrs-core PR of theirs "just too big". A 2026-12-02
+  measurement traced each added production line to its commit, and each commit to the ticket's five requested changes:
+  - 43% served the ticket;
+  - 25% were needed only because of a design choice the PR made;
+  - 14% were separate bugs or extra hardening;
+  - 17% were cases the criteria's wording reaches but the ticket did not report, where master behaves the same.
+- Where the growth came from: the later commits answered review rounds (the owner's pr-review rounds, a reviewer's six
+  comments, a bot's two, and per-criterion blind agents), and every finding was built into the PR. The owner had asked
+  for that in 4 of the 7 /pr-review sessions on it (one of them "fix all of them in the PR"), and once more in a session
+  outside pr-review.
+- pr-review's rounds did route predating items out, as :118 asks. What it lacked was a scope check at the address step.
+  Its unattended siblings each hold one: pr-harden's fixer declines "a finding beyond the PR's own scope" in its
+  non-blocking pass (pr-harden SKILL.md:295-297), and resolve-ticket has "Don't widen scope" (:672-675).
+- Taken from the memory: "say whether the ticket needs it"; findings master shares, or corners the ticket did not
+  report, listed apart with their evidence; "even when he says 'fix all'".
+- Not taken: "propose a separate ticket". It contradicts the 2026-09-23 owner direction (:3791; the feedback memory's
+  "do not file a follow-up issue for it, and do not offer to"), and goes to the owner below.
+- This pass's readings, not the owner's words (round 1 asked that they be marked so):
+  - the exceptions for findings that only shrink what the PR itself adds, or fix a blocking defect the PR's own lines
+    introduce;
+  - a blanket ask counting as a pick only once the user has seen the list, and one naming the item counting;
+  - the PR's description standing in for a missing ticket.
+- Pruned: nothing. The budget rises 10868 → 10980, with the why.
+- The memory section stays, with a line saying pr-review now carries the rule. Round 1's N5 gave the reason: one of the
+  five asks came in a session outside pr-review, which a rule in the skill does not reach.
+- **REVERT ON:** two run records in which the user, shown the list, says its findings were plainly needed and the list
+  cost a round.
+- **REVISE ON:** one run record in which a finding built under a "fix all" on the user's own PR is one the user then
+  wanted out of it; or one in which an item the list held, and the user left, is then raised by a maintainer, which is
+  also the REOPEN ON of the parked "seen, then set aside" count (:6043-6044).
+
+**Refutation.**
+- **Round 1** (`retro-1203-r1`, 2.4 min) judged the first wording. That wording was appended to :204 and read: "… say
+  whether the PR's ticket needs it, and list apart, each with its evidence, those about a case the ticket never reported,
+  unless the head handles that case worse than the base. Change none of those until the user picks from that list; a
+  "fix all" said before they saw it is not a pick." Verdict: apply with changes, two of them blocking.
+  - **B1, taken.** The list was decided by "a case the ticket never reported", not by need. So a finding that the
+    reported symptom also arrives by another input the base fails alike would have been held back, although :42, :44 and
+    :47 call that blocking. Need is now the test, against the problem Step 2 works out.
+  - **B2, taken.** "Master already behaves the same" was dropped. So polish on code the base shares (a constant, a
+    helper, Javadoc on an untouched method) was not "a case", and would have been built. "Code or a defect the base
+    shares" is back.
+  - **N1, taken in part.** A PR with no ticket: "the problem Step 2 works out" covers it (:32). Not taken: "a case its
+    words or acceptance criteria cover counts as reported". With need as the test, a criterion-word miss whose purpose
+    is met is :83's question for the ticket's author, and the base-shared clause lists apart the 17% above.
+  - **N2, taken.** The rule moved into :202, where the ask to address the comments is, and names that ask. :204's offer
+    points at it.
+  - **N3, not taken.** Its fix was "what they leave goes in the PR description, one line each". That is a write :202 says
+    "needs its own ask", the round record already takes the user's decision (:200), and where unpicked findings go is the
+    separate-ticket question put to the owner.
+  - **N4, taken.** Recorded above as this pass's readings.
+  - **N5, taken in part.** The memory section stays. Not taken: the unattended pr-harden path, which the owner's
+    direction does not reach, and widening pr-review's trigger phrases to address-only sessions, which would load it in
+    every such session.
+  - **N6, settled.** The why's two claims: 43% is the memory's figure from the 2026-12-02 measurement, and the PR is
+    listed in `confidential/PRS` (checked), which is why nothing here names it.
+  - **N7:** the separate ticket is left out; no change.
+- **Round 2** (`retro-1203-r2`, 2.4 min) judged the second wording, at the end of :202: "On the user's own PR, before you
+  change its code for a comment or a finding, say whether it is needed, either to solve the problem Step 2 works out or
+  to undo something the head does worse than the base. List the rest apart, each with its evidence, such as code or a
+  defect the base shares or a case the ticket never reported, and change none of them until the user picks from that
+  list: …". Verdict: apply with changes, three of them blocking.
+  - **B1, taken.** Step 2 reads its problem widely (:36, :44, :83), so a criterion read to the letter counted as needed
+    and would have been built unseen. That is the class the memory section names.
+  - **B2, taken.** A finding that takes code out (Step 2's "Does it do only that?", :49) neither solves the problem nor
+    undoes a regression, so it would have been held.
+  - **B3, taken.** The regression clause let a defect in a hunk the ticket does not need through, so growth compounds,
+    and the clause is not the owner's.
+  - **N1, taken in the fourth wording.** The list was inverted against the memory's and pulled in tests and nits. Only the
+    memory's two triggers now list a finding apart.
+  - **N2, not changed.** "Not a pick" does not bite when the owner says "fix all" after seeing a sorted list. That is the
+    memory's own purpose, "so his decision is informed".
+  - **N3, checked; not a contradiction.** It asked about the 0.34.0 correction for stopping short. 0.34.0's text keeps "or
+    telling the user why one stays" (:202). Its o3forms case stopped at local changes (:6729), and its fhir2 #635 case,
+    the user's own PR, left Greptile's finding out "as not 'the review comment'" (:6733). The new rule pushes what it
+    builds, and tells the user, with evidence, what it lists.
+  - **N4:** where unpicked items go is the separate-ticket question, put to the owner.
+  - **N6, taken.** The memory line now says "a revised form of this rule … for sessions that load pr-review; pr-harden's
+    unattended fixer is not covered".
+  - **N8, taken.** The why says the memory gained the rule on 2026-12-02.
+  - **N9, taken.** Named in the REVISE ON.
+  - **N5 and N7:** agreed, and settled as round 1's N6.
+- **Round 3** (`retro-1203-r3`, 2.5 min) judged the third wording: "List apart, each with its evidence, every one you
+  cannot show the ticket needs, such as code or a defect the base shares, a case the ticket never reported, or a
+  criterion missed only by its words, though taking out code the ticket does not need counts as needed." Verdict: apply
+  with changes, two of them blocking.
+  - **B1, taken.** The burden of proof was reversed from the memory's, which asks the agent to show a finding is not
+    needed. Neither the owner nor a record directs that. It would hold tests and nits, and stop the address step short.
+  - **B2, taken.** Nothing said a blocker counts as needed. So a defect the base shares that defeats the PR's own
+    guarantee (:118, :176), or a fix a red check needs, would have been held.
+  - **N1, taken.** The criterion category was not the memory's, and sat in tension with 0.43.0. It is dropped.
+  - **N2, taken.** "A blanket ask", so an ask that names the item is a pick.
+  - **N3, taken.** "Sorted as the paragraph above says".
+  - **N5:** the "seen, then set aside" count, named in the REVISE ON.
+  - **N4, N6 and N7:** as round 2's N4 and N6, and round 1's N6.
+- **Three wordings broke in three rounds, each on a clause this pass wrote.** None broke on the memory's own words. The
+  fourth wording keeps the memory's two triggers and adds the one guard round 3 named, as skill-retro Step 4 says:
+  "Prefer deleting an unsupported clause to rewording it."
+- **Round 4** (`retro-1203-r4`, 2.9 min) judged the fourth wording: "List apart, each with its evidence, those whose code
+  or behavior the base already has, or whose case the ticket never reported, unless they block (Step 4), and change none
+  of them until the user picks from that list: a blanket ask to fix all or to address them, made before they saw it, is
+  not a pick." Verdict: apply with changes, one of them blocking.
+  - **B1, put to the owner.** "Whose case the ticket never reported" also lists apart a non-blocking defect in the PR's
+    own new lines, which round 4 would build. Its case: a malformed parameter on the PR's new endpoint returns 500
+    instead of 400. The refuter notes that the source says the same ("a corner the ticket didn't report"). Its citations
+    (:36, :44, :47) reach a finding that blocks, which the guard builds. And the 2026-12-02 measurement counted extra
+    hardening among what the ticket did not need. So the objection reverses the owner's rule, not this pass's text.
+  - **N1, put to the owner with B1.** A refactor, rename or polish of the PR's own lines falls in neither class and is
+    built. Round 4 would list it; round 3's B1 objected to holding exactly those.
+  - **N2, not taken.** It read "whose code or behavior the base already has" as what the finding asks for. Its case, a
+    new endpoint copying a missing check an old one has, is not that: the base does not have the new endpoint's code or
+    behavior. Its fix, "whose defect", would undo round 1's B2 (polish on code the base shares).
+  - **N3, taken.** "Unless Step 4 would call them blocking", so the test reaches anyone's comment. Its own wording,
+    "unless Step 4's failure-mode sentence holds", was not taken: that sentence alone holds for every defect the base
+    shares, and Step 4's base check routes those to :118.
+  - **N4:** where declined items go, the owner's.
+  - **N5, not taken.** The order of work; either order costs at most a second push.
+  - **N6, not taken.** On a PR with no ticket, every unreported case is listed apart, at the cost of one pick (round 1's
+    N1 too).
+  - **N7, taken.** The memory line credits pr-harden's narrower line.
+- **Round 5** (`retro-1203-r5`, 2.7 min) judged the fifth wording, the fourth with "unless Step 4 would call them
+  blocking". Verdict: apply with changes, three of them blocking.
+  - **B1 and B2, taken.** "Whose code or behavior the base already has" and "whose case the ticket never reported" also
+    caught findings that shrink the PR: "use the util the codebase already has" (:59), "revert the reformat of shipped
+    changesets" (:49) and "drop the drive-by rename". Round 2's B2 had found the same, and the fourth wording had dropped
+    its fix. "Unless they take out or reuse code" is back, a clause round 3 called safe.
+  - **B3, taken.** A corner reached only by a criterion's letter fell either way, which round 2's B1 had found too.
+    "Including a corner only a criterion's letter reaches" settles it the way the 2026-12-02 measurement classed those
+    lines ("cases the criteria's wording reaches but the ticket did not report"). Round 3's N1 had called the earlier
+    criterion clause not the memory's. The memory names those agents as a source of the growth, and :83 governs raising,
+    not building.
+  - **N1, not taken.** The blocking test differs by reader, for example on a bot's "critical" label. The text names Step 4
+    as the test, and Step 4 is no label. Its "unless you can write Step 4's failure-mode sentence" was not taken, for
+    round 4's N3 reason.
+  - **N2, taken.** "And one naming the item is".
+  - **N3:** where unpicked items go, raised by all five rounds. It stays the owner's (below).
+  - **N4, taken.** The memory line no longer says "only", and names resolve-ticket's "Don't widen scope" too.
+  - **N5, settled.** As round 1's N6.
+- **Round 6** (`retro-1203-r6`, 3.2 min) judged the sixth wording, which restored "unless they take out or reuse code",
+  added "including a corner only a criterion's letter reaches" and "and one naming the item is". Verdict: apply with
+  changes, two of them blocking.
+  - **B1, taken in its own words.** "Take out or reuse code" let through what reaches past the PR's own lines: "delete
+    your DateUtil and use OpenmrsUtil" (the #77 pattern, :59) and "this method on master is now dead, delete it". The
+    clause is now "unless they only shrink what the PR itself adds".
+  - **B2, taken.** The memory line's "the unattended pipeline holds its own lines" was false. pr-harden's rounds 1 to 3
+    are full rounds whose fixer "implements the non-blocking findings too" (pr-harden SKILL.md:175-177), and the decline
+    exists only in step 3's round. The line now says the rule does not reach pr-harden.
+  - **N1, not taken.** It read "whose code or behavior the base already has" as also fitting a base pattern the PR's new
+    code copies. Either sorting keeps the change inside the PR's own lines. Its fix, "whose case the base fails alike",
+    would undo round 1's B2.
+  - **N2:** round 4's B1 again, the owner's.
+  - **N3, not taken.** It asked about a blanket ask made after the user saw the list. "Made before they saw it, is not a
+    pick" leaves one made after it a pick, as the memory's "so his decision is informed" has it.
+  - **N4:** where unpicked items go, now raised by all six rounds. The owner's.
+  - **N5, taken.** The why no longer reads the 43% as the rounds' result.
+  - **N6:** the readings are disclosed in the why and named in the report.
+  - **N7:** agreed.
+- **Round 7** (`retro-1203-r7`, 2.3 min) judged the seventh wording, the sixth with "unless they only shrink what the PR
+  itself adds or Step 4 would call them blocking". Verdict: apply with changes, two of them blocking.
+  - **B1, taken in its own words.** A criterion missed by its words takes a Step 4 sentence easily ("if merged as-is,
+    criterion 3 fails for input Z"; :47, :83, :176). So "Step 4 would call them blocking" rebuilt, unseen, the
+    criterion-letter corners the same sentence lists. The exception is now "or fix a blocking defect the PR's own lines
+    introduce".
+  - **B2, not taken.** The ticket's own bug on a sibling input the base shares (:44) is listed rather than built. That
+    error costs the user one pick, with its evidence in front of them. Its fix, "those its ticket does not need:", read
+    as examples rather than a definition, would let an agent judge a criterion-letter corner needed and build it unseen,
+    which is the path B1 closes.
+  - **N1, taken, also round 6's N3.** "A blanket ask … is a pick only once they have seen it".
+  - **N2, taken, also round 1's N1 and round 4's N6.** "Or its description where it has none": a ticketless PR of the
+    user's own would otherwise list every comment.
+  - **N3:** where held items go, now raised by all seven rounds. The owner's.
+  - **N6, taken.** The why says the rule is carried into pr-review, not moved, since the memory section stays.
+  - **N4, N5 and N7:** no change. N5 walks the case: the pipeline rounds are not reached, as the memory line says.
+- **Round 8** (`retro-1203-r8`, 2.6 min) judged the eighth wording, the seventh with "or fix a blocking defect the PR's
+  own lines introduce", "or its description where it has none" and "is a pick only once they have seen it". Verdict:
+  apply with changes, two of them blocking.
+  - **B1, taken by deletion.** "Including a corner only a criterion's letter reaches" declared unreported a case a listed
+    criterion reaches, which :83 (0.43.0, owner-directed) leaves to the ticket's author to say. Round 3's N1 had said the
+    same before round 5's B3 restored the clause. Read as blocking under :47, the same miss could also pass through the
+    exception. The clause is deleted rather than reworded (skill-retro Step 4). The measured case's corners are still
+    listed, under "whose code or behavior the base already has": the 2026-12-02 measurement says of its 17%, "Master
+    behaves the same in all of them". Round 5's B3 case, a criterion corner in code the base does not have, joins the
+    owner's question on the PR's own lines below.
+  - **B2, not taken.** A defect the base shares that defeats the PR's own guarantee (:118) is listed rather than built.
+    That costs one pick, with Step 3's verdict as its evidence. Its first fix, an exception for findings that block under
+    :118, would build unseen any base-shared finding an agent reads as defeating the PR's guarantee, which is the class
+    the measured 17% belongs to. Its second fix, sorting by need, is round 7's B2.
+  - **N1, not taken.** "Whose defect the base shares" is round 4's N2 and round 6's N1.
+  - **N2:** where held items go, now raised by all eight rounds. This round cites the 2026-09-23 feedback memory's "What
+    is not done goes in the PR description, one line each", which pr-harden's FINISH also does (pr-harden
+    SKILL.md:430-434). The owner's, below.
+  - **N3, not taken.** A PR with neither a ticket nor a description lists every comment apart, at the cost of one pick.
+  - **N4:** round 4's B1 again. The owner's.
+  - **N5, not taken.** :202 already said "on the user's own PR" before :204 defines it.
+  - **Q4, taken.** The memory line's "only in its step-3 round" could not be checked, since the fixer's declines follow
+    harden's deferral rules (pr-harden fixer.md:75). The clause is deleted.
+- **Round 9** (`retro-1203-r9`, 3.0 min) judged the ninth wording, the eighth without "including a corner only a
+  criterion's letter reaches". Verdict: apply with changes, two of them blocking. Neither is taken, so the ninth wording
+  is the one applied.
+  - **B1, not taken.** A finding pr-review calls blocking, on behavior the base already has, is listed rather than built.
+    Its examples: another path of the reported symptom (:42, :47), the class of input past the literal example (:44),
+    and an older instance that defeats the PR's guarantee (:118). Its case is a ticket's NPE, guarded in `savePatient`
+    and still thrown by `savePerson`. Listing it costs one pick, and the text's first sentence has the agent say the
+    ticket needs it. Its fix, "those the ticket does not need …, unless they … are blocking (Step 4)", is the seventh
+    wording's exception, which round 7's B1 broke: base-shared corners a criterion's letter reaches, the measured case's
+    17%, take a Step 4 sentence and would be built unseen. Its fourth example, an unchanged neighbor the PR makes
+    false (:117), is not called blocking there, and is B2's case.
+  - **B2, not taken.** "Code" lists a Javadoc on a base caller that the PR's change made false, at the cost of one pick.
+    Dropping "code" undoes round 1's B2, under which polish on code the base shares was built unseen.
+  - **N1:** a config knob a bot suggests on the PR's own lines (:77) is neither base-shared nor plainly a case, so it
+    falls either way. It joins the owner's question on findings outside the memory's two classes, with pr-harden's
+    step-3 decline of "behaviour the ticket did not ask for" (pr-harden SKILL.md:295-297) as precedent.
+  - **N2:** where held items go, now raised by all nine rounds. This round adds two precedents: the same feedback
+    memory's "Out-of-scope suggestions are declined and listed in the PR, not built", and resolve-ticket's "Don't widen
+    scope" (:672-675). Both are named in the owner's item below, beside the 2026-12-02 memory's separate ticket.
+  - **N3:** the record already says the text lists it, pending the owner.
+  - **N4, not taken.** It reaches only a PR of the user's own that has no ticket. Its fix, "its description as first
+    opened", would read as reported a scope the author later narrowed.
+  - **N5, not taken.** With no record of the list, a resumed session shows it again, at the cost of one pick. The user's
+    decision itself is recorded (:200).
+  - **N6:** named in the REVISE ON.
+  - **N7:** its walk-through counted the letter-reading corners as reported. The measurement places them under the base
+    clause.
+  - **N8, not taken.** "Where pr-review is loaded, its text governs" would settle the separate-ticket question the owner
+    holds.
+
+**Observed, not yet actionable** (each a first sighting):
+- **A run launched in the wrong repository's folder** (TRUNK-6886, count 1). A resolve-ticket run started from another
+  repository's folder could not arm its pipeline, so the PR went public as a draft with no fresh-agent round. Step 1's
+  guard stopped the run as written; no skill text is at fault.
+- **No operator swap among the mutations** (#6862 round 1, count 1, found one round later). The AC8 agent's 31 mutations
+  never swapped a boolean operator, and `||` → `&&` on the PR's new clean-up condition passes the whole suite. The list
+  in its brief ("invert a comparison, delete a clear, drop a condition, change a constant") was the session's own text;
+  `blind-agents.md` lists no mutation kinds; SKILL.md:128 says "Invert or remove each predicate, branch or guard", and
+  :126 "revert it to base, or invert it".
+- **0.46.0 measured** (#77). 0.46.0 was applied 2026-12-01 at the owner's direction without a replay (e8dc0171). The
+  replay of the round it was written for then gave:
+  - 0/5 as pushed, 0/5 without its example, and 0/5 for 0.45.0;
+  - 5/5 at Step 2 for wordings that ask on a near miss, which lose the question in Steps 3-4 (full rounds 0/3 and 1/3);
+  - 2/3 full rounds for the surviving wording (E4c), whose "should go … whatever the ticket says" branch refuters showed
+    can assert a wrong removal (emrapi `MetadataUtil`).
+  - The record says the choice between the measured wordings went to the owner on 2026-12-02 (below).
+- **Content packages never named as a shape** (#94, count 1). Step 2's alternatives never named the content-package /
+  Initializer layer for module code that writes setting values, in either round or any of ten agents, and the owner had
+  to ask. Weighing it did not change the verdict. The record asks for a one-line Step 2 example, with a replay first.
+- **A follow-up asked rather than looked up** (#97, count 1). A failure master shares was posted as a question to the
+  author ("Is PostgreSQL left for another ticket?"), with no tracker search, while core-3.x had already fixed the same
+  literals (c9c3c33). No rule says to find where such a follow-up is tracked, or to send a criterion no single pull
+  request can meet to the ticket's author.
+  - It is not a sighting for 0.43.0's REVERT ON (:8428-8430). The reply ("not the appropriate place") came from the PR's
+    author and the ticket's assignee, ibacher, not O3-6311's reporter, Wikum Weerakutti (Jira REST and `gh api`, read
+    2026-12-03). It dismissed the place, not the criterion's meaning. And the round posted the question; it did not set
+    it aside.
+
+**Running parked counts:**
+- "Seen, then set aside" as outside the ticket: run records stay 4. None of the five sets a defect aside; #97's round
+  posted its item as a question.
+- The others are unchanged from the 2026-12-01 section.
+
+**Still the owner's:**
+- whether `--no-blind` should also stop Step 3's blind readers, of a finding and of a fix the review recommends;
+- whether to direct a change to pr-review :176's reach clause now, on one measurement, instead of waiting for its
+  REOPEN ON;
+- `kill-session-scratchpad-procs.sh`: push a fixed draft or remove it (2026-11-05 entry), and with it the
+  working-directory match a 2026-11-22 pass dropped;
+- publishing the 2026-11-13 bash 5 paragraph of the user-level `CLAUDE.md`;
+- whether "push the fix" also replies in that comment's thread;
+- the ninth pass's posting on their own PRs, the CI half of the exploit rule, its `~/.m2` install guard and per-PR
+  claim note, and the Action's "post nothing" when an author has asked a question;
+- whether a load threshold read from `blind-run-load.tsv` makes an agent owed, once Q1's records show the load at which
+  agents lose their runs;
+- whether a round that posts other comments anyway also posts the verified nits it would set aside (#71 round 9);
+- whether the reading of "a defect" the first 2026-11-26 measurement used becomes part of 0.39.0's amended REVERT ON,
+  and whether it also governs 0.40.0's (:7782-7784); and whether, under 0.43.0, a criterion miss an agent reported and
+  the round posted counts as a defect for both;
+- whether a ticket whose only criteria are an "Expected" section lists acceptance criteria, for pr-review's
+  per-criterion agents, for 0.43.0's criterion sentence and for 0.39.0's REVERT ON (O3-6248, O3-6261);
+- whether a design verdict that agrees with the PR is posted on it (:85, "an approach you agree with earns no
+  comment");
+- whether, on the user's own PR, the list apart also proposes a separate ticket. The memory's rule says so, and the owner
+  asked for separate tickets on the PR behind it. Against that stands the 2026-09-23 direction that review residues are
+  not filed or offered as follow-up issues (:3791). With it goes where the findings the user leaves are recorded, which
+  all nine rounds raised. The 2026-09-23 feedback memory says "What is not done goes in the PR description, one line
+  each" and "Out-of-scope suggestions are declined and listed in the PR, not built", as pr-harden's FINISH
+  (pr-harden SKILL.md:430-434) and resolve-ticket's "Don't widen scope" (:672-675) do; today only the round record
+  keeps them (:200);
+- which findings outside the memory's two classes are listed apart on the user's own PR. Under 0.47.0, a non-blocking
+  defect the PR's own lines introduce, on a case the ticket never reported, is listed (rounds 4, 6 and 8 would build
+  it); a refactor, rename or polish of the PR's own lines is built (round 4's N1 would list it); and two fall either
+  way: a criterion corner in code the base does not have (round 5's B3; round 8's B1 removed the clause that listed
+  it), and a config knob a bot suggests on the PR's own lines (round 9's N1; pr-harden's step-3 fixer declines
+  "behaviour the ticket did not ask for", pr-harden SKILL.md:295-297);
+- the readings this pass made, named above under APPLIED, each the owner's to keep or reverse;
+- whether pr-harden's full rounds 1 to 3, whose fixer "implements the non-blocking findings too" (pr-harden
+  SKILL.md:175-177), should hold the same line on the user's own PRs;
+- 0.46.0's wording, which the #77 record measured at 0/5 on its own case, and the choice between the measured wordings
+  that record put to the owner on 2026-12-02.

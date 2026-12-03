@@ -1,0 +1,269 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "127645",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/127645",
+ "key": "O3-6353",
+ "fields": {
+  "summary": "Stock management: item Batch information, Quantities and Transactions tables keep re-rendering and don't update when their data changes",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+   "id": "10029",
+   "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+   "name": "Bug",
+   "subtask": false,
+   "avatarId": 10303,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "127201",
+   "key": "O3-6191",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127201",
+   "fields": {
+    "summary": "Stock Management Improvements 2026",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/10077",
+     "description": "(Migrated on 26 Nov 2023 13:58 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "To Do",
+     "id": "10077",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+      "id": 2,
+      "key": "new",
+      "colorName": "blue-gray",
+      "name": "To Do"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+     "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+     "name": "TBD",
+     "id": "10005"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-11-25T03:55:59.280+1100",
+  "description": "The shared DataList table (src/core/components/table/table.component.tsx) builds its rows in a useEffect that depends on allRows and then calls setAllRows with a new array, so every run schedules another one. It also copies the data prop into useState once, so the table never shows new data after the first render.\n\nIt is used by the Batch information, Quantities and Transactions sections of a stock item.\n\nSteps\n1. Stock management, Items, open an item with transactions.\n2. Open Transactions (or Batch information, or Quantities).\n3. The table keeps re-rendering (React logs 'Maximum update depth exceeded' in development), and if the item's data is revalidated the table still shows the old rows.\n\nExpected: rows are derived from the current data and page, the table renders once per change.\n\nFix: derive the rows with useMemo from the paginated data and paginate the data prop directly, instead of copying it into state. Add a test that renders DataList, changes its data and checks the new rows show without extra renders.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8011d19d-f00c-4f83-a1d5-e2c4fbdcaaff",
+   "accountId": "712020:8011d19d-f00c-4f83-a1d5-e2c4fbdcaaff",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png"
+   },
+   "displayName": "Avanish Kasar",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+   "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+   "name": "TBD",
+   "id": "10005"
+  },
+  "resolution": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/resolution/10000",
+   "id": "10000",
+   "description": "Work has been completed on this issue.",
+   "name": "Done"
+  },
+  "labels": [],
+  "resolutiondate": "2026-11-25T09:08:38.251+1100",
+  "issuelinks": [],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127645/comment/198881",
+     "id": "198881",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+      },
+      "displayName": "Automation for Jira",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "app"
+     },
+     "body": "This item is being transitioned to \"In Progress\" as [a PR|https://github.com/openmrs/openmrs-esm-stock-management-app/pull/799] has been opened for it.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+      },
+      "displayName": "Automation for Jira",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "app"
+     },
+     "created": "2026-11-25T04:14:51.913+1100",
+     "updated": "2026-11-25T04:14:51.913+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127645/comment/198889",
+     "id": "198889",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+      },
+      "displayName": "Automation for Jira",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "app"
+     },
+     "body": "This issue is marked as done as the PR [|https://github.com/openmrs/openmrs-esm-stock-management-app/pull/799] has been merged.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+      },
+      "displayName": "Automation for Jira",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "app"
+     },
+     "created": "2026-11-25T09:08:36.869+1100",
+     "updated": "2026-11-25T09:08:36.869+1100",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127645/comment",
+   "maxResults": 2,
+   "total": 2,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8011d19d-f00c-4f83-a1d5-e2c4fbdcaaff",
+   "accountId": "712020:8011d19d-f00c-4f83-a1d5-e2c4fbdcaaff",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png"
+   },
+   "displayName": "Avanish Kasar",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-11-25T09:08:38.310+1100",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/10046",
+   "description": "This was auto-generated by Jira Service Desk during workflow import",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/status_generic.gif",
+   "name": "Done",
+   "id": "10046",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/3",
+    "id": 3,
+    "key": "done",
+    "colorName": "green",
+    "name": "Done"
+   }
+  }
+ },
+ "changelog_all": [
+  {
+   "id": "405631",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+    "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+     "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+     "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+     "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+    },
+    "displayName": "Automation for Jira",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "app"
+   },
+   "created": "2026-11-25T04:14:53.336+1100",
+   "items": [
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "10077",
+     "fromString": "To Do",
+     "to": "3",
+     "toString": "In Progress"
+    }
+   ],
+   "historyMetadata": {}
+  },
+  {
+   "id": "405641",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+    "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+     "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+     "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+     "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+    },
+    "displayName": "Automation for Jira",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "app"
+   },
+   "created": "2026-11-25T09:08:38.310+1100",
+   "items": [
+    {
+     "field": "resolution",
+     "fieldtype": "jira",
+     "fieldId": "resolution",
+     "from": null,
+     "fromString": null,
+     "to": "10000",
+     "toString": "Done"
+    },
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "3",
+     "fromString": "In Progress",
+     "to": "10046",
+     "toString": "Done"
+    }
+   ],
+   "historyMetadata": {}
+  }
+ ]
+}

@@ -1,0 +1,159 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "125788",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/125788",
+ "key": "TRUNK-6766",
+ "fields": {
+  "summary": "Replace commons-collections 3.2.2 usage with JDK collections or commons-collections4",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10030",
+   "id": "10030",
+   "description": "(Migrated on 22 Nov 2023 12:27 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10310?size=medium",
+   "name": "Enhancement",
+   "subtask": false,
+   "avatarId": 10310,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "91524",
+   "key": "TRUNK-6427",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/91524",
+   "fields": {
+    "summary": "Modernize OpenMRS core codebase",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+     "description": "This work item is being actively worked on at the moment by the assignee.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+     "name": "In Progress",
+     "id": "3",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+     "name": "Could",
+     "id": "10003"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-08-07T04:07:37.086+1000",
+  "description": "h2. Background\n\n{{api/pom.xml}} depends on {{commons-collections:commons-collections}} *3.2.2*, the final release of a line that predates generics and is no longer actively developed. It is imported by 27 files across core, including {{ConceptServiceImpl}}, {{EncounterServiceImpl}}, {{LocationServiceImpl}}, {{OrderSetServiceImpl}}, several validators and {{ConceptValidatorChangeSet}}.\n\nBecause the 3.x API is pre-generics, these call sites work with raw types and force unchecked casts, which is a recurring source of {{@SuppressWarnings}} in the codebase.\n\nTRUNK-6260 adds Commons Collections 4 to the provided set of libraries and is the natural prerequisite.\n\nh2. Requested change\n\nReplace commons-collections 3 usage. Prefer JDK equivalents where they exist \u2014 most uses are {{CollectionUtils.isEmpty}}, {{isNotEmpty}} and simple set operations that {{java.util}} and the Streams API cover directly. Fall back to commons-collections4 where a genuine equivalent is needed.\n\nOnce no usages remain, remove the 3.2.2 dependency from {{api/pom.xml}} and the BOM.\n\nThis is a large mechanical change across 27 files and is straightforward to split by package for review.\n\nh2. Acceptance criteria\n\n* No imports of {{org.apache.commons.collections}} (the 3.x package) remain.\n* commons-collections 3.2.2 is absent from every module's dependency tree and the BOM.\n* Unchecked-cast suppressions that existed only to satisfy the pre-generics API are removed rather than carried over.\n* Existing tests for the affected services and validators pass unchanged; null and empty-collection edge cases are covered where the replacement changes null-handling semantics.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10002",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/major.svg",
+   "name": "Should",
+   "id": "10002"
+  },
+  "resolution": null,
+  "labels": [
+   "tech-debt"
+  ],
+  "resolutiondate": null,
+  "issuelinks": [
+   {
+    "id": "24551",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24551",
+    "type": {
+     "id": "10007",
+     "name": "Dependency",
+     "inward": "is depended on by",
+     "outward": "depends on",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10007"
+    },
+    "outwardIssue": {
+     "id": "60348",
+     "key": "TRUNK-6260",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/60348",
+     "fields": {
+      "summary": "Add Commons Collections 4 to the provided set of libraries",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10054",
+       "description": "An initial spot-check review of the code is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+       "name": "Code Review (Initial)",
+       "id": "10054",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+        "id": 4,
+        "key": "indeterminate",
+        "colorName": "yellow",
+        "name": "In Progress"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+       "name": "Could",
+       "id": "10003"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10030",
+       "id": "10030",
+       "description": "(Migrated on 22 Nov 2023 12:27 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10310?size=medium",
+       "name": "Enhancement",
+       "subtask": false,
+       "avatarId": 10310,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   }
+  ],
+  "comment": {
+   "comments": [],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/125788/comment",
+   "maxResults": 0,
+   "total": 0,
+   "startAt": 0
+  },
+  "assignee": null,
+  "updated": "2026-08-07T11:15:20.000+1000",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/10054",
+   "description": "An initial spot-check review of the code is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+   "name": "Ready for Work",
+   "id": "10052",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+    "id": 4,
+    "key": "indeterminate",
+    "colorName": "yellow",
+    "name": "Ready for Work"
+   }
+  }
+ }
+}

@@ -1,0 +1,174 @@
+6462	TRUNK-6765: Replace Joda-Time with java.time and drop the dependency
+6461	TRUNK-6764: Remove unused xercesImpl dependency
+6460	TRUNK-6679: Restore cache lifetimes lost in the EhCache to Infinispan migration
+6459	maven(deps): bump software.amazon.awssdk:s3 from 2.32.13 to 2.51.4
+6456	TRUNK-6769: Fix global property handling in WebUtil
+6455	maven(deps): bump org.apache.maven.wrapper:maven-wrapper from 3.3.2 to 3.3.4
+6453	TRUNK-6771: Make ConfigUtil global property cache thread-safe and self-clearing
+6452	TRUNK-6769: Allow null default in getGlobalPropertyValue and fix WebUtil.formatDate
+6451	TRUNK-6763: Remove dead commons-fileupload dependency
+6450	TRUNK-6770: Replace the reflective String-constructor conversion in getGlobalPropertyValue
+6444	TRUNK-6684: Location.childLocations gained unintended orphanRemoval=true in the JPA migration
+6443	Fixed the duplicate tailing logic in the mergeAddresses method in PatientServiceImpl.java and will now create only one PersonMergeLog
+6438	TRUNK-6761: Mark eligible fields as final and fix JavaDoc typos
+6437	TRUNK-6680: Restore lazy fetching and add regression tests
+6436	TRUNK-6701: Avoid unnecessary session attribute updates
+6434	TRUNK-6702: Make UpdateFilter and InitializationFilter skip checks cheap after startup
+6430	TRUNK-6686: Restore relevance weighting in patient search lost in the Hibernate Search 6 migration
+6424	TRUNK-6738: Create Database Schema for Observation Archiving
+6422	TRUNK-6718: Properly handle InterruptedException instead of swallowing it in thread/daemon code
+6421	TRUNK-6737: Simplify LogicTransform implementation
+6420	TRUNK-6729:  Let batch loading engage on the identifier and concept search paths
+6418	TRUNK-6721: Replace stack-inspection guard on UserDAO password methods with a cheaper thread-scoped permit
+6417	TRUNK-6685: Patient identifier search no longer includes the identifierType field
+6413	maven(deps): bump com.mysql:mysql-connector-j from 9.7.0 to 26.7.0
+6411	TRUNK-6723: Add ConceptInterpretationRule domain entity and persistence
+6410	TRUNK-6731: Add paging support to the obs retrieval API
+6409	Harden UUID reference and updater authorization boundaries
+6392	TRUNK-6727: Exclude descendant locations when the ancestor itself is retired
+6390	Fix duplicate savePatient and PersonMergeLog in mergePatients
+6375	TRUNK-6719: Fix reference-equality String comparison in NameSupport u…
+6374	TRUNK-6719 Fix String comparison in NameSupport.updateLayoutTemplates
+6373	TRUNK-6726: Unify interpretation handling in ObsValidator and populate coded interpretations.
+6371	TRUNK-6714 ->  Fix operator precedence bug in getRefByUuid() exception message
+6366	TRUNK-6720: Refactor ORUR01Handler to avoid throwing from finally
+6365	TRUNK-6709: Remove internal copy amplification in Concept name resolution
+6354	TRUNK-6706: Disable hibernate.generate_statistics by default
+6352	TRUNK-6715: Improve Javadocs and comment consistency.
+6332	Require Add Patient Identifiers privilege when savePatient adds an identifier
+6328	getMaximumPropertyLength should degrade gracefully instead of throwing
+6327	Restrict concept reference range criteria SpEL to a safe surface
+6325	Check Task type before instantiating scheduler task classes
+6308	Fail module load when its classpath cannot be built
+6306	TRUNK-6678: Fix JUnit test assertions and improve disabled test documentation
+6300	 TRUNK-6650: Fix DB authentication check use mysql instead of mariadb
+6296	TRUNK-6429: core Events/CDC sign-off fixes (#6289)
+6295	TRUNK-6429: publish SaveServiceEvent from stopVisits (#6199)
+6294	TRUNK-6429: publish MergePatientsServiceEvent after patient merge (#6195)
+6293	TRUNK-6429: publish SaveServiceEvent when an order is stopped (#6197)
+6266	TRUNK-5466: Visit Locations in core domain model
+6251	TRUNK-6634: Run mysql-only changesets on MariaDB
+6249	TRUNK-6429: Publish save event when stopping orders
+6228	Refactor FormServiceTest by splitting shouldFormCreateUpdateDelete into isolated tests
+6224	Harden Velocity message templating against server-side template injection
+6216	maven(deps): bump com.adobe.testing:s3mock-testcontainers from 5.0.0 to 5.1.0
+6207	Make OpenmrsPropertyLookup resilient when the service layer is unavailable
+6191	TRUNK-6512: Add ability to fetch reference range by date
+6189	TRUNK-6651: Make @OpenmrsProfile self-enforcing via @Component + @Conditional
+6182	Web controller unit tests implementation
+6181	Fix some java docs .. one of them was hard-to-read.
+6180	docs: remove outdated reference to LoginServlet in WebConstants
+6171	TRUNK-6649: Archiving Voided Data - POC
+6170	Add nickname-aware patient name search
+6169	Add provider role name lookup
+6165	TRUNK-6549: Logging should not be vulnerable to injection attacks
+6161	TRUNK-6644: Fix footer hiding continue button on displays shorter than 850px
+6157	TRUNK-5731: Ensure the Lucene index is upgraded
+6152	TRUNK-6645: Prevent clearPasswords() from wiping wizard credentials mid-flow
+6143	maven(deps): bump hibernateSearchVersion from 8.3.2.Final to 8.4.0.Final
+6139	Fix Hibernate 7.4 dropping primary key on order_type_class_map join table
+6138	Fix SonarCloud reliability bugs on new code
+6132	TRUNK-6298: Validate required fields (person, username) during user creation
+6128	TRUNK-6550: Logging should not be vulnerable to injection attacks
+6124	Add unit tests for BaseHyphenatedIdentifierValidator
+6123	TRUNK-6557: Add unit test for OpenmrsDateFormat 2-digit-year rejection
+6122	Add unit tests for OpenmrsUtil.stringStartsWith
+6109	TRUNK-6634: Liquibase changesets with dbms=mysql are silently skipped on MariaDB
+6108	maven(deps): bump org.apache.maven.plugins:maven-enforcer-plugin from 3.6.2 to 3.6.3
+6103	TRUNK-6587: Add unit tests for ModuleResourcesServlet
+6102	TRUNK-6593: try-with-resources for the other OpenmrsUtil methods
+6097	TRUNK-5472: Add unit tests for Allergy#hasSameValues
+6096	maven(deps): bump slf4jVersion from 1.7.36 to 2.0.18
+6091	maven(deps): bump org.codehaus.groovy:groovy-all from 2.4.21 to 3.0.25
+6080	Bump org.postgresql:postgresql from 42.7.10 to 42.7.11 in /bom
+6072	Add Claude PR review caller workflow (pilot)
+6065	TRUNK-6590: Both /openmrs and /openmrs/ return 404
+6061	TRUNK-6623: Add null guard to purgePatient for consistency
+6047	TRUNK-6619: Add idempotent and fault-tolerant archiving for voided observations
+6042	TRUNK-6616: Create function in ObsService to efficiently return all previous versions of obs
+6037	TRUNK-6510: Add priority field to ConceptReferenceRange for range selection
+6036	Suppress OWASP dependency-check CVEs causing CI failure
+6031	TRUNK-6613: Refactor archiveVoidedObs to use bulk database operations
+6029	TRUNK-5804: Form Domain - Switching from Hibernate Mappings to Annotations
+6014	TRUNK-5595: Optimize alert retrieval by adding includeRead support to getAllAlerts
+6013	JobRunr scheduler compatibility with Java 21 and H2
+6008	TRUNK-6585: Implement getPresentation and getPresentationsInLocale in MutableResourceBundleMessageSource
+6007	TRUNK-6605: Implement globalPropertyDeleted to reset presentationLocales
+6006	TRUNK-6605: Implement globalPropertyDeleted in AdministrationServiceImpl
+6005	TRUNK-000: Add null safety check in MySQLBooleanType
+6004	test: add null guard test for purgePatient with null input
+6003	TRUNK-000: Add unit test for OpenmrsUtil null safety checks
+6002	 TRUNK-6604: Introduce pluggable PasswordValidator mechanism in UserService
+5998	TRUNK-6284: Add discontinue_reason and discontinue_reason_non_coded t…
+5994	TRUNK-6590: Add index.jsp as fallback welcome file
+5992	fix: add null guard to purgePatient consistent with voidPatient
+5990	Add null guard to purgeCondition to prevent NullPointerException on null input
+5989	Add null guard to purgeEncounter to prevent NullPointerException on null input
+5988	TRUNK-6614: Add test for unbounded lower bound in DoubleRange.contains()
+5987	TRUNK-6600: Add test coverage for containsAllergen() in Allergies
+5986	TRUNK-6599: Refactor containsAllergen() using Stream API
+5985	TRUNK-5782: Concept Domain - Switching from Hibernate Mappings to Ann…
+5984	TRUNK-6621: fix: add null guard to purgeVisit to prevent NullPointerException on null input
+5983	TRUNK-6598: Add missing unit test for containingAnyFormField in HibernateFormDAO
+5982	TRUNK-6622: fix: add null guard to purgeObs consistent with voidObs
+5981	TRUNK-6541: Fix UnexpectedRollbackException by disabling transaction in validation
+5980	Trunk 6575: Restrict executeSQL to safe SELECT queries when selectOnly is true
+5979	TRUNK-6593: Use try-with-resources in getFileAsBytes
+5975	TRUNK-6623: fix: add null guard to purgePatient consistent with voidPatient and unvoidPatient
+5974	TRUNK-6594: Correct Logger class initialization in PatientValidator
+5973	TRUNK-6593: Use try-with-resources in getFileAsBytes()
+5970	PoC: PasswordEncoder migration using DelegatingPasswordEncoder
+5967	Improve deployment instructions in README
+5959	TRUNK-5362: Fix extreme slowness in getEncountersByPatientIdentifier …
+5954	Refactor DoubleRange.contains() to simplify logic and remove dead code
+5953	Refactor DoubleRange.contains() to simplify logic and remove dead code
+5951	TRUNK-6276: Fix datetime mismatch in patient_state
+5950	TRUNK-6588: OWASP check fails due to arg parsing and missing NVD key
+5937	TRUNK-5748: Refactor code smells in openmrs-core
+5934	TRUNK-4988: Convenience method to allow us to change the configuration more easily
+5933	AUDIT-28: Backfill pre-existing rows into Envers audit tables to fix "Unable to read" in audit UI
+5928	Revise README sections and enhance wording
+5924	TRUNK-0: Fix test setup bug and improve assertions in PersonAttributeTest
+5920	TRUNK-0: Improve null safety in PatientIdentifier.DefaultComparator
+5918	TRUNK-6560: Add intent column to Order model
+5916	PLAT-87 Fetching filtered orders based on scheduledDate
+5910	TRUNK-4988: Use Spring bean lookup for MessageSender and MessagePreparator
+5899	RESTWS-1005: Filter Null Patients from Search Endpoints
+5892	O3-5430: Validate obs datetime against patient DOB
+5888	O3-5431: Validate drug order dates against patient DOB
+5887	O3-5425: Validate order dates against patient DOB
+5886	O3-5428: Validate program enrollment/completion dates against patient DOB
+5885	O3-5429: Validate visit stop date against patient DOB
+5882	TRUNK-6543: Add explicit @Deprecated metadata to core API elements
+5881	O3-5427: Validate condition onset date against patient DOB
+5867	TRUNK-2853: Fix cumulative progress reporting for update task
+5866	TRUNK-6573: Fix Path Traversal in ModuleResourcesServlet
+5862	Trunk 6574-Fix command injection risk in TestInstallUtil
+5861	TRUNK-6549: Prevent log injection in InitializationFilter
+5859	TRUNK-6575: Fix Raw SQL Execution API
+5858	TRUNK-6570 : Improve ObsValidator group-member errors and range messaging
+5857	TRUNK-6518: Add JUnit tests for HibernateFormDAO
+5856	TRUNK-6436: Add performance marker to execution time logs
+5855	TRUNK-6543: Add explicit @Deprecated annotation to HISTORY_OF enum co…
+5851	TRUNK-6573 Fix Path Traversal in ModuleResourcesServlet
+5850	TRUNK-6552: FIXED : Unsafe jQuery plugin
+5848	TRUNK-6577: Replace driver detection if-else chain with Map-based approach 
+5847	TRUNK-6551: Fix log injection vulnerability
+5842	TRUNK-5819: Switch OrderFrequency from Hibernate mapping to JPA annot…
+5841	TRUNK-6546: Mitigate SSRF risk by validating server-side outbound URLs and restricting unsafe destinations.
+5833	TRUNK-6545 : Encryption algorithms should be used with secure mode and padding scheme
+5832	Fix OpenEntityManagerInViewFilter ClassCastException without introducing deadlocks
+5828	Replace OpenEntityManagerInViewFilter with minimal OpenSessionInViewFilter
+5825	Trunk 6562: Remove this "clone" implementation; use a copy constructor or copy factory instead
+5816	TRUNK-6548: Catch exceptions in servlet methods
+5814	TRUNK-6561: Replace clone() with copy() in PersonAddress and Patient identifier
+5796	TRUNK-6556 : Lower CVSS Score from 6.1
+5795	Speed up mvn clean install with parallel builds and forked test execution
+5794	Fix property name and nested path validation in ObsValidator
+5786	TRUNK-6543: Add explicit @Deprecated metadata to base API classes
+5783	TRUNK-6553: Upgrade encryption to AES-GCM
+5781	TRUNK-6549: Prevent log injection by sanitizing request-derived values before logging
+5780	TRUNK-6550: Fix Log Injection Vulnerability by Sanitizing User-Controlled Log Inputs
+5778	feat: add location filter for orders
+5771	Fix CVE-2010-5312 and CVE-2016-7103: XSS in jQuery UI Dialog and Button widgets
+5754	Add unit tests for OpenmrsUtil.isStringInArray

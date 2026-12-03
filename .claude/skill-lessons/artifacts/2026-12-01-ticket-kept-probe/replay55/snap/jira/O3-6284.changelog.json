@@ -1,0 +1,33 @@
+[
+ {
+  "id": "404000",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Aaf47cd5b-f752-44aa-9f4a-aab9d2333c65",
+   "accountId": "712020:af47cd5b-f752-44aa-9f4a-aab9d2333c65",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png",
+    "24x24": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png",
+    "16x16": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png",
+    "32x32": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png"
+   },
+   "displayName": "Winfrey Makoba Nabumoni",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-12T21:43:14.060+1100",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": null,
+    "fromString": null,
+    "to": "712020:af47cd5b-f752-44aa-9f4a-aab9d2333c65",
+    "toString": "Winfrey Makoba Nabumoni",
+    "tmpFromAccountId": null,
+    "tmpToAccountId": "712020:af47cd5b-f752-44aa-9f4a-aab9d2333c65"
+   }
+  ]
+ }
+]

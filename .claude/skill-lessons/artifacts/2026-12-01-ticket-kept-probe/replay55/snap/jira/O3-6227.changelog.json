@@ -1,0 +1,62 @@
+[
+ {
+  "id": "403405",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A17dcd46e-f3c6-4448-9913-5b5d69728aa8",
+   "accountId": "712020:17dcd46e-f3c6-4448-9913-5b5d69728aa8",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png",
+    "24x24": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png",
+    "16x16": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png",
+    "32x32": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png"
+   },
+   "displayName": "Bhavya Aggarwal",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-04T22:35:24.503+1100",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": null,
+    "fromString": null,
+    "to": "712020:17dcd46e-f3c6-4448-9913-5b5d69728aa8",
+    "toString": "Bhavya Aggarwal",
+    "tmpFromAccountId": null,
+    "tmpToAccountId": "712020:17dcd46e-f3c6-4448-9913-5b5d69728aa8"
+   }
+  ]
+ },
+ {
+  "id": "403408",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A17dcd46e-f3c6-4448-9913-5b5d69728aa8",
+   "accountId": "712020:17dcd46e-f3c6-4448-9913-5b5d69728aa8",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png",
+    "24x24": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png",
+    "16x16": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png",
+    "32x32": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png"
+   },
+   "displayName": "Bhavya Aggarwal",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-04T22:35:45.702+1100",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10077",
+    "fromString": "To Do",
+    "to": "3",
+    "toString": "In Progress"
+   }
+  ]
+ }
+]

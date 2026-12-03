@@ -1,0 +1,160 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "127424",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/127424",
+ "key": "O3-6255",
+ "fields": {
+  "summary": "Stock management: Adjustment never gets a Main Store location scope because of a malformed uuid in a Liquibase changeset",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+   "id": "10029",
+   "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+   "name": "Bug",
+   "subtask": false,
+   "avatarId": 10303,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "127201",
+   "key": "O3-6191",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127201",
+   "fields": {
+    "summary": "Stock Management Improvements 2026",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/10077",
+     "description": "(Migrated on 26 Nov 2023 13:58 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "To Do",
+     "id": "10077",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+      "id": 2,
+      "key": "new",
+      "colorName": "blue-gray",
+      "name": "To Do"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+     "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+     "name": "TBD",
+     "id": "10005"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-11-11T05:15:30.712+1100",
+  "description": "h3. Summary\n\nLiquibase changeset stockmanagement-1758855877841-241 (\"Limiting adjustment stock from the Main Store\") selects the Adjustment operation type with uuid '11111111-1111-1111-1111-11111111111', which has 11 digits in the last group instead of 12. The Adjustment type is created with uuid '11111111-1111-1111-1111-111111111111', so the INSERT ... SELECT matches no rows and the changeset still runs successfully. The precondition uses the correct uuid, so it passes and the changeset is recorded as run.\n\nh3. Result\n\nOn every install, Adjustment has location scopes for Main Pharmacy and Dispensary (changesets -242 and -243 use the correct uuid) but none for Main Store. Users can't start an Adjustment with a Main Store location as the source, even though the changeset comment says that's intended.\n\n{code:sql}WHERE uuid='11111111-1111-1111-1111-11111111111'  -- changeset -241, 35 chars\nuuid 11111111-1111-1111-1111-111111111111          -- Adjustment operation type, 36 chars{code}\n\nh3. Proposed fix\n\nChangeset -241 already ran everywhere, so editing it won't help existing installs. Add a new changeset that inserts the Main Store source scope for Adjustment (with the uuid -241 meant to use, 019f2d4b-2a56-11ed-9cab-507b9dea1806), guarded by a precondition that no Main Store scope exists for Adjustment yet.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8011d19d-f00c-4f83-a1d5-e2c4fbdcaaff",
+   "accountId": "712020:8011d19d-f00c-4f83-a1d5-e2c4fbdcaaff",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png"
+   },
+   "displayName": "Avanish Kasar",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+   "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+   "name": "TBD",
+   "id": "10005"
+  },
+  "resolution": null,
+  "labels": [
+   "data-integrity",
+   "stock-management"
+  ],
+  "resolutiondate": null,
+  "issuelinks": [],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127424/comment/198407",
+     "id": "198407",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+      },
+      "displayName": "Automation for Jira",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "app"
+     },
+     "body": "This item is being transitioned to \"In Progress\" as [a PR|https://github.com/openmrs/openmrs-module-stockmanagement/pull/59] has been opened for it.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+      },
+      "displayName": "Automation for Jira",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "app"
+     },
+     "created": "2026-11-11T05:21:34.013+1100",
+     "updated": "2026-11-11T05:21:34.013+1100",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127424/comment",
+   "maxResults": 1,
+   "total": 1,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8011d19d-f00c-4f83-a1d5-e2c4fbdcaaff",
+   "accountId": "712020:8011d19d-f00c-4f83-a1d5-e2c4fbdcaaff",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png"
+   },
+   "displayName": "Avanish Kasar",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-11-11T05:21:35.000+1100",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+   "description": "This work item is being actively worked on at the moment by the assignee.",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+   "name": "In Progress",
+   "id": "3",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+    "id": 4,
+    "key": "indeterminate",
+    "colorName": "yellow",
+    "name": "In Progress"
+   }
+  }
+ }
+}

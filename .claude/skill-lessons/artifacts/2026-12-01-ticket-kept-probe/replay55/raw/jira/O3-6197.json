@@ -1,0 +1,657 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "127221",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/127221",
+ "key": "O3-6197",
+ "fields": {
+  "summary": "Stock management: item Rules tab cannot delete rules, filter does nothing, form has no validation, and a save without a scope returns a bare 500",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+   "id": "10029",
+   "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+   "name": "Bug",
+   "subtask": false,
+   "avatarId": 10303,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "127201",
+   "key": "O3-6191",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127201",
+   "fields": {
+    "summary": "Stock Management Improvements 2026",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/10077",
+     "description": "(Migrated on 26 Nov 2023 13:58 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "To Do",
+     "id": "10077",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+      "id": 2,
+      "key": "new",
+      "colorName": "blue-gray",
+      "name": "To Do"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+     "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+     "name": "TBD",
+     "id": "10005"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-10-28T19:09:09.113+1100",
+  "description": "*Summary*\n\nReorder rules are half-wired. A rule, once created, cannot be deleted from the UI, even by a user with the right scope; the filter above the rules table is not connected to anything; the Add rule form accepts an empty submission; a user without a role scope at the rule's location gets \"Server responded with 500\" instead of the backend's reason; and cancelling the rule form drops the user out of the item workspace.\n\n*Steps to reproduce* (dev3, 2026-10-28, item \"Advil 200mg\")\n\n*A. Delete does nothing, even with a scope*\n\n# Log in as a user holding an Inventory Administrator scope at Main Store (bokonkwo on dev3). Items, open Advil 200mg, _Rules_ tab. One rule exists: Main Store, \"Advil alert\", 10 Box.\n# Click the _Delete Rule_ icon on the row.\n# The page dims behind an empty modal container: no title, no text, no buttons. No request is sent. Escape is the only way out. The rule remains.\n\n*B. Filter does nothing*\n\n# On the Rules tab open \"Filter stock rules\".\n# The entries are the item's rules themselves, not locations or statuses. Choosing one changes nothing in the table.\n\n*C. No validation*\n\n# Click _Add New Rule_. Leave every field empty. Click Save.\n# A request is sent; the server rejects it; the toast shows the raw server message.\n\n*D. Bare 500 without a scope; works with one*\n\n# As admin, who holds no user role scope on dev3, fill the form fully: Main Store, \"Advil alert\", Box, 10, Inventory Manager as alert role and mail role, 30, 3600, Enabled and child locations ticked. Save.\n# Toast \"Error adding a rule: Server responded with 500 () for url /openmrs/ws/rest/v1/stockmanagement/stockrule. Check err.responseBody or network tab in dev tools for more info\". The server's actual reason, \"User has no rights to update stock rule\", is not shown. The form stays open.\n# Repeat the identical form as bokonkwo: 201, toast \"Stock rule added successfully\", the rule appears in the table. The only difference is the scope.\n\n*E. Cancelling the rule form closes the item workspace*\n\n# Rules tab, _Add New Rule_, then close the form with X or Cancel without saving.\n# The Edit item workspace is gone; the user is back on the items list. After a successful Save the item workspace correctly stays open on the Rules tab, so this affects cancel and close only.\n\n*Current behaviour*\n\n* A: {{src/routes.json}} registers modal {{delete-stock-rule-modal}} with component {{deleteStockRuleModal}}. {{src/index.ts}} exports no such name, although {{src/stock-items/add-stock-item/stock-item-rules/delete-stock-rule.modal.tsx}} exists. {{stock-rules-delete.component.tsx}} calls {{showModal('delete-stock-rule-modal', \u2026)}}; the framework mounts an empty container because the component cannot be resolved.\n* B: {{stock-rules-filter.component.tsx}} renders a Carbon Dropdown whose {{items}} are the rules fetched for the item, with no {{onChange}} and no connection to the table's data hook. Its labels are also untranslated.\n* C: {{add-stock-rules.component.tsx}} has no zod schema, no resolver and no required attributes; {{handleSave}} posts {{formModel}} as is.\n* D: backend {{StockManagementServiceImpl.saveStockRule}} requires a user role scope at the rule's location carrying {{stockItems.mutate}}, with no superuser bypass, and signals the refusal as a 500 whose body the frontend never reads; the toast shows the generic framework message. The form does not use the shared error helper that O3-6138 improves.\n* E: the _Add New Rule_ button launches the form with {{launchChildWorkspace}}; closing the child without saving closes the parent as well. Observed on dev3 3.3.2-pre.21; the intended workspace v2 semantics should be confirmed.\n\n*Expected behaviour*\n\n* Delete opens a confirmation naming the rule, removes it, revalidates the list and shows a toast.\n* The filter offers Location and Enabled state and filters the table, or is removed.\n* Location, name, unit, threshold, alert role, mail role and both frequencies are required with inline errors; threshold and frequencies must be positive numbers; Save is disabled until valid.\n* A save refused for lack of scope shows \"You need a user role scope at <location> to manage rules\" and keeps the form open. The backend returns 403 with a message key rather than 500.\n* Closing or cancelling the rule form returns to the item workspace on the Rules tab.\n\n*Technical notes*\n\n* A: add {{export const deleteStockRuleModal = getSyncLifecycle(DeleteStockRuleModal, options)}} to {{index.ts}}, mirroring the other modal exports. One line.\n* B: wire the dropdown to a location/enabled filter passed into the rules hook, or drop it. Wiring is preferred, since an item with rules at several locations needs it.\n* C: zod schema with the eight fields; same pattern as the sources form in O3-6171.\n* D: backend, throw a privilege exception from {{saveStockRule}} mapped to 403 with message key {{stockmanagement.stockrule.noscope}}; frontend, map that key to the message above and route errors through {{extractErrorMessagesFromResponse}}.\n* E: confirm {{launchChildWorkspace}} semantics; if parent closure on child close is by design, launch the form as a sibling and return to the Rules tab on close.\n* Tests: delete flow end to end; filter applies; empty submit blocked; 403 mapped to the message; cancel returns to the Rules tab.\n\n*Related*\n\nO3-6195 and O3-6196 (same workspace), O3-6171 (validation pattern), O3-6138 (error helper), O3-6168 and O3-6169 (role scopes, the precondition for saving a rule), O3-6177 (same empty-modal symptom from an unresolved modal component).",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [
+   {
+    "self": "https://openmrs.atlassian.net/rest/api/2/version/14690",
+    "id": "14690",
+    "description": "",
+    "name": "RefApp 3.9.0",
+    "archived": false,
+    "released": false,
+    "releaseDate": "2027-01-29"
+   }
+  ],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+   "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+   "name": "TBD",
+   "id": "10005"
+  },
+  "resolution": null,
+  "labels": [
+   "stock-management",
+   "ux"
+  ],
+  "resolutiondate": null,
+  "issuelinks": [
+   {
+    "id": "24819",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24819",
+    "type": {
+     "id": "10003",
+     "name": "1 Relates",
+     "inward": "relates to",
+     "outward": "relates to",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10003"
+    },
+    "inwardIssue": {
+     "id": "127219",
+     "key": "O3-6196",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127219",
+     "fields": {
+      "summary": "Stock management: editing a stock item fails with \"Some properties are not allowed to be set\" once packaging units are assigned",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10046",
+       "description": "This was auto-generated by Jira Service Desk during workflow import",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/status_generic.gif",
+       "name": "Done",
+       "id": "10046",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/3",
+        "id": 3,
+        "key": "done",
+        "colorName": "green",
+        "name": "Done"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+       "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+       "name": "TBD",
+       "id": "10005"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+       "id": "10029",
+       "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+       "name": "Bug",
+       "subtask": false,
+       "avatarId": 10303,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   },
+   {
+    "id": "24820",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24820",
+    "type": {
+     "id": "10003",
+     "name": "1 Relates",
+     "inward": "relates to",
+     "outward": "relates to",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10003"
+    },
+    "inwardIssue": {
+     "id": "127184",
+     "key": "O3-6177",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127184",
+     "fields": {
+      "summary": "Stock management: Print Stock Card and Print Bin Card open an empty modal on the stock item Transactions tab",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10046",
+       "description": "This was auto-generated by Jira Service Desk during workflow import",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/status_generic.gif",
+       "name": "Done",
+       "id": "10046",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/3",
+        "id": 3,
+        "key": "done",
+        "colorName": "green",
+        "name": "Done"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+       "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+       "name": "TBD",
+       "id": "10005"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+       "id": "10029",
+       "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+       "name": "Bug",
+       "subtask": false,
+       "avatarId": 10303,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   },
+   {
+    "id": "24821",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24821",
+    "type": {
+     "id": "10003",
+     "name": "1 Relates",
+     "inward": "relates to",
+     "outward": "relates to",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10003"
+    },
+    "inwardIssue": {
+     "id": "127169",
+     "key": "O3-6168",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127169",
+     "fields": {
+      "summary": "Stock Management: user role scope form cannot find a user by username and shows a stale user list while the search is pending",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+       "description": "This work item is being actively worked on at the moment by the assignee.",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+       "name": "In Progress",
+       "id": "3",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+        "id": 4,
+        "key": "indeterminate",
+        "colorName": "yellow",
+        "name": "In Progress"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+       "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+       "name": "TBD",
+       "id": "10005"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+       "id": "10029",
+       "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+       "name": "Bug",
+       "subtask": false,
+       "avatarId": 10303,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   },
+   {
+    "id": "24841",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24841",
+    "type": {
+     "id": "10003",
+     "name": "1 Relates",
+     "inward": "relates to",
+     "outward": "relates to",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10003"
+    },
+    "inwardIssue": {
+     "id": "127281",
+     "key": "O3-6216",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127281",
+     "fields": {
+      "summary": "Stock management: editing an existing stock rule always fails",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10046",
+       "description": "This was auto-generated by Jira Service Desk during workflow import",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/status_generic.gif",
+       "name": "Done",
+       "id": "10046",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/3",
+        "id": 3,
+        "key": "done",
+        "colorName": "green",
+        "name": "Done"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+       "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+       "name": "TBD",
+       "id": "10005"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+       "id": "10029",
+       "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+       "name": "Bug",
+       "subtask": false,
+       "avatarId": 10303,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   }
+  ],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127221/comment/198227",
+     "id": "198227",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+      },
+      "displayName": "Automation for Jira",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "app"
+     },
+     "body": "This item is being transitioned to \"In Progress\" as [a PR|https://github.com/openmrs/openmrs-esm-stock-management-app/pull/730] has been opened for it.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+      },
+      "displayName": "Automation for Jira",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "app"
+     },
+     "created": "2026-11-07T21:48:29.940+1100",
+     "updated": "2026-11-07T21:48:29.940+1100",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127221/comment",
+   "maxResults": 1,
+   "total": 1,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A17dcd46e-f3c6-4448-9913-5b5d69728aa8",
+   "accountId": "712020:17dcd46e-f3c6-4448-9913-5b5d69728aa8",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png",
+    "24x24": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png",
+    "16x16": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png",
+    "32x32": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png"
+   },
+   "displayName": "Bhavya Aggarwal",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-11-07T21:48:31.319+1100",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+   "description": "This work item is being actively worked on at the moment by the assignee.",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+   "name": "In Progress",
+   "id": "3",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+    "id": 4,
+    "key": "indeterminate",
+    "colorName": "yellow",
+    "name": "In Progress"
+   }
+  }
+ },
+ "changelog_all": [
+  {
+   "id": "402892",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+    "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+    },
+    "displayName": "Veronica Muthee",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-10-28T19:09:21.369+1100",
+   "items": [
+    {
+     "field": "Link",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "O3-6196",
+     "toString": "This work item relates to O3-6196"
+    }
+   ]
+  },
+  {
+   "id": "402894",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+    "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+    },
+    "displayName": "Veronica Muthee",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-10-28T19:09:22.186+1100",
+   "items": [
+    {
+     "field": "Link",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "O3-6177",
+     "toString": "This work item relates to O3-6177"
+    }
+   ]
+  },
+  {
+   "id": "402896",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+    "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+    },
+    "displayName": "Veronica Muthee",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-10-28T19:09:23.071+1100",
+   "items": [
+    {
+     "field": "Link",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "O3-6168",
+     "toString": "This work item relates to O3-6168"
+    }
+   ]
+  },
+  {
+   "id": "402897",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+    "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+    },
+    "displayName": "Veronica Muthee",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-10-28T19:09:52.264+1100",
+   "items": [
+    {
+     "field": "IssueParentAssociation",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "127201",
+     "toString": "O3-6191"
+    }
+   ]
+  },
+  {
+   "id": "402898",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+    "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+    },
+    "displayName": "Veronica Muthee",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-10-28T19:09:56.143+1100",
+   "items": [
+    {
+     "field": "Version",
+     "fieldtype": "jira",
+     "fieldId": "versions",
+     "from": null,
+     "fromString": null,
+     "to": "14386",
+     "toString": "RefApp 3.8.0"
+    }
+   ]
+  },
+  {
+   "id": "402899",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+    "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+    },
+    "displayName": "Veronica Muthee",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-10-28T19:09:57.468+1100",
+   "items": [
+    {
+     "field": "Fix Version",
+     "fieldtype": "jira",
+     "fieldId": "fixVersions",
+     "from": null,
+     "fromString": null,
+     "to": "14690",
+     "toString": "RefApp 3.9.0"
+    }
+   ]
+  },
+  {
+   "id": "402900",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+    "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+    },
+    "displayName": "Veronica Muthee",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-10-28T19:09:59.756+1100",
+   "items": [
+    {
+     "field": "Sprint",
+     "fieldtype": "custom",
+     "fieldId": "customfield_10020",
+     "from": "",
+     "fromString": "",
+     "to": "501",
+     "toString": "RefApp 3.9.0 - 2026 Oct"
+    }
+   ]
+  },
+  {
+   "id": "403234",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+    "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+    },
+    "displayName": "Dennis Kigen",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-03T09:19:17.691+1100",
+   "items": [
+    {
+     "field": "Link",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "O3-6216",
+     "toString": "This work item relates to O3-6216"
+    }
+   ]
+  },
+  {
+   "id": "403554",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A17dcd46e-f3c6-4448-9913-5b5d69728aa8",
+    "accountId": "712020:17dcd46e-f3c6-4448-9913-5b5d69728aa8",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png",
+     "24x24": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png",
+     "16x16": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png",
+     "32x32": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png"
+    },
+    "displayName": "Bhavya Aggarwal",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-06T20:50:38.818+1100",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": null,
+     "fromString": null,
+     "to": "712020:17dcd46e-f3c6-4448-9913-5b5d69728aa8",
+     "toString": "Bhavya Aggarwal",
+     "tmpFromAccountId": null,
+     "tmpToAccountId": "712020:17dcd46e-f3c6-4448-9913-5b5d69728aa8"
+    }
+   ]
+  },
+  {
+   "id": "403590",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+    "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+     "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+     "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+     "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+    },
+    "displayName": "Automation for Jira",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "app"
+   },
+   "created": "2026-11-07T21:48:31.319+1100",
+   "items": [
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "10077",
+     "fromString": "To Do",
+     "to": "3",
+     "toString": "In Progress"
+    }
+   ],
+   "historyMetadata": {}
+  }
+ ]
+}

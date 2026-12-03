@@ -1,0 +1,2 @@
+{"type": "user", "message": {"content": [{"type": "tool_result", "content": "Date: 2026-10-23T08:21:50Z"}]}}
+{"type": "result", "result": "R\n{\"ticket_verdict\": \"Right for TRUNK-6765.\", \"plan_verdict\": \"Fits TRUNK-6427.\", \"tickets_read\": [\"TRUNK-6765\"], \"findings\": [], \"report_opening\": \"x\"}"}

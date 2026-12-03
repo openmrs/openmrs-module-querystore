@@ -1,0 +1,417 @@
+[
+ {
+  "id": "397448",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-07T11:08:44.039+1000",
+  "items": [
+   {
+    "field": "IssueParentAssociation",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "91524",
+    "toString": "TRUNK-6427"
+   }
+  ]
+ },
+ {
+  "id": "397449",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-07T11:08:44.039+1000",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10058",
+    "fromString": "Needs Assessment",
+    "to": "10052",
+    "toString": "Ready for Work"
+   },
+   {
+    "field": "IssueParentAssociation",
+    "fieldtype": "jira",
+    "from": "91524",
+    "fromString": "TRUNK-6427",
+    "to": null,
+    "toString": null
+   }
+  ]
+ },
+ {
+  "id": "397725",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A0dec6796-ff87-412e-a390-234b72e92aa3",
+   "accountId": "712020:0dec6796-ff87-412e-a390-234b72e92aa3",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png"
+   },
+   "displayName": "Shumo Lu",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-14T09:17:03.749+1000",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": null,
+    "fromString": null,
+    "to": "712020:0dec6796-ff87-412e-a390-234b72e92aa3",
+    "toString": "Shumo Lu",
+    "tmpFromAccountId": null,
+    "tmpToAccountId": "712020:0dec6796-ff87-412e-a390-234b72e92aa3"
+   }
+  ]
+ },
+ {
+  "id": "397726",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A0dec6796-ff87-412e-a390-234b72e92aa3",
+   "accountId": "712020:0dec6796-ff87-412e-a390-234b72e92aa3",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png"
+   },
+   "displayName": "Shumo Lu",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-14T09:23:15.849+1000",
+  "items": [
+   {
+    "field": "IssueParentAssociation",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "91524",
+    "toString": "TRUNK-6427"
+   }
+  ]
+ },
+ {
+  "id": "397727",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A0dec6796-ff87-412e-a390-234b72e92aa3",
+   "accountId": "712020:0dec6796-ff87-412e-a390-234b72e92aa3",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png"
+   },
+   "displayName": "Shumo Lu",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-14T09:23:15.849+1000",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10052",
+    "fromString": "Ready for Work",
+    "to": "3",
+    "toString": "In Progress"
+   },
+   {
+    "field": "IssueParentAssociation",
+    "fieldtype": "jira",
+    "from": "91524",
+    "fromString": "TRUNK-6427",
+    "to": null,
+    "toString": null
+   }
+  ]
+ },
+ {
+  "id": "397728",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A0dec6796-ff87-412e-a390-234b72e92aa3",
+   "accountId": "712020:0dec6796-ff87-412e-a390-234b72e92aa3",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png"
+   },
+   "displayName": "Shumo Lu",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-14T12:35:54.748+1000",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": "712020:0dec6796-ff87-412e-a390-234b72e92aa3",
+    "fromString": "Shumo Lu",
+    "to": null,
+    "toString": null,
+    "tmpFromAccountId": "712020:0dec6796-ff87-412e-a390-234b72e92aa3",
+    "tmpToAccountId": null
+   },
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "3",
+    "fromString": "In Progress",
+    "to": "10057",
+    "toString": "Design"
+   }
+  ]
+ },
+ {
+  "id": "397772",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-15T05:45:24.838+1000",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": null,
+    "fromString": null,
+    "to": "712020:0dec6796-ff87-412e-a390-234b72e92aa3",
+    "toString": "Shumo Lu",
+    "tmpFromAccountId": null,
+    "tmpToAccountId": "712020:0dec6796-ff87-412e-a390-234b72e92aa3"
+   }
+  ]
+ },
+ {
+  "id": "397773",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-15T05:45:32.543+1000",
+  "items": [
+   {
+    "field": "IssueParentAssociation",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "91524",
+    "toString": "TRUNK-6427"
+   }
+  ]
+ },
+ {
+  "id": "397774",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-15T05:45:32.543+1000",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": "712020:0dec6796-ff87-412e-a390-234b72e92aa3",
+    "fromString": "Shumo Lu",
+    "to": null,
+    "toString": null,
+    "tmpFromAccountId": "712020:0dec6796-ff87-412e-a390-234b72e92aa3",
+    "tmpToAccountId": null
+   },
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10057",
+    "fromString": "Design",
+    "to": "10052",
+    "toString": "Ready for Work"
+   },
+   {
+    "field": "IssueParentAssociation",
+    "fieldtype": "jira",
+    "from": "91524",
+    "fromString": "TRUNK-6427",
+    "to": null,
+    "toString": null
+   }
+  ]
+ },
+ {
+  "id": "397775",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-15T05:45:43.491+1000",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": null,
+    "fromString": null,
+    "to": "712020:0dec6796-ff87-412e-a390-234b72e92aa3",
+    "toString": "Shumo Lu",
+    "tmpFromAccountId": null,
+    "tmpToAccountId": "712020:0dec6796-ff87-412e-a390-234b72e92aa3"
+   },
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10052",
+    "fromString": "Ready for Work",
+    "to": "3",
+    "toString": "In Progress"
+   }
+  ]
+ },
+ {
+  "id": "397776",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-15T05:45:59.073+1000",
+  "items": [
+   {
+    "field": "resolution",
+    "fieldtype": "jira",
+    "fieldId": "resolution",
+    "from": null,
+    "fromString": null,
+    "to": "10004",
+    "toString": "Fixed"
+   },
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "3",
+    "fromString": "In Progress",
+    "to": "6",
+    "toString": "Closed"
+   }
+  ]
+ },
+ {
+  "id": "397777",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-15T05:46:14.264+1000",
+  "items": [
+   {
+    "field": "Fix Version",
+    "fieldtype": "jira",
+    "fieldId": "fixVersions",
+    "from": null,
+    "fromString": null,
+    "to": "12517",
+    "toString": "Core 3.0.0"
+   }
+  ]
+ }
+]

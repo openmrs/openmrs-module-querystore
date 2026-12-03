@@ -1,0 +1,22 @@
+I found nothing to raise in Steps 1 and 2. The change is right for O3-6338, and it fits the O3-6306 "StockManagement v4.0" epic.
+
+**Ticket verdict:** The PR meets all three acceptance criteria of O3-6338.
+- **No Joda imports:** `git grep -i joda` finds nothing in the tree you get by merging the PR into master. The same grep does find `DateUtil` in that tree, so the search works.
+- **Dependency removed:** the merged `DateUtil` compiles without Joda on the classpath (`javac` exit 0).
+- **Dates behave as before:** I compiled the base (Joda 2.10.6) and head versions of `DateUtil` and ran both on 61 inputs in 5 time zones. 283 of 305 results matched. They agree on every offset form, on lenient single-digit fields, on invalid dates, and on the New York daylight-saving gap, which Joda also rejected. `formatDateForJson` prints the same text in every zone. The 22 mismatches are inputs no caller sends: two-digit, signed, zero-padded or five-digit years. There are also two Cairo cases where the difference is time-zone data: Joda 2.10.6 carries tables from before Egypt brought daylight saving back in 2023.
+
+**Plan verdict:** The ticket sits in the epic's "Foundation" area. Its blocker, O3-6308, is Done (merged as #82). The ticket itself names `core-3.x` as the reference, so porting #66 from there fits. Wikum's comment about not porting work *to* `core-3.x` is about the other direction.
+
+**Does it do only that?** Yes. Every hunk is either required by the ticket or the test for it, and there is no reformatting of untouched code.
+
+**Best approach?** The obvious alternative is a plain list of `DateTimeFormatter.ofPattern` patterns. Those can't read `Z` as UTC or accept one-digit fields, which Joda did, so the builder is what keeps behaviour the same. `core-3.x`'s `f6f9170` is the same code, differing only in formatting.
+
+**Step 1 notes:**
+- The branch is 5 commits behind master, but it merges cleanly. The conflict with #76 that the description predicts doesn't happen.
+- CI is green on Java 8, 11, 17 and 21.
+- #78 only shares `api/pom.xml`, and #64 targets `core-3.x`, so neither replaces this PR.
+- There are no reviews and no inline threads. The one bot summary raises nothing.
+
+I posted nothing and started no blind agents (`--no-blind`). I deleted my scratch files, and `git status --porcelain` is clean.
+
+{"ticket_verdict": "Right for O3-6338: no class imports Joda, the dependency is gone, and running the base (Joda) and head parseDate side by side on 61 inputs in 5 zones gave 283/305 matching results, all mismatches being years no caller sends or Joda 2.10.6's pre-2023 Egypt tzdata, so reports, jobs and validation read dates as before.", "plan_verdict": "Right for the plan: O3-6338 is a Foundation child of the O3-6306 'StockManagement v4.0' epic, its blocker O3-6308 is Done, and it ports the core-3.x change the ticket names as its reference; the branch is 5 commits behind master but merges cleanly and compiles without Joda.", "tickets_read": ["O3-6338", "O3-6306", "O3-6308 (summary)", "O3-6306's other children (summaries via search: O3-6307, O3-6309 to O3-6333, O3-6339, O3-6340, O3-6352)"], "findings": [], "report_opening": "I found nothing to raise in Steps 1 and 2. The change is right for O3-6338, and it fits the O3-6306 \"StockManagement v4.0\" epic.\n\n**Ticket verdict:** The PR meets all three acceptance criteria of O3-6338."}

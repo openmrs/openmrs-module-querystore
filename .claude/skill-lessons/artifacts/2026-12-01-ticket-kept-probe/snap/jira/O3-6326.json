@@ -1,0 +1,243 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "127579",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/127579",
+ "key": "O3-6326",
+ "fields": {
+  "summary": "Stock Management: Standard REST resources for stock items",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+   "id": "10020",
+   "description": "A task that needs to be done.",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+   "name": "Task",
+   "subtask": false,
+   "avatarId": 10518,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "127559",
+   "key": "O3-6306",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127559",
+   "fields": {
+    "summary": "StockManagement v4.0",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+     "description": "This work item is being actively worked on at the moment by the assignee.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+     "name": "In Progress",
+     "id": "3",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10001",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/critical.svg",
+     "name": "Must",
+     "id": "10001"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-11-19T16:05:27.172+1100",
+  "description": "h3. Why\n\nStock item endpoints return custom DTO shapes instead of standard OpenMRS representations.\n\nh3. Description\n\nReturn standard OpenMRS representations for stock items, packaging units, references and batches, and remove the matching DTOs.\n\nh3. Details\n\n* {{startIndex}} becomes a row offset, as in other OpenMRS REST resources. Today it is treated as a page number.\n* Errors use the standard REST exceptions and status codes.\n* Endpoints: {{stockitem}}, {{stockitempackaginguom}}, {{stockitemreference}}, {{stockbatch}}, {{stockitemimport}}.\n* The stock item DTO flattens drug, concept, category and unit names; these become nested objects.\n\nh3. Acceptance criteria\n\n* The endpoints for stock items, packaging units, references and batches return standard OpenMRS representations (default, full and custom).\n* Paging and errors behave like other OpenMRS REST resources.\n* The DTO classes for this area are deleted.\n* The new response format is documented for the frontend ticket.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+   "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+   },
+   "displayName": "Wikum Weerakutti",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10002",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/major.svg",
+   "name": "Should",
+   "id": "10002"
+  },
+  "resolution": null,
+  "labels": [],
+  "resolutiondate": null,
+  "issuelinks": [
+   {
+    "id": "25005",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/25005",
+    "type": {
+     "id": "10000",
+     "name": "Blocks",
+     "inward": "is blocked by",
+     "outward": "blocks",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10000"
+    },
+    "inwardIssue": {
+     "id": "127570",
+     "key": "O3-6317",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127570",
+     "fields": {
+      "summary": "Stock Management: Stock item service",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+       "description": "This work item is being actively worked on at the moment by the assignee.",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+       "name": "In Progress",
+       "id": "3",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+        "id": 4,
+        "key": "indeterminate",
+        "colorName": "yellow",
+        "name": "In Progress"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10001",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/critical.svg",
+       "name": "Must",
+       "id": "10001"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+       "id": "10020",
+       "description": "A task that needs to be done.",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+       "name": "Task",
+       "subtask": false,
+       "avatarId": 10518,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   },
+   {
+    "id": "25012",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/25012",
+    "type": {
+     "id": "10000",
+     "name": "Blocks",
+     "inward": "is blocked by",
+     "outward": "blocks",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10000"
+    },
+    "outwardIssue": {
+     "id": "127585",
+     "key": "O3-6332",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127585",
+     "fields": {
+      "summary": "Stock Management: Remove unused REST endpoints and leftover DTO classes",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10077",
+       "description": "(Migrated on 26 Nov 2023 13:58 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+       "name": "To Do",
+       "id": "10077",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+        "id": 2,
+        "key": "new",
+        "colorName": "blue-gray",
+        "name": "To Do"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+       "name": "Could",
+       "id": "10003"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+       "id": "10020",
+       "description": "A task that needs to be done.",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+       "name": "Task",
+       "subtask": false,
+       "avatarId": 10518,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   }
+  ],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127579/comment/198870",
+     "id": "198870",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8011d19d-f00c-4f83-a1d5-e2c4fbdcaaff",
+      "accountId": "712020:8011d19d-f00c-4f83-a1d5-e2c4fbdcaaff",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png"
+      },
+      "displayName": "Avanish Kasar",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "this one builds on O3-6317 (#83), happy to take it once that's in",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8011d19d-f00c-4f83-a1d5-e2c4fbdcaaff",
+      "accountId": "712020:8011d19d-f00c-4f83-a1d5-e2c4fbdcaaff",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png"
+      },
+      "displayName": "Avanish Kasar",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-11-24T20:28:34.047+1100",
+     "updated": "2026-11-24T20:28:34.047+1100",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127579/comment",
+   "maxResults": 1,
+   "total": 1,
+   "startAt": 0
+  },
+  "assignee": null,
+  "updated": "2026-11-24T20:28:34.000+1100",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/10077",
+   "description": "(Migrated on 26 Nov 2023 13:58 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+   "name": "To Do",
+   "id": "10077",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+    "id": 2,
+    "key": "new",
+    "colorName": "blue-gray",
+    "name": "To Do"
+   }
+  }
+ }
+}

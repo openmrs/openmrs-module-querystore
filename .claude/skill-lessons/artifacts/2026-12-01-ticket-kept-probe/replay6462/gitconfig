@@ -1,0 +1,12 @@
+[include]
+	path = /Users/danielkayiwa/.gitconfig
+[url "/private/tmp/claude-501/-Users-danielkayiwa-Projects-openmrs-chartsearchai/97041762-3f50-4690-b5c8-e7834c409ba3/scratchpad/replay6462/frozen6462.git"]
+	insteadOf = https://github.com/openmrs/openmrs-core.git
+	insteadOf = https://github.com/openmrs/openmrs-core
+	insteadOf = git@github.com:openmrs/openmrs-core.git
+	insteadOf = git@github.com:openmrs/openmrs-core
+[url "/private/tmp/claude-501/-Users-danielkayiwa-Projects-openmrs-chartsearchai/97041762-3f50-4690-b5c8-e7834c409ba3/scratchpad/replay6462/no-such-remote.git"]
+	insteadOf = https://github.com/mak-win/openmrs-core.git
+	insteadOf = https://github.com/mak-win/openmrs-core
+	insteadOf = git@github.com:mak-win/openmrs-core.git
+	insteadOf = git@github.com:mak-win/openmrs-core

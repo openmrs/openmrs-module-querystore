@@ -1,0 +1,294 @@
+[
+ {
+  "id": "403195",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:16:25.566+1100",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "*Summary*\nThe operation type selector loads the current user's scopes from an endpoint only Inventory Administrators can read. Every other stock role gets a 403 and loses the Start New button.\n\nReproduced on 2026-11-02 against a local RefApp 3 nightly backend (stockmanagement 3.0.0), with the frontend at main {{888bd29}}.\n\n*Steps to reproduce*\n\n* Give a user Inventory Clerk (plus a base role such as Organizational: Registration Clerk, so they can log in), and a role scope for Receipt and Requisition at Main Pharmacy.\n* Log in as them and open Operations.\n* {{GET stockmanagement/userrolescope}} returns 403, \"Error loading stock operation types\" shows twice, and there's no Start New button.\n\n*Current behaviour*\n\n* {{useUserRoles}} in {{src/stock-lookups/stock-lookups.resource.ts}} calls {{/stockmanagement/userrolescope}}.\n* {{StockManagementService.findUserRoleScopes}} requires {{App: stockmanagement.userRoleScopes}}, which only Inventory Administrator has.\n\n*Expected behaviour*\nClerks and managers see the operation types their scopes allow. The backend's {{/stockmanagement/session}} already returns the current user's privilege scopes.\n\n*Related*\nO3-6169 (the same hook only uses the first scope)",
+    "to": null,
+    "toString": "*Summary*\nThe operation type selector loads the current user's scopes from an endpoint only Inventory Administrators can read. Every other stock role gets a 403 and loses the Start New button.\n\n*Steps to reproduce*\n\n* Give a user Inventory Clerk (plus a base role such as Organizational: Registration Clerk, so they can log in), and a role scope for Receipt and Requisition at Main Pharmacy.\n* Log in as them and open Operations.\n* {{GET stockmanagement/userrolescope}} returns 403, \"Error loading stock operation types\" shows twice, and there's no Start New button.\n\n*Current behaviour*\n\n* {{useUserRoles}} in {{src/stock-lookups/stock-lookups.resource.ts}} calls {{/stockmanagement/userrolescope}}.\n* {{StockManagementService.findUserRoleScopes}} requires {{App: stockmanagement.userRoleScopes}}, which only Inventory Administrator has.\n\n*Expected behaviour*\nClerks and managers see the operation types their scopes allow. The backend's {{/stockmanagement/session}} already returns the current user's privilege scopes.\n\n*Related*\nO3-6169 (the same hook only uses the first scope)"
+   }
+  ]
+ },
+ {
+  "id": "403219",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:18:49.256+1100",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "O3-6169",
+    "toString": "This work item relates to O3-6169"
+   }
+  ]
+ },
+ {
+  "id": "403228",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:19:10.933+1100",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "O3-6212",
+    "toString": "This work item relates to O3-6212"
+   }
+  ]
+ },
+ {
+  "id": "403254",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:22:34.898+1100",
+  "items": [
+   {
+    "field": "Complexity",
+    "fieldtype": "custom",
+    "fieldId": "customfield_10081",
+    "from": null,
+    "fromString": null,
+    "to": "10223",
+    "toString": "Medium"
+   }
+  ]
+ },
+ {
+  "id": "403280",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:53:43.508+1100",
+  "items": [
+   {
+    "field": "Attachment",
+    "fieldtype": "jira",
+    "fieldId": "attachment",
+    "from": null,
+    "fromString": null,
+    "to": "40958",
+    "toString": "o3-6210-clerk-operations-403.png"
+   }
+  ]
+ },
+ {
+  "id": "403305",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T20:24:47.589+1100",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "*Summary*\nThe operation type selector loads the current user's scopes from an endpoint only Inventory Administrators can read. Every other stock role gets a 403 and loses the Start New button.\n\n*Steps to reproduce*\n\n* Give a user Inventory Clerk (plus a base role such as Organizational: Registration Clerk, so they can log in), and a role scope for Receipt and Requisition at Main Pharmacy.\n* Log in as them and open Operations.\n* {{GET stockmanagement/userrolescope}} returns 403, \"Error loading stock operation types\" shows twice, and there's no Start New button.\n\n*Current behaviour*\n\n* {{useUserRoles}} in {{src/stock-lookups/stock-lookups.resource.ts}} calls {{/stockmanagement/userrolescope}}.\n* {{StockManagementService.findUserRoleScopes}} requires {{App: stockmanagement.userRoleScopes}}, which only Inventory Administrator has.\n\n*Expected behaviour*\nClerks and managers see the operation types their scopes allow. The backend's {{/stockmanagement/session}} already returns the current user's privilege scopes.\n\n*Related*\nO3-6169 (the same hook only uses the first scope)",
+    "to": null,
+    "toString": "*Summary*\nThe operation type selector loads the current user's scopes from an endpoint only Inventory Administrators can read. Every other stock role gets a 403 and loses the Start New button.\n\n*Steps to reproduce*\n\n* Give a user Inventory Clerk (plus a base role such as Organizational: Registration Clerk, so they can log in), and a role scope for Receipt and Requisition at Main Pharmacy.\n* Log in as them and open Operations.\n* {{GET stockmanagement/userrolescope}} returns 403, the toasts \"Error loading stock operation types\" and \"Error loading stock operation\" show, and there's no Start New button.\n* Every row's operation number and Edit action show \"--\", so clerks can't open existing operations either.\n\n*Current behaviour*\n\n* {{useUserRoles}} in {{src/stock-lookups/stock-lookups.resource.ts}} calls {{/stockmanagement/userrolescope}}. The operation type selector and each row's {{EditStockOperationActionMenu}} use it.\n* {{StockManagementService.findUserRoleScopes}} requires {{App: stockmanagement.userRoleScopes}}, which only Inventory Administrator has.\n\n*Expected behaviour*\nClerks and managers see the operation types their scopes allow. The backend's {{/stockmanagement/session}} already returns the current user's privilege scopes.\n\n*Related*\nO3-6169 (the same hook only uses the first scope)"
+   }
+  ]
+ },
+ {
+  "id": "403335",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T21:39:45.607+1100",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": null,
+    "fromString": null,
+    "to": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+    "toString": "Dennis Kigen",
+    "tmpFromAccountId": null,
+    "tmpToAccountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10"
+   }
+  ]
+ },
+ {
+  "id": "403339",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T21:41:57.313+1100",
+  "items": [
+   {
+    "field": "priority",
+    "fieldtype": "jira",
+    "fieldId": "priority",
+    "from": "10005",
+    "fromString": "TBD",
+    "to": "10002",
+    "toString": "Should"
+   }
+  ]
+ },
+ {
+  "id": "403769",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+   "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+   },
+   "displayName": "Automation for Jira",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "app"
+  },
+  "created": "2026-11-10T21:36:21.653+1100",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10077",
+    "fromString": "To Do",
+    "to": "3",
+    "toString": "In Progress"
+   }
+  ],
+  "historyMetadata": {}
+ },
+ {
+  "id": "403875",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+   "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+   },
+   "displayName": "Automation for Jira",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "app"
+  },
+  "created": "2026-11-11T08:47:16.611+1100",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "3",
+    "fromString": "In Progress",
+    "to": "10046",
+    "toString": "Done"
+   }
+  ],
+  "historyMetadata": {}
+ }
+]

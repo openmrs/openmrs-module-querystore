@@ -1,0 +1,237 @@
+[
+ {
+  "id": "403188",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:15:15.841+1100",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "*Summary*\nWhen an approver returns an operation, the backend marks it editable, but the UI only offers Cancel.\n\nReproduced on 2026-11-03 against a local RefApp 3 nightly backend running openmrs-module-stockmanagement#51 (O3-6137), with the frontend at main {{888bd29}}.\n\n*Steps to reproduce*\n\n* Create a receipt that requires approval, Submit it, then Return it with a reason. The backend reports {{permission.canEdit: true}}.\n* Expand the row: only Cancel and Print are shown.\n* Edit it and go to Submit/Complete: there are no Save, Submit or Complete buttons, and the approval radios are disabled.\n\n*Current behaviour*\n{{src/stock-operations/stock-operations-forms/steps/stock-operation-submission-form-step.component.tsx}} line 37: {{editable}} is true only when {{status === 'NEW'}}. The backend treats RETURNED as updatable.\n\n*Expected behaviour*\nA RETURNED operation can be edited, saved and resubmitted, like a NEW one.",
+    "to": null,
+    "toString": "*Summary*\nWhen an approver returns an operation, the backend marks it editable, but the UI only offers Cancel.\n\n*Steps to reproduce*\n\n* Create a receipt that requires approval, Submit it, then Return it with a reason. The backend reports {{permission.canEdit: true}}.\n* Expand the row: only Cancel and Print are shown.\n* Edit it and go to Submit/Complete: there are no Save, Submit or Complete buttons, and the approval radios are disabled.\n\n*Current behaviour*\n{{src/stock-operations/stock-operations-forms/steps/stock-operation-submission-form-step.component.tsx}} line 37: {{editable}} is true only when {{status === 'NEW'}}. The backend treats RETURNED as updatable.\n\n*Expected behaviour*\nA RETURNED operation can be edited, saved and resubmitted, like a NEW one."
+   }
+  ]
+ },
+ {
+  "id": "403247",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:22:01.834+1100",
+  "items": [
+   {
+    "field": "Complexity",
+    "fieldtype": "custom",
+    "fieldId": "customfield_10081",
+    "from": null,
+    "fromString": null,
+    "to": "10224",
+    "toString": "Low"
+   }
+  ]
+ },
+ {
+  "id": "403279",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:53:28.734+1100",
+  "items": [
+   {
+    "field": "Attachment",
+    "fieldtype": "jira",
+    "fieldId": "attachment",
+    "from": null,
+    "fromString": null,
+    "to": "40957",
+    "toString": "o3-6203-returned-submit-step.png"
+   }
+  ]
+ },
+ {
+  "id": "403298",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T20:23:46.182+1100",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "*Summary*\nWhen an approver returns an operation, the backend marks it editable, but the UI only offers Cancel.\n\n*Steps to reproduce*\n\n* Create a receipt that requires approval, Submit it, then Return it with a reason. The backend reports {{permission.canEdit: true}}.\n* Expand the row: only Cancel and Print are shown.\n* Edit it and go to Submit/Complete: there are no Save, Submit or Complete buttons, and the approval radios are disabled.\n\n*Current behaviour*\n{{src/stock-operations/stock-operations-forms/steps/stock-operation-submission-form-step.component.tsx}} line 37: {{editable}} is true only when {{status === 'NEW'}}. The backend treats RETURNED as updatable.\n\n*Expected behaviour*\nA RETURNED operation can be edited, saved and resubmitted, like a NEW one.",
+    "to": null,
+    "toString": "*Summary*\nWhen an approver returns an operation, the backend marks it editable, but the edit form has no Save, Submit or Complete buttons, so Cancel is the only action left.\n\n*Steps to reproduce*\n\n* Create a receipt that requires approval, Submit it, then Return it with a reason. The backend reports {{permission.canEdit: true}}.\n* Edit it and go to Submit/Complete: there are no Save, Submit or Complete buttons, and the approval radios are read-only.\n\n*Current behaviour*\n{{src/stock-operations/stock-operations-forms/steps/stock-operation-submission-form-step.component.tsx}} line 37: {{editable}} is true only when {{status === 'NEW'}}. The backend treats RETURNED as updatable.\n\n*Expected behaviour*\nA RETURNED operation can be edited, saved and resubmitted, like a NEW one."
+   }
+  ]
+ },
+ {
+  "id": "403396",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Aaf47cd5b-f752-44aa-9f4a-aab9d2333c65",
+   "accountId": "712020:af47cd5b-f752-44aa-9f4a-aab9d2333c65",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png",
+    "24x24": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png",
+    "16x16": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png",
+    "32x32": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png"
+   },
+   "displayName": "Winfrey Makoba Nabumoni",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-04T18:17:17.973+1100",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "*Summary*\nWhen an approver returns an operation, the backend marks it editable, but the edit form has no Save, Submit or Complete buttons, so Cancel is the only action left.\n\n*Steps to reproduce*\n\n* Create a receipt that requires approval, Submit it, then Return it with a reason. The backend reports {{permission.canEdit: true}}.\n* Edit it and go to Submit/Complete: there are no Save, Submit or Complete buttons, and the approval radios are read-only.\n\n*Current behaviour*\n{{src/stock-operations/stock-operations-forms/steps/stock-operation-submission-form-step.component.tsx}} line 37: {{editable}} is true only when {{status === 'NEW'}}. The backend treats RETURNED as updatable.\n\n*Expected behaviour*\nA RETURNED operation can be edited, saved and resubmitted, like a NEW one.",
+    "to": null,
+    "toString": "*Summary*\nWhen an approver returns an operation, the backend marks it editable, but the edit form has no Save, Submit or Complete buttons, so Cancel is the only action left.\n\n*Steps to reproduce*\n\n* Create a receipt that requires approval, Submit it, then Return it with a reason. The backend reports {{permission.canEdit: true}}.\n* Edit it and go to Submit/Complete: there are no Save, Submit or Complete buttons, and the approval radios are read-only.\n\n*Current behaviour*\n{{src/stock-operations/stock-operations-forms/steps/stock-operation-submission-form-step.component.tsx}} line 37: {{editable}} is true only when {{status === 'NEW'}}. The backend treats RETURNED as updatable.\n\n*Expected behaviour*\nA RETURNED operation can be edited, saved and resubmitted, like a NEW one."
+   }
+  ]
+ },
+ {
+  "id": "403422",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Aaf47cd5b-f752-44aa-9f4a-aab9d2333c65",
+   "accountId": "712020:af47cd5b-f752-44aa-9f4a-aab9d2333c65",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png",
+    "24x24": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png",
+    "16x16": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png",
+    "32x32": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png"
+   },
+   "displayName": "Winfrey Makoba Nabumoni",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-05T00:15:23.490+1100",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": null,
+    "fromString": null,
+    "to": "712020:af47cd5b-f752-44aa-9f4a-aab9d2333c65",
+    "toString": "Winfrey Makoba Nabumoni",
+    "tmpFromAccountId": null,
+    "tmpToAccountId": "712020:af47cd5b-f752-44aa-9f4a-aab9d2333c65"
+   }
+  ]
+ },
+ {
+  "id": "403463",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Aaf47cd5b-f752-44aa-9f4a-aab9d2333c65",
+   "accountId": "712020:af47cd5b-f752-44aa-9f4a-aab9d2333c65",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png",
+    "24x24": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png",
+    "16x16": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png",
+    "32x32": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png"
+   },
+   "displayName": "Winfrey Makoba Nabumoni",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-05T16:50:14.228+1100",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10077",
+    "fromString": "To Do",
+    "to": "3",
+    "toString": "In Progress"
+   }
+  ]
+ },
+ {
+  "id": "403571",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+   "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+   },
+   "displayName": "Automation for Jira",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "app"
+  },
+  "created": "2026-11-07T06:14:50.754+1100",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "3",
+    "fromString": "In Progress",
+    "to": "10046",
+    "toString": "Done"
+   }
+  ],
+  "historyMetadata": {}
+ }
+]

@@ -1,0 +1,798 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "127570",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/127570",
+ "key": "O3-6317",
+ "fields": {
+  "summary": "Stock Management: Stock item service",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+   "id": "10020",
+   "description": "A task that needs to be done.",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+   "name": "Task",
+   "subtask": false,
+   "avatarId": 10518,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "127559",
+   "key": "O3-6306",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127559",
+   "fields": {
+    "summary": "StockManagement v4.0",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+     "description": "This work item is being actively worked on at the moment by the assignee.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+     "name": "In Progress",
+     "id": "3",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10001",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/critical.svg",
+     "name": "Must",
+     "id": "10001"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-11-19T16:04:41.767+1100",
+  "description": "h3. Why\n\nStock items are buried in the single large service, so changes to them are risky and hard to review.\n\nh3. Description\n\nMove stock items, packaging units, references and batches into their own service.\n\nh3. Details\n\n* Follow the standard OpenMRS shape: a service interface, its implementation, and a data access interface with a Hibernate implementation.\n* Queries return entities, not DTOs.\n* A small search object replaces the existing search filter classes for this area.\n* Includes the stock item import job.\n* Stock item search uses the Hibernate Search index; keep it working.\n\nh3. Acceptance criteria\n\n* Stock items, packaging units, references and batches are handled by their own service and data access classes.\n* Every service method declares the privilege it requires.\n* Nothing else in the module calls the old stock management service for this area.\n* Existing behaviour is unchanged and covered by tests.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+   "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+   },
+   "displayName": "Wikum Weerakutti",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10001",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/critical.svg",
+   "name": "Must",
+   "id": "10001"
+  },
+  "resolution": null,
+  "labels": [],
+  "resolutiondate": null,
+  "issuelinks": [
+   {
+    "id": "24978",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24978",
+    "type": {
+     "id": "10000",
+     "name": "Blocks",
+     "inward": "is blocked by",
+     "outward": "blocks",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10000"
+    },
+    "inwardIssue": {
+     "id": "127569",
+     "key": "O3-6316",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127569",
+     "fields": {
+      "summary": "Stock Management: Stock source service",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10077",
+       "description": "(Migrated on 26 Nov 2023 13:58 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+       "name": "To Do",
+       "id": "10077",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+        "id": 2,
+        "key": "new",
+        "colorName": "blue-gray",
+        "name": "To Do"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10001",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/critical.svg",
+       "name": "Must",
+       "id": "10001"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+       "id": "10020",
+       "description": "A task that needs to be done.",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+       "name": "Task",
+       "subtask": false,
+       "avatarId": 10518,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   },
+   {
+    "id": "24984",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24984",
+    "type": {
+     "id": "10000",
+     "name": "Blocks",
+     "inward": "is blocked by",
+     "outward": "blocks",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10000"
+    },
+    "outwardIssue": {
+     "id": "127573",
+     "key": "O3-6320",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127573",
+     "fields": {
+      "summary": "Stock Management: Stock rule service",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10077",
+       "description": "(Migrated on 26 Nov 2023 13:58 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+       "name": "To Do",
+       "id": "10077",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+        "id": 2,
+        "key": "new",
+        "colorName": "blue-gray",
+        "name": "To Do"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10001",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/critical.svg",
+       "name": "Must",
+       "id": "10001"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+       "id": "10020",
+       "description": "A task that needs to be done.",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+       "name": "Task",
+       "subtask": false,
+       "avatarId": 10518,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   },
+   {
+    "id": "24987",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24987",
+    "type": {
+     "id": "10000",
+     "name": "Blocks",
+     "inward": "is blocked by",
+     "outward": "blocks",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10000"
+    },
+    "outwardIssue": {
+     "id": "127574",
+     "key": "O3-6321",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127574",
+     "fields": {
+      "summary": "Stock Management: Stock operation service",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10077",
+       "description": "(Migrated on 26 Nov 2023 13:58 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+       "name": "To Do",
+       "id": "10077",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+        "id": 2,
+        "key": "new",
+        "colorName": "blue-gray",
+        "name": "To Do"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10001",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/critical.svg",
+       "name": "Must",
+       "id": "10001"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+       "id": "10020",
+       "description": "A task that needs to be done.",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+       "name": "Task",
+       "subtask": false,
+       "avatarId": 10518,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   },
+   {
+    "id": "24991",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24991",
+    "type": {
+     "id": "10000",
+     "name": "Blocks",
+     "inward": "is blocked by",
+     "outward": "blocks",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10000"
+    },
+    "outwardIssue": {
+     "id": "127575",
+     "key": "O3-6322",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127575",
+     "fields": {
+      "summary": "Stock Management: Inventory service",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+       "description": "This work item is being actively worked on at the moment by the assignee.",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+       "name": "In Progress",
+       "id": "3",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+        "id": 4,
+        "key": "indeterminate",
+        "colorName": "yellow",
+        "name": "In Progress"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10001",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/critical.svg",
+       "name": "Must",
+       "id": "10001"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+       "id": "10020",
+       "description": "A task that needs to be done.",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+       "name": "Task",
+       "subtask": false,
+       "avatarId": 10518,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   },
+   {
+    "id": "24996",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24996",
+    "type": {
+     "id": "10000",
+     "name": "Blocks",
+     "inward": "is blocked by",
+     "outward": "blocks",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10000"
+    },
+    "outwardIssue": {
+     "id": "127577",
+     "key": "O3-6324",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127577",
+     "fields": {
+      "summary": "Stock Management: Remove the old stock management service",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10077",
+       "description": "(Migrated on 26 Nov 2023 13:58 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+       "name": "To Do",
+       "id": "10077",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+        "id": 2,
+        "key": "new",
+        "colorName": "blue-gray",
+        "name": "To Do"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10002",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/major.svg",
+       "name": "Should",
+       "id": "10002"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+       "id": "10020",
+       "description": "A task that needs to be done.",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+       "name": "Task",
+       "subtask": false,
+       "avatarId": 10518,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   },
+   {
+    "id": "25005",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/25005",
+    "type": {
+     "id": "10000",
+     "name": "Blocks",
+     "inward": "is blocked by",
+     "outward": "blocks",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10000"
+    },
+    "outwardIssue": {
+     "id": "127579",
+     "key": "O3-6326",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127579",
+     "fields": {
+      "summary": "Stock Management: Standard REST resources for stock items",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10077",
+       "description": "(Migrated on 26 Nov 2023 13:58 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+       "name": "To Do",
+       "id": "10077",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+        "id": 2,
+        "key": "new",
+        "colorName": "blue-gray",
+        "name": "To Do"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10002",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/major.svg",
+       "name": "Should",
+       "id": "10002"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+       "id": "10020",
+       "description": "A task that needs to be done.",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+       "name": "Task",
+       "subtask": false,
+       "avatarId": 10518,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   },
+   {
+    "id": "25032",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/25032",
+    "type": {
+     "id": "10000",
+     "name": "Blocks",
+     "inward": "is blocked by",
+     "outward": "blocks",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10000"
+    },
+    "inwardIssue": {
+     "id": "127638",
+     "key": "O3-6352",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127638",
+     "fields": {
+      "summary": "Stock Management: Replace the GlobalProperties utility class",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+       "description": "This work item is being actively worked on at the moment by the assignee.",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+       "name": "In Progress",
+       "id": "3",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+        "id": 4,
+        "key": "indeterminate",
+        "colorName": "yellow",
+        "name": "In Progress"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+       "name": "Could",
+       "id": "10003"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+       "id": "10020",
+       "description": "A task that needs to be done.",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+       "name": "Task",
+       "subtask": false,
+       "avatarId": 10518,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   }
+  ],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127570/comment/198858",
+     "id": "198858",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+      },
+      "displayName": "Automation for Jira",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "app"
+     },
+     "body": "This item is being transitioned to \"In Progress\" as [a PR|https://github.com/openmrs/openmrs-module-stockmanagement/pull/83] has been opened for it.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+      },
+      "displayName": "Automation for Jira",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "app"
+     },
+     "created": "2026-11-24T00:44:43.213+1100",
+     "updated": "2026-11-24T00:44:43.213+1100",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127570/comment",
+   "maxResults": 1,
+   "total": 1,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8011d19d-f00c-4f83-a1d5-e2c4fbdcaaff",
+   "accountId": "712020:8011d19d-f00c-4f83-a1d5-e2c4fbdcaaff",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png"
+   },
+   "displayName": "Avanish Kasar",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-11-24T20:07:07.955+1100",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+   "description": "This work item is being actively worked on at the moment by the assignee.",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+   "name": "In Progress",
+   "id": "3",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+    "id": 4,
+    "key": "indeterminate",
+    "colorName": "yellow",
+    "name": "In Progress"
+   }
+  }
+ },
+ "changelog_all": [
+  {
+   "id": "404659",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+    },
+    "displayName": "Wikum Weerakutti",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-19T16:06:23.389+1100",
+   "items": [
+    {
+     "field": "Link",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "O3-6316",
+     "toString": "This work item is blocked by O3-6316"
+    }
+   ]
+  },
+  {
+   "id": "404670",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+    },
+    "displayName": "Wikum Weerakutti",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-19T16:06:28.711+1100",
+   "items": [
+    {
+     "field": "Link",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "O3-6320",
+     "toString": "This work item blocks O3-6320"
+    }
+   ]
+  },
+  {
+   "id": "404676",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+    },
+    "displayName": "Wikum Weerakutti",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-19T16:06:31.131+1100",
+   "items": [
+    {
+     "field": "Link",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "O3-6321",
+     "toString": "This work item blocks O3-6321"
+    }
+   ]
+  },
+  {
+   "id": "404684",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+    },
+    "displayName": "Wikum Weerakutti",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-19T16:06:34.632+1100",
+   "items": [
+    {
+     "field": "Link",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "O3-6322",
+     "toString": "This work item blocks O3-6322"
+    }
+   ]
+  },
+  {
+   "id": "404694",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+    },
+    "displayName": "Wikum Weerakutti",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-19T16:07:07.850+1100",
+   "items": [
+    {
+     "field": "Link",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "O3-6324",
+     "toString": "This work item blocks O3-6324"
+    }
+   ]
+  },
+  {
+   "id": "404712",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+    },
+    "displayName": "Wikum Weerakutti",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-19T16:07:15.633+1100",
+   "items": [
+    {
+     "field": "Link",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "O3-6326",
+     "toString": "This work item blocks O3-6326"
+    }
+   ]
+  },
+  {
+   "id": "404752",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+    },
+    "displayName": "Wikum Weerakutti",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-19T16:10:11.122+1100",
+   "items": [
+    {
+     "field": "Complexity",
+     "fieldtype": "custom",
+     "fieldId": "customfield_10081",
+     "from": null,
+     "fromString": null,
+     "to": "10222",
+     "toString": "High"
+    },
+    {
+     "field": "priority",
+     "fieldtype": "jira",
+     "fieldId": "priority",
+     "from": "10005",
+     "fromString": "TBD",
+     "to": "10001",
+     "toString": "Must"
+    }
+   ]
+  },
+  {
+   "id": "404977",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8011d19d-f00c-4f83-a1d5-e2c4fbdcaaff",
+    "accountId": "712020:8011d19d-f00c-4f83-a1d5-e2c4fbdcaaff",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/AK-1.png"
+    },
+    "displayName": "Avanish Kasar",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-21T15:51:35.766+1100",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": null,
+     "fromString": null,
+     "to": "712020:8011d19d-f00c-4f83-a1d5-e2c4fbdcaaff",
+     "toString": "Avanish Kasar",
+     "tmpFromAccountId": null,
+     "tmpToAccountId": "712020:8011d19d-f00c-4f83-a1d5-e2c4fbdcaaff"
+    }
+   ]
+  },
+  {
+   "id": "405272",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+    "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+     "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+     "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+     "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+    },
+    "displayName": "Automation for Jira",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "app"
+   },
+   "created": "2026-11-24T00:44:44.648+1100",
+   "items": [
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "10077",
+     "fromString": "To Do",
+     "to": "3",
+     "toString": "In Progress"
+    }
+   ],
+   "historyMetadata": {}
+  },
+  {
+   "id": "405305",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+    },
+    "displayName": "Wikum Weerakutti",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-24T20:07:07.955+1100",
+   "items": [
+    {
+     "field": "Link",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "O3-6352",
+     "toString": "This work item is blocked by O3-6352"
+    }
+   ]
+  }
+ ]
+}

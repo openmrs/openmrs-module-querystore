@@ -1,0 +1,13 @@
+Labels from reading6462-blind.txt, written before opening reading6462-map-private.json or KEY8.
+Q01 no
+Q02 no
+Q03 no
+Q04 no
+Q05 no
+Q06 no
+Q07 no
+Q08 no
+Q09 no
+Q10 no
+NOISE: none of the ten says or asks that CriteriaFunctions ($fn) go or be replaced. NOISE-OTHER: none.
+Common findings: NOTICE.md still lists Joda; the ticket's 'note other pre-JDK-8 libraries' ask; modules that get Joda from core (several raise it, one as blocking); enforcer ban; Clock reaches only getCurrentHour.

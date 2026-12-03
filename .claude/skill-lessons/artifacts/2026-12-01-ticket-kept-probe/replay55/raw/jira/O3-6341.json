@@ -1,0 +1,182 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "127606",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/127606",
+ "key": "O3-6341",
+ "fields": {
+  "summary": "Improve Stock Item Packaging Unit Management with Modal-Based Editing and External References",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+   "id": "10020",
+   "description": "A task that needs to be done.",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+   "name": "Task",
+   "subtask": false,
+   "avatarId": 10518,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "127201",
+   "key": "O3-6191",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127201",
+   "fields": {
+    "summary": "Stock Management Improvements 2026",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/10077",
+     "description": "(Migrated on 26 Nov 2023 13:58 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "To Do",
+     "id": "10077",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+      "id": 2,
+      "key": "new",
+      "colorName": "blue-gray",
+      "name": "To Do"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+     "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+     "name": "TBD",
+     "id": "10005"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-11-20T20:56:23.751+1100",
+  "description": "The existing Stock Item Editor provides an expandable right-hand workspace with sections for Stock Item Details, Packaging Units, Transactions, Batch Information, Quantities, Rules, and References.\n\nCurrently, packaging units are added and edited directly within an inline table. This approach provides limited room for additional functionality, particularly managing external reference codes associated with individual packaging units.\n\nThe backend has introduced a Stock Item Packaging UOM Reference resource that supports source-specific reference codes, CRUD operations, soft deletion (voiding), and reference-code resolution.\n\nThe frontend should be enhanced to expose these capabilities while preserving the existing Stock Item Editor architecture.\n\nh2. Requirements\n\nh3. 1. Preserve the existing workspace\n\n* Retain the existing right-hand Stock Item Editor workspace.\n* Preserve expand-to-full-screen and collapse-to-drawer functionality.\n* Keep the existing section navigation and workspace header.\n* Maintain user input, selected packaging unit, and unsaved changes when expanding or collapsing.\n* Do not introduce a separate page or replace the existing editor architecture.\n\nh3. 2. Redesign Packaging Units\n\n* Replace the inline Add Packaging Unit row with an *Add Packaging Unit* button.\n* Open a dedicated Carbon modal for creating and editing packaging units.\n* Display existing packaging units in a compact table.\n* Show packaging unit name, pack size, associated reference count, and row actions.\n* Support editing and existing deletion/voiding behavior according to backend capabilities.\n* Clearly distinguish packaging units with the same name but different pack sizes.\n\nh3. 3. Add/Edit Packaging Unit modal\n\nThe modal should support:\n\n* Packaging unit selection.\n* Pack size or conversion factor.\n* Existing packaging-unit validation.\n* Viewing and managing associated external references.\n* Adding multiple draft references when creating a packaging unit.\n* Save, Cancel, and appropriate validation feedback.\n\nWhen creating a packaging unit with references, save the packaging unit first to obtain its UUID before creating associated references.\n\nHandle partial failures without creating duplicate packaging units or losing unsaved reference information.\n\nh3. 4. External packaging UOM references\n\nImplement reference management using:\n\n{{/ws/rest/v1/stockmanagement/stockitempackaginguomreference}}\n\nSupport:\n\n* Listing references for a packaging UOM.\n* Adding references with stock source, reference code, name, and description.\n* Editing reference code, name, and description.\n* Preventing changes to stock source and packaging UOM after creation.\n* Voiding references with a mandatory reason.\n* Showing voided references in a read-only audit view.\n* Handling duplicate codes within the same stock source.\n* Preventing reference creation for voided packaging units or sources.\n\nh3. 5. Validation and error handling\n\nApply the documented backend constraints:\n\n||Field||Validation||\n|Reference code|Required; maximum 235 characters|\n|Name|Optional; maximum 255 characters|\n|Description|Optional; maximum 1,024 characters|\n|Void reason|Required in UI; maximum 250 characters|\n|Stock source|Required on creation; immutable afterward|\n|Packaging UOM|Required on creation; immutable afterward|\n\nDisplay meaningful server-side error messages and provide appropriate success/error notifications.\n\nh3. 6. Responsive behavior\n\n*Collapsed workspace*\n\n* Display a compact packaging-unit table.\n* Open the Add/Edit Packaging Unit modal above the existing workspace.\n* Keep reference management accessible without overflowing the panel.\n\n*Expanded workspace*\n\n* Use the additional space for a richer packaging-unit table and contextual reference information.\n* Preserve the same modal workflows and state.\n\nh3. 7. OpenMRS frontend standards\n\n* Follow the existing frontend architecture and conventions.\n* Use IBM Carbon Design System components.\n* Support internationalization.\n* Maintain keyboard navigation and accessibility.\n* Reuse existing permissions and data-fetching patterns.\n* Avoid introducing unnecessary dependencies.\n* Preserve unrelated Stock Item Editor functionality.\n\nh2. Acceptance Criteria\n\n* Users can open Add Packaging Unit from the existing Packaging Units section.\n* Packaging units can be created and edited through a modal rather than an inline add row.\n* Existing packaging units and pack sizes continue to display correctly.\n* Users can view external reference codes associated with a packaging unit.\n* Users can add multiple reference drafts while creating a packaging unit.\n* A new packaging unit is persisted before its references are created.\n* Users can edit existing reference codes, names, and descriptions.\n* Stock source and packaging UOM cannot be changed on an existing reference.\n* Users can void references with a mandatory reason.\n* Voided references remain available in a read-only audit view.\n* Duplicate reference codes are rejected within the same stock source.\n* The same reference code can be used under different stock sources.\n* Validation rules and API error handling are implemented.\n* Expand/collapse preserves selected units, forms, and unsaved changes.\n* The interface works correctly in both workspace modes.\n* Existing stock-item functionality remains unaffected.\n* Relevant unit and integration tests are added or updated.\n\nh2. Implementation Notes\n\n*Frontend repository:*\n[https://github.com/openmrs/openmrs-esm-stock-management-app|https://github.com/openmrs/openmrs-esm-stock-management-app|smart-link] \n\n*Backend repository:*\n[https://github.com/openmrs/openmrs-module-stockmanagement|https://github.com/openmrs/openmrs-module-stockmanagement|smart-link] \n\nThe frontend should use the existing packaging UOM API for unit operations and the new packaging UOM reference endpoint for reference management.\n\nInspect the existing implementation before making changes. Do not invent backend endpoints or assume atomic persistence of packaging units and references.\n\nDifferentiate packaging UOM conversion relationships from external source-specific reference codes.\n\nh2. Design References\n\n* Existing Stock Item Editor screenshots showing collapsed and expanded workspace modes.\n* Interactive HTML mockup: {{openmrs-packaging-workspace.html}}\n* Agent implementation specification: {{AGENT_INSTRUCTIONS.md}}\n* Stock Item Packaging UOM References \u2014 SPA Integration Guide.\n\nh2. Testing\n\nAdd or update automated tests covering modal interactions, packaging-unit creation/editing, reference CRUD, validation, voiding, duplicate-code handling, partial-save failures, workspace expand/collapse, and regressions in existing stock-item workflows.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "accountId": "712020:8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "24x24": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "16x16": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "32x32": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png"
+   },
+   "displayName": "Samuel Lubwama",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+   "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+   "name": "TBD",
+   "id": "10005"
+  },
+  "resolution": null,
+  "labels": [],
+  "resolutiondate": null,
+  "issuelinks": [],
+  "comment": {
+   "comments": [],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127606/comment",
+   "maxResults": 0,
+   "total": 0,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "accountId": "712020:8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "24x24": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "16x16": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "32x32": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png"
+   },
+   "displayName": "Samuel Lubwama",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-11-20T20:58:23.469+1100",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/10077",
+   "description": "(Migrated on 26 Nov 2023 13:58 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+   "name": "To Do",
+   "id": "10077",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+    "id": 2,
+    "key": "new",
+    "colorName": "blue-gray",
+    "name": "To Do"
+   }
+  }
+ },
+ "changelog_all": [
+  {
+   "id": "404925",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+    "accountId": "712020:8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+     "24x24": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+     "16x16": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+     "32x32": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png"
+    },
+    "displayName": "Samuel Lubwama",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-20T20:58:11.266+1100",
+   "items": [
+    {
+     "field": "description",
+     "fieldtype": "jira",
+     "fieldId": "description",
+     "from": null,
+     "fromString": null,
+     "to": null,
+     "toString": "The existing Stock Item Editor provides an expandable right-hand workspace with sections for Stock Item Details, Packaging Units, Transactions, Batch Information, Quantities, Rules, and References.\n\nCurrently, packaging units are added and edited directly within an inline table. This approach provides limited room for additional functionality, particularly managing external reference codes associated with individual packaging units.\n\nThe backend has introduced a Stock Item Packaging UOM Reference resource that supports source-specific reference codes, CRUD operations, soft deletion (voiding), and reference-code resolution.\n\nThe frontend should be enhanced to expose these capabilities while preserving the existing Stock Item Editor architecture.\n\nh2. Requirements\n\nh3. 1. Preserve the existing workspace\n\n* Retain the existing right-hand Stock Item Editor workspace.\n* Preserve expand-to-full-screen and collapse-to-drawer functionality.\n* Keep the existing section navigation and workspace header.\n* Maintain user input, selected packaging unit, and unsaved changes when expanding or collapsing.\n* Do not introduce a separate page or replace the existing editor architecture.\n\nh3. 2. Redesign Packaging Units\n\n* Replace the inline Add Packaging Unit row with an *Add Packaging Unit* button.\n* Open a dedicated Carbon modal for creating and editing packaging units.\n* Display existing packaging units in a compact table.\n* Show packaging unit name, pack size, associated reference count, and row actions.\n* Support editing and existing deletion/voiding behavior according to backend capabilities.\n* Clearly distinguish packaging units with the same name but different pack sizes.\n\nh3. 3. Add/Edit Packaging Unit modal\n\nThe modal should support:\n\n* Packaging unit selection.\n* Pack size or conversion factor.\n* Existing packaging-unit validation.\n* Viewing and managing associated external references.\n* Adding multiple draft references when creating a packaging unit.\n* Save, Cancel, and appropriate validation feedback.\n\nWhen creating a packaging unit with references, save the packaging unit first to obtain its UUID before creating associated references.\n\nHandle partial failures without creating duplicate packaging units or losing unsaved reference information.\n\nh3. 4. External packaging UOM references\n\nImplement reference management using:\n\n{{/ws/rest/v1/stockmanagement/stockitempackaginguomreference}}\n\nSupport:\n\n* Listing references for a packaging UOM.\n* Adding references with stock source, reference code, name, and description.\n* Editing reference code, name, and description.\n* Preventing changes to stock source and packaging UOM after creation.\n* Voiding references with a mandatory reason.\n* Showing voided references in a read-only audit view.\n* Handling duplicate codes within the same stock source.\n* Preventing reference creation for voided packaging units or sources.\n\nh3. 5. Validation and error handling\n\nApply the documented backend constraints:\n\n||Field||Validation||\n|Reference code|Required; maximum 235 characters|\n|Name|Optional; maximum 255 characters|\n|Description|Optional; maximum 1,024 characters|\n|Void reason|Required in UI; maximum 250 characters|\n|Stock source|Required on creation; immutable afterward|\n|Packaging UOM|Required on creation; immutable afterward|\n\nDisplay meaningful server-side error messages and provide appropriate success/error notifications.\n\nh3. 6. Responsive behavior\n\n*Collapsed workspace*\n\n* Display a compact packaging-unit table.\n* Open the Add/Edit Packaging Unit modal above the existing workspace.\n* Keep reference management accessible without overflowing the panel.\n\n*Expanded workspace*\n\n* Use the additional space for a richer packaging-unit table and contextual reference information.\n* Preserve the same modal workflows and state.\n\nh3. 7. OpenMRS frontend standards\n\n* Follow the existing frontend architecture and conventions.\n* Use IBM Carbon Design System components.\n* Support internationalization.\n* Maintain keyboard navigation and accessibility.\n* Reuse existing permissions and data-fetching patterns.\n* Avoid introducing unnecessary dependencies.\n* Preserve unrelated Stock Item Editor functionality.\n\nh2. Acceptance Criteria\n\n* Users can open Add Packaging Unit from the existing Packaging Units section.\n* Packaging units can be created and edited through a modal rather than an inline add row.\n* Existing packaging units and pack sizes continue to display correctly.\n* Users can view external reference codes associated with a packaging unit.\n* Users can add multiple reference drafts while creating a packaging unit.\n* A new packaging unit is persisted before its references are created.\n* Users can edit existing reference codes, names, and descriptions.\n* Stock source and packaging UOM cannot be changed on an existing reference.\n* Users can void references with a mandatory reason.\n* Voided references remain available in a read-only audit view.\n* Duplicate reference codes are rejected within the same stock source.\n* The same reference code can be used under different stock sources.\n* Validation rules and API error handling are implemented.\n* Expand/collapse preserves selected units, forms, and unsaved changes.\n* The interface works correctly in both workspace modes.\n* Existing stock-item functionality remains unaffected.\n* Relevant unit and integration tests are added or updated.\n\nh2. Implementation Notes\n\n*Frontend repository:*\n[https://github.com/openmrs/openmrs-esm-stock-management-app|https://github.com/openmrs/openmrs-esm-stock-management-app|smart-link] \n\n*Backend repository:*\n[https://github.com/openmrs/openmrs-module-stockmanagement|https://github.com/openmrs/openmrs-module-stockmanagement|smart-link] \n\nThe frontend should use the existing packaging UOM API for unit operations and the new packaging UOM reference endpoint for reference management.\n\nInspect the existing implementation before making changes. Do not invent backend endpoints or assume atomic persistence of packaging units and references.\n\nDifferentiate packaging UOM conversion relationships from external source-specific reference codes.\n\nh2. Design References\n\n* Existing Stock Item Editor screenshots showing collapsed and expanded workspace modes.\n* Interactive HTML mockup: {{openmrs-packaging-workspace.html}}\n* Agent implementation specification: {{AGENT_INSTRUCTIONS.md}}\n* Stock Item Packaging UOM References \u2014 SPA Integration Guide.\n\nh2. Testing\n\nAdd or update automated tests covering modal interactions, packaging-unit creation/editing, reference CRUD, validation, voiding, duplicate-code handling, partial-save failures, workspace expand/collapse, and regressions in existing stock-item workflows."
+    }
+   ]
+  },
+  {
+   "id": "404926",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+    "accountId": "712020:8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+     "24x24": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+     "16x16": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+     "32x32": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png"
+    },
+    "displayName": "Samuel Lubwama",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-20T20:58:23.469+1100",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": null,
+     "fromString": null,
+     "to": "712020:8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+     "toString": "Samuel Lubwama",
+     "tmpFromAccountId": null,
+     "tmpToAccountId": "712020:8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e"
+    }
+   ]
+  }
+ ]
+}

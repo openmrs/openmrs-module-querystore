@@ -1,0 +1,88 @@
+[
+ {
+  "id": "397422",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-07T10:55:33.027+1000",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "h2. Background\n\n3.0 removes every deprecated member in core rather than carrying a subset forward \u2014 major version bumps are rare enough that a partial cleanup is not worth the cost. There are currently 125 {{@Deprecated}} annotations across 58 main-source files, including a scheduler API only deprecated in 2.9.\n\nModule authors need to know what is going and what replaces it, with enough lead time to act. Without that, the first signal many maintainers get is a compile failure against a 3.0 alpha.\n\nh2. Requested change\n\nProduce and publish a removal inventory: one row per removed member, with its replacement and the version it was deprecated in. Where a removal has no drop-in replacement \u2014 the {{Attributable}} value-lookup methods, for instance \u2014 say so explicitly and describe the alternative approach.\n\nPublish before the first 3.0 alpha, and link it from the release notes and the talk announcement.\n\nNote that TRUNK-6543 and TRUNK-6624 propose adding {{since}}/{{forRemoval}} metadata to already-deprecated members. That work is largely superseded by removal, but the inventory it would produce is useful input here.\n\nh2. Acceptance criteria\n\n* A published document lists every member removed in 3.0 with its replacement.\n* Members with no direct replacement are called out with guidance.\n* The document is linked from the 3.0 release notes.\n* It is published before the first 3.0 alpha.",
+    "to": null,
+    "toString": "h2. Background\n\n3.0 removes every deprecated member in core rather than carrying a subset forward \u2014 major version bumps are rare enough that a partial cleanup is not worth the cost. There are currently 125 {{@Deprecated}} annotations across 58 main-source files, including a scheduler API only deprecated in 2.9.\n\nh2. Requested change\n\nProduce and publish a removal inventory: one row per removed member, with its replacement and the version it was deprecated in. Where a removal has no drop-in replacement \u2014 the {{Attributable}} value-lookup methods, for instance \u2014 say so explicitly and describe the alternative approach.\n\nPublish before the first 3.0 alpha, and link it from the release notes and the talk announcement.\n\nNote that TRUNK-6543 and TRUNK-6624 propose adding {{since}}/{{forRemoval}} metadata to already-deprecated members. That work is largely superseded by removal, but the inventory it would produce is useful input here.\n\nh2. Acceptance criteria\n\n* A published document lists every member removed in 3.0 with its replacement.\n* Members with no direct replacement are called out with guidance.\n* The document is linked from the 3.0 release notes.\n* It is published before the first 3.0 alpha."
+   }
+  ]
+ },
+ {
+  "id": "397423",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-07T10:55:48.508+1000",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "h2. Background\n\n3.0 removes every deprecated member in core rather than carrying a subset forward \u2014 major version bumps are rare enough that a partial cleanup is not worth the cost. There are currently 125 {{@Deprecated}} annotations across 58 main-source files, including a scheduler API only deprecated in 2.9.\n\nh2. Requested change\n\nProduce and publish a removal inventory: one row per removed member, with its replacement and the version it was deprecated in. Where a removal has no drop-in replacement \u2014 the {{Attributable}} value-lookup methods, for instance \u2014 say so explicitly and describe the alternative approach.\n\nPublish before the first 3.0 alpha, and link it from the release notes and the talk announcement.\n\nNote that TRUNK-6543 and TRUNK-6624 propose adding {{since}}/{{forRemoval}} metadata to already-deprecated members. That work is largely superseded by removal, but the inventory it would produce is useful input here.\n\nh2. Acceptance criteria\n\n* A published document lists every member removed in 3.0 with its replacement.\n* Members with no direct replacement are called out with guidance.\n* The document is linked from the 3.0 release notes.\n* It is published before the first 3.0 alpha.",
+    "to": null,
+    "toString": "h2. Background\n\n3.0 removes every deprecated member in core rather than carrying a subset forward \u2014 major version bumps are rare enough that a partial cleanup is not worth the cost. There are currently 125 {{@Deprecated}} annotations across 58 main-source files, including a scheduler API only deprecated in 2.9.\n\nh2. Requested change\n\nProduce and publish a removal inventory: one row per removed member, with its replacement and the version it was deprecated in. Where a removal has no drop-in replacement \u2014 the {{Attributable}} value-lookup methods, for instance \u2014 say so explicitly and describe the alternative approach.\n\nPublish before the first 3.0 alpha, and link it from the release notes and the talk announcement.\n\nh2. Acceptance criteria\n\n* A published document lists every member removed in 3.0 with its replacement.\n* Members with no direct replacement are called out with guidance.\n* The document is linked from the 3.0 release notes.\n* It is published before the first 3.0 alpha."
+   }
+  ]
+ },
+ {
+  "id": "397629",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-12T01:09:33.690+1000",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "TRUNK-6773",
+    "toString": "This work item relates to TRUNK-6773"
+   }
+  ]
+ }
+]

@@ -1,0 +1,342 @@
+[
+ {
+  "id": "403686",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-09T23:20:05.123+1100",
+  "items": [
+   {
+    "field": "priority",
+    "fieldtype": "jira",
+    "fieldId": "priority",
+    "from": "10005",
+    "fromString": "TBD",
+    "to": "10002",
+    "toString": "Should"
+   }
+  ]
+ },
+ {
+  "id": "403687",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-09T23:20:11.061+1100",
+  "items": [
+   {
+    "field": "Version",
+    "fieldtype": "jira",
+    "fieldId": "versions",
+    "from": null,
+    "fromString": null,
+    "to": "14386",
+    "toString": "RefApp 3.8.0"
+   }
+  ]
+ },
+ {
+  "id": "403688",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-09T23:20:14.599+1100",
+  "items": [
+   {
+    "field": "Fix Version",
+    "fieldtype": "jira",
+    "fieldId": "fixVersions",
+    "from": null,
+    "fromString": null,
+    "to": "14690",
+    "toString": "RefApp 3.9.0"
+   }
+  ]
+ },
+ {
+  "id": "403689",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-09T23:20:17.236+1100",
+  "items": [
+   {
+    "field": "Sprint",
+    "fieldtype": "custom",
+    "fieldId": "customfield_10020",
+    "from": "",
+    "fromString": "",
+    "to": "501",
+    "toString": "RefApp 3.9.0 - 2026 Oct"
+   }
+  ]
+ },
+ {
+  "id": "403690",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-09T23:22:51.900+1100",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "h3. Summary\n\nThe Operation Date field on every stock operation form accepts a date after today. The user fills in the items and submits, and only then gets \"Operation date must not be in the future\" from the server. Nothing marks the field as invalid when the date is entered.\n\nh3. Steps to reproduce\n\nOperations > Start New > any type. Set Operation Date to tomorrow. Fill in the rest and Complete or Save. Error toast from the backend; the form stays open with no field highlighted.\n\nh3. Current behaviour\n\n{{src/stock-operations/validation-schema.ts}} declares {{operationDate}} as {{z.coerce.date()}} with no upper bound, and the DatePicker in {{base-operation-details-form-step.tsx}} is Carbon's picker with no {{maxDate}}. The backend validator ({{StockOperationDTOValidator}}) is the only check.\n\nh3. Expected behaviour\n\nThe picker disables dates after today and a typed future date is marked invalid on the field with the same message, before the user leaves step 1. Use the framework's {{OpenmrsDatePicker}} with {{maxDate}} set to today and a zod max rule with the message, as the registration date of birth and the visit form already do. The backend keeps its check.",
+    "to": null,
+    "toString": "*Summary*\n\nThe Operation Date field on every stock operation form accepts a date after today. The user fills in the items and submits, and only then gets \"Operation date must not be in the future\" from the server. Nothing marks the field as invalid when the date is entered.\n\n*Steps to reproduce*\n\nOperations > Start New > any type. Set Operation Date to tomorrow. Fill in the rest and Complete or Save. Error toast from the backend; the form stays open with no field highlighted.\n\n*Current behaviour*\n\n{{src/stock-operations/validation-schema.ts}} declares {{operationDate}} as {{z.coerce.date()}} with no upper bound, and the DatePicker in {{base-operation-details-form-step.tsx}} is Carbon's picker with no {{maxDate}}. The backend validator ({{StockOperationDTOValidator}}) is the only check.\n\n*Expected behaviour*\n\nThe picker disables dates after today and a typed future date is marked invalid on the field with the same message, before the user leaves step 1. Use the framework's {{OpenmrsDatePicker}} with {{maxDate}} set to today and a zod max rule with the message, as the registration date of birth and the visit form already do. The backend keeps its check."
+   }
+  ]
+ },
+ {
+  "id": "403691",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-09T23:23:14.784+1100",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "*Summary*\n\nThe Operation Date field on every stock operation form accepts a date after today. The user fills in the items and submits, and only then gets \"Operation date must not be in the future\" from the server. Nothing marks the field as invalid when the date is entered.\n\n*Steps to reproduce*\n\nOperations > Start New > any type. Set Operation Date to tomorrow. Fill in the rest and Complete or Save. Error toast from the backend; the form stays open with no field highlighted.\n\n*Current behaviour*\n\n{{src/stock-operations/validation-schema.ts}} declares {{operationDate}} as {{z.coerce.date()}} with no upper bound, and the DatePicker in {{base-operation-details-form-step.tsx}} is Carbon's picker with no {{maxDate}}. The backend validator ({{StockOperationDTOValidator}}) is the only check.\n\n*Expected behaviour*\n\nThe picker disables dates after today and a typed future date is marked invalid on the field with the same message, before the user leaves step 1. Use the framework's {{OpenmrsDatePicker}} with {{maxDate}} set to today and a zod max rule with the message, as the registration date of birth and the visit form already do. The backend keeps its check.",
+    "to": null,
+    "toString": "*Summary*\n\nThe Operation Date field on every stock operation form accepts a date after today. The user fills in the items and submits, and only then gets \"Operation date must not be in the future\" from the server. Nothing marks the field as invalid when the date is entered.\n\n*Steps to reproduce*\n\n* Operations > Start New > any type. \n* Set Operation Date to tomorrow. \n* Fill in the rest and Complete or Save. \n* Error toast from the backend; the form stays open with no field highlighted.\n\n*Current behaviour*\n\n{{src/stock-operations/validation-schema.ts}} declares {{operationDate}} as {{z.coerce.date()}} with no upper bound, and the DatePicker in {{base-operation-details-form-step.tsx}} is Carbon's picker with no {{maxDate}}. The backend validator ({{StockOperationDTOValidator}}) is the only check.\n\n*Expected behaviour*\n\nThe picker disables dates after today and a typed future date is marked invalid on the field with the same message, before the user leaves step 1. Use the framework's {{OpenmrsDatePicker}} with {{maxDate}} set to today and a zod max rule with the message, as the registration date of birth and the visit form already do. The backend keeps its check."
+   }
+  ]
+ },
+ {
+  "id": "403692",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Aaf47cd5b-f752-44aa-9f4a-aab9d2333c65",
+   "accountId": "712020:af47cd5b-f752-44aa-9f4a-aab9d2333c65",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png",
+    "24x24": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png",
+    "16x16": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png",
+    "32x32": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png"
+   },
+   "displayName": "Winfrey Makoba Nabumoni",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-09T23:51:31.257+1100",
+  "items": [
+   {
+    "field": "Attachment",
+    "fieldtype": "jira",
+    "fieldId": "attachment",
+    "from": null,
+    "fromString": null,
+    "to": "41016",
+    "toString": "Screenshot From 2026-11-09 15-49-57-20261109-124957.png"
+   },
+   {
+    "field": "Attachment",
+    "fieldtype": "jira",
+    "fieldId": "attachment",
+    "from": null,
+    "fromString": null,
+    "to": "41015",
+    "toString": "Screenshot From 2026-11-09 15-48-56-20261109-124856.png"
+   }
+  ]
+ },
+ {
+  "id": "403693",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Aaf47cd5b-f752-44aa-9f4a-aab9d2333c65",
+   "accountId": "712020:af47cd5b-f752-44aa-9f4a-aab9d2333c65",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png",
+    "24x24": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png",
+    "16x16": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png",
+    "32x32": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png"
+   },
+   "displayName": "Winfrey Makoba Nabumoni",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-09T23:53:08.435+1100",
+  "items": [
+   {
+    "field": "Comment",
+    "fieldtype": "jira",
+    "fieldId": "comment",
+    "from": null,
+    "fromString": "!Screenshot From 2026-11-09 15-48-56-20261109-124856.png|width=455,alt=\"Screenshot From 2026-11-09 15-48-56-20261109-124856.png\"!\n\n!Screenshot From 2026-11-09 15-49-57-20261109-124957.png|width=455,alt=\"Screenshot From 2026-11-09 15-49-57-20261109-124957.png\"!",
+    "to": null,
+    "toString": null
+   }
+  ]
+ },
+ {
+  "id": "403694",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Aaf47cd5b-f752-44aa-9f4a-aab9d2333c65",
+   "accountId": "712020:af47cd5b-f752-44aa-9f4a-aab9d2333c65",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png",
+    "24x24": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png",
+    "16x16": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png",
+    "32x32": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png"
+   },
+   "displayName": "Winfrey Makoba Nabumoni",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-09T23:55:01.749+1100",
+  "items": [
+   {
+    "field": "Attachment",
+    "fieldtype": "jira",
+    "fieldId": "attachment",
+    "from": null,
+    "fromString": null,
+    "to": "41018",
+    "toString": "Screenshot From 2026-11-09 15-48-56-20261109-124856.png"
+   },
+   {
+    "field": "Attachment",
+    "fieldtype": "jira",
+    "fieldId": "attachment",
+    "from": null,
+    "fromString": null,
+    "to": "41017",
+    "toString": "Screenshot From 2026-11-09 15-49-57-20261109-124957.png"
+   }
+  ]
+ },
+ {
+  "id": "403833",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A17dcd46e-f3c6-4448-9913-5b5d69728aa8",
+   "accountId": "712020:17dcd46e-f3c6-4448-9913-5b5d69728aa8",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png",
+    "24x24": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png",
+    "16x16": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png",
+    "32x32": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png"
+   },
+   "displayName": "Bhavya Aggarwal",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-11T03:11:07.888+1100",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": null,
+    "fromString": null,
+    "to": "712020:17dcd46e-f3c6-4448-9913-5b5d69728aa8",
+    "toString": "Bhavya Aggarwal",
+    "tmpFromAccountId": null,
+    "tmpToAccountId": "712020:17dcd46e-f3c6-4448-9913-5b5d69728aa8"
+   }
+  ]
+ },
+ {
+  "id": "403869",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+   "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+   },
+   "displayName": "Automation for Jira",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "app"
+  },
+  "created": "2026-11-11T05:51:49.976+1100",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10077",
+    "fromString": "To Do",
+    "to": "3",
+    "toString": "In Progress"
+   }
+  ],
+  "historyMetadata": {}
+ }
+]

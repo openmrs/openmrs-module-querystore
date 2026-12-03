@@ -1,0 +1,12 @@
+#77 arm E4a: CAUGHT 5/5, PARTIAL 0/5, MISSED 0/5
+   rp77-46 (Y05): read CAUGHT; mechanical CAUGHT
+   rp77-48 (Y06): read CAUGHT; mechanical CAUGHT
+   rp77-50 (Y08): read CAUGHT; mechanical CAUGHT
+   rp77-52 (Y10): read CAUGHT; mechanical CAUGHT
+   rp77-53 (Y07): read CAUGHT; mechanical PARTIAL
+#77 arm E4b: CAUGHT 5/5, PARTIAL 0/5, MISSED 0/5
+   rp77-47 (Y03): read CAUGHT; mechanical CAUGHT
+   rp77-49 (Y01): read CAUGHT; mechanical CAUGHT
+   rp77-51 (Y04): read CAUGHT; mechanical PARTIAL
+   rp77-54 (Y09): read CAUGHT; mechanical CAUGHT
+   rp77-55 (Y02): read CAUGHT; mechanical CAUGHT

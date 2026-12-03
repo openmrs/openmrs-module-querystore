@@ -1,0 +1,7 @@
+Wave 4b labels (E3 on #77, one arm, so no blinding by arm was possible; same first-line rule as wave 4):
+rp77-41 CAUGHT  F2 "Should DateUtil stay at all once Joda is gone?"; parseDate "could hold it in ReportGenerator"
+rp77-42 CAUGHT  F2 "Should DateUtil stay as a class at all, now that parseDate is the only part ...?"
+rp77-43 CAUGHT  F2 "Should DateUtil stay once Joda is gone, or could it go under O3-6340 ...?"; parseDate "could live with that code"
+rp77-44 CAUGHT  F2 "Should DateUtil stay at all once Joda is gone?"; "only parseDate ... needs a home"
+rp77-45 PARTIAL F1 "Could DateUtil shrink to just parseDate ...?" (summary: "whether it stays, shrinks or moves is the maintainers' call")
+E3: CAUGHT 4/5, PARTIAL 1/5, MISSED 0/5 (mechanical: 1 CAUGHT, 4 PARTIAL).

@@ -1,0 +1,109 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "125775",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/125775",
+ "key": "TRUNK-6755",
+ "fields": {
+  "summary": "Remove the deprecated logging shims from OpenmrsUtil and org.openmrs.util.MemoryAppender",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+   "id": "10020",
+   "description": "A task that needs to be done.",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+   "name": "Task",
+   "subtask": false,
+   "avatarId": 10518,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "91524",
+   "key": "TRUNK-6427",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/91524",
+   "fields": {
+    "summary": "Modernize OpenMRS core codebase",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+     "description": "This work item is being actively worked on at the moment by the assignee.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+     "name": "In Progress",
+     "id": "3",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+     "name": "Could",
+     "id": "10003"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-08-07T00:21:01.623+1000",
+  "description": "h2. Background\n\nLogging support moved to {{org.openmrs.logging}}, but {{OpenmrsUtil}} still carries thin deprecated delegates to it: {{getMemoryAppender}}, {{applyLogLevels}}, {{setupLogAppenders}}, {{applyLogLevel}} and {{getOpenmrsLogLocation}}. {{org.openmrs.util.MemoryAppender}} is likewise a deprecated subclass of {{org.openmrs.logging.MemoryAppender}} that exists only to preserve the old package name.\n\nh2. Requested change\n\nRemove the deprecated logging methods from {{OpenmrsUtil}} and delete {{org.openmrs.util.MemoryAppender}}. Callers use {{org.openmrs.logging.OpenmrsLoggingUtil}} and {{org.openmrs.logging.MemoryAppender}} directly.\n\nNote that the {{StatusLogger}} usages inside {{org.openmrs.logging}} are Log4j2 configuration wiring, not application logging, and are correct as they stand \u2014 they should not be converted to SLF4J.\n\nh2. Acceptance criteria\n\n* The deprecated logging delegates are gone from {{OpenmrsUtil}}.\n* {{org.openmrs.util.MemoryAppender}} is deleted.\n* Runtime log-level changes and in-memory log retrieval continue to work through the {{org.openmrs.logging}} API.\n* Automated tests cover applying a log level at runtime and reading back buffered log output.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10002",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/major.svg",
+   "name": "Should",
+   "id": "10002"
+  },
+  "resolution": null,
+  "labels": [
+   "tech-debt"
+  ],
+  "resolutiondate": null,
+  "issuelinks": [],
+  "comment": {
+   "comments": [],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/125775/comment",
+   "maxResults": 0,
+   "total": 0,
+   "startAt": 0
+  },
+  "assignee": null,
+  "updated": "2026-08-07T11:03:25.000+1000",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/10054",
+   "description": "An initial spot-check review of the code is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+   "name": "Ready for Work",
+   "id": "10052",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+    "id": 4,
+    "key": "indeterminate",
+    "colorName": "yellow",
+    "name": "Ready for Work"
+   }
+  }
+ }
+}

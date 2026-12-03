@@ -1,0 +1,62 @@
+[
+ {
+  "id": "404112",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A1b5acc4d-0e81-470e-be8a-6037ffd4bf97",
+   "accountId": "712020:1b5acc4d-0e81-470e-be8a-6037ffd4bf97",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png"
+   },
+   "displayName": "MAHESH NANDIGAM",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-14T00:00:05.772+1100",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": null,
+    "fromString": null,
+    "to": "712020:1b5acc4d-0e81-470e-be8a-6037ffd4bf97",
+    "toString": "MAHESH NANDIGAM",
+    "tmpFromAccountId": null,
+    "tmpToAccountId": "712020:1b5acc4d-0e81-470e-be8a-6037ffd4bf97"
+   }
+  ]
+ },
+ {
+  "id": "404113",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A1b5acc4d-0e81-470e-be8a-6037ffd4bf97",
+   "accountId": "712020:1b5acc4d-0e81-470e-be8a-6037ffd4bf97",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png"
+   },
+   "displayName": "MAHESH NANDIGAM",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-14T00:00:19.094+1100",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10077",
+    "fromString": "To Do",
+    "to": "3",
+    "toString": "In Progress"
+   }
+  ]
+ }
+]

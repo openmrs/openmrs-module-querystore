@@ -1,0 +1,261 @@
+[
+ {
+  "id": "403196",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:16:28.665+1100",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "*Summary*\nProblems in the Add/Edit user role scope workspace ({{src/stock-user-role-scopes/add-stock-user-scope/add-stock-user-role-scope.workspace.tsx}}).\n\nReproduced on 2026-11-02/03 against a local RefApp 3 nightly backend (stockmanagement 3.0.0, and the #51 build where noted), with the frontend at main {{888bd29}}.\n\n*A. \"Apply to child locations\" toggle can't be switched on*\n\n* Clicking it leaves {{aria-checked=\"false\"}}.\n* The {{Toggle}} is controlled ({{toggled={...}}}) with no {{onToggle}}, so no scope can include child locations.\n\n*B. Edit form shows a blank User field*\n\n* Edit any existing scope: User is empty.\n* The user picker also stays enabled, but {{userUuid}} isn't an updatable property, so changing it can't be saved.\n\n*C. Role list isn't limited to stock roles*\nFor a user with Inventory Clerk and Provider, the Role dropdown offers both. Once the user is loaded, the options come from all of {{user.roles}}.\n\n*D. Missing values and validation*\n\n* Leaving Enabled and Permanent untouched sends neither field.\n* On stockmanagement 3.0.0 the save fails with a 500 (NullPointerException on {{permanent}}), and the user sees only a generic \"Server responded with 500\u2026\" toast.\n* On the #51 build the same payload gets a 400 for missing {{activeFrom}}/{{activeTo}}.\n* The form itself checks only user and role.\n\n*Expected behaviour*\n\n* The toggle works.\n* Edit shows the saved user and dates, with the user read-only.\n* The role list is limited to stock roles.\n* The form sends explicit booleans and validates dates, locations and operation types before saving.\n\n*Related*\nO3-6137, O3-6168, O3-6175",
+    "to": null,
+    "toString": "*Summary*\nProblems in the Add/Edit user role scope workspace ({{src/stock-user-role-scopes/add-stock-user-scope/add-stock-user-role-scope.workspace.tsx}}).\n\n*A. \"Apply to child locations\" toggle can't be switched on*\n\n* Clicking it leaves {{aria-checked=\"false\"}}.\n* The {{Toggle}} is controlled ({{toggled={...}}}) with no {{onToggle}}, so no scope can include child locations.\n\n*B. Edit form shows a blank User field*\n\n* Edit any existing scope: User is empty.\n* The user picker also stays enabled, but {{userUuid}} isn't an updatable property, so changing it can't be saved.\n\n*C. Role list isn't limited to stock roles*\nFor a user with Inventory Clerk and Provider, the Role dropdown offers both. Once the user is loaded, the options come from all of {{user.roles}}.\n\n*D. Missing values and validation*\n\n* Leaving Enabled and Permanent untouched sends neither field.\n* On stockmanagement 3.0.0 the save fails with a 500 (NullPointerException on {{permanent}}), and the user sees only a generic \"Server responded with 500\u2026\" toast.\n* With openmrs-module-stockmanagement#51 the same payload gets a 400 for missing {{activeFrom}}/{{activeTo}}.\n* The form itself checks only user and role.\n\n*Expected behaviour*\n\n* The toggle works.\n* Edit shows the saved user and dates, with the user read-only.\n* The role list is limited to stock roles.\n* The form sends explicit booleans and validates dates, locations and operation types before saving."
+   }
+  ]
+ },
+ {
+  "id": "403221",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:18:51.625+1100",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "O3-6137",
+    "toString": "This work item relates to O3-6137"
+   }
+  ]
+ },
+ {
+  "id": "403223",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:19:06.157+1100",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "O3-6168",
+    "toString": "This work item relates to O3-6168"
+   }
+  ]
+ },
+ {
+  "id": "403225",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:19:08.438+1100",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "O3-6175",
+    "toString": "This work item relates to O3-6175"
+   }
+  ]
+ },
+ {
+  "id": "403255",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:22:37.938+1100",
+  "items": [
+   {
+    "field": "Complexity",
+    "fieldtype": "custom",
+    "fieldId": "customfield_10081",
+    "from": null,
+    "fromString": null,
+    "to": "10223",
+    "toString": "Medium"
+   }
+  ]
+ },
+ {
+  "id": "403306",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T20:24:49.985+1100",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "*Summary*\nProblems in the Add/Edit user role scope workspace ({{src/stock-user-role-scopes/add-stock-user-scope/add-stock-user-role-scope.workspace.tsx}}).\n\n*A. \"Apply to child locations\" toggle can't be switched on*\n\n* Clicking it leaves {{aria-checked=\"false\"}}.\n* The {{Toggle}} is controlled ({{toggled={...}}}) with no {{onToggle}}, so no scope can include child locations.\n\n*B. Edit form shows a blank User field*\n\n* Edit any existing scope: User is empty.\n* The user picker also stays enabled, but {{userUuid}} isn't an updatable property, so changing it can't be saved.\n\n*C. Role list isn't limited to stock roles*\nFor a user with Inventory Clerk and Provider, the Role dropdown offers both. Once the user is loaded, the options come from all of {{user.roles}}.\n\n*D. Missing values and validation*\n\n* Leaving Enabled and Permanent untouched sends neither field.\n* On stockmanagement 3.0.0 the save fails with a 500 (NullPointerException on {{permanent}}), and the user sees only a generic \"Server responded with 500\u2026\" toast.\n* With openmrs-module-stockmanagement#51 the same payload gets a 400 for missing {{activeFrom}}/{{activeTo}}.\n* The form itself checks only user and role.\n\n*Expected behaviour*\n\n* The toggle works.\n* Edit shows the saved user and dates, with the user read-only.\n* The role list is limited to stock roles.\n* The form sends explicit booleans and validates dates, locations and operation types before saving.",
+    "to": null,
+    "toString": "*Summary*\nProblems in the Add/Edit user role scope workspace ({{src/stock-user-role-scopes/add-stock-user-scope/add-stock-user-role-scope.workspace.tsx}}).\n\n*A. \"Apply to child locations\" toggle can't be switched on*\n\n* Clicking it leaves {{aria-checked=\"false\"}}.\n* The {{Toggle}} is controlled ({{toggled={...}}}) with no {{onToggle}}, so no scope can include child locations.\n\n*B. Edit form shows a blank User field*\n\n* Editing a scope often shows an empty User: the saved user is looked up only among the first 10 users, and only when the form opens.\n* Active From and Active To are blank on edit too.\n* The user picker also stays enabled, but {{userUuid}} isn't an updatable property, so changing it can't be saved.\n\n*C. Role list isn't limited to stock roles*\nFor a user with Inventory Clerk and Provider, the Role dropdown offers both. Once the user is loaded, the options come from all of {{user.roles}}.\n\n*D. Missing values and validation*\n\n* Leaving Enabled and Permanent untouched sends neither field.\n* On stockmanagement 3.0.0 the save fails with a 500 (NullPointerException on {{permanent}}), and the user sees only a generic \"Server responded with 500\u2026\" toast.\n* With openmrs-module-stockmanagement#51 the same payload gets a 400 for missing {{activeFrom}}/{{activeTo}}.\n* The form itself checks only user and role.\n\n*Expected behaviour*\n\n* The toggle works.\n* Edit shows the saved user and dates, with the user read-only.\n* The role list is limited to stock roles.\n* The form sends explicit booleans and validates dates, locations and operation types before saving.\n\n*Related*\nopenmrs-esm-stock-management#695 (O3-6168) fixes the blank User in B, but not the dates or the read-only picker."
+   }
+  ]
+ },
+ {
+  "id": "403329",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T21:29:08.629+1100",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "O3-6228",
+    "toString": "This work item relates to O3-6228"
+   }
+  ]
+ },
+ {
+  "id": "403401",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A17dcd46e-f3c6-4448-9913-5b5d69728aa8",
+   "accountId": "712020:17dcd46e-f3c6-4448-9913-5b5d69728aa8",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png",
+    "24x24": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png",
+    "16x16": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png",
+    "32x32": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png"
+   },
+   "displayName": "Bhavya Aggarwal",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-04T21:28:02.064+1100",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": null,
+    "fromString": null,
+    "to": "712020:17dcd46e-f3c6-4448-9913-5b5d69728aa8",
+    "toString": "Bhavya Aggarwal",
+    "tmpFromAccountId": null,
+    "tmpToAccountId": "712020:17dcd46e-f3c6-4448-9913-5b5d69728aa8"
+   }
+  ]
+ },
+ {
+  "id": "403508",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A17dcd46e-f3c6-4448-9913-5b5d69728aa8",
+   "accountId": "712020:17dcd46e-f3c6-4448-9913-5b5d69728aa8",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png",
+    "24x24": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png",
+    "16x16": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png",
+    "32x32": "https://secure.gravatar.com/avatar/893892d450cf334b6b8888f7380a97aa?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FBA-6.png"
+   },
+   "displayName": "Bhavya Aggarwal",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-06T04:55:10.630+1100",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10077",
+    "fromString": "To Do",
+    "to": "3",
+    "toString": "In Progress"
+   }
+  ]
+ }
+]

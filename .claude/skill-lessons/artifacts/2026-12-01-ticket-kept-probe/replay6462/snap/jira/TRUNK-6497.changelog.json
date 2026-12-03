@@ -1,0 +1,415 @@
+[
+ {
+  "id": "370494",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A956089d3-d440-4594-a7dc-5c34a631ceae",
+   "accountId": "712020:956089d3-d440-4594-a7dc-5c34a631ceae",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png"
+   },
+   "displayName": "Daniel Kayiwa",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-12-09T01:21:41.732+1100",
+  "items": [
+   {
+    "field": "summary",
+    "fieldtype": "jira",
+    "fieldId": "summary",
+    "from": null,
+    "fromString": "Fix Integration Test Failures on running tests with mysql or postgresql",
+    "to": null,
+    "toString": "Fix NPE for Integration Test Failures running on mysql or postgresql"
+   }
+  ]
+ },
+ {
+  "id": "370495",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A956089d3-d440-4594-a7dc-5c34a631ceae",
+   "accountId": "712020:956089d3-d440-4594-a7dc-5c34a631ceae",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png"
+   },
+   "displayName": "Daniel Kayiwa",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-12-09T01:22:23.042+1100",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": null,
+    "to": null,
+    "toString": "We added support for running tests on mysql and postgresql with testcontainers with this ticket [https://openmrs.atlassian.net/browse/TRUNK-6028|https://openmrs.atlassian.net/browse/TRUNK-6028|smart-link]\n\nSo one could run tests on mysql with {{mvn test -DuseInMemoryDatabase=false}}` or on postgresql with {{mvn test -DuseInMemoryDatabase=false -Ddatabase=postgres}}\n\nBut when you try to do so now, you get lots of Null Pointer exceptions. This ticket is about fixing them, and then we can use other tickets to fix the actual test failures."
+   }
+  ]
+ },
+ {
+  "id": "370496",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A956089d3-d440-4594-a7dc-5c34a631ceae",
+   "accountId": "712020:956089d3-d440-4594-a7dc-5c34a631ceae",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png"
+   },
+   "displayName": "Daniel Kayiwa",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-12-09T01:22:35.263+1100",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10058",
+    "fromString": "Needs Assessment",
+    "to": "10052",
+    "toString": "Ready for Work"
+   }
+  ]
+ },
+ {
+  "id": "370497",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A956089d3-d440-4594-a7dc-5c34a631ceae",
+   "accountId": "712020:956089d3-d440-4594-a7dc-5c34a631ceae",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png"
+   },
+   "displayName": "Daniel Kayiwa",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-12-09T01:22:57.066+1100",
+  "items": [
+   {
+    "field": "labels",
+    "fieldtype": "jira",
+    "fieldId": "labels",
+    "from": null,
+    "fromString": "",
+    "to": null,
+    "toString": "community-priority curated intro"
+   }
+  ]
+ },
+ {
+  "id": "370498",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A956089d3-d440-4594-a7dc-5c34a631ceae",
+   "accountId": "712020:956089d3-d440-4594-a7dc-5c34a631ceae",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png"
+   },
+   "displayName": "Daniel Kayiwa",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-12-09T01:23:14.056+1100",
+  "items": [
+   {
+    "field": "priority",
+    "fieldtype": "jira",
+    "fieldId": "priority",
+    "from": "4",
+    "fromString": "Low",
+    "to": "10002",
+    "toString": "Should"
+   }
+  ]
+ },
+ {
+  "id": "370499",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A956089d3-d440-4594-a7dc-5c34a631ceae",
+   "accountId": "712020:956089d3-d440-4594-a7dc-5c34a631ceae",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png"
+   },
+   "displayName": "Daniel Kayiwa",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-12-09T01:23:19.659+1100",
+  "items": [
+   {
+    "field": "Complexity",
+    "fieldtype": "custom",
+    "fieldId": "customfield_10081",
+    "from": null,
+    "fromString": null,
+    "to": "10224",
+    "toString": "Low"
+   }
+  ]
+ },
+ {
+  "id": "370503",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A5bffed9a-be02-434d-a341-b8510af97e5c",
+   "accountId": "712020:5bffed9a-be02-434d-a341-b8510af97e5c",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png"
+   },
+   "displayName": "sourav dutta",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-12-09T01:42:03.367+1100",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": null,
+    "fromString": null,
+    "to": "712020:5bffed9a-be02-434d-a341-b8510af97e5c",
+    "toString": "sourav dutta",
+    "tmpFromAccountId": null,
+    "tmpToAccountId": "712020:5bffed9a-be02-434d-a341-b8510af97e5c"
+   }
+  ]
+ },
+ {
+  "id": "370904",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A956b18ac-3d07-4052-bde8-68e7fb93b0fa",
+   "accountId": "712020:956b18ac-3d07-4052-bde8-68e7fb93b0fa",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png"
+   },
+   "displayName": "sagar khandagre",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-12-11T16:43:50.194+1100",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": "712020:5bffed9a-be02-434d-a341-b8510af97e5c",
+    "fromString": "sourav dutta",
+    "to": "712020:956b18ac-3d07-4052-bde8-68e7fb93b0fa",
+    "toString": "sagar khandagre",
+    "tmpFromAccountId": "712020:5bffed9a-be02-434d-a341-b8510af97e5c",
+    "tmpToAccountId": "712020:956b18ac-3d07-4052-bde8-68e7fb93b0fa"
+   },
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10052",
+    "fromString": "Ready for Work",
+    "to": "3",
+    "toString": "In Progress"
+   }
+  ]
+ },
+ {
+  "id": "370905",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A5bffed9a-be02-434d-a341-b8510af97e5c",
+   "accountId": "712020:5bffed9a-be02-434d-a341-b8510af97e5c",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png"
+   },
+   "displayName": "sourav dutta",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-12-11T16:57:03.548+1100",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": "712020:956b18ac-3d07-4052-bde8-68e7fb93b0fa",
+    "fromString": "sagar khandagre",
+    "to": "712020:5bffed9a-be02-434d-a341-b8510af97e5c",
+    "toString": "sourav dutta",
+    "tmpFromAccountId": "712020:956b18ac-3d07-4052-bde8-68e7fb93b0fa",
+    "tmpToAccountId": "712020:5bffed9a-be02-434d-a341-b8510af97e5c"
+   }
+  ]
+ },
+ {
+  "id": "370911",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A956b18ac-3d07-4052-bde8-68e7fb93b0fa",
+   "accountId": "712020:956b18ac-3d07-4052-bde8-68e7fb93b0fa",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png"
+   },
+   "displayName": "sagar khandagre",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-12-11T20:36:35.061+1100",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": "712020:5bffed9a-be02-434d-a341-b8510af97e5c",
+    "fromString": "sourav dutta",
+    "to": null,
+    "toString": null,
+    "tmpFromAccountId": "712020:5bffed9a-be02-434d-a341-b8510af97e5c",
+    "tmpToAccountId": null
+   },
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "3",
+    "fromString": "In Progress",
+    "to": "10052",
+    "toString": "Ready for Work"
+   }
+  ]
+ },
+ {
+  "id": "370912",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A956b18ac-3d07-4052-bde8-68e7fb93b0fa",
+   "accountId": "712020:956b18ac-3d07-4052-bde8-68e7fb93b0fa",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png"
+   },
+   "displayName": "sagar khandagre",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-12-11T20:37:23.033+1100",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": null,
+    "fromString": null,
+    "to": "712020:956b18ac-3d07-4052-bde8-68e7fb93b0fa",
+    "toString": "sagar khandagre",
+    "tmpFromAccountId": null,
+    "tmpToAccountId": "712020:956b18ac-3d07-4052-bde8-68e7fb93b0fa"
+   },
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10052",
+    "fromString": "Ready for Work",
+    "to": "3",
+    "toString": "In Progress"
+   }
+  ]
+ },
+ {
+  "id": "370913",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A956b18ac-3d07-4052-bde8-68e7fb93b0fa",
+   "accountId": "712020:956b18ac-3d07-4052-bde8-68e7fb93b0fa",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png"
+   },
+   "displayName": "sagar khandagre",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-12-11T20:37:37.068+1100",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "3",
+    "fromString": "In Progress",
+    "to": "10054",
+    "toString": "Code Review (Initial)"
+   }
+  ]
+ },
+ {
+  "id": "397623",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-12T00:52:28.116+1000",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "TRUNK-6772",
+    "toString": "This work item depends on TRUNK-6772"
+   }
+  ]
+ }
+]

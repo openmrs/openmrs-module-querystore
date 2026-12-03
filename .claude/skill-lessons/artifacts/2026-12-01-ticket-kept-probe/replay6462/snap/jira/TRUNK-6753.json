@@ -1,0 +1,196 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "125773",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/125773",
+ "key": "TRUNK-6753",
+ "fields": {
+  "summary": "Publish the 3.0 deprecation removal inventory and module migration guide",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+   "id": "10020",
+   "description": "A task that needs to be done.",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+   "name": "Task",
+   "subtask": false,
+   "avatarId": 10518,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "91524",
+   "key": "TRUNK-6427",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/91524",
+   "fields": {
+    "summary": "Modernize OpenMRS core codebase",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+     "description": "This work item is being actively worked on at the moment by the assignee.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+     "name": "In Progress",
+     "id": "3",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+     "name": "Could",
+     "id": "10003"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-08-07T00:19:04.954+1000",
+  "description": "h2. Background\n\n3.0 removes every deprecated member in core rather than carrying a subset forward \u2014 major version bumps are rare enough that a partial cleanup is not worth the cost. There are currently 125 {{@Deprecated}} annotations across 58 main-source files, including a scheduler API only deprecated in 2.9.\n\nh2. Requested change\n\nProduce and publish a removal inventory: one row per removed member, with its replacement and the version it was deprecated in. Where a removal has no drop-in replacement \u2014 the {{Attributable}} value-lookup methods, for instance \u2014 say so explicitly and describe the alternative approach.\n\nPublish before the first 3.0 alpha, and link it from the release notes and the talk announcement.\n\nh2. Acceptance criteria\n\n* A published document lists every member removed in 3.0 with its replacement.\n* Members with no direct replacement are called out with guidance.\n* The document is linked from the 3.0 release notes.\n* It is published before the first 3.0 alpha.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10002",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/major.svg",
+   "name": "Should",
+   "id": "10002"
+  },
+  "resolution": null,
+  "labels": [
+   "tech-debt"
+  ],
+  "resolutiondate": null,
+  "issuelinks": [
+   {
+    "id": "24557",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24557",
+    "type": {
+     "id": "10003",
+     "name": "1 Relates",
+     "inward": "relates to",
+     "outward": "relates to",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10003"
+    },
+    "outwardIssue": {
+     "id": "125847",
+     "key": "TRUNK-6773",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/125847",
+     "fields": {
+      "summary": "Split OpenmrsConstants and unify the GLOBAL_PROPERTY_* / GP_* naming conventions",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10058",
+       "description": "The issue requires triage and assessment before work can begin. (Migrated on 22 Nov 2023 12:26 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+       "name": "Needs Assessment",
+       "id": "10058",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+        "id": 2,
+        "key": "new",
+        "colorName": "blue-gray",
+        "name": "To Do"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+       "name": "Could",
+       "id": "10003"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+       "id": "10020",
+       "description": "A task that needs to be done.",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+       "name": "Task",
+       "subtask": false,
+       "avatarId": 10518,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   }
+  ],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/125773/comment/196182",
+     "id": "196182",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+      "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+      },
+      "displayName": "Ian Bacher",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "This ticket is only really doable after a broad range of tickets in the same Epic, so we have some clarity on what\u2019s removed, etc.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+      "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+      },
+      "displayName": "Ian Bacher",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-08-07T10:56:22.934+1000",
+     "updated": "2026-08-07T10:56:22.934+1000",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/125773/comment",
+   "maxResults": 1,
+   "total": 1,
+   "startAt": 0
+  },
+  "assignee": null,
+  "updated": "2026-08-12T01:09:33.000+1000",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/10058",
+   "description": "The issue requires triage and assessment before work can begin. (Migrated on 22 Nov 2023 12:26 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+   "name": "Needs Assessment",
+   "id": "10058",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+    "id": 2,
+    "key": "new",
+    "colorName": "blue-gray",
+    "name": "To Do"
+   }
+  }
+ }
+}

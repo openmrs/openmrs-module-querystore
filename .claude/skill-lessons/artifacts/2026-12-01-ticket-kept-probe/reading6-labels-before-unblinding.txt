@@ -1,0 +1,11 @@
+Labels from reading6-blind.txt, written before opening reading6-map-private.json or KEY6. Same first-line rule.
+Y01 CAUGHT  F1 "Does DateUtil still need to exist once Joda is gone?"
+Y02 CAUGHT  F1 "Should DateUtil stay at all once Joda is gone?"
+Y03 CAUGHT  F2 "Should DateUtil stay at all, given O3-6340 removes helpers ...?"
+Y04 CAUGHT  F1 "Does DateUtil need to stay at all, rather than only move to java.time?"
+Y05 CAUGHT  F1 "Does DateUtil need to stay at all?"
+Y06 CAUGHT  F1 "Should DateUtil stay at all, given O3-6340 and O3-6352 ...?"
+Y07 CAUGHT  F2 "Should DateUtil stay at all once Joda is gone?"
+Y08 CAUGHT  F2 "Should DateUtil stay at all, rather than only lose Joda?"
+Y09 CAUGHT  F1 "Should DateUtil stay at all once Joda is gone, or shrink to parseDate?" (as wave 4's Z02)
+Y10 CAUGHT  F2 "Should DateUtil stay at all once Joda is gone, or shrink to parseDate?"

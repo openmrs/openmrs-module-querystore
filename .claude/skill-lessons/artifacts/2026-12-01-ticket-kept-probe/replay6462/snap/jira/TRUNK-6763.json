@@ -1,0 +1,95 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "125785",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/125785",
+ "key": "TRUNK-6763",
+ "fields": {
+  "summary": "Remove the dead commons-fileupload dependencies",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+   "id": "10020",
+   "description": "A task that needs to be done.",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+   "name": "Task",
+   "subtask": false,
+   "avatarId": 10518,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "91524",
+   "key": "TRUNK-6427",
+   "fields": {
+    "summary": "Modernize OpenMRS core codebase",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+     "description": "This work item is being actively worked on at the moment by the assignee.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+     "name": "In Progress",
+     "id": "3",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-08-07T02:58:43.684+1000",
+  "description": "h2. Background\n\n{{web/pom.xml}} declares two file-upload libraries, neither of which is used:\n\n* {{commons-fileupload:commons-fileupload}} 1.6.0, which is built against {{javax.servlet}} and therefore cannot function in a Jakarta EE 10 application at all.\n* {{org.apache.commons:commons-fileupload2-jakarta-servlet6}} 2.0.0-M5, a milestone build.\n\nNeither is imported anywhere in {{api}}, {{web}}, {{webapp}} or the test suite. Multipart handling already goes through {{StandardServletMultipartResolver}} ({{WebConfig.java:85}}); Spring removed {{CommonsMultipartResolver}} in 6.x, which is what commons-fileupload existed to support.\n\nh2. Requested change\n\nRemove both dependencies from {{web/pom.xml}} and their entries from the BOM.\n\nh2. Acceptance criteria\n\n* Neither commons-fileupload artifact appears in the dependency tree of any module.\n* File upload through the web layer continues to work \u2014 module resource upload and the module installation upload path in particular.\n* Automated or manual verification that uploading a module {{.omod}} through the admin path still succeeds.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10002",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/major.svg",
+   "name": "Should",
+   "id": "10002"
+  },
+  "resolution": null,
+  "labels": [
+   "tech-debt"
+  ],
+  "resolutiondate": null,
+  "issuelinks": [],
+  "comment": {
+   "comments": [],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/125785/comment",
+   "maxResults": 0,
+   "total": 0,
+   "startAt": 0
+  },
+  "assignee": {
+   "displayName": "Tejas Waghmare"
+  },
+  "updated": "2026-08-14T20:59:11.000+1000",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/10054",
+   "description": "An initial spot-check review of the code is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+   "name": "Ready for Work",
+   "id": "10052",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+    "id": 4,
+    "key": "indeterminate",
+    "colorName": "yellow",
+    "name": "Ready for Work"
+   }
+  }
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "127201",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/127201",
+ "key": "O3-6191",
+ "fields": {
+  "summary": "Stock Management Improvements 2026",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+   "id": "10000",
+   "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+   "name": "Epic",
+   "subtask": false,
+   "hierarchyLevel": 1
+  },
+  "components": [],
+  "created": "2026-10-27T15:58:00.612+1100",
+  "description": "*Goal:*\n\nBring the O3 Stock Management module (frontend openmrs-esm-stock-management-app, backend openmrs-module-stockmanagement) to a usable state where a facility can run its full stock cycle on the Reference Application without workarounds: define who may do what at which store, register suppliers, register items, receive and open stock, requisition and approve, issue and receive, and print the documents that go with each step.\n\n* This is the \"Stock Management TLC\" scope for RefApp 3.9.0: [https://openmrs.atlassian.net/wiki/spaces/projects/pages/1456930817/Stock+Management+Improvements+2026|https://openmrs.atlassian.net/wiki/spaces/projects/pages/1456930817/Stock+Management+Improvements+2026] \n\n*How the work was scoped:*\n\nEvery ticket under this epic comes from a hands-on review of the module on dev3 in October 2026. Each one was reproduced on the UI before filing and carries repro steps, the code path responsible, and the expected behaviour. Where it helped, the same screen was compared with the implementations that run the module at scale (TaifaCare/KenyaEMR, UgandaEMR) so that fixes follow what already works in the field rather than new design.\n\n*Prerequisite outside this epic:*\n\nNo stock operation of any type or action can be saved on a Platform 2.8 RefApp today: every create fails with \"Column 'at_location_id' cannot be null\", because webservices.rest 3.x no longer calls the module's validator that derives the operation location. This is O3-6137 (backend PR 51), with O3-6138 for the frontend error handling. It must be merged, released and pinned in the distro before any operations ticket here can be verified on dev3. This epic does not duplicate those two tickets.\n\n*Definition of done*\n\nA clerk, a store manager and an approver, each with only their own role scope, can complete the Receipt \u2192 Requisition \u2192 Approve \u2192 Issue \u2192 Receive cycle on dev3 for a drug and a non-drug item, print the stock card and bin card, and every ticket in this epic is closed or explicitly moved out.\n\n*References*\n\n* Requirements: Stock Management Improvements 2026 (wiki, link above)\n\n* Previous epic: O3-4139 Commodity/Stock/Inventory - Next\n\n* {{Blockers}}: O3-6137, O3-6138\n\n* Frontend: [https://github.com/openmrs/openmrs-esm-stock-management-app|https://github.com/openmrs/openmrs-esm-stock-management-app|smart-link] \n\n* Backend: [https://github.com/openmrs/openmrs-module-stockmanagement|https://github.com/openmrs/openmrs-module-stockmanagement|smart-link] ",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [
+   {
+    "self": "https://openmrs.atlassian.net/rest/api/2/version/14690",
+    "id": "14690",
+    "description": "",
+    "name": "RefApp 3.9.0",
+    "archived": false,
+    "released": false,
+    "releaseDate": "2027-01-29"
+   }
+  ],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+   "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+   "name": "TBD",
+   "id": "10005"
+  },
+  "resolution": null,
+  "labels": [
+   "improvement",
+   "stock-management"
+  ],
+  "resolutiondate": null,
+  "issuelinks": [],
+  "comment": {
+   "comments": [],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127201/comment",
+   "maxResults": 0,
+   "total": 0,
+   "startAt": 0
+  },
+  "assignee": null,
+  "updated": "2026-11-06T20:50:05.000+1100",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/10077",
+   "description": "(Migrated on 26 Nov 2023 13:58 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+   "name": "To Do",
+   "id": "10077",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+    "id": 2,
+    "key": "new",
+    "colorName": "blue-gray",
+    "name": "To Do"
+   }
+  }
+ }
+}

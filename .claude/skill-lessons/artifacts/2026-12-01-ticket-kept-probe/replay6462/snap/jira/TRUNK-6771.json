@@ -1,0 +1,160 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "125845",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/125845",
+ "key": "TRUNK-6771",
+ "fields": {
+  "summary": "ConfigUtil's global property cache is unsynchronized, never cleared, and caches missing properties permanently",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+   "id": "10029",
+   "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+   "name": "Bug",
+   "subtask": false,
+   "avatarId": 10303,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "91524",
+   "key": "TRUNK-6427",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/91524",
+   "fields": {
+    "summary": "Modernize OpenMRS core codebase",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+     "description": "This work item is being actively worked on at the moment by the assignee.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+     "name": "In Progress",
+     "id": "3",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+     "name": "Could",
+     "id": "10003"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-08-12T00:45:00.274+1000",
+  "description": "h2. Background\n\n{{ConfigUtil}} caches global property values in a {{static final}} plain {{HashMap}}. It is populated on read by {{getGlobalProperty}} and mutated by the {{GlobalPropertyListener}} callbacks {{globalPropertyChanged}} and {{globalPropertyDeleted}}; {{ConfigUtil}} is registered as a listener bean in {{applicationContext-service.xml}}. Three defects follow:\n\n# *Not thread-safe.* The map is written both from request threads (on read) and from whatever thread saves a global property (via the listener), with no synchronization. Concurrent mutation of a {{HashMap}} can corrupt its internal table.\n# *Stale across contexts.* The cache is static and never cleared, so entries survive application context refresh and module start/stop, and leak between tests in the same JVM.\n# *Permanent negative caching.* A lookup for a property with no row caches a null value, and {{containsKey}} then reports a hit forever. A global property that a module inserts via Liquibase at startup keeps reading as null.\n\nThis is reachable early and often \u2014 {{ConfigUtil}} backs {{OpenmrsPropertyLookup}} and the logging configuration as well as the order-number and order-stop-date checks. The affected code and the listener registration are identical on master, 2.9.x, 2.8.x and 2.7.x.\n\nh2. Requested change\n\nMake the cache safe: use a concurrent map, and clear it on application context refresh and on module start/stop so entries cannot outlive the context that populated them. Distinguish \"not cached\" from \"cached as absent\", so a property that did not exist at first read can be picked up once created rather than being pinned to null.\n\nTRUNK-6707 plans service-layer global property caching and explicitly describes {{ConfigUtil}}'s private cache as a workaround. If 6707 lands first, deleting {{ConfigUtil}}'s cache and delegating to the service-layer cache is preferable to fixing it in place.\n\nShould be backported to *2.9.x* and *2.8.x*, and to *2.7.x* if that branch is still receiving fixes.\n\nh2. Acceptance criteria\n\n* Concurrent reads and global property changes cannot corrupt the cache.\n* Cached values do not survive context refresh or module start/stop.\n* A property that did not exist when first read returns its value once created, without relying on a listener callback.\n* Tests in {{ConfigUtilTest}} cover concurrent access, invalidation on refresh, and the absent-then-created case.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+   "name": "Could",
+   "id": "10003"
+  },
+  "resolution": null,
+  "labels": [
+   "backport",
+   "tech-debt"
+  ],
+  "resolutiondate": null,
+  "issuelinks": [
+   {
+    "id": "24553",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24553",
+    "type": {
+     "id": "10003",
+     "name": "1 Relates",
+     "inward": "relates to",
+     "outward": "relates to",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10003"
+    },
+    "inwardIssue": {
+     "id": "125514",
+     "key": "TRUNK-6707",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/125514",
+     "fields": {
+      "summary": "Cache global property lookups",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/6",
+       "description": "The work item is considered finished, the resolution is correct. work items which are closed can be reopened.",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/closed.png",
+       "name": "In Progress",
+       "id": "3",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/3",
+        "id": 4,
+        "key": "indeterminate",
+        "colorName": "green",
+        "name": "In Progress"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10001",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/critical.svg",
+       "name": "Must",
+       "id": "10001"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+       "id": "10020",
+       "description": "A task that needs to be done.",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+       "name": "Task",
+       "subtask": false,
+       "avatarId": 10518,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   }
+  ],
+  "comment": {
+   "comments": [],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/125845/comment",
+   "maxResults": 0,
+   "total": 0,
+   "startAt": 0
+  },
+  "assignee": null,
+  "updated": "2026-08-12T00:45:44.000+1000",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/6",
+   "description": "The work item is considered finished, the resolution is correct. work items which are closed can be reopened.",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/closed.png",
+   "name": "Ready for Work",
+   "id": "10052",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/3",
+    "id": 4,
+    "key": "indeterminate",
+    "colorName": "green",
+    "name": "Ready for Work"
+   }
+  }
+ }
+}

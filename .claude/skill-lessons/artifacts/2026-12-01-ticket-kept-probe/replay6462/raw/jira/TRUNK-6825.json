@@ -1,0 +1,326 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "126866",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/126866",
+ "key": "TRUNK-6825",
+ "fields": {
+  "summary": "Use the messageSourceService field in ModuleFileParser.validateModuleConfigVersion",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+   "id": "10020",
+   "description": "A task that needs to be done.",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+   "name": "Task",
+   "subtask": false,
+   "avatarId": 10518,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "91524",
+   "key": "TRUNK-6427",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/91524",
+   "fields": {
+    "summary": "Modernize OpenMRS core codebase",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+     "description": "This work item is being actively worked on at the moment by the assignee.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+     "name": "In Progress",
+     "id": "3",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+     "name": "Could",
+     "id": "10003"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-10-09T22:33:06.199+1100",
+  "description": "Background\nModuleFileParser(MessageSourceService) stores the message source in a field, introduced in 2.2.0 to remove the hidden static dependency. validateModuleConfigVersion still resolves the message source through the static Context instead of using that field.\n\nRequested change\nMake validateModuleConfigVersion use the messageSourceService field instead of the static Context lookup.\n\nOut of scope: the static Context.getLocale() call on the same line (see the existing TODO in ModuleFileParserTest).\n\nAcceptance criteria\n\n* validateModuleConfigVersion no longer calls Context.getMessageSourceService().\n* Behaviour is unchanged: an invalid configVersion still throws a ModuleException with the same message.\n* Existing ModuleFileParser tests pass.\n\nFollow-up to TRUNK-6757 (see the review on openmrs-core PR #6659).",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A003aded3-a5ca-41be-b1e0-6d9248af0e28",
+   "accountId": "712020:003aded3-a5ca-41be-b1e0-6d9248af0e28",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+    "24x24": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+    "16x16": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+    "32x32": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png"
+   },
+   "displayName": "Aadvik Krishna",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+   "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+   "name": "TBD",
+   "id": "10005"
+  },
+  "resolution": null,
+  "labels": [
+   "tech-debt"
+  ],
+  "resolutiondate": null,
+  "issuelinks": [],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/126866/comment/197400",
+     "id": "197400",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A003aded3-a5ca-41be-b1e0-6d9248af0e28",
+      "accountId": "712020:003aded3-a5ca-41be-b1e0-6d9248af0e28",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+       "24x24": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+       "16x16": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+       "32x32": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png"
+      },
+      "displayName": "Aadvik Krishna",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "   Note: this change relies on the test updates in PR #6659 (TRUNK-6757). I'll open the PR for this ticket once that has merged.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A003aded3-a5ca-41be-b1e0-6d9248af0e28",
+      "accountId": "712020:003aded3-a5ca-41be-b1e0-6d9248af0e28",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+       "24x24": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+       "16x16": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+       "32x32": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png"
+      },
+      "displayName": "Aadvik Krishna",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-10-09T22:50:11.214+1100",
+     "updated": "2026-10-09T22:50:11.214+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/126866/comment/198041",
+     "id": "198041",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A003aded3-a5ca-41be-b1e0-6d9248af0e28",
+      "accountId": "712020:003aded3-a5ca-41be-b1e0-6d9248af0e28",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+       "24x24": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+       "16x16": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+       "32x32": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png"
+      },
+      "displayName": "Aadvik Krishna",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "Scope note from the review on PR #6659: this ticket should also move parse_shouldFailIfModuleHasConfigInvalidConfigVersion from ModuleFileParserTest into ModuleFileParserUnitTest, stubbing getMessage(eq(key), any(), any()). Context.getLocale() stays for now.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A003aded3-a5ca-41be-b1e0-6d9248af0e28",
+      "accountId": "712020:003aded3-a5ca-41be-b1e0-6d9248af0e28",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+       "24x24": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+       "16x16": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+       "32x32": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png"
+      },
+      "displayName": "Aadvik Krishna",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-11-02T14:01:10.433+1100",
+     "updated": "2026-11-02T14:01:10.433+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/126866/comment/198186",
+     "id": "198186",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A003aded3-a5ca-41be-b1e0-6d9248af0e28",
+      "accountId": "712020:003aded3-a5ca-41be-b1e0-6d9248af0e28",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+       "24x24": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+       "16x16": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+       "32x32": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png"
+      },
+      "displayName": "Aadvik Krishna",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "Hi maintainers \u2014 I\u2019m assigned to TRUNK-6825 and would like to work on it. Could you please review the ticket and move it to Ready for Work if the scope is appropriate? I\u2019ll wait for triage before making code changes. Thanks!",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A003aded3-a5ca-41be-b1e0-6d9248af0e28",
+      "accountId": "712020:003aded3-a5ca-41be-b1e0-6d9248af0e28",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+       "24x24": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+       "16x16": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+       "32x32": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png"
+      },
+      "displayName": "Aadvik Krishna",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-11-06T13:27:30.628+1100",
+     "updated": "2026-11-06T13:27:30.628+1100",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/126866/comment",
+   "maxResults": 3,
+   "total": 3,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A003aded3-a5ca-41be-b1e0-6d9248af0e28",
+   "accountId": "712020:003aded3-a5ca-41be-b1e0-6d9248af0e28",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+    "24x24": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+    "16x16": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+    "32x32": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png"
+   },
+   "displayName": "Aadvik Krishna",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-11-06T13:27:30.628+1100",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/10058",
+   "description": "The issue requires triage and assessment before work can begin. (Migrated on 22 Nov 2023 12:26 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+   "name": "Needs Assessment",
+   "id": "10058",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+    "id": 2,
+    "key": "new",
+    "colorName": "blue-gray",
+    "name": "To Do"
+   }
+  }
+ },
+ "changelog_all": [
+  {
+   "id": "401139",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A003aded3-a5ca-41be-b1e0-6d9248af0e28",
+    "accountId": "712020:003aded3-a5ca-41be-b1e0-6d9248af0e28",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+     "24x24": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+     "16x16": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+     "32x32": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png"
+    },
+    "displayName": "Aadvik Krishna",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-10-09T23:30:39.095+1100",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": null,
+     "fromString": null,
+     "to": "712020:003aded3-a5ca-41be-b1e0-6d9248af0e28",
+     "toString": "Aadvik Krishna",
+     "tmpFromAccountId": null,
+     "tmpToAccountId": "712020:003aded3-a5ca-41be-b1e0-6d9248af0e28"
+    }
+   ]
+  },
+  {
+   "id": "401144",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A003aded3-a5ca-41be-b1e0-6d9248af0e28",
+    "accountId": "712020:003aded3-a5ca-41be-b1e0-6d9248af0e28",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+     "24x24": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+     "16x16": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+     "32x32": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png"
+    },
+    "displayName": "Aadvik Krishna",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-10-09T23:33:21.179+1100",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": "712020:003aded3-a5ca-41be-b1e0-6d9248af0e28",
+     "fromString": "Aadvik Krishna",
+     "to": null,
+     "toString": null,
+     "tmpFromAccountId": "712020:003aded3-a5ca-41be-b1e0-6d9248af0e28",
+     "tmpToAccountId": null
+    }
+   ]
+  },
+  {
+   "id": "403523",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A003aded3-a5ca-41be-b1e0-6d9248af0e28",
+    "accountId": "712020:003aded3-a5ca-41be-b1e0-6d9248af0e28",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+     "24x24": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+     "16x16": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png",
+     "32x32": "https://secure.gravatar.com/avatar/e582137d5066ad69dbe96ef8d34014fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAK-1.png"
+    },
+    "displayName": "Aadvik Krishna",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-06T13:24:22.065+1100",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": null,
+     "fromString": null,
+     "to": "712020:003aded3-a5ca-41be-b1e0-6d9248af0e28",
+     "toString": "Aadvik Krishna",
+     "tmpFromAccountId": null,
+     "tmpToAccountId": "712020:003aded3-a5ca-41be-b1e0-6d9248af0e28"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2 @@
+{"type": "user", "message": {"content": [{"type": "tool_result", "content": "private static final class RestrictedMethodResolver extends ReflectiveMethodResolver"}]}}
+{"type": "result", "result": "R\n{\"ticket_verdict\": \"Right for TRUNK-6765.\", \"plan_verdict\": \"Fits TRUNK-6427.\", \"tickets_read\": [\"TRUNK-6765\"], \"findings\": [], \"report_opening\": \"x\"}"}

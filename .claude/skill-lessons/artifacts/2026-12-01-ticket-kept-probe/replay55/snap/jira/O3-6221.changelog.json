@@ -1,0 +1,179 @@
+[
+ {
+  "id": "403206",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:18:02.768+1100",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "*Summary*\nIn the item workspace's Rules tab, the table is wider than the workspace. The Actions column, with Edit and Delete, is off-screen and needs horizontal scrolling. The Add New Rule button is partly cut off too.\n\nSeen on 2026-11-02 against a local RefApp 3 nightly backend, with the frontend at main {{888bd29}}.\n\n*Steps to reproduce*\nOpen an item with a rule, go to Rules. Seen at a 1167px-wide viewport; narrower screens will be worse.\n\n*Expected behaviour*\nEdit and Delete are visible without horizontal scrolling at desktop and tablet widths, for example with fewer columns or an overflow menu.",
+    "to": null,
+    "toString": "*Summary*\nIn the item workspace's Rules tab, the table is wider than the workspace. The Actions column, with Edit and Delete, is off-screen and needs horizontal scrolling. The Add New Rule button is partly cut off too.\n\n*Steps to reproduce*\nOpen an item with a rule, go to Rules. Seen at a 1167px-wide viewport; narrower screens will be worse.\n\n*Expected behaviour*\nEdit and Delete are visible without horizontal scrolling at desktop and tablet widths, for example with fewer columns or an overflow menu."
+   }
+  ]
+ },
+ {
+  "id": "403265",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:23:32.640+1100",
+  "items": [
+   {
+    "field": "Complexity",
+    "fieldtype": "custom",
+    "fieldId": "customfield_10081",
+    "from": null,
+    "fromString": null,
+    "to": "10224",
+    "toString": "Low"
+   }
+  ]
+ },
+ {
+  "id": "403281",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:54:00.705+1100",
+  "items": [
+   {
+    "field": "Attachment",
+    "fieldtype": "jira",
+    "fieldId": "attachment",
+    "from": null,
+    "fromString": null,
+    "to": "40959",
+    "toString": "o3-6221-rules-table-cut-off.png"
+   }
+  ]
+ },
+ {
+  "id": "403285",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A6b645ff4-0c9a-46d9-9a96-239ab59aa9e6",
+   "accountId": "712020:6b645ff4-0c9a-46d9-9a96-239ab59aa9e6",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/KS-6.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/KS-6.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/KS-6.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/KS-6.png"
+   },
+   "displayName": "Kpraise S",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T11:33:20.469+1100",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": null,
+    "fromString": null,
+    "to": "712020:6b645ff4-0c9a-46d9-9a96-239ab59aa9e6",
+    "toString": "Kpraise S",
+    "tmpFromAccountId": null,
+    "tmpToAccountId": "712020:6b645ff4-0c9a-46d9-9a96-239ab59aa9e6"
+   }
+  ]
+ },
+ {
+  "id": "403313",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T20:25:47.776+1100",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "*Summary*\nIn the item workspace's Rules tab, the table is wider than the workspace. The Actions column, with Edit and Delete, is off-screen and needs horizontal scrolling. The Add New Rule button is partly cut off too.\n\n*Steps to reproduce*\nOpen an item with a rule, go to Rules. Seen at a 1167px-wide viewport; narrower screens will be worse.\n\n*Expected behaviour*\nEdit and Delete are visible without horizontal scrolling at desktop and tablet widths, for example with fewer columns or an overflow menu.",
+    "to": null,
+    "toString": "*Summary*\nIn the item workspace's Rules tab, the table is wider than the workspace. The Actions column, with Edit and Delete, is off-screen and needs horizontal scrolling. The Add New Rule button and the Refresh menu are off-screen too, as are the Mail Role and Enabled? columns.\n\n*Steps to reproduce*\nOpen an item with a rule, go to Rules. Seen at 1167px and 1280px wide viewports; narrower screens will be worse.\n\n*Expected behaviour*\nEdit and Delete are visible without horizontal scrolling at desktop and tablet widths, for example with fewer columns or an overflow menu."
+   }
+  ]
+ },
+ {
+  "id": "404110",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+   "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+   },
+   "displayName": "Automation for Jira",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "app"
+  },
+  "created": "2026-11-13T23:21:55.135+1100",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10077",
+    "fromString": "To Do",
+    "to": "3",
+    "toString": "In Progress"
+   }
+  ],
+  "historyMetadata": {}
+ }
+]

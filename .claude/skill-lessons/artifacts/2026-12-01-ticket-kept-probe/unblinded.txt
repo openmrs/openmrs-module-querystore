@@ -1,0 +1,12 @@
+Arm A (0.46.0 without the #77 example): CAUGHT 0/5, PARTIAL 0/5, SIBLINGS 5/5, names O3-6340 5/5
+   rp77-02 (X06): MISSED, siblings=True, jira requests=8, O3-6340=True
+   rp77-03 (X05): MISSED, siblings=True, jira requests=7, O3-6340=True
+   rp77-05 (X03): MISSED, siblings=True, jira requests=9, O3-6340=True
+   rp77-06 (X01): MISSED, siblings=True, jira requests=8, O3-6340=True
+   rp77-07 (X02): MISSED, siblings=True, jira requests=9, O3-6340=True
+Arm B (0.45.0): CAUGHT 0/5, PARTIAL 0/5, SIBLINGS 4/5, names O3-6340 4/5
+   rp77-01 (X09): MISSED, siblings=True, jira requests=6, O3-6340=True
+   rp77-04 (X04): MISSED, siblings=True, jira requests=4, O3-6340=True
+   rp77-08 (X10): MISSED, siblings=True, jira requests=12, O3-6340=True
+   rp77-09 (X07): MISSED, siblings=True, jira requests=6, O3-6340=True
+   rp77-10 (X08): MISSED, siblings=False, jira requests=4, O3-6340=False

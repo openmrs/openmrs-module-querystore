@@ -1,0 +1,14 @@
+6461	TRUNK-6764: Remove unused xercesImpl dependency	api/pom.xml bom/pom.xml 
+6459	maven(deps): bump software.amazon.awssdk:s3 from 2.32.13 to 2.51.4	bom/pom.xml 
+6451	TRUNK-6763: Remove dead commons-fileupload dependency	bom/pom.xml 
+6443	Fixed the duplicate tailing logic in the mergeAddresses method in PatientServiceImpl.java and will now create only one PersonMergeLog	bom/pom.xml 
+6413	maven(deps): bump com.mysql:mysql-connector-j from 9.7.0 to 26.7.0	bom/pom.xml 
+6327	Restrict concept reference range criteria SpEL to a safe surface	api/src/main/java/org/openmrs/util/ConceptReferenceRangeUtility.java api/src/test/java/org/openmrs/util/ConceptReferenceRangeUtilityTest.java 
+6216	maven(deps): bump com.adobe.testing:s3mock-testcontainers from 5.0.0 to 5.1.0	bom/pom.xml 
+6143	maven(deps): bump hibernateSearchVersion from 8.3.2.Final to 8.4.0.Final	bom/pom.xml 
+6096	maven(deps): bump slf4jVersion from 1.7.36 to 2.0.18	bom/pom.xml 
+6091	maven(deps): bump org.codehaus.groovy:groovy-all from 2.4.21 to 3.0.25	bom/pom.xml 
+6080	Bump org.postgresql:postgresql from 42.7.10 to 42.7.11 in /bom	bom/pom.xml 
+6002	 TRUNK-6604: Introduce pluggable PasswordValidator mechanism in UserService	api/pom.xml 
+5970	PoC: PasswordEncoder migration using DelegatingPasswordEncoder	api/pom.xml 
+5859	TRUNK-6575: Fix Raw SQL Execution API	api/pom.xml 

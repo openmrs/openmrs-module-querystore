@@ -1,0 +1,161 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "125769",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/125769",
+ "key": "TRUNK-6749",
+ "fields": {
+  "summary": "Convert non-nullable boxed Boolean flags to primitive boolean and withdraw the isXxx() deprecations",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10030",
+   "id": "10030",
+   "description": "(Migrated on 22 Nov 2023 12:27 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10310?size=medium",
+   "name": "Enhancement",
+   "subtask": false,
+   "avatarId": 10310,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "91524",
+   "key": "TRUNK-6427",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/91524",
+   "fields": {
+    "summary": "Modernize OpenMRS core codebase",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+     "description": "This work item is being actively worked on at the moment by the assignee.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+     "name": "In Progress",
+     "id": "3",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+     "name": "Could",
+     "id": "10003"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-08-07T00:17:23.514+1000",
+  "description": "h2. Background\n\n26 {{isXxx()}} accessors across 20 domain classes are deprecated in favour of {{getXxx()}}. The stated reason is JavaBeans conformance: the spec defines the {{is}} prefix only for primitive {{boolean}}, and {{java.beans.Introspector}} will not recognise {{isFoo()}} returning {{java.lang.Boolean}} as a property accessor. That matters for Introspector-based tooling such as commons-beanutils, JSP EL and some Spring binding paths.\n\nThe conformance argument is sound, but it points at the wrong fix. These fields are boxed for historical reasons, not because null carries meaning: 27 of the 32 boxed {{Boolean}} fields in the domain model are initialised to {{FALSE}}, and their columns are {{BOOLEAN NOT NULL}} with a default. Renaming the accessor keeps an unnecessary boxed type and its unboxing-NPE hazard. Making the field primitive makes {{isXxx()}} correct and removes the hazard.\n\nThree distinct cases exist:\n\n* *Already primitive, wrongly deprecated.* {{ConceptMapType.isHidden()}}, {{FieldAnswer.isDirty()}}, {{FormResource.isDirty()}}, {{GlobalProperty.isDirty()}} and {{Person.isPatient()}} already return primitive {{boolean}}, so {{isXxx()}} is the spec-correct name and there is nothing to fix.\n* *Genuinely nullable, must stay boxed.* {{MedicationDispense.asNeeded}} and {{MedicationDispense.wasSubstituted}} map to columns with no NOT NULL constraint and are meaningfully tri-state.\n* *Unnecessarily boxed.* Everything else, including {{ProgramWorkflowState.initial}} and {{terminal}}, which are uninitialised in Java but NOT NULL in the schema.\n\nh2. Requested change\n\nConvert boxed {{Boolean}} fields backed by NOT NULL columns to primitive {{boolean}}, and withdraw the corresponding {{isXxx()}} deprecations. Withdraw the deprecation outright on the five accessors that are already primitive. Leave genuinely nullable flags boxed, and document why.\n\nThis changes {{Voidable.setVoided(Boolean)}} and {{Retireable.setRetired(Boolean)}} and is therefore binary-incompatible for modules implementing those interfaces or passing null. A major version is the appropriate time.\n\nWhile in the area, check for other unnecessarily boxed values in the domain model that are backed by NOT NULL columns.\n\nh2. Acceptance criteria\n\n* Boolean flags backed by NOT NULL columns are primitive {{boolean}} and initialised.\n* {{isXxx()}} accessors for those flags are no longer deprecated; the redundant {{getXxx()}} aliases are resolved one way or the other.\n* Genuinely nullable flags remain {{Boolean}}, with a comment explaining what null means.\n* Hibernate mappings and Liquibase remain consistent with the Java types.\n* Automated tests cover round-tripping each converted flag through persistence, and confirm null-valued legacy rows cannot break loading.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10002",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/major.svg",
+   "name": "Should",
+   "id": "10002"
+  },
+  "resolution": null,
+  "labels": [
+   "tech-debt"
+  ],
+  "resolutiondate": null,
+  "issuelinks": [
+   {
+    "id": "24548",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24548",
+    "type": {
+     "id": "10003",
+     "name": "1 Relates",
+     "inward": "relates to",
+     "outward": "relates to",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10003"
+    },
+    "outwardIssue": {
+     "id": "125789",
+     "key": "TRUNK-6767",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/125789",
+     "fields": {
+      "summary": "Replace commons-beanutils usage",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10054",
+       "description": "An initial spot-check review of the code is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+       "name": "Ready for Work",
+       "id": "10052",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+        "id": 4,
+        "key": "indeterminate",
+        "colorName": "yellow",
+        "name": "Ready for Work"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+       "name": "Could",
+       "id": "10003"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10030",
+       "id": "10030",
+       "description": "(Migrated on 22 Nov 2023 12:27 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10310?size=medium",
+       "name": "Enhancement",
+       "subtask": false,
+       "avatarId": 10310,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   }
+  ],
+  "comment": {
+   "comments": [],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/125769/comment",
+   "maxResults": 0,
+   "total": 0,
+   "startAt": 0
+  },
+  "assignee": {
+   "displayName": "Winfrey Makoba Nabumoni"
+  },
+  "updated": "2026-08-14T17:40:14.000+1000",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/10052",
+   "description": "The issue has been reviewed and assessed, and it may now be assigned/claimed for work. (Migrated on 22 Nov 2023 12:26 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+   "name": "In Progress",
+   "id": "3",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+    "id": 4,
+    "key": "indeterminate",
+    "colorName": "blue-gray",
+    "name": "In Progress"
+   }
+  }
+ }
+}

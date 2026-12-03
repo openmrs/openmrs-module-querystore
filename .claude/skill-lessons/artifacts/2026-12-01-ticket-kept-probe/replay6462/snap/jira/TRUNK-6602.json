@@ -1,0 +1,118 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "122839",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/122839",
+ "key": "TRUNK-6602",
+ "fields": {
+  "summary": "Upgrading password hash currently using SHA-1 to SHA-512 according to modern SpringSecurity",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10030",
+   "id": "10030",
+   "description": "(Migrated on 22 Nov 2023 12:27 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10310?size=medium",
+   "name": "Enhancement",
+   "subtask": false,
+   "avatarId": 10310,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "91524",
+   "key": "TRUNK-6427",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/91524",
+   "fields": {
+    "summary": "Modernize OpenMRS core codebase",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+     "description": "This work item is being actively worked on at the moment by the assignee.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+     "name": "In Progress",
+     "id": "3",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+     "name": "Could",
+     "id": "10003"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [
+   {
+    "self": "https://openmrs.atlassian.net/rest/api/2/component/10036",
+    "id": "10036",
+    "name": "security"
+   }
+  ],
+  "created": "2026-03-30T22:37:57.361+1100",
+  "description": "Currently, Security.java uses SHA-512 as its preferred algorithm, but still supports legacy SHA-1. Modern standards have moved toward memory-hard or CPU-intensive functions like BCrypt.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A032a0f78-82fc-4a7d-a6b2-de5728e0a4a4",
+   "accountId": "712020:032a0f78-82fc-4a7d-a6b2-de5728e0a4a4",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png",
+    "24x24": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png",
+    "16x16": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png",
+    "32x32": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png"
+   },
+   "displayName": "fierce-adventurer",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+   "name": "Could",
+   "id": "10003"
+  },
+  "resolution": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/resolution/10005",
+   "id": "10005",
+   "description": "The problem described is an issue which will never be fixed.",
+   "name": "Won't Fix"
+  },
+  "labels": [],
+  "resolutiondate": "2026-04-04T07:38:18.583+1100",
+  "issuelinks": [],
+  "comment": {
+   "comments": [],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/122839/comment",
+   "maxResults": 0,
+   "total": 0,
+   "startAt": 0
+  },
+  "assignee": null,
+  "updated": "2026-04-04T07:38:18.000+1100",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/6",
+   "description": "The work item is considered finished, the resolution is correct. work items which are closed can be reopened.",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/closed.png",
+   "name": "Closed",
+   "id": "6",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/3",
+    "id": 3,
+    "key": "done",
+    "colorName": "green",
+    "name": "Done"
+   }
+  }
+ }
+}

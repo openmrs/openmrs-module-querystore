@@ -1,0 +1,192 @@
+[
+ {
+  "id": "397387",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-07T03:56:40.622+1000",
+  "items": [
+   {
+    "field": "IssueParentAssociation",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "91524",
+    "toString": "TRUNK-6427"
+   }
+  ]
+ },
+ {
+  "id": "397388",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-07T03:56:40.622+1000",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10058",
+    "fromString": "Needs Assessment",
+    "to": "10052",
+    "toString": "Ready for Work"
+   },
+   {
+    "field": "IssueParentAssociation",
+    "fieldtype": "jira",
+    "from": "91524",
+    "fromString": "TRUNK-6427",
+    "to": null,
+    "toString": null
+   }
+  ]
+ },
+ {
+  "id": "397737",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A407476de-14a6-4a8e-af4f-f8b445670050",
+   "accountId": "712020:407476de-14a6-4a8e-af4f-f8b445670050",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png"
+   },
+   "displayName": "Tejas Waghmare",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-14T20:56:28.225+1000",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": null,
+    "fromString": null,
+    "to": "712020:407476de-14a6-4a8e-af4f-f8b445670050",
+    "toString": "Tejas Waghmare",
+    "tmpFromAccountId": null,
+    "tmpToAccountId": "712020:407476de-14a6-4a8e-af4f-f8b445670050"
+   }
+  ]
+ },
+ {
+  "id": "397813",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A407476de-14a6-4a8e-af4f-f8b445670050",
+   "accountId": "712020:407476de-14a6-4a8e-af4f-f8b445670050",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png"
+   },
+   "displayName": "Tejas Waghmare",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-17T08:13:58.298+1000",
+  "items": [
+   {
+    "field": "IssueParentAssociation",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "91524",
+    "toString": "TRUNK-6427"
+   }
+  ]
+ },
+ {
+  "id": "397814",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A407476de-14a6-4a8e-af4f-f8b445670050",
+   "accountId": "712020:407476de-14a6-4a8e-af4f-f8b445670050",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png"
+   },
+   "displayName": "Tejas Waghmare",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-17T08:13:58.298+1000",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10052",
+    "fromString": "Ready for Work",
+    "to": "3",
+    "toString": "In Progress"
+   },
+   {
+    "field": "IssueParentAssociation",
+    "fieldtype": "jira",
+    "from": "91524",
+    "fromString": "TRUNK-6427",
+    "to": null,
+    "toString": null
+   }
+  ]
+ },
+ {
+  "id": "397815",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A407476de-14a6-4a8e-af4f-f8b445670050",
+   "accountId": "712020:407476de-14a6-4a8e-af4f-f8b445670050",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png"
+   },
+   "displayName": "Tejas Waghmare",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-17T08:14:19.091+1000",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "3",
+    "fromString": "In Progress",
+    "to": "10054",
+    "toString": "Code Review (Initial)"
+   }
+  ]
+ }
+]

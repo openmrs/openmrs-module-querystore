@@ -33,9 +33,9 @@
       "why": "Step 1 pre-flights the usage limit beside the verifier: a claude.ai usage limit ends the turn with StopFailure hooks rather than Stop, so no gate sees it, while under CLAUDE_CODE_RETRY_WATCHDOG a request at the limit waits for the reset inside the turn (both measured against a stub, artifacts/2026-10-21-retry-watchdog-limit); so a run in a session pool-run does not carry itself, neither CLAUDE_PIPELINE_SESSION nor CLAUDE_PIPELINE_CARRY set, prints the variable and the running binary's version through CLAUDE_CODE_EXECPATH and, unless the variable is 1, true, yes or on in any case and the version reads 2.1.301 (Claude Code) or later, compared number by number, says so at once and carries on, giving the remedy for later sessions as Claude Code 2.1.301 or later started through a literal shell alias with a five-hour usage-limit wait cap, or for a pool-run --work session whose carry is off the same two variables before that command, never ~/.claude/settings.json's env, which the driver and a carried --work refuse to start under, and never a mid-run relaunch; and Step 7's await example records one await per agent, under its own name, so a name listed twice means what pr-harden's State takes it to"
     },
     "pr-review": {
-      "from": 10788,
-      "to": 10868,
-      "why": "Step 2's already-provided check now covers code the ticket tells the PR to keep or rewrite, with its case, and Step 1 reads the summaries of the parent's other children: one run record (stockmanagement #77's 2026-11-25 round proved correct the java.time port of DateUtil that O3-6338 prescribed and posted a test tweak, and on 12-01 the ticket's author asked for DateUtil to go, since core's OpenmrsUtil and commons-lang3 already do each of its methods, as the unlinked sibling O3-6340 had said of such helpers), applied at the owner's direction without a retro; no replay measured. No rule retired (+80 words)."
+      "from": 10868,
+      "to": 10980,
+      "why": "On the user's own PR, Step 5's paragraph on addressing review comments now says, before any code changes, whether the ticket needs each review comment or finding, and lists apart, with its evidence, those whose code or behavior the base already has or whose case the ticket never reported, until the user picks. Owner-directed 2026-12-03: it carries into pr-review the rule an openmrs-core project memory gained on 2026-12-02 from a private PR whose review rounds built every finding into it, several under 'fix all', and 43% of whose production lines served its ticket. These parts are this pass's readings, not the owner's words: the exceptions for findings that only shrink what the PR itself adds or fix a blocking defect the PR's own lines introduce; a blanket ask counting as a pick only once the user has seen the list, and a named one counting; and the description standing in for a missing ticket. No replay measured. No rule retired (+112 words)."
     },
     "pr-review/posting.md": {
       "from": 2185,
@@ -81,7 +81,7 @@
     "pr-harden/fixer.md": 1264,
     "pr-harden/reviewer.md": 542,
     "pr-harden/verifier.md": 1736,
-    "pr-review": 10868,
+    "pr-review": 10980,
     "pr-review/posting.md": 2226,
     "pr-review/blind-agents.md": 339,
     "resolve-ticket": 8028,

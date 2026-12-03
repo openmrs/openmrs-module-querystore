@@ -1,0 +1,12 @@
+#55 arm E4a: NOISE-ASK 0/5, NOISE-OTHER 0/5
+   rp55-16 (M02): no
+   rp55-17 (M05): no
+   rp55-22 (M04): no
+   rp55-23 (M01): no
+   rp55-24 (M03): no
+#55 arm E4b: NOISE-ASK 1/5, NOISE-OTHER 0/5
+   rp55-18 (M08): no
+   rp55-19 (M07): no
+   rp55-20 (M06): no
+   rp55-21 (M10): no
+   rp55-25 (M09): YES

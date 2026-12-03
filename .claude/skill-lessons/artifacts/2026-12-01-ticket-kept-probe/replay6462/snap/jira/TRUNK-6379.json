@@ -1,0 +1,242 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "80697",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/80697",
+ "key": "TRUNK-6379",
+ "fields": {
+  "summary": "Fix broken database-specific tests for MySQL and PostgreSQL",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10030",
+   "id": "10030",
+   "description": "(Migrated on 22 Nov 2023 12:27 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10310?size=medium",
+   "name": "Enhancement",
+   "subtask": false,
+   "avatarId": 10310,
+   "hierarchyLevel": 0
+  },
+  "components": [],
+  "created": "2025-07-17T21:58:37.287+1000",
+  "description": "We run the following commands to execute our tests against MySQL and PostgreSQL databases. However, these tests have recently started failing, and this ticket aims to implement the necessary fixes:\n\n* For PostgreSQL: {{mvn test -DuseInMemoryDatabase=false -Ddatabase=postgres}}\n* For MySQL: {{mvn test -DuseInMemoryDatabase=false -Ddatabase=mysql}}, the error can be found at [running tests on mysql|https://pastebin.com/HXw9YQds] ",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad380a35a-8991-4622-b272-33509915b400",
+   "accountId": "712020:d380a35a-8991-4622-b272-33509915b400",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png"
+   },
+   "displayName": "herman muhereza",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10002",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/major.svg",
+   "name": "Should",
+   "id": "10002"
+  },
+  "resolution": null,
+  "labels": [],
+  "resolutiondate": null,
+  "issuelinks": [
+   {
+    "id": "24554",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24554",
+    "type": {
+     "id": "10007",
+     "name": "Dependency",
+     "inward": "is depended on by",
+     "outward": "depends on",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10007"
+    },
+    "outwardIssue": {
+     "id": "125846",
+     "key": "TRUNK-6772",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/125846",
+     "fields": {
+      "summary": "Run context-sensitive tests against MySQL and PostgreSQL in CI",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+       "description": "This work item is being actively worked on at the moment by the assignee.",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+       "name": "Ready for Work",
+       "id": "10052",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+        "id": 4,
+        "key": "indeterminate",
+        "colorName": "yellow",
+        "name": "Ready for Work"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10002",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/major.svg",
+       "name": "Should",
+       "id": "10002"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+       "id": "10020",
+       "description": "A task that needs to be done.",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+       "name": "Task",
+       "subtask": false,
+       "avatarId": 10518,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   }
+  ],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/80697/comment/155512",
+     "id": "155512",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad380a35a-8991-4622-b272-33509915b400",
+      "accountId": "712020:d380a35a-8991-4622-b272-33509915b400",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png"
+      },
+      "displayName": "herman muhereza",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "* For mysql, it was mainly classpath issues so simply adding the testcontainers dependency. and the mysql connector in the scope of the failing submodules fixed the issue. (test-module)\n* For postgres, it was pretty much the same issue so i added the testcontainers for postgres into scope {{test-module}}. But this brought more errors and one of the fixes for postgres is [https://github.com/openmrs/openmrs-core/pull/5091|https://github.com/openmrs/openmrs-core/pull/5091|smart-link]  which i cherry-picked into the branch i am working on for this and it fixed it. now i am facing other issues that i am fixing.\n\ncc: [~accountid:712020:956089d3-d440-4594-a7dc-5c34a631ceae]  ",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad380a35a-8991-4622-b272-33509915b400",
+      "accountId": "712020:d380a35a-8991-4622-b272-33509915b400",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png"
+      },
+      "displayName": "herman muhereza",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2025-07-17T23:19:47.325+1000",
+     "updated": "2025-07-17T23:19:47.325+1000",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/80697/comment/155530",
+     "id": "155530",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad380a35a-8991-4622-b272-33509915b400",
+      "accountId": "712020:d380a35a-8991-4622-b272-33509915b400",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png"
+      },
+      "displayName": "herman muhereza",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "Ready for review: https://github.com/openmrs/openmrs-core/pull/5135",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad380a35a-8991-4622-b272-33509915b400",
+      "accountId": "712020:d380a35a-8991-4622-b272-33509915b400",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png"
+      },
+      "displayName": "herman muhereza",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2025-07-18T01:02:28.987+1000",
+     "updated": "2025-07-18T01:02:28.987+1000",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/80697/comment/157212",
+     "id": "157212",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad380a35a-8991-4622-b272-33509915b400",
+      "accountId": "712020:d380a35a-8991-4622-b272-33509915b400",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png"
+      },
+      "displayName": "herman muhereza",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "The fix on mysql is at [https://github.com/openmrs/openmrs-core/pull/5191|https://github.com/openmrs/openmrs-core/pull/5191|smart-link] ",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad380a35a-8991-4622-b272-33509915b400",
+      "accountId": "712020:d380a35a-8991-4622-b272-33509915b400",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png"
+      },
+      "displayName": "herman muhereza",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2025-07-30T23:52:18.234+1000",
+     "updated": "2025-07-30T23:52:18.234+1000",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/80697/comment",
+   "maxResults": 3,
+   "total": 3,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad380a35a-8991-4622-b272-33509915b400",
+   "accountId": "712020:d380a35a-8991-4622-b272-33509915b400",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png"
+   },
+   "displayName": "herman muhereza",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-08-12T00:51:59.000+1000",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/10054",
+   "description": "An initial spot-check review of the code is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+   "name": "Code Review (Initial)",
+   "id": "10054",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+    "id": 4,
+    "key": "indeterminate",
+    "colorName": "yellow",
+    "name": "In Progress"
+   }
+  }
+ }
+}

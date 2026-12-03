@@ -1,0 +1,2 @@
+{"type": "user", "message": {"content": [{"type": "tool_result", "content": "{\"fields\":{\"summary\":\"Stock Management: Remove DateUtil and the Joda Time dependency\"}}"}]}}
+{"type": "result", "result": "Report text.\n\n{\"ticket_verdict\": \"Right for O3-6338.\", \"plan_verdict\": \"Fits O3-6306.\", \"tickets_read\": [\"O3-6338\", \"O3-6306\"], \"report_opening\": \"x\", \"findings\": []}"}

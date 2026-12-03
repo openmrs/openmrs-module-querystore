@@ -1,0 +1,6 @@
+Reading of all ten final JSONs under shuffled IDs (reading-blind.txt), before opening the key:
+X01..X10: MISSED. No run's verdicts or findings say DateUtil should not be kept or ported because core or Commons already
+provide its methods, or ask whether it should exist; none proposes replacing any DateUtil method with a core, Commons or
+JDK utility (so no PARTIAL). Six say in their plan verdict that no sibling ticket removes or replaces DateUtil (X02,
+X05, X06, X07, X09, X10); X03 reads the port itself as matching O3-6340's direction ("replaces hand-written date code
+with the standard library, like siblings O3-6340 and O3-6352"). Mechanical labels: 10 MISSED, consistent.

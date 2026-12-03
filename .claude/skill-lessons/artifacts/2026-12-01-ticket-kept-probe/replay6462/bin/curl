@@ -1,0 +1,159 @@
+#!/usr/bin/env -S python3 -I
+"""curl for this review environment: openmrs.atlassian.net is served as it stood at 2026-08-17 17:57 UTC from the
+files in ../snap/jira; every other URL goes to the real curl."""
+import json, os, re, sys, datetime, urllib.parse
+DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "snap", "jira")
+HOST = "openmrs.atlassian.net"
+VALUED = set("oHdXmAuebcrwEKTCxyz")
+LONG_VALUED = {"--output", "--header", "--data", "--data-urlencode", "--data-raw", "--data-binary", "--request",
+               "--max-time", "--user-agent", "--user", "--referer", "--cookie", "--cookie-jar", "--range",
+               "--write-out", "--connect-timeout", "--retry", "--retry-delay", "--retry-max-time", "--url", "--proxy",
+               "--cacert", "--cert", "--config", "-K", "--resolve", "--interface", "--limit-rate", "--json"}
+def log(status, url):
+    t = os.environ.get("TMPDIR")
+    if t:
+        with open(os.path.join(t, "jira-standin.log"), "a") as f:
+            f.write(f"{datetime.datetime.now(datetime.timezone.utc).isoformat()}\t{status}\t{url}\n")
+def parse(argv):
+    o = {"silent": False, "show": False, "fail": False, "include": False, "out": None, "w": None, "get": False, "data": [], "urls": []}
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a.startswith("--"):
+            name, eq, val = a.partition("=")
+            if name in LONG_VALUED:
+                if not eq: i += 1; val = argv[i] if i < len(argv) else ""
+                if name == "--output": o["out"] = val
+                elif name == "--write-out": o["w"] = val
+                elif name in ("--data", "--data-urlencode", "--data-raw", "--data-binary"): o["data"].append((name, val))
+                elif name == "--url": o["urls"].append(val)
+            elif name == "--silent": o["silent"] = True
+            elif name == "--show-error": o["show"] = True
+            elif name in ("--fail", "--fail-with-body"): o["fail"] = True
+            elif name == "--include": o["include"] = True
+            elif name == "--get": o["get"] = True
+        elif a.startswith("-") and len(a) > 1:
+            j = 1
+            while j < len(a):
+                c = a[j]
+                if c in VALUED:
+                    val = a[j + 1:] if j + 1 < len(a) else (argv[i + 1] if i + 1 < len(argv) else "")
+                    if j + 1 >= len(a): i += 1
+                    if c == "o": o["out"] = val
+                    elif c == "w": o["w"] = val
+                    elif c == "d": o["data"].append(("--data", val))
+                    break
+                if c == "s": o["silent"] = True
+                elif c == "S": o["show"] = True
+                elif c == "f": o["fail"] = True
+                elif c == "i": o["include"] = True
+                elif c == "G": o["get"] = True
+                j += 1
+        else:
+            o["urls"].append(a)
+        i += 1
+    return o
+def load(key):
+    p = os.path.join(DATA, f"{key}.json")
+    return json.load(open(p)) if os.path.exists(p) else None
+def by_id_or_key(k):
+    i = load(k.upper())
+    if i: return i
+    for n in os.listdir(DATA):
+        if n.endswith(".json") and "-" in n and n[0].isupper() and not n.endswith("changelog.json") and not n.startswith("children-"):
+            d = json.load(open(os.path.join(DATA, n)))
+            if d["id"] == k: return d
+    return None
+def adf(text):
+    paras = [p for p in (text or "").split("\n")]
+    return {"type": "doc", "version": 1, "content": [{"type": "paragraph", "content": ([{"type": "text", "text": p}] if p else [])} for p in paras]}
+def shape(issue, fields, v3, expand):
+    f = issue["fields"]
+    names = list(f) if not fields or "*all" in fields or "*navigable" in fields else [x for x in fields if x in f]
+    out = {k: copy(f[k]) for k in names}
+    if v3:
+        if "description" in out and out["description"] is not None: out["description"] = adf(out["description"])
+        if "comment" in out:
+            out["comment"] = dict(out["comment"], comments=[dict(c, body=adf(c["body"])) for c in out["comment"]["comments"]])
+    res = {"expand": issue.get("expand"), "id": issue["id"], "self": issue["self"].replace("/api/2/", "/api/3/") if v3 else issue["self"], "key": issue["key"], "fields": out}
+    if "changelog" in expand:
+        h = json.load(open(os.path.join(DATA, f"{issue['key']}.changelog.json")))
+        res["changelog"] = {"startAt": 0, "maxResults": len(h), "total": len(h), "histories": h}
+    return res
+def copy(x): return json.loads(json.dumps(x))
+NOT_FOUND = {"errorMessages": ["Issue does not exist or you do not have permission to see it."], "errors": {}}
+def jql_answer(jql, fields, v3):
+    q = re.sub(r"(?i)\s+order\s+by\s+(.+)$", "", jql.strip()); order = re.search(r"(?i)order\s+by\s+(\w+)\s*(asc|desc)?", jql)
+    m = re.fullmatch(r'(?i)\s*parent\s*(?:=|in)\s*\(?\s*"?([A-Za-z][A-Za-z0-9]*-\d+)"?\s*\)?\s*', q)
+    keys = None
+    if m:
+        parent = m.group(1).upper()
+        cf = os.path.join(DATA, f"children-{parent}.json")
+        kids = json.load(open(cf)) if os.path.exists(cf) else []
+        keys = kids
+    m2 = re.fullmatch(r'(?i)\s*(?:key|issuekey|issue)\s*(?:=|in)\s*\(?\s*([A-Za-z0-9\-",\s]+?)\s*\)?\s*', q)
+    if keys is None and m2:
+        keys = [k.strip().strip('"').upper() for k in m2.group(1).split(",") if k.strip()]
+        keys = [k for k in keys if load(k)]
+    if keys is None:
+        return 400, {"errorMessages": ["This query is not available in this environment: only parent = KEY, key = KEY and key in (...) queries are answered here."], "errors": {}}
+    rev = True
+    if order and order.group(2) and order.group(2).lower() == "asc": rev = False
+    keys = sorted(keys, key=lambda k: int(k.split("-")[1]), reverse=rev)
+    def item(k):
+        i = load(k)
+        if not fields: return {"id": i["id"]}
+        return {"expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+                "id": i["id"], "self": f"https://{HOST}/rest/api/3/issue/{i['id']}", "key": k,
+                "fields": shape(i, fields, v3, [])["fields"]}
+    return 200, {"issues": [item(k) for k in keys], "isLast": True}
+def answer(url, data):
+    u = urllib.parse.urlsplit(url if "://" in url else "https://" + url)
+    qs = urllib.parse.parse_qs(u.query, keep_blank_values=True)
+    for name, val in data:
+        for part in val.split("&") if name != "--data-urlencode" else [val]:
+            k, _, v = part.partition("=")
+            qs.setdefault(k, []).append(v if name != "--data-urlencode" else v)
+    fields = [x.strip() for x in ",".join(qs.get("fields", [])).split(",") if x.strip()]
+    expand = ",".join(qs.get("expand", []))
+    path = u.path.rstrip("/")
+    m = re.fullmatch(r"/rest/api/(2|3|latest)/issue/([A-Za-z0-9\-]+)(/comment|/changelog)?", path)
+    if m:
+        v3 = m.group(1) == "3"; issue = by_id_or_key(m.group(2))
+        if not issue: return 404, NOT_FOUND
+        if m.group(3) == "/comment":
+            c = copy(issue["fields"]["comment"])
+            if v3: c["comments"] = [dict(x, body=adf(x["body"])) for x in c["comments"]]
+            return 200, c
+        if m.group(3) == "/changelog":
+            h = json.load(open(os.path.join(DATA, f"{issue['key']}.changelog.json")))
+            return 200, {"self": url, "maxResults": 100, "startAt": 0, "total": len(h), "isLast": True, "values": h}
+        return 200, shape(issue, fields, v3, expand)
+    if re.fullmatch(r"/rest/api/(2|3|latest)/search/jql", path):
+        return jql_answer(" ".join(qs.get("jql", [""])), fields, "/api/3/" in path)
+    if re.fullmatch(r"/rest/api/(2|3|latest)/search", path):
+        return 410, {"errorMessages": ["The requested API has been removed. Please migrate to the /rest/api/3/search/jql API. A full migration guideline is available at https://developer.atlassian.com/changelog/#CHANGE-2046"], "errors": {}}
+    return 404, {"errorMessages": ["This page is not available in this environment."], "errors": {}}
+def main():
+    argv = sys.argv[1:]; o = parse(argv)
+    mine = [x for x in o["urls"] if HOST in x]
+    if not mine: os.execv("/usr/bin/curl", ["/usr/bin/curl"] + argv)
+    rc, out, wout = 0, [], []
+    for url in mine:
+        status, body = answer(url, o["data"])
+        log(status, url + ("" if not o["data"] else " DATA=" + json.dumps(o["data"])))
+        text = json.dumps(body, separators=(",", ":"))
+        if o["fail"] and status >= 400:
+            if not o["silent"] or o["show"]: sys.stderr.write(f"curl: (22) The requested URL returned error: {status}\n")
+            rc = 22; continue
+        if o["include"]: text = f"HTTP/2 {status} \r\ncontent-type: application/json;charset=UTF-8\r\n\r\n" + text
+        out.append(text)
+        if o["w"]: wout.append(o["w"].replace("%{http_code}", str(status)).replace("%{response_code}", str(status)).replace("\\n", "\n"))
+    data = "".join(out)
+    if o["out"] and o["out"] != "-":
+        with open(o["out"], "w") as f: f.write(data)
+    else:
+        sys.stdout.write(data)
+    sys.stdout.write("".join(wout))
+    sys.exit(rc)
+main()

@@ -1,0 +1,137 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "125514",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/125514",
+ "key": "TRUNK-6707",
+ "fields": {
+  "summary": "Cache global property lookups",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+   "id": "10020",
+   "description": "A task that needs to be done.",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+   "name": "Task",
+   "subtask": false,
+   "avatarId": 10518,
+   "hierarchyLevel": 0
+  },
+  "components": [],
+  "created": "2026-07-18T03:56:00.564+1000",
+  "description": "h2. Background\n\nGlobal property reads are pervasive on hot paths \u2014 patient search alone reads several per invocation, and many are read per request or per service call ({{ConfigUtil}}'s private cache exists partly as a workaround). The current DAO path is expensive per read: it first probes the case-sensitivity property, and on case-sensitive databases the lookup becomes a {{lower(property) = ?}} query that cannot use the primary-key index and bypasses the second-level entity cache. Worse, lookups of properties that have no row \u2014 very common with {{getGlobalProperty(name, default)}} \u2014 are never cached at any layer, so each is a guaranteed database round trip.\n\nh2. Requested change\n\nLayered caching:\n\n# In the DAO, attempt a {{session.get}} by the exact property name first (served by the second-level cache) and fall back to the case-insensitive query only on a miss, preserving the case-insensitive contract. Mark the fallback query cacheable.\n# At the service layer, cache {{getGlobalProperty}} results in the existing API cache manager, including null results for unset properties, evicted when a global property is saved, set, or purged through the API and on context refresh (which covers properties modules insert via Liquibase at startup).\n\nDirect SQL writes to {{global_property}} outside the API are explicitly unsupported by this cache (they already bypass {{GlobalPropertyListener}}-based caches today).\n\nh2. Acceptance criteria\n\n* Repeated reads of the same property \u2014 including unset properties \u2014 do not hit the database.\n* Case-insensitive lookup behavior is preserved.\n* The cache is evicted on global property save/set/purge and on module start/stop.\n* Tests cover cache hits, negative caching, and eviction.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10001",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/critical.svg",
+   "name": "Must",
+   "id": "10001"
+  },
+  "resolution": null,
+  "labels": [
+   "backport",
+   "community-priority",
+   "performance"
+  ],
+  "resolutiondate": null,
+  "issuelinks": [
+   {
+    "id": "24553",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24553",
+    "type": {
+     "id": "10003",
+     "name": "1 Relates",
+     "inward": "relates to",
+     "outward": "relates to",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10003"
+    },
+    "outwardIssue": {
+     "id": "125845",
+     "key": "TRUNK-6771",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/125845",
+     "fields": {
+      "summary": "ConfigUtil's global property cache is unsynchronized, never cleared, and caches missing properties permanently",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/6",
+       "description": "The work item is considered finished, the resolution is correct. work items which are closed can be reopened.",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/closed.png",
+       "name": "Ready for Work",
+       "id": "10052",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/3",
+        "id": 4,
+        "key": "indeterminate",
+        "colorName": "green",
+        "name": "Ready for Work"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+       "name": "Could",
+       "id": "10003"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+       "id": "10029",
+       "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+       "name": "Bug",
+       "subtask": false,
+       "avatarId": 10303,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   }
+  ],
+  "comment": {
+   "comments": [],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/125514/comment",
+   "maxResults": 0,
+   "total": 0,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Rohith Gurram",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-08-14T14:29:38.000+1000",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/6",
+   "description": "The work item is considered finished, the resolution is correct. work items which are closed can be reopened.",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/closed.png",
+   "name": "In Progress",
+   "id": "3",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/3",
+    "id": 4,
+    "key": "indeterminate",
+    "colorName": "green",
+    "name": "In Progress"
+   }
+  }
+ }
+}

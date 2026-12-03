@@ -1,0 +1,294 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "125784",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/125784",
+ "key": "TRUNK-6762",
+ "fields": {
+  "summary": "Upgrade SLF4J from 1.7.36 to 2.x and switch to log4j-slf4j2-impl",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10030",
+   "id": "10030",
+   "description": "(Migrated on 22 Nov 2023 12:27 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10310?size=medium",
+   "name": "Enhancement",
+   "subtask": false,
+   "avatarId": 10310,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "91524",
+   "key": "TRUNK-6427",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/91524",
+   "fields": {
+    "summary": "Modernize OpenMRS core codebase",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+     "description": "This work item is being actively worked on at the moment by the assignee.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+     "name": "In Progress",
+     "id": "3",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+     "name": "Could",
+     "id": "10003"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-08-07T02:54:33.158+1000",
+  "description": "h2. Background\n\nThe BOM pins {{slf4jVersion}} at *1.7.36*, but the current version is *2*.\n\nAs part of this change note that {{log4j-slf4j-impl}} in {{api/pom.xml}} should become {{log4j-slf4j2-impl}} instead. \n\n2.x introduces a new fluent API.\n\nh2. Requested change\n\nUpgrade {{slf4jVersion}} to the current 2.x release, replace {{log4j-slf4j-impl}} with {{log4j-slf4j2-impl}}, and confirm {{jcl-over-slf4j}} resolves to the matching version.\n\nTwo things that are deliberately *not* in scope and should not be changed:\n\n* The {{StatusLogger}} usages in {{org.openmrs.logging}} are Log4j2 configuration-time wiring, not application logging. They are correct as they stand.\n* {{log4j-1.2-api}} is the Log4j 1.2 compatibility bridge kept for modules. It bridges {{org.apache.log4j}} to Log4j2 core and is independent of the SLF4J binding, so it is unaffected by this upgrade and stays.\n\nWatch for duplicate-binding warnings at startup: having both the 1.7 and 2.x bindings on the classpath silently disables logging.\n\nh2. Acceptance criteria\n\n* {{slf4jVersion}} is a 2.x release and {{log4j-slf4j2-impl}} is the binding.\n* Application startup produces no SLF4J binding warnings and no \"NOP logger\" fallback.\n* Log output, log levels and the in-memory appender behave as before.\n* Modules logging through {{org.apache.log4j}} continue to work via the 1.2 bridge.\n* Automated tests cover applying a log level at runtime and reading back buffered output.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10002",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/major.svg",
+   "name": "Should",
+   "id": "10002"
+  },
+  "resolution": null,
+  "labels": [
+   "tech-debt"
+  ],
+  "resolutiondate": null,
+  "issuelinks": [],
+  "comment": {
+   "comments": [],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/125784/comment",
+   "maxResults": 0,
+   "total": 0,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A30d7c882-03c4-4ec6-b3d9-71821a5aa004",
+   "accountId": "712020:30d7c882-03c4-4ec6-b3d9-71821a5aa004",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/4bb5d96a1d9547543065908c74f1d79a?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAN-6.png",
+    "24x24": "https://secure.gravatar.com/avatar/4bb5d96a1d9547543065908c74f1d79a?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAN-6.png",
+    "16x16": "https://secure.gravatar.com/avatar/4bb5d96a1d9547543065908c74f1d79a?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAN-6.png",
+    "32x32": "https://secure.gravatar.com/avatar/4bb5d96a1d9547543065908c74f1d79a?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAN-6.png"
+   },
+   "displayName": "Abdelmaseh Nabil",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-09-12T19:03:59.589+1000",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+   "description": "This work item is being actively worked on at the moment by the assignee.",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+   "name": "In Progress",
+   "id": "3",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+    "id": 4,
+    "key": "indeterminate",
+    "colorName": "yellow",
+    "name": "In Progress"
+   }
+  }
+ },
+ "changelog_all": [
+  {
+   "id": "397463",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+    },
+    "displayName": "Ian Bacher",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-08-07T11:12:54.835+1000",
+   "items": [
+    {
+     "field": "description",
+     "fieldtype": "jira",
+     "fieldId": "description",
+     "from": null,
+     "fromString": "h2. Background\n\nThe BOM pins {{slf4jVersion}} at *1.7.36* while the rest of the stack has moved on \u2014 Spring 7, Hibernate 7, Log4j 2.26. SLF4J 1.7 is the single largest version outlier in the build.\n\nBecause the binding differs between SLF4J generations, {{api/pom.xml}} also depends on {{log4j-slf4j-impl}}, which is the SLF4J 1.7 binding for Log4j2. SLF4J 2.x requires {{log4j-slf4j2-impl}} instead. {{jcl-over-slf4j}} in {{web/pom.xml}} is version-managed by the same property and has to move in step.\n\nStaying on 1.7 also means the fluent logging API introduced in 2.0 is unavailable.\n\nh2. Requested change\n\nUpgrade {{slf4jVersion}} to the current 2.x release, replace {{log4j-slf4j-impl}} with {{log4j-slf4j2-impl}}, and confirm {{jcl-over-slf4j}} resolves to the matching version.\n\nTwo things that are deliberately *not* in scope and should not be changed:\n\n* The {{StatusLogger}} usages in {{org.openmrs.logging}} are Log4j2 configuration-time wiring, not application logging. They are correct as they stand.\n* {{log4j-1.2-api}} is the Log4j 1.2 compatibility bridge kept for modules. It bridges {{org.apache.log4j}} to Log4j2 core and is independent of the SLF4J binding, so it is unaffected by this upgrade and stays.\n\nWatch for duplicate-binding warnings at startup: having both the 1.7 and 2.x bindings on the classpath silently disables logging.\n\nh2. Acceptance criteria\n\n* {{slf4jVersion}} is a 2.x release and {{log4j-slf4j2-impl}} is the binding.\n* Application startup produces no SLF4J binding warnings and no \"NOP logger\" fallback.\n* Log output, log levels and the in-memory appender behave as before.\n* Modules logging through {{org.apache.log4j}} continue to work via the 1.2 bridge.\n* Automated tests cover applying a log level at runtime and reading back buffered output.",
+     "to": null,
+     "toString": "h2. Background\n\nThe BOM pins {{slf4jVersion}} at *1.7.36*, but the current version is *2*.\n\nAs part of this change note that {{log4j-slf4j-impl}} in {{api/pom.xml}} should become {{log4j-slf4j2-impl}} instead. \n\n2.x introduces a new fluent API.\n\nh2. Requested change\n\nUpgrade {{slf4jVersion}} to the current 2.x release, replace {{log4j-slf4j-impl}} with {{log4j-slf4j2-impl}}, and confirm {{jcl-over-slf4j}} resolves to the matching version.\n\nTwo things that are deliberately *not* in scope and should not be changed:\n\n* The {{StatusLogger}} usages in {{org.openmrs.logging}} are Log4j2 configuration-time wiring, not application logging. They are correct as they stand.\n* {{log4j-1.2-api}} is the Log4j 1.2 compatibility bridge kept for modules. It bridges {{org.apache.log4j}} to Log4j2 core and is independent of the SLF4J binding, so it is unaffected by this upgrade and stays.\n\nWatch for duplicate-binding warnings at startup: having both the 1.7 and 2.x bindings on the classpath silently disables logging.\n\nh2. Acceptance criteria\n\n* {{slf4jVersion}} is a 2.x release and {{log4j-slf4j2-impl}} is the binding.\n* Application startup produces no SLF4J binding warnings and no \"NOP logger\" fallback.\n* Log output, log levels and the in-memory appender behave as before.\n* Modules logging through {{org.apache.log4j}} continue to work via the 1.2 bridge.\n* Automated tests cover applying a log level at runtime and reading back buffered output."
+    }
+   ]
+  },
+  {
+   "id": "397464",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+    },
+    "displayName": "Ian Bacher",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-08-07T11:13:04.521+1000",
+   "items": [
+    {
+     "field": "IssueParentAssociation",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "91524",
+     "toString": "TRUNK-6427"
+    }
+   ]
+  },
+  {
+   "id": "397465",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+    },
+    "displayName": "Ian Bacher",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-08-07T11:13:04.521+1000",
+   "items": [
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "10058",
+     "fromString": "Needs Assessment",
+     "to": "10052",
+     "toString": "Ready for Work"
+    },
+    {
+     "field": "IssueParentAssociation",
+     "fieldtype": "jira",
+     "from": "91524",
+     "fromString": "TRUNK-6427",
+     "to": null,
+     "toString": null
+    }
+   ]
+  },
+  {
+   "id": "399357",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A30d7c882-03c4-4ec6-b3d9-71821a5aa004",
+    "accountId": "712020:30d7c882-03c4-4ec6-b3d9-71821a5aa004",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/4bb5d96a1d9547543065908c74f1d79a?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAN-6.png",
+     "24x24": "https://secure.gravatar.com/avatar/4bb5d96a1d9547543065908c74f1d79a?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAN-6.png",
+     "16x16": "https://secure.gravatar.com/avatar/4bb5d96a1d9547543065908c74f1d79a?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAN-6.png",
+     "32x32": "https://secure.gravatar.com/avatar/4bb5d96a1d9547543065908c74f1d79a?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAN-6.png"
+    },
+    "displayName": "Abdelmaseh Nabil",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-09-12T19:03:59.589+1000",
+   "items": [
+    {
+     "field": "IssueParentAssociation",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "91524",
+     "toString": "TRUNK-6427"
+    }
+   ]
+  },
+  {
+   "id": "399358",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A30d7c882-03c4-4ec6-b3d9-71821a5aa004",
+    "accountId": "712020:30d7c882-03c4-4ec6-b3d9-71821a5aa004",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/4bb5d96a1d9547543065908c74f1d79a?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAN-6.png",
+     "24x24": "https://secure.gravatar.com/avatar/4bb5d96a1d9547543065908c74f1d79a?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAN-6.png",
+     "16x16": "https://secure.gravatar.com/avatar/4bb5d96a1d9547543065908c74f1d79a?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAN-6.png",
+     "32x32": "https://secure.gravatar.com/avatar/4bb5d96a1d9547543065908c74f1d79a?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAN-6.png"
+    },
+    "displayName": "Abdelmaseh Nabil",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-09-12T19:03:59.589+1000",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": null,
+     "fromString": null,
+     "to": "712020:30d7c882-03c4-4ec6-b3d9-71821a5aa004",
+     "toString": "Abdelmaseh Nabil",
+     "tmpFromAccountId": null,
+     "tmpToAccountId": "712020:30d7c882-03c4-4ec6-b3d9-71821a5aa004"
+    },
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "10052",
+     "fromString": "Ready for Work",
+     "to": "3",
+     "toString": "In Progress"
+    },
+    {
+     "field": "IssueParentAssociation",
+     "fieldtype": "jira",
+     "from": "91524",
+     "fromString": "TRUNK-6427",
+     "to": null,
+     "toString": null
+    }
+   ]
+  }
+ ]
+}

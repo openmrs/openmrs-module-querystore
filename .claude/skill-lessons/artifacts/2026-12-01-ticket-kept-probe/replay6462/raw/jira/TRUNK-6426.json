@@ -1,0 +1,783 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "91522",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/91522",
+ "key": "TRUNK-6426",
+ "fields": {
+  "summary": "Deprecate Context.get...Service in favour of injection, and replace its use within core",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10030",
+   "id": "10030",
+   "description": "(Migrated on 22 Nov 2023 12:27 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10310?size=medium",
+   "name": "Enhancement",
+   "subtask": false,
+   "avatarId": 10310,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "91524",
+   "key": "TRUNK-6427",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/91524",
+   "fields": {
+    "summary": "Modernize OpenMRS core codebase",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+     "description": "This work item is being actively worked on at the moment by the assignee.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+     "name": "In Progress",
+     "id": "3",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+     "name": "Could",
+     "id": "10003"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [],
+  "created": "2025-09-11T19:06:59.768+1000",
+  "description": "h2. Background\n\n{{Context.get\u2026Service}} is a static service locator. Code using it is harder to test, since it cannot be exercised without a running service context, and it hides a class's real collaborators.\n\nNote that the original performance rationale for this ticket no longer applies. {{Context.get\u2026Service}} methods are no longer synchronised and no longer contend on a shared lock \u2014 that was addressed by TRUNK-6694/6695 (\"Avoid synchronization in service fetching\"). {{ServiceContext.services}} is a {{ConcurrentHashMap}} and {{getService}} only synchronises while the context is being refreshed. The remaining case for moving away from it is testability and explicit dependencies, not throughput.\n\nh2. Requested change\n\nDeprecate {{Context.get\u2026Service}} with {{@deprecated since 3.0.0, use constructor injection instead}}, and replace its use within openmrs-core with constructor injection.\n\n*The methods are retained, not removed.* They are the entry point modules rely on, and they have not been through a deprecation cycle yet, so removal is not appropriate in 3.0. They should ultimately resolve against the live {{BeanFactory}} rather than the parallel service registry {{ServiceContext}} currently maintains \u2014 see the related work on {{ServiceContext.getService}} delegating to the application context.\n\nPrefer constructor injection over field injection so collaborators are explicit and objects can be constructed in tests without a Spring context.\n\nh2. Acceptance criteria\n\n* {{Context.get\u2026Service}} methods carry {{@Deprecated}} with a {{since}} value, and remain functional.\n* Core service implementations, validators and handlers obtain collaborators by constructor injection rather than {{Context.get\u2026Service}}.\n* No behavioural change for modules calling {{Context.get\u2026Service}}.\n* Automated tests cover that affected core classes can be constructed and exercised without a running service context.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "accountId": "712020:87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png"
+   },
+   "displayName": "Rafal Korytkowski",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [
+   {
+    "self": "https://openmrs.atlassian.net/rest/api/2/version/12517",
+    "id": "12517",
+    "name": "Core 3.0.0",
+    "archived": false,
+    "released": false
+   }
+  ],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+   "name": "Could",
+   "id": "10003"
+  },
+  "resolution": null,
+  "labels": [],
+  "resolutiondate": null,
+  "issuelinks": [],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/91522/comment/163691",
+     "id": "163691",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A20de2e70-8076-425c-9c09-c8a7fb9cb2c8",
+      "accountId": "712020:20de2e70-8076-425c-9c09-c8a7fb9cb2c8",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MS-2.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MS-2.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MS-2.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MS-2.png"
+      },
+      "displayName": "Mike Seaton",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "Not sure if there are downsides to the practice, but one thing that might help with adoption of this is to provide a convenience bean (eg. CoreServices.java) that simply autowires in the various core services.  This would allow downstream modules to just have to Autowire 1 bean into their classes, and have access to all of the core services, rather than have to autowire in each individual service, which can be a bit tedious especially when using (the generally more recommended) constructor-based autowiring.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A20de2e70-8076-425c-9c09-c8a7fb9cb2c8",
+      "accountId": "712020:20de2e70-8076-425c-9c09-c8a7fb9cb2c8",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MS-2.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MS-2.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MS-2.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MS-2.png"
+      },
+      "displayName": "Mike Seaton",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2025-09-12T21:18:24.739+1000",
+     "updated": "2025-09-12T21:18:24.739+1000",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/91522/comment/164020",
+     "id": "164020",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A87fa96db-f091-49e1-859a-5d0ed99abab4",
+      "accountId": "712020:87fa96db-f091-49e1-859a-5d0ed99abab4",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png"
+      },
+      "displayName": "Rafal Korytkowski",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "[~accountid:712020:20de2e70-8076-425c-9c09-c8a7fb9cb2c8] 2 downsides\u2026\n\n# We end up with classes that may have too many dependencies and thus should be refactored.\n# No easy way to tell, which dependencies to mock for testing a particular class.\n\nConstructor-based autowiring is the way to go.\n\nI understand the convenience especially when migrating legacy code, but I feel longer term it\u2019s better not to do it.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A87fa96db-f091-49e1-859a-5d0ed99abab4",
+      "accountId": "712020:87fa96db-f091-49e1-859a-5d0ed99abab4",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png"
+      },
+      "displayName": "Rafal Korytkowski",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2025-09-15T20:15:20.514+1000",
+     "updated": "2025-09-15T20:15:20.514+1000",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/91522/comment/164713",
+     "id": "164713",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad6227249-6c20-4503-a8ab-04b75f56a134",
+      "accountId": "712020:d6227249-6c20-4503-a8ab-04b75f56a134",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+       "24x24": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+       "16x16": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+       "32x32": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png"
+      },
+      "displayName": "thembo jonathan",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "PR at [https://github.com/openmrs/openmrs-core/pull/5346|https://github.com/openmrs/openmrs-core/pull/5346|smart-link] ",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad6227249-6c20-4503-a8ab-04b75f56a134",
+      "accountId": "712020:d6227249-6c20-4503-a8ab-04b75f56a134",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+       "24x24": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+       "16x16": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+       "32x32": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png"
+      },
+      "displayName": "thembo jonathan",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2025-09-22T07:33:54.649+1000",
+     "updated": "2025-09-22T07:33:54.649+1000",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/91522/comment/191253",
+     "id": "191253",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A25ad6e5f-6ba9-4d82-acc6-18f48c544914",
+      "accountId": "712020:25ad6e5f-6ba9-4d82-acc6-18f48c544914",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/5005cadef1c8b67ef66ce1b28bb53e75?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJV-1.png",
+       "24x24": "https://secure.gravatar.com/avatar/5005cadef1c8b67ef66ce1b28bb53e75?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJV-1.png",
+       "16x16": "https://secure.gravatar.com/avatar/5005cadef1c8b67ef66ce1b28bb53e75?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJV-1.png",
+       "32x32": "https://secure.gravatar.com/avatar/5005cadef1c8b67ef66ce1b28bb53e75?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJV-1.png"
+      },
+      "displayName": "Jai Vora",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "[~accountid:712020:d6227249-6c20-4503-a8ab-04b75f56a134] - is this actively being worked upon? Do you mind if I take a stab at it?",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A25ad6e5f-6ba9-4d82-acc6-18f48c544914",
+      "accountId": "712020:25ad6e5f-6ba9-4d82-acc6-18f48c544914",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/5005cadef1c8b67ef66ce1b28bb53e75?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJV-1.png",
+       "24x24": "https://secure.gravatar.com/avatar/5005cadef1c8b67ef66ce1b28bb53e75?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJV-1.png",
+       "16x16": "https://secure.gravatar.com/avatar/5005cadef1c8b67ef66ce1b28bb53e75?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJV-1.png",
+       "32x32": "https://secure.gravatar.com/avatar/5005cadef1c8b67ef66ce1b28bb53e75?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJV-1.png"
+      },
+      "displayName": "Jai Vora",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-03-11T15:54:39.805+1100",
+     "updated": "2026-03-11T15:54:39.805+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/91522/comment/191256",
+     "id": "191256",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad6227249-6c20-4503-a8ab-04b75f56a134",
+      "accountId": "712020:d6227249-6c20-4503-a8ab-04b75f56a134",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+       "24x24": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+       "16x16": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+       "32x32": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png"
+      },
+      "displayName": "thembo jonathan",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "hi [~accountid:712020:25ad6e5f-6ba9-4d82-acc6-18f48c544914] have you had a look at the PR?",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad6227249-6c20-4503-a8ab-04b75f56a134",
+      "accountId": "712020:d6227249-6c20-4503-a8ab-04b75f56a134",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+       "24x24": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+       "16x16": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+       "32x32": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png"
+      },
+      "displayName": "thembo jonathan",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-03-11T16:08:33.076+1100",
+     "updated": "2026-03-11T16:08:33.076+1100",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/91522/comment",
+   "maxResults": 5,
+   "total": 5,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad6227249-6c20-4503-a8ab-04b75f56a134",
+   "accountId": "712020:d6227249-6c20-4503-a8ab-04b75f56a134",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+    "24x24": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+    "16x16": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+    "32x32": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png"
+   },
+   "displayName": "thembo jonathan",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-08-07T00:16:58.316+1000",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+   "description": "This work item is being actively worked on at the moment by the assignee.",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+   "name": "In Progress",
+   "id": "3",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+    "id": 4,
+    "key": "indeterminate",
+    "colorName": "yellow",
+    "name": "In Progress"
+   }
+  }
+ },
+ "changelog_all": [
+  {
+   "id": "349958",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A87fa96db-f091-49e1-859a-5d0ed99abab4",
+    "accountId": "712020:87fa96db-f091-49e1-859a-5d0ed99abab4",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png"
+    },
+    "displayName": "Rafal Korytkowski",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2025-09-11T19:13:11.058+1000",
+   "items": [
+    {
+     "field": "description",
+     "fieldtype": "jira",
+     "fieldId": "description",
+     "from": null,
+     "fromString": null,
+     "to": null,
+     "toString": "Context.get\u2026Service are synchronised methods, meaning only one thread at a time can get a service. What\u2019s worse is that all get\u2026Service methods use the same lock meaning all calls are fighting for the single lock.\n\nIt\u2019s a bad practice to use Context.get\u2026Service methods since such code is harder to test and is synchronised. {{@Autowired}} and optionally {{@Qualifier}} should be used instead. \n\nI\u2019d like us to deprecate Context.get\u2026Service methods in 3.0.0 with:\n\n{{@deprecated since 3.0.0, use {@link Autowired} instead}}"
+    }
+   ]
+  },
+  {
+   "id": "349959",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A87fa96db-f091-49e1-859a-5d0ed99abab4",
+    "accountId": "712020:87fa96db-f091-49e1-859a-5d0ed99abab4",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png"
+    },
+    "displayName": "Rafal Korytkowski",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2025-09-11T19:13:34.464+1000",
+   "items": [
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "10058",
+     "fromString": "Needs Assessment",
+     "to": "10052",
+     "toString": "Ready for Work"
+    }
+   ]
+  },
+  {
+   "id": "349960",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A87fa96db-f091-49e1-859a-5d0ed99abab4",
+    "accountId": "712020:87fa96db-f091-49e1-859a-5d0ed99abab4",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png"
+    },
+    "displayName": "Rafal Korytkowski",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2025-09-11T19:13:46.403+1000",
+   "items": [
+    {
+     "field": "Fix Version",
+     "fieldtype": "jira",
+     "fieldId": "fixVersions",
+     "from": null,
+     "fromString": null,
+     "to": "12517",
+     "toString": "Core 3.0.0"
+    }
+   ]
+  },
+  {
+   "id": "349961",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A87fa96db-f091-49e1-859a-5d0ed99abab4",
+    "accountId": "712020:87fa96db-f091-49e1-859a-5d0ed99abab4",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png"
+    },
+    "displayName": "Rafal Korytkowski",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2025-09-11T19:13:52.481+1000",
+   "items": [
+    {
+     "field": "Version",
+     "fieldtype": "jira",
+     "fieldId": "versions",
+     "from": null,
+     "fromString": null,
+     "to": "12517",
+     "toString": "Core 3.0.0"
+    }
+   ]
+  },
+  {
+   "id": "349964",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A87fa96db-f091-49e1-859a-5d0ed99abab4",
+    "accountId": "712020:87fa96db-f091-49e1-859a-5d0ed99abab4",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png"
+    },
+    "displayName": "Rafal Korytkowski",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2025-09-11T19:17:17.332+1000",
+   "items": [
+    {
+     "field": "IssueParentAssociation",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "91524",
+     "toString": "TRUNK-6427"
+    }
+   ]
+  },
+  {
+   "id": "349973",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A87fa96db-f091-49e1-859a-5d0ed99abab4",
+    "accountId": "712020:87fa96db-f091-49e1-859a-5d0ed99abab4",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png"
+    },
+    "displayName": "Rafal Korytkowski",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2025-09-11T19:54:42.148+1000",
+   "items": [
+    {
+     "field": "description",
+     "fieldtype": "jira",
+     "fieldId": "description",
+     "from": null,
+     "fromString": "Context.get\u2026Service are synchronised methods, meaning only one thread at a time can get a service. What\u2019s worse is that all get\u2026Service methods use the same lock meaning all calls are fighting for the single lock.\n\nIt\u2019s a bad practice to use Context.get\u2026Service methods since such code is harder to test and is synchronised. {{@Autowired}} and optionally {{@Qualifier}} should be used instead. \n\nI\u2019d like us to deprecate Context.get\u2026Service methods in 3.0.0 with:\n\n{{@deprecated since 3.0.0, use {@link Autowired} instead}}",
+     "to": null,
+     "toString": "Context.get\u2026Service are synchronised methods, meaning only one thread at a time can get a service. What\u2019s worse is that all get\u2026Service methods use the same lock meaning all calls are fighting for the single lock.\n\nIt\u2019s a bad practice to use Context.get\u2026Service methods since such code is harder to test and is synchronised. {{@Autowired}} and optionally {{@Qualifier}} should be used instead. \n\nI\u2019d like us to deprecate Context.get\u2026Service methods in 3.0.0 with:\n\n{{@deprecated since 3.0.0, use {@link Autowired} instead}}\n\nReplace the use of Context.get\u2026Service within core codebase."
+    }
+   ]
+  },
+  {
+   "id": "350826",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A87fa96db-f091-49e1-859a-5d0ed99abab4",
+    "accountId": "712020:87fa96db-f091-49e1-859a-5d0ed99abab4",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png"
+    },
+    "displayName": "Rafal Korytkowski",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2025-09-16T17:58:07.648+1000",
+   "items": [
+    {
+     "field": "description",
+     "fieldtype": "jira",
+     "fieldId": "description",
+     "from": null,
+     "fromString": "Context.get\u2026Service are synchronised methods, meaning only one thread at a time can get a service. What\u2019s worse is that all get\u2026Service methods use the same lock meaning all calls are fighting for the single lock.\n\nIt\u2019s a bad practice to use Context.get\u2026Service methods since such code is harder to test and is synchronised. {{@Autowired}} and optionally {{@Qualifier}} should be used instead. \n\nI\u2019d like us to deprecate Context.get\u2026Service methods in 3.0.0 with:\n\n{{@deprecated since 3.0.0, use {@link Autowired} instead}}\n\nReplace the use of Context.get\u2026Service within core codebase.",
+     "to": null,
+     "toString": "Context.get\u2026Service are synchronised methods, meaning only one thread at a time can get a service. What\u2019s worse is that all get\u2026Service methods use the same lock meaning all calls are fighting for the single lock.\n\nIt\u2019s a bad practice to use Context.get\u2026Service methods since such code is harder to test and is synchronised. {{@Autowired}} *and optionally* {{@Qualifier}} *should be used instead on constructors.* \n\nI\u2019d like us to deprecate Context.get\u2026Service methods in 3.0.0 with:\n\n{{@deprecated since 3.0.0, use {@link Autowired} instead}}\n\nReplace the use of Context.get\u2026Service within core codebase."
+    }
+   ]
+  },
+  {
+   "id": "350878",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad6227249-6c20-4503-a8ab-04b75f56a134",
+    "accountId": "712020:d6227249-6c20-4503-a8ab-04b75f56a134",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+     "24x24": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+     "16x16": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+     "32x32": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png"
+    },
+    "displayName": "thembo jonathan",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2025-09-17T08:08:35.425+1000",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": null,
+     "fromString": null,
+     "to": "712020:d6227249-6c20-4503-a8ab-04b75f56a134",
+     "toString": "thembo jonathan",
+     "tmpFromAccountId": null,
+     "tmpToAccountId": "712020:d6227249-6c20-4503-a8ab-04b75f56a134"
+    }
+   ]
+  },
+  {
+   "id": "350879",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad6227249-6c20-4503-a8ab-04b75f56a134",
+    "accountId": "712020:d6227249-6c20-4503-a8ab-04b75f56a134",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+     "24x24": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+     "16x16": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+     "32x32": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png"
+    },
+    "displayName": "thembo jonathan",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2025-09-17T08:09:21.579+1000",
+   "items": [
+    {
+     "field": "IssueParentAssociation",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "91524",
+     "toString": "TRUNK-6427"
+    }
+   ]
+  },
+  {
+   "id": "350880",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad6227249-6c20-4503-a8ab-04b75f56a134",
+    "accountId": "712020:d6227249-6c20-4503-a8ab-04b75f56a134",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+     "24x24": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+     "16x16": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+     "32x32": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png"
+    },
+    "displayName": "thembo jonathan",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2025-09-17T08:09:21.579+1000",
+   "items": [
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "10052",
+     "fromString": "Ready for Work",
+     "to": "3",
+     "toString": "In Progress"
+    },
+    {
+     "field": "IssueParentAssociation",
+     "fieldtype": "jira",
+     "from": "91524",
+     "fromString": "TRUNK-6427",
+     "to": null,
+     "toString": null
+    }
+   ]
+  },
+  {
+   "id": "350881",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad6227249-6c20-4503-a8ab-04b75f56a134",
+    "accountId": "712020:d6227249-6c20-4503-a8ab-04b75f56a134",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+     "24x24": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+     "16x16": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+     "32x32": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png"
+    },
+    "displayName": "thembo jonathan",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2025-09-17T08:18:18.497+1000",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": "712020:d6227249-6c20-4503-a8ab-04b75f56a134",
+     "fromString": "thembo jonathan",
+     "to": null,
+     "toString": null,
+     "tmpFromAccountId": "712020:d6227249-6c20-4503-a8ab-04b75f56a134",
+     "tmpToAccountId": null
+    },
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "3",
+     "fromString": "In Progress",
+     "to": "10052",
+     "toString": "Ready for Work"
+    }
+   ]
+  },
+  {
+   "id": "351215",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad6227249-6c20-4503-a8ab-04b75f56a134",
+    "accountId": "712020:d6227249-6c20-4503-a8ab-04b75f56a134",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+     "24x24": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+     "16x16": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+     "32x32": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png"
+    },
+    "displayName": "thembo jonathan",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2025-09-18T22:55:11.029+1000",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": null,
+     "fromString": null,
+     "to": "712020:d6227249-6c20-4503-a8ab-04b75f56a134",
+     "toString": "thembo jonathan",
+     "tmpFromAccountId": null,
+     "tmpToAccountId": "712020:d6227249-6c20-4503-a8ab-04b75f56a134"
+    }
+   ]
+  },
+  {
+   "id": "351216",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad6227249-6c20-4503-a8ab-04b75f56a134",
+    "accountId": "712020:d6227249-6c20-4503-a8ab-04b75f56a134",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+     "24x24": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+     "16x16": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+     "32x32": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png"
+    },
+    "displayName": "thembo jonathan",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2025-09-18T22:56:02.741+1000",
+   "items": [
+    {
+     "field": "IssueParentAssociation",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "91524",
+     "toString": "TRUNK-6427"
+    }
+   ]
+  },
+  {
+   "id": "351217",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad6227249-6c20-4503-a8ab-04b75f56a134",
+    "accountId": "712020:d6227249-6c20-4503-a8ab-04b75f56a134",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+     "24x24": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+     "16x16": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png",
+     "32x32": "https://secure.gravatar.com/avatar/8f099b820862c5bc4e7c405563578828?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FTJ-4.png"
+    },
+    "displayName": "thembo jonathan",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2025-09-18T22:56:02.741+1000",
+   "items": [
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "10052",
+     "fromString": "Ready for Work",
+     "to": "3",
+     "toString": "In Progress"
+    },
+    {
+     "field": "IssueParentAssociation",
+     "fieldtype": "jira",
+     "from": "91524",
+     "fromString": "TRUNK-6427",
+     "to": null,
+     "toString": null
+    }
+   ]
+  },
+  {
+   "id": "397355",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+    },
+    "displayName": "Ian Bacher",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-08-07T00:16:58.316+1000",
+   "items": [
+    {
+     "field": "description",
+     "fieldtype": "jira",
+     "fieldId": "description",
+     "from": null,
+     "fromString": "Context.get\u2026Service are synchronised methods, meaning only one thread at a time can get a service. What\u2019s worse is that all get\u2026Service methods use the same lock meaning all calls are fighting for the single lock.\n\nIt\u2019s a bad practice to use Context.get\u2026Service methods since such code is harder to test and is synchronised. {{@Autowired}} *and optionally* {{@Qualifier}} *should be used instead on constructors.* \n\nI\u2019d like us to deprecate Context.get\u2026Service methods in 3.0.0 with:\n\n{{@deprecated since 3.0.0, use {@link Autowired} instead}}\n\nReplace the use of Context.get\u2026Service within core codebase.",
+     "to": null,
+     "toString": "h2. Background\n\n{{Context.get\u2026Service}} is a static service locator. Code using it is harder to test, since it cannot be exercised without a running service context, and it hides a class's real collaborators.\n\nNote that the original performance rationale for this ticket no longer applies. {{Context.get\u2026Service}} methods are no longer synchronised and no longer contend on a shared lock \u2014 that was addressed by TRUNK-6694/6695 (\"Avoid synchronization in service fetching\"). {{ServiceContext.services}} is a {{ConcurrentHashMap}} and {{getService}} only synchronises while the context is being refreshed. The remaining case for moving away from it is testability and explicit dependencies, not throughput.\n\nh2. Requested change\n\nDeprecate {{Context.get\u2026Service}} with {{@deprecated since 3.0.0, use constructor injection instead}}, and replace its use within openmrs-core with constructor injection.\n\n*The methods are retained, not removed.* They are the entry point modules rely on, and they have not been through a deprecation cycle yet, so removal is not appropriate in 3.0. They should ultimately resolve against the live {{BeanFactory}} rather than the parallel service registry {{ServiceContext}} currently maintains \u2014 see the related work on {{ServiceContext.getService}} delegating to the application context.\n\nPrefer constructor injection over field injection so collaborators are explicit and objects can be constructed in tests without a Spring context.\n\nh2. Acceptance criteria\n\n* {{Context.get\u2026Service}} methods carry {{@Deprecated}} with a {{since}} value, and remain functional.\n* Core service implementations, validators and handlers obtain collaborators by constructor injection rather than {{Context.get\u2026Service}}.\n* No behavioural change for modules calling {{Context.get\u2026Service}}.\n* Automated tests cover that affected core classes can be constructed and exercised without a running service context."
+    },
+    {
+     "field": "summary",
+     "fieldtype": "jira",
+     "fieldId": "summary",
+     "from": null,
+     "fromString": "Deprecate the use of Context.get...Service",
+     "to": null,
+     "toString": "Deprecate Context.get...Service in favour of injection, and replace its use within core"
+    }
+   ]
+  }
+ ]
+}

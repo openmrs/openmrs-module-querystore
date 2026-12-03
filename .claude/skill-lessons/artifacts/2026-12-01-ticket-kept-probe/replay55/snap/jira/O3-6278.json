@@ -1,0 +1,111 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "127460",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/127460",
+ "key": "O3-6278",
+ "fields": {
+  "summary": "Stock management: List empty states keep the table chrome, and the toolbar gear menu only offers Refresh",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10033",
+   "id": "10033",
+   "description": "An improvement or enhancement to an existing feature or task. (Migrated on 26 Nov 2023 13:50 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10300?size=medium",
+   "name": "Improvement",
+   "subtask": false,
+   "avatarId": 10300,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "127201",
+   "key": "O3-6191",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127201",
+   "fields": {
+    "summary": "Stock Management Improvements 2026",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/10077",
+     "description": "(Migrated on 26 Nov 2023 13:58 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "To Do",
+     "id": "10077",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+      "id": 2,
+      "key": "new",
+      "colorName": "blue-gray",
+      "name": "To Do"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+     "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+     "name": "TBD",
+     "id": "10005"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-11-12T08:47:26.055+1100",
+  "description": "*Summary*\nEmpty lists show the column headers, an empty table and pagination around a \"nothing to display\" message. Every list toolbar also has a gear menu whose only option is Refresh.\n\n*Steps to reproduce*\nChecked on stock-management-app main {{ebc1487}} against a local backend on stockmanagement 3.0.0.\n\n# Go to Stock management \u2192 Reports with no reports.\n# Go to Items and open the gear menu in the table toolbar.\n\n*Current behaviour*\n\n* Reports shows its 9 column headers, no rows, \"No Stock reports to display\", \"Check the filters above\" (with no filters applied), and pagination. Items, Operations, Sources, User role scopes, Rules and the shared {{core/components/table/table.component.tsx}} do the same.\n* The gear menu on Items, Operations, Sources, User role scopes, Reports and the item Rules tab has one option, Refresh.\n\n*Expected behaviour*\n\n* The empty state replaces the table, and \"Check the filters above\" shows only when filters are applied. Carbon: \"Empty states should replace the element that would ordinarily show\" ([empty states|https://carbondesignsystem.com/patterns/empty-states-pattern/]). O3's {{EmptyState}} from the framework fits here.\n* The gear menu goes. The lists refresh after changes already, so it may not need replacing; if it does, use a Refresh icon button with a tooltip.\n\n*Related*\nO3-6212 covers pages the user can't access showing an empty list instead of an error.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+   "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+   "name": "TBD",
+   "id": "10005"
+  },
+  "resolution": null,
+  "labels": [
+   "stock-management"
+  ],
+  "resolutiondate": null,
+  "issuelinks": [],
+  "comment": {
+   "comments": [],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127460/comment",
+   "maxResults": 0,
+   "total": 0,
+   "startAt": 0
+  },
+  "assignee": {
+   "displayName": "gitandglow"
+  },
+  "updated": "2026-11-13T06:00:57.000+1100",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+   "description": "This work item is being actively worked on at the moment by the assignee.",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+   "name": "To Do",
+   "id": "10077",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+    "id": 2,
+    "key": "new",
+    "colorName": "yellow",
+    "name": "To Do"
+   }
+  }
+ }
+}

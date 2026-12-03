@@ -1,0 +1,442 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "125774",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/125774",
+ "key": "TRUNK-6754",
+ "fields": {
+  "summary": "Remove the deprecated getPossibleValues() and findPossibleValues() from Attributable",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10030",
+   "id": "10030",
+   "description": "(Migrated on 22 Nov 2023 12:27 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10310?size=medium",
+   "name": "Enhancement",
+   "subtask": false,
+   "avatarId": 10310,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "91524",
+   "key": "TRUNK-6427",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/91524",
+   "fields": {
+    "summary": "Modernize OpenMRS core codebase",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+     "description": "This work item is being actively worked on at the moment by the assignee.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+     "name": "In Progress",
+     "id": "3",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+     "name": "Could",
+     "id": "10003"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-08-07T00:19:57.724+1000",
+  "description": "h2. Background\n\n{{Attributable}} declares two deprecated methods: {{getPossibleValues()}} and {{findPossibleValues(String)}}. The deprecation notes that the data they provide is better obtained from the appropriate service at the point of use, rather than from the domain object itself.\n\nh2. Requested change\n\nRemove {{getPossibleValues()}} and {{findPossibleValues(String)}} from {{Attributable}} and from its implementations: {{User}}, {{Location}} and {{Concept}} along with {{AttributableDate}}'s stub implementations of them. Callers needing candidate values should query the relevant service directly.\n\nThe interface and its remaining three methods stay.\n\nh2. Acceptance criteria\n\n* {{getPossibleValues()}} and {{findPossibleValues(String)}} are gone from {{Attributable}} and all core implementations.\n* {{hydrate}}, {{serialize}} and {{getDisplayString}} are unaffected.\n* Person attribute values still round-trip correctly through {{hydrate}}/{{serialize}}.\n* Automated tests cover attribute value round-tripping for each core {{Attributable}} implementation.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+   "name": "Could",
+   "id": "10003"
+  },
+  "resolution": null,
+  "labels": [
+   "tech-debt"
+  ],
+  "resolutiondate": null,
+  "issuelinks": [],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/125774/comment/196723",
+     "id": "196723",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad305e93d-2e81-4911-bba5-d9a36cfb6055",
+      "accountId": "712020:d305e93d-2e81-4911-bba5-d9a36cfb6055",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png",
+       "24x24": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png",
+       "16x16": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png",
+       "32x32": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png"
+      },
+      "displayName": "Ajey Prasand",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "Hi [~accountid:712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a] , please review my PR: [#6542|https://github.com/openmrs/openmrs-core/pull/6542]",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad305e93d-2e81-4911-bba5-d9a36cfb6055",
+      "accountId": "712020:d305e93d-2e81-4911-bba5-d9a36cfb6055",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png",
+       "24x24": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png",
+       "16x16": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png",
+       "32x32": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png"
+      },
+      "displayName": "Ajey Prasand",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-09-06T05:49:05.751+1000",
+     "updated": "2026-09-06T05:49:05.751+1000",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/125774/comment",
+   "maxResults": 1,
+   "total": 1,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad305e93d-2e81-4911-bba5-d9a36cfb6055",
+   "accountId": "712020:d305e93d-2e81-4911-bba5-d9a36cfb6055",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png",
+    "24x24": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png",
+    "16x16": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png",
+    "32x32": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png"
+   },
+   "displayName": "Ajey Prasand",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-09-22T00:26:23.979+1000",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/10054",
+   "description": "An initial spot-check review of the code is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+   "name": "Code Review (Initial)",
+   "id": "10054",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+    "id": 4,
+    "key": "indeterminate",
+    "colorName": "yellow",
+    "name": "In Progress"
+   }
+  }
+ },
+ "changelog_all": [
+  {
+   "id": "397438",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+    },
+    "displayName": "Ian Bacher",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-08-07T11:05:20.197+1000",
+   "items": [
+    {
+     "field": "description",
+     "fieldtype": "jira",
+     "fieldId": "description",
+     "from": null,
+     "fromString": "h2. Background\n\n{{Attributable}} declares five methods, two of which are deprecated: {{getPossibleValues()}} and {{findPossibleValues(String)}}. The deprecation notes that the data they provide is better obtained from the appropriate service at the point of use, rather than from the domain object itself.\n\nThe interface itself is not deprecated. {{hydrate(String)}}, {{serialize()}} and {{getDisplayString()}} remain the mechanism by which person attribute values are converted to and from their stored form, and are still in use.\n\nh2. Requested change\n\nRemove {{getPossibleValues()}} and {{findPossibleValues(String)}} from {{Attributable}} and from its implementations \u2014 {{User}}, {{Location}} and {{Concept}} \u2014 along with {{AttributableDate}}'s stub implementations of them. Callers needing candidate values should query the relevant service directly.\n\nThe interface and its remaining three methods stay.\n\nh2. Acceptance criteria\n\n* {{getPossibleValues()}} and {{findPossibleValues(String)}} are gone from {{Attributable}} and all core implementations.\n* {{hydrate}}, {{serialize}} and {{getDisplayString}} are unaffected.\n* Person attribute values still round-trip correctly through {{hydrate}}/{{serialize}}.\n* Automated tests cover attribute value round-tripping for each core {{Attributable}} implementation.",
+     "to": null,
+     "toString": "h2. Background\n\n{{Attributable}} declares two deprecated methods: {{getPossibleValues()}} and {{findPossibleValues(String)}}. The deprecation notes that the data they provide is better obtained from the appropriate service at the point of use, rather than from the domain object itself.\n\nh2. Requested change\n\nRemove {{getPossibleValues()}} and {{findPossibleValues(String)}} from {{Attributable}} and from its implementations: {{User}}, {{Location}} and {{Concept}} along with {{AttributableDate}}'s stub implementations of them. Callers needing candidate values should query the relevant service directly.\n\nThe interface and its remaining three methods stay.\n\nh2. Acceptance criteria\n\n* {{getPossibleValues()}} and {{findPossibleValues(String)}} are gone from {{Attributable}} and all core implementations.\n* {{hydrate}}, {{serialize}} and {{getDisplayString}} are unaffected.\n* Person attribute values still round-trip correctly through {{hydrate}}/{{serialize}}.\n* Automated tests cover attribute value round-tripping for each core {{Attributable}} implementation."
+    }
+   ]
+  },
+  {
+   "id": "397439",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+    },
+    "displayName": "Ian Bacher",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-08-07T11:07:06.908+1000",
+   "items": [
+    {
+     "field": "IssueParentAssociation",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "91524",
+     "toString": "TRUNK-6427"
+    }
+   ]
+  },
+  {
+   "id": "397440",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+    },
+    "displayName": "Ian Bacher",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-08-07T11:07:06.908+1000",
+   "items": [
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "10058",
+     "fromString": "Needs Assessment",
+     "to": "10052",
+     "toString": "Ready for Work"
+    },
+    {
+     "field": "IssueParentAssociation",
+     "fieldtype": "jira",
+     "from": "91524",
+     "fromString": "TRUNK-6427",
+     "to": null,
+     "toString": null
+    }
+   ]
+  },
+  {
+   "id": "398743",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad305e93d-2e81-4911-bba5-d9a36cfb6055",
+    "accountId": "712020:d305e93d-2e81-4911-bba5-d9a36cfb6055",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png",
+     "24x24": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png",
+     "16x16": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png",
+     "32x32": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png"
+    },
+    "displayName": "Ajey Prasand",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-08-30T05:08:05.858+1000",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": null,
+     "fromString": null,
+     "to": "712020:d305e93d-2e81-4911-bba5-d9a36cfb6055",
+     "toString": "Ajey Prasand",
+     "tmpFromAccountId": null,
+     "tmpToAccountId": "712020:d305e93d-2e81-4911-bba5-d9a36cfb6055"
+    }
+   ]
+  },
+  {
+   "id": "399112",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad305e93d-2e81-4911-bba5-d9a36cfb6055",
+    "accountId": "712020:d305e93d-2e81-4911-bba5-d9a36cfb6055",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png",
+     "24x24": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png",
+     "16x16": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png",
+     "32x32": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png"
+    },
+    "displayName": "Ajey Prasand",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-09-06T04:58:08.033+1000",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": "712020:d305e93d-2e81-4911-bba5-d9a36cfb6055",
+     "fromString": "Ajey Prasand",
+     "to": null,
+     "toString": null,
+     "tmpFromAccountId": "712020:d305e93d-2e81-4911-bba5-d9a36cfb6055",
+     "tmpToAccountId": null
+    }
+   ]
+  },
+  {
+   "id": "399113",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad305e93d-2e81-4911-bba5-d9a36cfb6055",
+    "accountId": "712020:d305e93d-2e81-4911-bba5-d9a36cfb6055",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png",
+     "24x24": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png",
+     "16x16": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png",
+     "32x32": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png"
+    },
+    "displayName": "Ajey Prasand",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-09-06T04:58:11.818+1000",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": null,
+     "fromString": null,
+     "to": "712020:d305e93d-2e81-4911-bba5-d9a36cfb6055",
+     "toString": "Ajey Prasand",
+     "tmpFromAccountId": null,
+     "tmpToAccountId": "712020:d305e93d-2e81-4911-bba5-d9a36cfb6055"
+    }
+   ]
+  },
+  {
+   "id": "399738",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad305e93d-2e81-4911-bba5-d9a36cfb6055",
+    "accountId": "712020:d305e93d-2e81-4911-bba5-d9a36cfb6055",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png",
+     "24x24": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png",
+     "16x16": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png",
+     "32x32": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png"
+    },
+    "displayName": "Ajey Prasand",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-09-22T00:26:11.442+1000",
+   "items": [
+    {
+     "field": "IssueParentAssociation",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "91524",
+     "toString": "TRUNK-6427"
+    }
+   ]
+  },
+  {
+   "id": "399739",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad305e93d-2e81-4911-bba5-d9a36cfb6055",
+    "accountId": "712020:d305e93d-2e81-4911-bba5-d9a36cfb6055",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png",
+     "24x24": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png",
+     "16x16": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png",
+     "32x32": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png"
+    },
+    "displayName": "Ajey Prasand",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-09-22T00:26:11.442+1000",
+   "items": [
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "10052",
+     "fromString": "Ready for Work",
+     "to": "3",
+     "toString": "In Progress"
+    },
+    {
+     "field": "IssueParentAssociation",
+     "fieldtype": "jira",
+     "from": "91524",
+     "fromString": "TRUNK-6427",
+     "to": null,
+     "toString": null
+    }
+   ]
+  },
+  {
+   "id": "399740",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad305e93d-2e81-4911-bba5-d9a36cfb6055",
+    "accountId": "712020:d305e93d-2e81-4911-bba5-d9a36cfb6055",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png",
+     "24x24": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png",
+     "16x16": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png",
+     "32x32": "https://secure.gravatar.com/avatar/b04644ec826d85f7920c9b6ddca2d0e9?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAP-4.png"
+    },
+    "displayName": "Ajey Prasand",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-09-22T00:26:23.979+1000",
+   "items": [
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "3",
+     "fromString": "In Progress",
+     "to": "10054",
+     "toString": "Code Review (Initial)"
+    }
+   ]
+  }
+ ]
+}

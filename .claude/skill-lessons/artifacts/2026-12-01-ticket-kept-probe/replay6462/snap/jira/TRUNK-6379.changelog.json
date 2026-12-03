@@ -1,0 +1,208 @@
+[
+ {
+  "id": "339093",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad380a35a-8991-4622-b272-33509915b400",
+   "accountId": "712020:d380a35a-8991-4622-b272-33509915b400",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png"
+   },
+   "displayName": "herman muhereza",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-07-17T21:59:22.236+1000",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10058",
+    "fromString": "Needs Assessment",
+    "to": "10052",
+    "toString": "Ready for Work"
+   }
+  ]
+ },
+ {
+  "id": "339094",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad380a35a-8991-4622-b272-33509915b400",
+   "accountId": "712020:d380a35a-8991-4622-b272-33509915b400",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png"
+   },
+   "displayName": "herman muhereza",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-07-17T21:59:28.890+1000",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": null,
+    "fromString": null,
+    "to": "712020:d380a35a-8991-4622-b272-33509915b400",
+    "toString": "herman muhereza",
+    "tmpFromAccountId": null,
+    "tmpToAccountId": "712020:d380a35a-8991-4622-b272-33509915b400"
+   }
+  ]
+ },
+ {
+  "id": "339095",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad380a35a-8991-4622-b272-33509915b400",
+   "accountId": "712020:d380a35a-8991-4622-b272-33509915b400",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png"
+   },
+   "displayName": "herman muhereza",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-07-17T21:59:37.513+1000",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10052",
+    "fromString": "Ready for Work",
+    "to": "3",
+    "toString": "In Progress"
+   }
+  ]
+ },
+ {
+  "id": "339096",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad380a35a-8991-4622-b272-33509915b400",
+   "accountId": "712020:d380a35a-8991-4622-b272-33509915b400",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png"
+   },
+   "displayName": "herman muhereza",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-07-17T21:59:45.692+1000",
+  "items": [
+   {
+    "field": "priority",
+    "fieldtype": "jira",
+    "fieldId": "priority",
+    "from": "4",
+    "fromString": "Low",
+    "to": "10002",
+    "toString": "Should"
+   }
+  ]
+ },
+ {
+  "id": "339105",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad380a35a-8991-4622-b272-33509915b400",
+   "accountId": "712020:d380a35a-8991-4622-b272-33509915b400",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png"
+   },
+   "displayName": "herman muhereza",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-07-17T23:20:04.820+1000",
+  "items": [
+   {
+    "field": "Designated Committer",
+    "fieldtype": "custom",
+    "fieldId": "customfield_10082",
+    "from": null,
+    "fromString": null,
+    "to": "712020:956089d3-d440-4594-a7dc-5c34a631ceae",
+    "toString": "Daniel Kayiwa",
+    "tmpFromAccountId": null,
+    "tmpToAccountId": "712020:956089d3-d440-4594-a7dc-5c34a631ceae"
+   }
+  ]
+ },
+ {
+  "id": "339112",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad380a35a-8991-4622-b272-33509915b400",
+   "accountId": "712020:d380a35a-8991-4622-b272-33509915b400",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/HM-3.png"
+   },
+   "displayName": "herman muhereza",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-07-18T01:02:29.017+1000",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "3",
+    "fromString": "In Progress",
+    "to": "10054",
+    "toString": "Code Review (Initial)"
+   }
+  ]
+ },
+ {
+  "id": "397619",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-12T00:51:59.971+1000",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "TRUNK-6772",
+    "toString": "This work item depends on TRUNK-6772"
+   }
+  ]
+ }
+]

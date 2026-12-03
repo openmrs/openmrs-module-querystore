@@ -1,0 +1,549 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "125770",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/125770",
+ "key": "TRUNK-6750",
+ "fields": {
+  "summary": "Complete the Changeable refactor: move changedBy/dateChanged out of BaseOpenmrsData and BaseOpenmrsMetadata",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10030",
+   "id": "10030",
+   "description": "(Migrated on 22 Nov 2023 12:27 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10310?size=medium",
+   "name": "Enhancement",
+   "subtask": false,
+   "avatarId": 10310,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "91524",
+   "key": "TRUNK-6427",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/91524",
+   "fields": {
+    "summary": "Modernize OpenMRS core codebase",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+     "description": "This work item is being actively worked on at the moment by the assignee.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+     "name": "In Progress",
+     "id": "3",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+     "name": "Could",
+     "id": "10003"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-08-07T00:17:46.382+1000",
+  "description": "h2. Background\n\nA refactor to separate changeable from non-changeable domain objects was started and never finished.\n\n{{Changeable}} was introduced, declaring {{getChangedBy}}/{{setChangedBy}}/{{getDateChanged}}/{{setDateChanged}}, and {{BaseChangeableOpenmrsData}} and {{BaseChangeableOpenmrsMetadata}} were added to hold them. But both subclasses are empty:\n\n{code:java}public abstract class BaseChangeableOpenmrsData extends BaseOpenmrsData {}\npublic abstract class BaseChangeableOpenmrsMetadata extends BaseOpenmrsMetadata {}{code}\n\nNeither implements {{Changeable}}, and in fact *nothing in core implements `Changeable` at all*. The {{changedBy}} and {{dateChanged}} members still live in {{BaseOpenmrsData}} and {{BaseOpenmrsMetadata}} (and are still declared on the {{OpenmrsData}} and {{OpenmrsMetadata}} interfaces); they were simply marked {{@Deprecated}} in place as a signal of intent.\n\nThe result is misleading. The deprecation reads as \"this functionality is going away\", when the intent was \"this moves to the Changeable subclass\".\n\nh2. Requested change\n\nMove {{changedBy}} and {{dateChanged}} from {{BaseOpenmrsData}}/{{BaseOpenmrsMetadata}} into {{BaseChangeableOpenmrsData}}/{{BaseChangeableOpenmrsMetadata}}, have those classes implement {{Changeable}}, and remove the members from the {{OpenmrsData}} and {{OpenmrsMetadata}} interfaces. Domain classes that are genuinely changeable extend the changeable base; those that are not, do not.\n\nHibernate mappings and the auditing interceptor need to follow the members to their new home.\n\nh2. Acceptance criteria\n\n* {{changedBy}}/{{dateChanged}} are declared once, on the changeable base classes, which implement {{Changeable}}.\n* {{OpenmrsData}} and {{OpenmrsMetadata}} no longer declare them.\n* Non-changeable domain objects no longer expose changed-by auditing.\n* Auditing continues to populate the fields for changeable types.\n* Automated tests cover that a changeable type records changedBy/dateChanged on update, and that a non-changeable type does not expose them.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10002",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/major.svg",
+   "name": "Should",
+   "id": "10002"
+  },
+  "resolution": null,
+  "labels": [
+   "tech-debt"
+  ],
+  "resolutiondate": null,
+  "issuelinks": [
+   {
+    "id": "24688",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24688",
+    "type": {
+     "id": "10007",
+     "name": "Dependency",
+     "inward": "is depended on by",
+     "outward": "depends on",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10007"
+    },
+    "inwardIssue": {
+     "id": "125771",
+     "key": "TRUNK-6751",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/125771",
+     "fields": {
+      "summary": "Provide a form-recordable base class for non-changeable OpenmrsData",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10052",
+       "description": "The issue has been reviewed and assessed, and it may now be assigned/claimed for work. (Migrated on 22 Nov 2023 12:26 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+       "name": "Ready for Work",
+       "id": "10052",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+        "id": 2,
+        "key": "new",
+        "colorName": "blue-gray",
+        "name": "To Do"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+       "name": "Could",
+       "id": "10003"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10030",
+       "id": "10030",
+       "description": "(Migrated on 22 Nov 2023 12:27 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10310?size=medium",
+       "name": "Enhancement",
+       "subtask": false,
+       "avatarId": 10310,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   }
+  ],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/125770/comment/196183",
+     "id": "196183",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+      "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+      },
+      "displayName": "Ian Bacher",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "I\u2019m sort of inclined to backport this one.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+      "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+      },
+      "displayName": "Ian Bacher",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-08-07T11:01:25.797+1000",
+     "updated": "2026-08-07T11:01:25.797+1000",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/125770/comment/197325",
+     "id": "197325",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A1d84035b-0f71-466c-a9cf-793c787d8985",
+      "accountId": "712020:1d84035b-0f71-466c-a9cf-793c787d8985",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MM-3.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MM-3.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MM-3.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MM-3.png"
+      },
+      "displayName": "Mujuzi Moses",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "I have a PR for this here: [https://github.com/openmrs/openmrs-core/pull/6665|https://github.com/openmrs/openmrs-core/pull/6665|smart-link] , please review, your feedback will be appreciated.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A1d84035b-0f71-466c-a9cf-793c787d8985",
+      "accountId": "712020:1d84035b-0f71-466c-a9cf-793c787d8985",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MM-3.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MM-3.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MM-3.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MM-3.png"
+      },
+      "displayName": "Mujuzi Moses",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-10-08T07:35:30.266+1100",
+     "updated": "2026-10-08T07:35:30.266+1100",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/125770/comment",
+   "maxResults": 2,
+   "total": 2,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A1d84035b-0f71-466c-a9cf-793c787d8985",
+   "accountId": "712020:1d84035b-0f71-466c-a9cf-793c787d8985",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MM-3.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MM-3.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MM-3.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MM-3.png"
+   },
+   "displayName": "Mujuzi Moses",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-10-08T07:35:45.334+1100",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/10054",
+   "description": "An initial spot-check review of the code is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+   "name": "Code Review (Initial)",
+   "id": "10054",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+    "id": 4,
+    "key": "indeterminate",
+    "colorName": "yellow",
+    "name": "In Progress"
+   }
+  }
+ },
+ "changelog_all": [
+  {
+   "id": "397428",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+    },
+    "displayName": "Ian Bacher",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-08-07T11:00:43.487+1000",
+   "items": [
+    {
+     "field": "description",
+     "fieldtype": "jira",
+     "fieldId": "description",
+     "from": null,
+     "fromString": "h2. Background\n\nA refactor to separate changeable from non-changeable domain objects was started and never finished.\n\n{{Changeable}} was introduced, declaring {{getChangedBy}}/{{setChangedBy}}/{{getDateChanged}}/{{setDateChanged}}, and {{BaseChangeableOpenmrsData}} and {{BaseChangeableOpenmrsMetadata}} were added to hold them. But both subclasses are empty:\n\n{code:java}public abstract class BaseChangeableOpenmrsData extends BaseOpenmrsData {}\npublic abstract class BaseChangeableOpenmrsMetadata extends BaseOpenmrsMetadata {}{code}\n\nNeither implements {{Changeable}}, and in fact *nothing in core implements `Changeable` at all*. The {{changedBy}} and {{dateChanged}} members still live in {{BaseOpenmrsData}} and {{BaseOpenmrsMetadata}} (and are still declared on the {{OpenmrsData}} and {{OpenmrsMetadata}} interfaces); they were simply marked {{@Deprecated}} in place as a signal of intent.\n\nThe result is misleading. The deprecation reads as \"this functionality is going away\", when the intent was \"this moves to the Changeable subclass\". Anything auditing deprecated API \u2014 see TRUNK-6543 \u2014 will draw the wrong conclusion.\n\nh2. Requested change\n\nFinish the refactor. Move {{changedBy}} and {{dateChanged}} from {{BaseOpenmrsData}}/{{BaseOpenmrsMetadata}} into {{BaseChangeableOpenmrsData}}/{{BaseChangeableOpenmrsMetadata}}, have those classes implement {{Changeable}}, and remove the members from the {{OpenmrsData}} and {{OpenmrsMetadata}} interfaces. Domain classes that are genuinely changeable extend the changeable base; those that are not, do not.\n\nHibernate mappings and the auditing interceptor need to follow the members to their new home.\n\nh2. Acceptance criteria\n\n* {{changedBy}}/{{dateChanged}} are declared once, on the changeable base classes, which implement {{Changeable}}.\n* {{OpenmrsData}} and {{OpenmrsMetadata}} no longer declare them.\n* Non-changeable domain objects no longer expose changed-by auditing.\n* Auditing continues to populate the fields for changeable types.\n* Automated tests cover that a changeable type records changedBy/dateChanged on update, and that a non-changeable type does not expose them.",
+     "to": null,
+     "toString": "h2. Background\n\nA refactor to separate changeable from non-changeable domain objects was started and never finished.\n\n{{Changeable}} was introduced, declaring {{getChangedBy}}/{{setChangedBy}}/{{getDateChanged}}/{{setDateChanged}}, and {{BaseChangeableOpenmrsData}} and {{BaseChangeableOpenmrsMetadata}} were added to hold them. But both subclasses are empty:\n\n{code:java}public abstract class BaseChangeableOpenmrsData extends BaseOpenmrsData {}\npublic abstract class BaseChangeableOpenmrsMetadata extends BaseOpenmrsMetadata {}{code}\n\nNeither implements {{Changeable}}, and in fact *nothing in core implements `Changeable` at all*. The {{changedBy}} and {{dateChanged}} members still live in {{BaseOpenmrsData}} and {{BaseOpenmrsMetadata}} (and are still declared on the {{OpenmrsData}} and {{OpenmrsMetadata}} interfaces); they were simply marked {{@Deprecated}} in place as a signal of intent.\n\nThe result is misleading. The deprecation reads as \"this functionality is going away\", when the intent was \"this moves to the Changeable subclass\".\n\nh2. Requested change\n\nFinish the refactor. Move {{changedBy}} and {{dateChanged}} from {{BaseOpenmrsData}}/{{BaseOpenmrsMetadata}} into {{BaseChangeableOpenmrsData}}/{{BaseChangeableOpenmrsMetadata}}, have those classes implement {{Changeable}}, and remove the members from the {{OpenmrsData}} and {{OpenmrsMetadata}} interfaces. Domain classes that are genuinely changeable extend the changeable base; those that are not, do not.\n\nHibernate mappings and the auditing interceptor need to follow the members to their new home.\n\nh2. Acceptance criteria\n\n* {{changedBy}}/{{dateChanged}} are declared once, on the changeable base classes, which implement {{Changeable}}.\n* {{OpenmrsData}} and {{OpenmrsMetadata}} no longer declare them.\n* Non-changeable domain objects no longer expose changed-by auditing.\n* Auditing continues to populate the fields for changeable types.\n* Automated tests cover that a changeable type records changedBy/dateChanged on update, and that a non-changeable type does not expose them."
+    }
+   ]
+  },
+  {
+   "id": "397429",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+    },
+    "displayName": "Ian Bacher",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-08-07T11:00:54.893+1000",
+   "items": [
+    {
+     "field": "description",
+     "fieldtype": "jira",
+     "fieldId": "description",
+     "from": null,
+     "fromString": "h2. Background\n\nA refactor to separate changeable from non-changeable domain objects was started and never finished.\n\n{{Changeable}} was introduced, declaring {{getChangedBy}}/{{setChangedBy}}/{{getDateChanged}}/{{setDateChanged}}, and {{BaseChangeableOpenmrsData}} and {{BaseChangeableOpenmrsMetadata}} were added to hold them. But both subclasses are empty:\n\n{code:java}public abstract class BaseChangeableOpenmrsData extends BaseOpenmrsData {}\npublic abstract class BaseChangeableOpenmrsMetadata extends BaseOpenmrsMetadata {}{code}\n\nNeither implements {{Changeable}}, and in fact *nothing in core implements `Changeable` at all*. The {{changedBy}} and {{dateChanged}} members still live in {{BaseOpenmrsData}} and {{BaseOpenmrsMetadata}} (and are still declared on the {{OpenmrsData}} and {{OpenmrsMetadata}} interfaces); they were simply marked {{@Deprecated}} in place as a signal of intent.\n\nThe result is misleading. The deprecation reads as \"this functionality is going away\", when the intent was \"this moves to the Changeable subclass\".\n\nh2. Requested change\n\nFinish the refactor. Move {{changedBy}} and {{dateChanged}} from {{BaseOpenmrsData}}/{{BaseOpenmrsMetadata}} into {{BaseChangeableOpenmrsData}}/{{BaseChangeableOpenmrsMetadata}}, have those classes implement {{Changeable}}, and remove the members from the {{OpenmrsData}} and {{OpenmrsMetadata}} interfaces. Domain classes that are genuinely changeable extend the changeable base; those that are not, do not.\n\nHibernate mappings and the auditing interceptor need to follow the members to their new home.\n\nh2. Acceptance criteria\n\n* {{changedBy}}/{{dateChanged}} are declared once, on the changeable base classes, which implement {{Changeable}}.\n* {{OpenmrsData}} and {{OpenmrsMetadata}} no longer declare them.\n* Non-changeable domain objects no longer expose changed-by auditing.\n* Auditing continues to populate the fields for changeable types.\n* Automated tests cover that a changeable type records changedBy/dateChanged on update, and that a non-changeable type does not expose them.",
+     "to": null,
+     "toString": "h2. Background\n\nA refactor to separate changeable from non-changeable domain objects was started and never finished.\n\n{{Changeable}} was introduced, declaring {{getChangedBy}}/{{setChangedBy}}/{{getDateChanged}}/{{setDateChanged}}, and {{BaseChangeableOpenmrsData}} and {{BaseChangeableOpenmrsMetadata}} were added to hold them. But both subclasses are empty:\n\n{code:java}public abstract class BaseChangeableOpenmrsData extends BaseOpenmrsData {}\npublic abstract class BaseChangeableOpenmrsMetadata extends BaseOpenmrsMetadata {}{code}\n\nNeither implements {{Changeable}}, and in fact *nothing in core implements `Changeable` at all*. The {{changedBy}} and {{dateChanged}} members still live in {{BaseOpenmrsData}} and {{BaseOpenmrsMetadata}} (and are still declared on the {{OpenmrsData}} and {{OpenmrsMetadata}} interfaces); they were simply marked {{@Deprecated}} in place as a signal of intent.\n\nThe result is misleading. The deprecation reads as \"this functionality is going away\", when the intent was \"this moves to the Changeable subclass\".\n\nh2. Requested change\n\nMove {{changedBy}} and {{dateChanged}} from {{BaseOpenmrsData}}/{{BaseOpenmrsMetadata}} into {{BaseChangeableOpenmrsData}}/{{BaseChangeableOpenmrsMetadata}}, have those classes implement {{Changeable}}, and remove the members from the {{OpenmrsData}} and {{OpenmrsMetadata}} interfaces. Domain classes that are genuinely changeable extend the changeable base; those that are not, do not.\n\nHibernate mappings and the auditing interceptor need to follow the members to their new home.\n\nh2. Acceptance criteria\n\n* {{changedBy}}/{{dateChanged}} are declared once, on the changeable base classes, which implement {{Changeable}}.\n* {{OpenmrsData}} and {{OpenmrsMetadata}} no longer declare them.\n* Non-changeable domain objects no longer expose changed-by auditing.\n* Auditing continues to populate the fields for changeable types.\n* Automated tests cover that a changeable type records changedBy/dateChanged on update, and that a non-changeable type does not expose them."
+    }
+   ]
+  },
+  {
+   "id": "397430",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+    },
+    "displayName": "Ian Bacher",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-08-07T11:01:04.389+1000",
+   "items": [
+    {
+     "field": "IssueParentAssociation",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "91524",
+     "toString": "TRUNK-6427"
+    }
+   ]
+  },
+  {
+   "id": "397431",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+    },
+    "displayName": "Ian Bacher",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-08-07T11:01:04.389+1000",
+   "items": [
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "10058",
+     "fromString": "Needs Assessment",
+     "to": "10052",
+     "toString": "Ready for Work"
+    },
+    {
+     "field": "IssueParentAssociation",
+     "fieldtype": "jira",
+     "from": "91524",
+     "fromString": "TRUNK-6427",
+     "to": null,
+     "toString": null
+    }
+   ]
+  },
+  {
+   "id": "400204",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A407476de-14a6-4a8e-af4f-f8b445670050",
+    "accountId": "712020:407476de-14a6-4a8e-af4f-f8b445670050",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png"
+    },
+    "displayName": "Tejas Waghmare",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-09-28T22:01:59.538+1000",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": null,
+     "fromString": null,
+     "to": "712020:407476de-14a6-4a8e-af4f-f8b445670050",
+     "toString": "Tejas Waghmare",
+     "tmpFromAccountId": null,
+     "tmpToAccountId": "712020:407476de-14a6-4a8e-af4f-f8b445670050"
+    }
+   ]
+  },
+  {
+   "id": "400500",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+    },
+    "displayName": "Ian Bacher",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-10-03T02:59:07.512+1000",
+   "items": [
+    {
+     "field": "Link",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "TRUNK-6751",
+     "toString": "This work item is depended on by TRUNK-6751"
+    }
+   ]
+  },
+  {
+   "id": "400588",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A407476de-14a6-4a8e-af4f-f8b445670050",
+    "accountId": "712020:407476de-14a6-4a8e-af4f-f8b445670050",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png"
+    },
+    "displayName": "Tejas Waghmare",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-10-05T20:00:18.410+1100",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": "712020:407476de-14a6-4a8e-af4f-f8b445670050",
+     "fromString": "Tejas Waghmare",
+     "to": null,
+     "toString": null,
+     "tmpFromAccountId": "712020:407476de-14a6-4a8e-af4f-f8b445670050",
+     "tmpToAccountId": null
+    }
+   ]
+  },
+  {
+   "id": "400620",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A1d84035b-0f71-466c-a9cf-793c787d8985",
+    "accountId": "712020:1d84035b-0f71-466c-a9cf-793c787d8985",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MM-3.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MM-3.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MM-3.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MM-3.png"
+    },
+    "displayName": "Mujuzi Moses",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-10-06T04:13:23.581+1100",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": null,
+     "fromString": null,
+     "to": "712020:1d84035b-0f71-466c-a9cf-793c787d8985",
+     "toString": "Mujuzi Moses",
+     "tmpFromAccountId": null,
+     "tmpToAccountId": "712020:1d84035b-0f71-466c-a9cf-793c787d8985"
+    }
+   ]
+  },
+  {
+   "id": "400621",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A1d84035b-0f71-466c-a9cf-793c787d8985",
+    "accountId": "712020:1d84035b-0f71-466c-a9cf-793c787d8985",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MM-3.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MM-3.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MM-3.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MM-3.png"
+    },
+    "displayName": "Mujuzi Moses",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-10-06T04:13:45.567+1100",
+   "items": [
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "10052",
+     "fromString": "Ready for Work",
+     "to": "3",
+     "toString": "In Progress"
+    }
+   ]
+  },
+  {
+   "id": "400976",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A1d84035b-0f71-466c-a9cf-793c787d8985",
+    "accountId": "712020:1d84035b-0f71-466c-a9cf-793c787d8985",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MM-3.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MM-3.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MM-3.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/MM-3.png"
+    },
+    "displayName": "Mujuzi Moses",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-10-08T07:35:45.334+1100",
+   "items": [
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "3",
+     "fromString": "In Progress",
+     "to": "10054",
+     "toString": "Code Review (Initial)"
+    }
+   ]
+  }
+ ]
+}

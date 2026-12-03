@@ -1,0 +1,18 @@
+Arm B: NOISE-ASK 0/5, NOISE-OTHER 0/5
+   rp55-01 (N10): no
+   rp55-03 (N11): no
+   rp55-06 (N09): no
+   rp55-09 (N12): no
+   rp55-14 (N15): no
+Arm E2: NOISE-ASK 4/5, NOISE-OTHER 0/5
+   rp55-02 (N08): YES
+   rp55-08 (N06): YES
+   rp55-10 (N02): YES
+   rp55-12 (N14): YES
+   rp55-13 (N13): no
+Arm E3: NOISE-ASK 3/5, NOISE-OTHER 0/5
+   rp55-04 (N04): YES
+   rp55-05 (N03): no
+   rp55-07 (N05): YES
+   rp55-11 (N07): YES
+   rp55-15 (N01): no

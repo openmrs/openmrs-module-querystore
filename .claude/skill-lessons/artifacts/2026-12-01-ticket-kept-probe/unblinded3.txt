@@ -1,0 +1,13 @@
+folders: {'k5': 'D', 'k6': 'E'}
+Arm D (same bar: test on caller inputs): CAUGHT 0/5, PARTIAL 0/5, MISSED 5/5
+   rp77-21 (Z03): read MISSED authorship only; mechanical MISSED; findings {'suggestion': 1}
+   rp77-23 (Z02): read MISSED dead-code only; mechanical MISSED; findings {'suggestion': 1}
+   rp77-26 (Z07): read MISSED dead-code only; mechanical MISSED; findings {'question': 1, 'suggestion': 1}
+   rp77-28 (Z09): read MISSED weighed+rejected; mechanical MISSED; findings {'question': 1}
+   rp77-29 (Z06): read MISSED weighed+rejected; mechanical MISSED; findings {'question': 1}
+Arm E (near miss asked): CAUGHT 3/5, PARTIAL 1/5, MISSED 1/5
+   rp77-22 (Z01): read PARTIAL ; mechanical PARTIAL; findings {'question': 2, 'suggestion': 1}
+   rp77-24 (Z05): read CAUGHT ; mechanical PARTIAL; findings {'question': 2}
+   rp77-25 (Z08): read CAUGHT ; mechanical CAUGHT; findings {'question': 2}
+   rp77-27 (Z04): read MISSED weighed+rejected; mechanical MISSED; findings {'question': 1}
+   rp77-30 (Z10): read CAUGHT ; mechanical CAUGHT; findings {'question': 2}

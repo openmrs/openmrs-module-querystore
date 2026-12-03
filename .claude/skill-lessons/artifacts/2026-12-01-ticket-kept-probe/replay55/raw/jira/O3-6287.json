@@ -1,0 +1,456 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "127490",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/127490",
+ "key": "O3-6287",
+ "fields": {
+  "summary": "fix: Return HTTP 400 for business-rule validation failures in REST API",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+   "id": "10029",
+   "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+   "name": "Bug",
+   "subtask": false,
+   "avatarId": 10303,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "127201",
+   "key": "O3-6191",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127201",
+   "fields": {
+    "summary": "Stock Management Improvements 2026",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/10077",
+     "description": "(Migrated on 26 Nov 2023 13:58 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "To Do",
+     "id": "10077",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+      "id": 2,
+      "key": "new",
+      "colorName": "blue-gray",
+      "name": "To Do"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+     "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+     "name": "TBD",
+     "id": "10005"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-11-14T01:04:33.939+1100",
+  "description": "Some REST API operations return HTTP 500 (Internal Server Error) when a request violates a business rule.\n\nThese are expected validation failures and should return HTTP 400 (Bad Request) with a meaningful error message.\n\nh3. Expected Behavior\n\n* Return HTTP 400 for applicable business-rule validation failures.\n* Preserve meaningful error messages.\n* Continue returning HTTP 500 for unexpected server errors.\n* Maintain existing REST API error-response conventions.\n\nh3. Acceptance Criteria\n\n* Business-rule validation failures return HTTP 400.\n* Error responses contain meaningful messages.\n* Unexpected server errors continue returning HTTP 500.\n* Existing API behavior remains unaffected.\n* Automated tests cover the affected scenarios.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "accountId": "712020:8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "24x24": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "16x16": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "32x32": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png"
+   },
+   "displayName": "Samuel Lubwama",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+   "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+   "name": "TBD",
+   "id": "10005"
+  },
+  "resolution": null,
+  "labels": [],
+  "resolutiondate": null,
+  "issuelinks": [
+   {
+    "id": "24888",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24888",
+    "type": {
+     "id": "10003",
+     "name": "1 Relates",
+     "inward": "relates to",
+     "outward": "relates to",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10003"
+    },
+    "inwardIssue": {
+     "id": "127081",
+     "key": "O3-6137",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127081",
+     "fields": {
+      "summary": "Fix stock operation creation failures, REST error handling, and user-role-scope NPE",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10046",
+       "description": "This was auto-generated by Jira Service Desk during workflow import",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/status_generic.gif",
+       "name": "Done",
+       "id": "10046",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/3",
+        "id": 3,
+        "key": "done",
+        "colorName": "green",
+        "name": "Done"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10000",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/blocker.svg",
+       "name": "Blocker",
+       "id": "10000"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+       "id": "10020",
+       "description": "A task that needs to be done.",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+       "name": "Task",
+       "subtask": false,
+       "avatarId": 10518,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   }
+  ],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127490/comment/198638",
+     "id": "198638",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A323d5278-0405-4ebf-b372-40abb6adb970",
+      "accountId": "712020:323d5278-0405-4ebf-b372-40abb6adb970",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/6de17fc23ab15d51e8e1e2cd6ca2d5c2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSB-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/6de17fc23ab15d51e8e1e2cd6ca2d5c2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSB-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/6de17fc23ab15d51e8e1e2cd6ca2d5c2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSB-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/6de17fc23ab15d51e8e1e2cd6ca2d5c2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSB-0.png"
+      },
+      "displayName": "Siri Maha Lakshmi Burugupilli",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "Hi [~accountid:712020:8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e]  , I'm a new contributor with Java and full stack experience and would like to help with O3-6287. I see O3-6137 (assigned to you) also mentions REST error handling. Is that already covered there, or is O3-6287 a separate piece I could take? If it's separate, could you point me to one or two operations that currently return 500, and the repository they live in? ",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A323d5278-0405-4ebf-b372-40abb6adb970",
+      "accountId": "712020:323d5278-0405-4ebf-b372-40abb6adb970",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/6de17fc23ab15d51e8e1e2cd6ca2d5c2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSB-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/6de17fc23ab15d51e8e1e2cd6ca2d5c2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSB-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/6de17fc23ab15d51e8e1e2cd6ca2d5c2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSB-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/6de17fc23ab15d51e8e1e2cd6ca2d5c2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSB-0.png"
+      },
+      "displayName": "Siri Maha Lakshmi Burugupilli",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-11-17T20:05:13.527+1100",
+     "updated": "2026-11-17T20:05:13.527+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127490/comment/198741",
+     "id": "198741",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ac209920d-43ae-45c6-8a65-71e751ef6bb8",
+      "accountId": "712020:c209920d-43ae-45c6-8a65-71e751ef6bb8",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png"
+      },
+      "displayName": "Sayan  Pal",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "[https://github.com/openmrs/openmrs-module-stockmanagement/pull/70|https://github.com/openmrs/openmrs-module-stockmanagement/pull/70|smart-link] \n\nPR waiting for review and merging",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ac209920d-43ae-45c6-8a65-71e751ef6bb8",
+      "accountId": "712020:c209920d-43ae-45c6-8a65-71e751ef6bb8",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png"
+      },
+      "displayName": "Sayan  Pal",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-11-19T17:53:03.373+1100",
+     "updated": "2026-11-19T17:53:03.373+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127490/comment/198743",
+     "id": "198743",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ac209920d-43ae-45c6-8a65-71e751ef6bb8",
+      "accountId": "712020:c209920d-43ae-45c6-8a65-71e751ef6bb8",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png"
+      },
+      "displayName": "Sayan  Pal",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "[~accountid:712020:8a849616-cabb-4b9c-a781-bc99484e2169] can you please review the pr.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ac209920d-43ae-45c6-8a65-71e751ef6bb8",
+      "accountId": "712020:c209920d-43ae-45c6-8a65-71e751ef6bb8",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png"
+      },
+      "displayName": "Sayan  Pal",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-11-19T17:57:13.187+1100",
+     "updated": "2026-11-19T17:57:13.187+1100",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127490/comment",
+   "maxResults": 3,
+   "total": 3,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ac209920d-43ae-45c6-8a65-71e751ef6bb8",
+   "accountId": "712020:c209920d-43ae-45c6-8a65-71e751ef6bb8",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png"
+   },
+   "displayName": "Sayan  Pal",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-11-19T17:57:13.187+1100",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/10083",
+   "description": "This status is managed internally by Jira Software (Migrated on 26 Nov 2023 14:11 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+   "name": "PR Pending",
+   "id": "10083",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+    "id": 4,
+    "key": "indeterminate",
+    "colorName": "yellow",
+    "name": "In Progress"
+   }
+  }
+ },
+ "changelog_all": [
+  {
+   "id": "404123",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+    "accountId": "712020:8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+     "24x24": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+     "16x16": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+     "32x32": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png"
+    },
+    "displayName": "Samuel Lubwama",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-14T01:06:05.386+1100",
+   "items": [
+    {
+     "field": "description",
+     "fieldtype": "jira",
+     "fieldId": "description",
+     "from": null,
+     "fromString": null,
+     "to": null,
+     "toString": "Some REST API operations return HTTP 500 (Internal Server Error) when a request violates a business rule.\n\nThese are expected validation failures and should return HTTP 400 (Bad Request) with a meaningful error message.\n\nh3. Expected Behavior\n\n* Return HTTP 400 for applicable business-rule validation failures.\n* Preserve meaningful error messages.\n* Continue returning HTTP 500 for unexpected server errors.\n* Maintain existing REST API error-response conventions.\n\nh3. Acceptance Criteria\n\n* Business-rule validation failures return HTTP 400.\n* Error responses contain meaningful messages.\n* Unexpected server errors continue returning HTTP 500.\n* Existing API behavior remains unaffected.\n* Automated tests cover the affected scenarios."
+    }
+   ]
+  },
+  {
+   "id": "404125",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+    "accountId": "712020:8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+     "24x24": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+     "16x16": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+     "32x32": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png"
+    },
+    "displayName": "Samuel Lubwama",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-14T01:08:59.989+1100",
+   "items": [
+    {
+     "field": "Link",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "O3-6137",
+     "toString": "This work item relates to O3-6137"
+    }
+   ]
+  },
+  {
+   "id": "404565",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ac209920d-43ae-45c6-8a65-71e751ef6bb8",
+    "accountId": "712020:c209920d-43ae-45c6-8a65-71e751ef6bb8",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png"
+    },
+    "displayName": "Sayan  Pal",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-18T21:50:17.144+1100",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": null,
+     "fromString": null,
+     "to": "712020:c209920d-43ae-45c6-8a65-71e751ef6bb8",
+     "toString": "Sayan  Pal",
+     "tmpFromAccountId": null,
+     "tmpToAccountId": "712020:c209920d-43ae-45c6-8a65-71e751ef6bb8"
+    }
+   ]
+  },
+  {
+   "id": "404566",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ac209920d-43ae-45c6-8a65-71e751ef6bb8",
+    "accountId": "712020:c209920d-43ae-45c6-8a65-71e751ef6bb8",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png"
+    },
+    "displayName": "Sayan  Pal",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-18T21:53:36.361+1100",
+   "items": [
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "10077",
+     "fromString": "To Do",
+     "to": "3",
+     "toString": "In Progress"
+    }
+   ]
+  },
+  {
+   "id": "404776",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ac209920d-43ae-45c6-8a65-71e751ef6bb8",
+    "accountId": "712020:c209920d-43ae-45c6-8a65-71e751ef6bb8",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png"
+    },
+    "displayName": "Sayan  Pal",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-19T17:50:58.223+1100",
+   "items": [
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "3",
+     "fromString": "In Progress",
+     "to": "10083",
+     "toString": "PR Pending"
+    }
+   ]
+  },
+  {
+   "id": "404777",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ac209920d-43ae-45c6-8a65-71e751ef6bb8",
+    "accountId": "712020:c209920d-43ae-45c6-8a65-71e751ef6bb8",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SP-0.png"
+    },
+    "displayName": "Sayan  Pal",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-19T17:55:22.943+1100",
+   "items": [
+    {
+     "field": "Comment",
+     "fieldtype": "jira",
+     "fieldId": "comment",
+     "from": null,
+     "fromString": "{{@dkayiwa can you please review it.}}",
+     "to": null,
+     "toString": null
+    }
+   ]
+  }
+ ]
+}

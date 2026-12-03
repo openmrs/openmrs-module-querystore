@@ -1,0 +1,207 @@
+[
+ {
+  "id": "403189",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:15:19.283+1100",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "*Summary*\nThree problems on the Operations page.\n\nReproduced on 2026-11-03 against a local RefApp 3 nightly backend running openmrs-module-stockmanagement#51 (O3-6137), with the frontend at main {{888bd29}}.\n\n*A. Only 50 operations load*\n\n* With 58 operations the pager shows \"1\u201310 of 58\" and 6 pages, but picking page 6 snaps back to \"41\u201350 of 58\".\n* Searching for an older operation number (RCPT-0001) shows \"No stock operations\".\n* Cause: {{src/stock-operations/stock-operations-table.resource.ts}} sends no {{limit}} or {{startIndex}}, so the server returns its default page of 50 ({{webservices.rest.maxResultsDefault}}). Paging and search then run on those 50 rows in the browser.\n\n*B. Expanding a row after sorting shows a different operation*\n\n* Sort by Status and expand the first row (RCPT-0004, CANCELLED, 11 of SMV-A).\n* The panel shows SIS-0007's data instead: \"Related Transactions: Requisition REQ-0003\" and 12 of SMV-B2. Its Cancel button acts on SIS-0007.\n* Cause: {{src/stock-operations/stock-operations-table.component.tsx}} line 260 renders {{model={items[index]}}}, where {{index}} is the row's position after sorting or filtering but {{items}} is in the original order.\n\n*C. Item search in the expanded row is case-sensitive*\n\n* Searching \"smv\" finds \"SMV Paracetamol 500mg\", but \"SMV\" finds nothing.\n* Cause: {{src/stock-operations/add-stock-operation/stock-operations-expanded-row/stock-items-table.tsx}} line 30 compares {{commonName.toLowerCase()}} with the raw search text.\n\n*Expected behaviour*\n\n* The list pages through the server's results, and search reaches every operation.\n* The expanded row shows the operation in that row.\n* Item search ignores case.",
+    "to": null,
+    "toString": "*Summary*\nThree problems on the Operations page.\n\n*A. Only 50 operations load*\n\n* With 58 operations the pager shows \"1\u201310 of 58\" and 6 pages, but picking page 6 snaps back to \"41\u201350 of 58\".\n* Searching for an older operation number (RCPT-0001) shows \"No stock operations\".\n* Cause: {{src/stock-operations/stock-operations-table.resource.ts}} sends no {{limit}} or {{startIndex}}, so the server returns its default page of 50 ({{webservices.rest.maxResultsDefault}}). Paging and search then run on those 50 rows in the browser.\n\n*B. Expanding a row after sorting shows a different operation*\n\n* Sort by Status and expand the first row (RCPT-0004, CANCELLED, 11 of SMV-A).\n* The panel shows SIS-0007's data instead: \"Related Transactions: Requisition REQ-0003\" and 12 of SMV-B2. Its Cancel button acts on SIS-0007.\n* Cause: {{src/stock-operations/stock-operations-table.component.tsx}} line 260 renders {{model={items[index]}}}, where {{index}} is the row's position after sorting or filtering but {{items}} is in the original order.\n\n*C. Item search in the expanded row is case-sensitive*\n\n* Searching \"smv\" finds \"SMV Paracetamol 500mg\", but \"SMV\" finds nothing.\n* Cause: {{src/stock-operations/add-stock-operation/stock-operations-expanded-row/stock-items-table.tsx}} line 30 compares {{commonName.toLowerCase()}} with the raw search text.\n\n*Expected behaviour*\n\n* The list pages through the server's results, and search reaches every operation.\n* The expanded row shows the operation in that row.\n* Item search ignores case."
+   }
+  ]
+ },
+ {
+  "id": "403218",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:18:47.065+1100",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "O3-6208",
+    "toString": "This work item relates to O3-6208"
+   }
+  ]
+ },
+ {
+  "id": "403248",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:22:05.122+1100",
+  "items": [
+   {
+    "field": "Complexity",
+    "fieldtype": "custom",
+    "fieldId": "customfield_10081",
+    "from": null,
+    "fromString": null,
+    "to": "10223",
+    "toString": "Medium"
+   }
+  ]
+ },
+ {
+  "id": "403278",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:53:13.668+1100",
+  "items": [
+   {
+    "field": "Attachment",
+    "fieldtype": "jira",
+    "fieldId": "attachment",
+    "from": null,
+    "fromString": null,
+    "to": "40956",
+    "toString": "o3-6204-sorted-expanded-row.png"
+   }
+  ]
+ },
+ {
+  "id": "403299",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T20:23:49.480+1100",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "*Summary*\nThree problems on the Operations page.\n\n*A. Only 50 operations load*\n\n* With 58 operations the pager shows \"1\u201310 of 58\" and 6 pages, but picking page 6 snaps back to \"41\u201350 of 58\".\n* Searching for an older operation number (RCPT-0001) shows \"No stock operations\".\n* Cause: {{src/stock-operations/stock-operations-table.resource.ts}} sends no {{limit}} or {{startIndex}}, so the server returns its default page of 50 ({{webservices.rest.maxResultsDefault}}). Paging and search then run on those 50 rows in the browser.\n\n*B. Expanding a row after sorting shows a different operation*\n\n* Sort by Status and expand the first row (RCPT-0004, CANCELLED, 11 of SMV-A).\n* The panel shows SIS-0007's data instead: \"Related Transactions: Requisition REQ-0003\" and 12 of SMV-B2. Its Cancel button acts on SIS-0007.\n* Cause: {{src/stock-operations/stock-operations-table.component.tsx}} line 260 renders {{model={items[index]}}}, where {{index}} is the row's position after sorting or filtering but {{items}} is in the original order.\n\n*C. Item search in the expanded row is case-sensitive*\n\n* Searching \"smv\" finds \"SMV Paracetamol 500mg\", but \"SMV\" finds nothing.\n* Cause: {{src/stock-operations/add-stock-operation/stock-operations-expanded-row/stock-items-table.tsx}} line 30 compares {{commonName.toLowerCase()}} with the raw search text.\n\n*Expected behaviour*\n\n* The list pages through the server's results, and search reaches every operation.\n* The expanded row shows the operation in that row.\n* Item search ignores case.",
+    "to": null,
+    "toString": "*Summary*\nThree problems on the Operations page.\n\n*A. Only 50 operations load, and search can't find operation numbers*\n\n* With 58 operations the pager shows \"1\u201310 of 58\" and 6 pages, but picking page 6 snaps back to \"41\u201350 of 58\".\n* Searching for any operation number, even one on screen, shows \"No stock operations to display\".\n* Cause: the filter built in {{src/stock-operations/stock-operations-table.component.tsx}} (sent by {{useStockOperations}} in {{stock-operations.resource.ts}}) has no {{limit}} or {{startIndex}}, so the server returns its default page of 50 ({{webservices.rest.maxResultsDefault}}). Paging then runs on those 50 rows in the browser.\n* Search only filters the current page, and the Number and Items cells hold non-string values (a React element and an object), which Carbon's table filter can't match. The server supports {{q}}.\n\n*B. Expanding a row after sorting shows a different operation*\n\n* Sort by Status and expand the first row (REQ-0060, COMPLETED).\n* The panel shows RCPT-0064's line instead (99 of batch SMV-NEWEST), with a Cancel button that acts on RCPT-0064. See the attached screenshot.\n* Cause: {{src/stock-operations/stock-operations-table.component.tsx}} line 260 renders {{model={items[index]}}}, where {{index}} is the row's position after sorting or filtering but {{items}} is in the original order.\n\n*C. Item search in the expanded row is case-sensitive*\n\n* Searching \"smv\" finds \"SMV Paracetamol 500mg\", but \"SMV\" finds nothing.\n* Cause: {{src/stock-operations/add-stock-operation/stock-operations-expanded-row/stock-items-table.tsx}} line 30 compares {{commonName.toLowerCase()}} with the raw search text.\n\n*Expected behaviour*\n\n* The list pages through the server's results, and search reaches every operation.\n* The expanded row shows the operation in that row.\n* Item search ignores case."
+   }
+  ]
+ },
+ {
+  "id": "403562",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Aaf47cd5b-f752-44aa-9f4a-aab9d2333c65",
+   "accountId": "712020:af47cd5b-f752-44aa-9f4a-aab9d2333c65",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png",
+    "24x24": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png",
+    "16x16": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png",
+    "32x32": "https://secure.gravatar.com/avatar/01cfcce55e191eed3bd66c81df9c97a3?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FWN-5.png"
+   },
+   "displayName": "Winfrey Makoba Nabumoni",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-07T00:49:15.881+1100",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": null,
+    "fromString": null,
+    "to": "712020:af47cd5b-f752-44aa-9f4a-aab9d2333c65",
+    "toString": "Winfrey Makoba Nabumoni",
+    "tmpFromAccountId": null,
+    "tmpToAccountId": "712020:af47cd5b-f752-44aa-9f4a-aab9d2333c65"
+   }
+  ]
+ },
+ {
+  "id": "403822",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+   "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+   },
+   "displayName": "Automation for Jira",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "app"
+  },
+  "created": "2026-11-11T00:19:25.123+1100",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10077",
+    "fromString": "To Do",
+    "to": "3",
+    "toString": "In Progress"
+   }
+  ],
+  "historyMetadata": {}
+ }
+]

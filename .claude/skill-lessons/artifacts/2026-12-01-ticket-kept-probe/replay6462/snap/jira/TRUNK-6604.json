@@ -1,0 +1,335 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "122852",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/122852",
+ "key": "TRUNK-6604",
+ "fields": {
+  "summary": "Refactoring: Introduce pluggable PasswordValidator mechanism in UserService",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10030",
+   "id": "10030",
+   "description": "(Migrated on 22 Nov 2023 12:27 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10310?size=medium",
+   "name": "Enhancement",
+   "subtask": false,
+   "avatarId": 10310,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "91524",
+   "key": "TRUNK-6427",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/91524",
+   "fields": {
+    "summary": "Modernize OpenMRS core codebase",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+     "description": "This work item is being actively worked on at the moment by the assignee.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+     "name": "In Progress",
+     "id": "3",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+     "name": "Could",
+     "id": "10003"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [
+   {
+    "self": "https://openmrs.atlassian.net/rest/api/2/component/10036",
+    "id": "10036",
+    "name": "security"
+   }
+  ],
+  "created": "2026-03-31T08:26:44.619+1100",
+  "description": "Summary:\n\n  The current password validation logic in OpenMRS is hardcoded within OpenmrsUtil.validatePassword. While it\n\n  supports basic global properties (length, regex, etc.), it is not easily extensible. Many organizations\n\n  require stricter or more complex rules, such as dictionary checks or integration with specialized libraries\n\n  like Passay.\n\n  This issue proposes moving password validation into a pluggable interface, allowing modules to inject\n\n  custom validation logic while maintaining full backward compatibility.\n\n  Proposed Solution:\n\n# Interface: Create a PasswordValidator interface with a validate(User user, String password) method.\n# Service Integration: Add validatePassword(User, String) to the UserService interface and implement\n\n      logic in UserServiceImpl to loop through all registered validator beans.\n\n# Default Implementation: Create a DefaultPasswordValidator that encapsulates the existing logic from\n\n      OpenmrsUtil to ensure the default system behavior remains unchanged.\n\n# Refactoring: \n\n* Update UserServiceImpl.createUser and password update methods to call the new service-level\n\n         validation.\n\n* Refactor OpenmrsUtil.validatePassword to delegate to Context.getUserService().validatePassword() to\n\n         ensure legacy calls and external modules benefit from the new pluggable system.\n\n# Testing: Add JUnit tests to verify that custom validators are correctly invoked and can prevent user\n\n      creation/updates if validation fails.\n\n  Benefits:\n\n* Extensibility: Modules can now provide their own password rules without modifying core code.\n* Centralization: Moves security logic from a utility class into the service layer where it belongs.\n* Stability: The DefaultPasswordValidator ensures that existing global properties (like\n\n     GP_PASSWORD_MINIMUM_LENGTH) continue to work exactly as before.\n\n  Acceptance Criteria:\n\n* PasswordValidator interface exists.\n* UserService handles multiple validators.\n* The default validation behavior (via OpenmrsUtil) is preserved.\n* Unit tests pass for both default and custom validation scenarios.\n\n\n\nFollows:\n\n* the standard Service -> Implementation -> Interface pattern used throughout the core.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A032a0f78-82fc-4a7d-a6b2-de5728e0a4a4",
+   "accountId": "712020:032a0f78-82fc-4a7d-a6b2-de5728e0a4a4",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png",
+    "24x24": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png",
+    "16x16": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png",
+    "32x32": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png"
+   },
+   "displayName": "fierce-adventurer",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+   "name": "Could",
+   "id": "10003"
+  },
+  "resolution": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/resolution/10005",
+   "id": "10005",
+   "description": "The problem described is an issue which will never be fixed.",
+   "name": "Won't Fix"
+  },
+  "labels": [],
+  "resolutiondate": "2026-04-04T06:13:05.177+1100",
+  "issuelinks": [],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/122852/comment/193179",
+     "id": "193179",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Af12959e3-5a67-4637-b75d-f327efd85081",
+      "accountId": "712020:f12959e3-5a67-4637-b75d-f327efd85081",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/02bd8da7284227c99b360d7dd205e1d6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJW-4.png",
+       "24x24": "https://secure.gravatar.com/avatar/02bd8da7284227c99b360d7dd205e1d6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJW-4.png",
+       "16x16": "https://secure.gravatar.com/avatar/02bd8da7284227c99b360d7dd205e1d6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJW-4.png",
+       "32x32": "https://secure.gravatar.com/avatar/02bd8da7284227c99b360d7dd205e1d6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJW-4.png"
+      },
+      "displayName": "Juliet Wamalwa",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "Hello [~accountid:712020:956089d3-d440-4594-a7dc-5c34a631ceae], [~accountid:712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a] Kindly I have reviewed this ticket  and I believe it is well-defined and justified. The proposed changes will improve extensibility, centralize password validation logic and maintain backward compatibility. There\u2019s also a clear implementation and testing plan. Kindly could you please create sometime and evaluate this ticket and move it from from Need assessment to Ready to work? \ncc [~accountid:712020:032a0f78-82fc-4a7d-a6b2-de5728e0a4a4] ",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Af12959e3-5a67-4637-b75d-f327efd85081",
+      "accountId": "712020:f12959e3-5a67-4637-b75d-f327efd85081",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/02bd8da7284227c99b360d7dd205e1d6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJW-4.png",
+       "24x24": "https://secure.gravatar.com/avatar/02bd8da7284227c99b360d7dd205e1d6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJW-4.png",
+       "16x16": "https://secure.gravatar.com/avatar/02bd8da7284227c99b360d7dd205e1d6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJW-4.png",
+       "32x32": "https://secure.gravatar.com/avatar/02bd8da7284227c99b360d7dd205e1d6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJW-4.png"
+      },
+      "displayName": "Juliet Wamalwa",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-04-01T00:33:49.203+1100",
+     "updated": "2026-04-01T00:33:49.203+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/122852/comment/193524",
+     "id": "193524",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+      "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+      },
+      "displayName": "Ian Bacher",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "This overlaps with a proposed GSoC project but proposes effectively doubling-down on custom implementations instead of what the GSoC project calls for which is leveraging Spring Security to provide this. I\u2019m closing this ticket as we are unlikely to accept a PR that matched the suggested implementation here and are deferring realizing the goals of this ticket to the GSoC project itself.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+      "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+      },
+      "displayName": "Ian Bacher",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-04-04T06:12:57.552+1100",
+     "updated": "2026-04-04T06:12:57.552+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/122852/comment/193527",
+     "id": "193527",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A032a0f78-82fc-4a7d-a6b2-de5728e0a4a4",
+      "accountId": "712020:032a0f78-82fc-4a7d-a6b2-de5728e0a4a4",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png",
+       "24x24": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png",
+       "16x16": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png",
+       "32x32": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png"
+      },
+      "displayName": "fierce-adventurer",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "[~accountid:712020:f12959e3-5a67-4637-b75d-f327efd85081] Thank you for looking into this.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A032a0f78-82fc-4a7d-a6b2-de5728e0a4a4",
+      "accountId": "712020:032a0f78-82fc-4a7d-a6b2-de5728e0a4a4",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png",
+       "24x24": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png",
+       "16x16": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png",
+       "32x32": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png"
+      },
+      "displayName": "fierce-adventurer",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-04-04T07:01:02.769+1100",
+     "updated": "2026-04-04T07:07:41.475+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/122852/comment/193528",
+     "id": "193528",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A032a0f78-82fc-4a7d-a6b2-de5728e0a4a4",
+      "accountId": "712020:032a0f78-82fc-4a7d-a6b2-de5728e0a4a4",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png",
+       "24x24": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png",
+       "16x16": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png",
+       "32x32": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png"
+      },
+      "displayName": "fierce-adventurer",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "[~accountid:712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a] actually I have dropped idea for authentication in my GSOC proposal which is leveraging the spring security rather than custom implementation. If you have a few minutes you can read into it. Submitted by me contributor name- Ayush Tripathi and my github is [https://github.com/fierce-adventurer|https://github.com/fierce-adventurer|smart-link] . Thank you for looking through my code.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A032a0f78-82fc-4a7d-a6b2-de5728e0a4a4",
+      "accountId": "712020:032a0f78-82fc-4a7d-a6b2-de5728e0a4a4",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png",
+       "24x24": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png",
+       "16x16": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png",
+       "32x32": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png"
+      },
+      "displayName": "fierce-adventurer",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-04-04T07:07:20.981+1100",
+     "updated": "2026-04-04T07:09:13.169+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/122852/comment/193529",
+     "id": "193529",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A032a0f78-82fc-4a7d-a6b2-de5728e0a4a4",
+      "accountId": "712020:032a0f78-82fc-4a7d-a6b2-de5728e0a4a4",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png",
+       "24x24": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png",
+       "16x16": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png",
+       "32x32": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png"
+      },
+      "displayName": "fierce-adventurer",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "[~accountid:712020:032a0f78-82fc-4a7d-a6b2-de5728e0a4a4] Can you also look at [https://openmrs.atlassian.net/browse/TRUNK-6602|https://openmrs.atlassian.net/browse/TRUNK-6602|smart-link] I have explained the solution in the PR.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A032a0f78-82fc-4a7d-a6b2-de5728e0a4a4",
+      "accountId": "712020:032a0f78-82fc-4a7d-a6b2-de5728e0a4a4",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png",
+       "24x24": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png",
+       "16x16": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png",
+       "32x32": "https://secure.gravatar.com/avatar/03347b13ff3365b916438d5b3c096703?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FF-4.png"
+      },
+      "displayName": "fierce-adventurer",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-04-04T07:25:32.053+1100",
+     "updated": "2026-04-04T07:25:55.822+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/122852/comment/193530",
+     "id": "193530",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+      "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+      },
+      "displayName": "Ian Bacher",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "[~accountid:712020:032a0f78-82fc-4a7d-a6b2-de5728e0a4a4] This has a similar issue. While I don\u2019t necessarily disagree with anything in the ticket, that\u2019s not the type of PR we\u2019re likely to accept at this stage.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+      "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+      },
+      "displayName": "Ian Bacher",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-04-04T07:38:07.288+1100",
+     "updated": "2026-04-04T07:38:07.288+1100",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/122852/comment",
+   "maxResults": 6,
+   "total": 6,
+   "startAt": 0
+  },
+  "assignee": null,
+  "updated": "2026-04-04T07:38:07.000+1100",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/6",
+   "description": "The work item is considered finished, the resolution is correct. work items which are closed can be reopened.",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/closed.png",
+   "name": "Closed",
+   "id": "6",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/3",
+    "id": 3,
+    "key": "done",
+    "colorName": "green",
+    "name": "Done"
+   }
+  }
+ }
+}

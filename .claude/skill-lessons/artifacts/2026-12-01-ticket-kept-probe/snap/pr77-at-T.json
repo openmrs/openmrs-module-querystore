@@ -1,0 +1,122 @@
+{
+ "number": 77,
+ "url": "https://github.com/openmrs/openmrs-module-stockmanagement/pull/77",
+ "title": "O3-6338: Replace Joda Time with java.time",
+ "body": "## Description of what I changed\n\nPorts the `core-3.x` change from #66 to master: `DateUtil` now uses `java.time`, and the `joda-time` dependency is gone from `api/pom.xml`. No class imports Joda Time any more.\n\nThe implementation is the one from #66 as it is (only spotless formatting differs), so it keeps the same behaviour, including the DST gap handling: a date on its own is the start of that day (`atStartOfDay(zone)`), and a local time that a DST change skips is rejected. Public method signatures didn't change, so none of the callers needed touching.\n\n`DateUtilTest` comes over from #66 too, moved to JUnit 5.\n\nI left `formatDDMMMyyyy`'s shared `SimpleDateFormat` alone because #76 fixes that; whichever merges second will have a one-line conflict there.\n\n## Issue I worked on\n\nsee https://openmrs.atlassian.net/browse/O3-6338\n\n## Checklist: I completed these to help reviewers :)\n\n- [x] My IDE is configured to follow the [**code style**](https://wiki.openmrs.org/display/docs/Java+Conventions) of this project.\n- [x] I have **added tests** to cover my changes.\n- [x] I ran `mvn clean package` right before creating this pull request and added all formatting changes to my commit.\n- [x] All new and existing **tests passed**.\n- [x] My pull request is **based on the latest changes** of the master branch.\n",
+ "author": {
+  "login": "avanishkasar"
+ },
+ "state": "OPEN",
+ "isDraft": false,
+ "createdAt": "2026-11-20T13:35:29Z",
+ "baseRefName": "master",
+ "headRefName": "chore/O3-6338-java-time",
+ "headRepositoryOwner": {
+  "login": "avanishkasar"
+ },
+ "headRefOid": "d029802b239ea080023a87de593ef1828757b624",
+ "additions": 166,
+ "deletions": 18,
+ "changedFiles": 3,
+ "files": [
+  {
+   "path": "api/pom.xml",
+   "additions": 0,
+   "deletions": 6
+  },
+  {
+   "path": "api/src/main/java/org/openmrs/module/stockmanagement/api/utils/DateUtil.java",
+   "additions": 64,
+   "deletions": 12
+  },
+  {
+   "path": "api/src/test/java/org/openmrs/module/stockmanagement/api/utils/DateUtilTest.java",
+   "additions": 102,
+   "deletions": 0
+  }
+ ],
+ "commits": [
+  {
+   "oid": "d029802b239ea080023a87de593ef1828757b624",
+   "messageHeadline": "(chore) O3-6338: Replace Joda Time with java.time",
+   "committedDate": "2026-11-20T13:34:29Z"
+  }
+ ],
+ "labels": [],
+ "closingIssuesReferences": [],
+ "mergeable": "MERGEABLE",
+ "statusCheckRollup": [
+  {
+   "name": "build / Prepare",
+   "status": "COMPLETED",
+   "conclusion": "SUCCESS"
+  },
+  {
+   "name": "build / Build with Java 8",
+   "status": "COMPLETED",
+   "conclusion": "SUCCESS"
+  },
+  {
+   "name": "build / Build with Java 11",
+   "status": "COMPLETED",
+   "conclusion": "SUCCESS"
+  },
+  {
+   "name": "build / Build with Java 17",
+   "status": "COMPLETED",
+   "conclusion": "SUCCESS"
+  },
+  {
+   "name": "build / Build with Java 21",
+   "status": "COMPLETED",
+   "conclusion": "SUCCESS"
+  },
+  {
+   "name": "build / Deploy SNAPSHOT to Maven",
+   "status": "COMPLETED",
+   "conclusion": "SKIPPED"
+  },
+  {
+   "name": "owasp-dependency-check",
+   "status": "COMPLETED",
+   "conclusion": "SKIPPED"
+  },
+  {
+   "name": "SonarCloud",
+   "status": "COMPLETED",
+   "conclusion": "SUCCESS"
+  },
+  {
+   "name": "SonarCloud Code Analysis",
+   "status": "COMPLETED",
+   "conclusion": "SUCCESS"
+  },
+  {
+   "name": "Greptile Review",
+   "status": "COMPLETED",
+   "conclusion": "SUCCESS"
+  }
+ ],
+ "reviews": [],
+ "reviewDecision": "",
+ "comments": [
+  {
+   "author": {
+    "login": "greptile-apps"
+   },
+   "createdAt": "2026-11-20T13:37:33Z",
+   "body": "<!-- greptile_summary -->\n\n<h2><a href=\"https://app.greptile.com/api/retrigger?id=114116942&amp;sig=dc77aa37ec156bf58568f8e8956925d44d52297c98e915ca45355bea1fb1fabc\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://greptile-static-assets.s3.amazonaws.com/badges/RetriggerDark.svg?v=2\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://greptile-static-assets.s3.amazonaws.com/badges/Retrigger.svg?v=2\"><img alt=\"Retrigger\" src=\"https://greptile-static-assets.s3.amazonaws.com/badges/Retrigger.svg?v=2\" align=\"right\"></picture></a><a href=\"https://app.greptile.com/-/switch-tenant?tenant=openmrs&amp;next=%2Fopenmrs%2Fopenmrs-module-stockmanagement%2Fpull%2F77&amp;utm_source=greptile_review&amp;utm_medium=github&amp;utm_campaign=view_in_greptile\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://greptile-static-assets.s3.amazonaws.com/badges/ViewInGreptileDark.svg?v=2\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://greptile-static-assets.s3.amazonaws.com/badges/ViewInGreptile.svg?v=2\"><img alt=\"View in Greptile\" src=\"https://greptile-static-assets.s3.amazonaws.com/badges/ViewInGreptile.svg?v=2\" align=\"right\"></picture></a>Confidence Score: 5/5</h2>\n\n**[Medium impact]** The PR appears safe to merge.\n\n<details open><summary><h3>Summary</h3></summary>\n\nNo actionable issues found. `avanishkasar` explicitly deferred the existing shared `SimpleDateFormat` issue to #76; it is unchanged here.\n\n- `DateUtil` parses and formats dates with Java's built-in time tools.\n</details>\n\n<!-- greptile_confidence_score:5 -->\n\n<sub>Reviews (1) \u00b7 Last reviewed commit: [\"(chore) O3-6338: Replace Joda Time with ...\"](https://github.com/openmrs/openmrs-module-stockmanagement/commit/d029802b239ea080023a87de593ef1828757b624) \u00b7 [Reviewed by Greptile](https://www.greptile.com/?utm_source=greptile_review&utm_medium=github&utm_campaign=review_public&utm_content=openmrs/openmrs-module-stockmanagement)</sub>\n"
+  }
+ ],
+ "inlineReviewComments": [],
+ "openPullRequestsSharingAPath": [
+  {
+   "number": 78,
+   "note": "changes another dependency in api/pom.xml"
+  },
+  {
+   "number": 64,
+   "note": "targets core-3.x"
+  }
+ ]
+}

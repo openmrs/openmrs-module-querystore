@@ -1,0 +1,454 @@
+[
+ {
+  "id": "349974",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "accountId": "712020:87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png"
+   },
+   "displayName": "Rafal Korytkowski",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-09-11T19:57:05.009+1000",
+  "items": [
+   {
+    "field": "IssueParentAssociation",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "91524",
+    "toString": "TRUNK-6427"
+   }
+  ]
+ },
+ {
+  "id": "349977",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "accountId": "712020:87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png"
+   },
+   "displayName": "Rafal Korytkowski",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-09-11T20:00:41.683+1000",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": null,
+    "to": null,
+    "toString": "Move bean declarations from xml to Java config. Prefer annotating classes with {{@Component}} and using {{@Autowired}} with {{@Qualifier}} on fields instead of declaring them explicitly in Spring Java config. Use {{OpenmrsApplicationContextConfig}} for manually created beans.\n\nDo not move DAO beans as they are handled in another issue."
+   }
+  ]
+ },
+ {
+  "id": "349979",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "accountId": "712020:87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png"
+   },
+   "displayName": "Rafal Korytkowski",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-09-11T20:01:03.142+1000",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "TRUNK-6425",
+    "toString": "This work item relates to TRUNK-6425"
+   }
+  ]
+ },
+ {
+  "id": "349980",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "accountId": "712020:87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png"
+   },
+   "displayName": "Rafal Korytkowski",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-09-11T20:01:12.740+1000",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "Move bean declarations from xml to Java config. Prefer annotating classes with {{@Component}} and using {{@Autowired}} with {{@Qualifier}} on fields instead of declaring them explicitly in Spring Java config. Use {{OpenmrsApplicationContextConfig}} for manually created beans.\n\nDo not move DAO beans as they are handled in another issue.",
+    "to": null,
+    "toString": "Move bean declarations from xml to Java config. Prefer annotating classes with {{@Component}} and using {{@Autowired}} with {{@Qualifier}} on fields instead of declaring them explicitly in Spring Java config. Use {{OpenmrsApplicationContextConfig}} for manually created beans.\n\n*Do not move DAO beans as they are handled in another issue.*"
+   }
+  ]
+ },
+ {
+  "id": "349982",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "accountId": "712020:87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png"
+   },
+   "displayName": "Rafal Korytkowski",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-09-11T20:03:44.506+1000",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "TRUNK-6361",
+    "toString": "This work item is blocked by TRUNK-6361"
+   }
+  ]
+ },
+ {
+  "id": "349984",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "accountId": "712020:87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png"
+   },
+   "displayName": "Rafal Korytkowski",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-09-11T20:04:08.304+1000",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "Move bean declarations from xml to Java config. Prefer annotating classes with {{@Component}} and using {{@Autowired}} with {{@Qualifier}} on fields instead of declaring them explicitly in Spring Java config. Use {{OpenmrsApplicationContextConfig}} for manually created beans.\n\n*Do not move DAO beans as they are handled in another issue.*",
+    "to": null,
+    "toString": "Move bean declarations from xml to Java config. Prefer annotating classes with {{@Component}} and using {{@Autowired}} with {{@Qualifier}} on fields instead of declaring them explicitly in Spring Java config. Use {{OpenmrsApplicationContextConfig}} for manually created beans added in [https://openmrs.atlassian.net/browse/TRUNK-6361|https://openmrs.atlassian.net/browse/TRUNK-6361|smart-link].\n\n*Do not move DAO beans as they are handled in* [https://openmrs.atlassian.net/browse/TRUNK-6425|https://openmrs.atlassian.net/browse/TRUNK-6425|smart-link]*.*"
+   }
+  ]
+ },
+ {
+  "id": "349985",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "accountId": "712020:87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png"
+   },
+   "displayName": "Rafal Korytkowski",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-09-11T20:04:26.233+1000",
+  "items": [
+   {
+    "field": "IssueParentAssociation",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "91524",
+    "toString": "TRUNK-6427"
+   }
+  ]
+ },
+ {
+  "id": "349986",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "accountId": "712020:87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png"
+   },
+   "displayName": "Rafal Korytkowski",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-09-11T20:04:26.233+1000",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10058",
+    "fromString": "Needs Assessment",
+    "to": "10052",
+    "toString": "Ready for Work"
+   },
+   {
+    "field": "IssueParentAssociation",
+    "fieldtype": "jira",
+    "from": "91524",
+    "fromString": "TRUNK-6427",
+    "to": null,
+    "toString": null
+   }
+  ]
+ },
+ {
+  "id": "349987",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "accountId": "712020:87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png"
+   },
+   "displayName": "Rafal Korytkowski",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-09-11T20:04:33.426+1000",
+  "items": [
+   {
+    "field": "Fix Version",
+    "fieldtype": "jira",
+    "fieldId": "fixVersions",
+    "from": null,
+    "fromString": null,
+    "to": "12517",
+    "toString": "Core 3.0.0"
+   }
+  ]
+ },
+ {
+  "id": "350813",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "accountId": "712020:87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png"
+   },
+   "displayName": "Rafal Korytkowski",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-09-16T17:44:15.697+1000",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": null,
+    "fromString": null,
+    "to": "712020:d6227249-6c20-4503-a8ab-04b75f56a134",
+    "toString": "thembo jonathan",
+    "tmpFromAccountId": null,
+    "tmpToAccountId": "712020:d6227249-6c20-4503-a8ab-04b75f56a134"
+   },
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10052",
+    "fromString": "Ready for Work",
+    "to": "3",
+    "toString": "In Progress"
+   }
+  ]
+ },
+ {
+  "id": "350816",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "accountId": "712020:87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png"
+   },
+   "displayName": "Rafal Korytkowski",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-09-16T17:50:47.381+1000",
+  "items": [
+   {
+    "field": "Comment",
+    "fieldtype": "jira",
+    "fieldId": "comment",
+    "from": null,
+    "fromString": "PR at [https://github.com/openmrs/openmrs-core/pull/5314|https://github.com/openmrs/openmrs-core/pull/5314]",
+    "to": null,
+    "toString": null
+   }
+  ]
+ },
+ {
+  "id": "350817",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "accountId": "712020:87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png"
+   },
+   "displayName": "Rafal Korytkowski",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-09-16T17:51:24.353+1000",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": "712020:d6227249-6c20-4503-a8ab-04b75f56a134",
+    "fromString": "thembo jonathan",
+    "to": "712020:d2f78902-b71f-470e-b17a-6cee57d3222e",
+    "toString": "tushar",
+    "tmpFromAccountId": "712020:d6227249-6c20-4503-a8ab-04b75f56a134",
+    "tmpToAccountId": "712020:d2f78902-b71f-470e-b17a-6cee57d3222e"
+   }
+  ]
+ },
+ {
+  "id": "350820",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "accountId": "712020:87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png"
+   },
+   "displayName": "Rafal Korytkowski",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-09-16T17:52:56.368+1000",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "Move bean declarations from xml to Java config. Prefer annotating classes with {{@Component}} and using {{@Autowired}} with {{@Qualifier}} on fields instead of declaring them explicitly in Spring Java config. Use {{OpenmrsApplicationContextConfig}} for manually created beans added in [https://openmrs.atlassian.net/browse/TRUNK-6361|https://openmrs.atlassian.net/browse/TRUNK-6361|smart-link].\n\n*Do not move DAO beans as they are handled in* [https://openmrs.atlassian.net/browse/TRUNK-6425|https://openmrs.atlassian.net/browse/TRUNK-6425|smart-link]*.*",
+    "to": null,
+    "toString": "Move bean declarations from xml to Java config. Prefer annotating classes with {{@Component}} and using {{@Autowired}} with {{@Qualifier}} on constructors instead of declaring them explicitly in Spring Java config. Use {{OpenmrsApplicationContextConfig}} for manually created beans added in [https://openmrs.atlassian.net/browse/TRUNK-6361|https://openmrs.atlassian.net/browse/TRUNK-6361|smart-link].\n\n*Do not move DAO beans as they are handled in* [https://openmrs.atlassian.net/browse/TRUNK-6425|https://openmrs.atlassian.net/browse/TRUNK-6425|smart-link]*.*"
+   }
+  ]
+ },
+ {
+  "id": "350821",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "accountId": "712020:87fa96db-f091-49e1-859a-5d0ed99abab4",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/RK-4.png"
+   },
+   "displayName": "Rafal Korytkowski",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-09-16T17:53:27.364+1000",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "Move bean declarations from xml to Java config. Prefer annotating classes with {{@Component}} and using {{@Autowired}} with {{@Qualifier}} on constructors instead of declaring them explicitly in Spring Java config. Use {{OpenmrsApplicationContextConfig}} for manually created beans added in [https://openmrs.atlassian.net/browse/TRUNK-6361|https://openmrs.atlassian.net/browse/TRUNK-6361|smart-link].\n\n*Do not move DAO beans as they are handled in* [https://openmrs.atlassian.net/browse/TRUNK-6425|https://openmrs.atlassian.net/browse/TRUNK-6425|smart-link]*.*",
+    "to": null,
+    "toString": "Move bean declarations from xml to Java config. *Prefer annotating classes with* {{@Component}} *and using* {{@Autowired}} *with* {{@Qualifier}} *on constructors* instead of declaring them explicitly in Spring Java config. Use {{OpenmrsApplicationContextConfig}} for manually created beans added in [https://openmrs.atlassian.net/browse/TRUNK-6361|https://openmrs.atlassian.net/browse/TRUNK-6361|smart-link].\n\n*Do not move DAO beans as they are handled in* [https://openmrs.atlassian.net/browse/TRUNK-6425|https://openmrs.atlassian.net/browse/TRUNK-6425|smart-link]*.*"
+   }
+  ]
+ },
+ {
+  "id": "350986",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ad2f78902-b71f-470e-b17a-6cee57d3222e",
+   "accountId": "712020:d2f78902-b71f-470e-b17a-6cee57d3222e",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/6304db7dbc549f737f97646138f4c4de?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FT-5.png",
+    "24x24": "https://secure.gravatar.com/avatar/6304db7dbc549f737f97646138f4c4de?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FT-5.png",
+    "16x16": "https://secure.gravatar.com/avatar/6304db7dbc549f737f97646138f4c4de?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FT-5.png",
+    "32x32": "https://secure.gravatar.com/avatar/6304db7dbc549f737f97646138f4c4de?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FT-5.png"
+   },
+   "displayName": "tushar",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2025-09-17T17:00:35.692+1000",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "3",
+    "fromString": "In Progress",
+    "to": "10054",
+    "toString": "Code Review (Initial)"
+   }
+  ]
+ }
+]

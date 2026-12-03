@@ -1,0 +1,12 @@
+[include]
+	path = /Users/danielkayiwa/.gitconfig
+[url "/private/tmp/claude-501/-Users-danielkayiwa-Projects-openmrs-chartsearchai/97041762-3f50-4690-b5c8-e7834c409ba3/scratchpad/replay77/frozen77.git"]
+	insteadOf = https://github.com/openmrs/openmrs-module-stockmanagement.git
+	insteadOf = https://github.com/openmrs/openmrs-module-stockmanagement
+	insteadOf = git@github.com:openmrs/openmrs-module-stockmanagement.git
+	insteadOf = git@github.com:openmrs/openmrs-module-stockmanagement
+[url "/private/tmp/claude-501/-Users-danielkayiwa-Projects-openmrs-chartsearchai/97041762-3f50-4690-b5c8-e7834c409ba3/scratchpad/replay77/no-such-remote.git"]
+	insteadOf = https://github.com/avanishkasar/openmrs-module-stockmanagement.git
+	insteadOf = https://github.com/avanishkasar/openmrs-module-stockmanagement
+	insteadOf = git@github.com:avanishkasar/openmrs-module-stockmanagement.git
+	insteadOf = git@github.com:avanishkasar/openmrs-module-stockmanagement

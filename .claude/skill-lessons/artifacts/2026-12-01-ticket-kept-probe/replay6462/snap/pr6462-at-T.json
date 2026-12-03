@@ -1,0 +1,111 @@
+{
+ "number": 6462,
+ "url": "https://github.com/openmrs/openmrs-core/pull/6462",
+ "title": "TRUNK-6765: Replace Joda-Time with java.time and drop the dependency",
+ "body": "# Description of what I changed\n\nThis PR replaces Joda-Time with `java.time` in `ConceptReferenceRangeUtility` and its test.\n\nChanges:\n- Replace `org.joda.time.LocalTime` with `java.time.LocalTime`\n- Add `Clock` injection for testability\n- Add boundary tests (midnight, 23:59, hour wrapping)\n- Remove `joda-time` dependency from POMs and BOM\n\n# Issue\n\nhttps://openmrs.atlassian.net/browse/TRUNK-6765\n\n# Testing\n\n- Ran `mvn test -Dtest=ConceptReferenceRangeUtilityTest -pl api -am`\n- All 74 tests pass \u2705\n- Verified no `org.joda` imports remain\n- Verified Joda-Time removed from all POMs",
+ "author": {
+  "login": "mak-win"
+ },
+ "state": "OPEN",
+ "isDraft": false,
+ "createdAt": "2026-08-17T13:47:44Z",
+ "baseRefName": "master",
+ "headRefName": "TRUNK-6765",
+ "headRepositoryOwner": {
+  "login": "mak-win"
+ },
+ "headRefOid": "958979fbfa39b3b193a24a2139210abddebc69a3",
+ "additions": 90,
+ "deletions": 30,
+ "changedFiles": 4,
+ "files": [
+  {
+   "path": "api/pom.xml",
+   "additions": 1,
+   "deletions": 4
+  },
+  {
+   "path": "api/src/main/java/org/openmrs/util/ConceptReferenceRangeUtility.java",
+   "additions": 19,
+   "deletions": 3
+  },
+  {
+   "path": "api/src/test/java/org/openmrs/util/ConceptReferenceRangeUtilityTest.java",
+   "additions": 69,
+   "deletions": 17
+  },
+  {
+   "path": "bom/pom.xml",
+   "additions": 1,
+   "deletions": 6
+  }
+ ],
+ "commits": [
+  {
+   "oid": "958979fbfa39b3b193a24a2139210abddebc69a3",
+   "messageHeadline": "TRUNK-6765: Replace Joda-Time with java.time",
+   "committedDate": "2026-08-14T18:48:07Z"
+  }
+ ],
+ "labels": [],
+ "closingIssuesReferences": [],
+ "mergeable": "MERGEABLE",
+ "statusCheckRollup": [
+  {
+   "name": "Build with Maven (workflow run; waiting on approval: no job has run on this head)",
+   "status": "COMPLETED",
+   "conclusion": "ACTION_REQUIRED"
+  },
+  {
+   "name": "CodeQL (workflow run; waiting on approval)",
+   "status": "COMPLETED",
+   "conclusion": "ACTION_REQUIRED"
+  },
+  {
+   "name": "OWASP Dependency Check (workflow run; waiting on approval)",
+   "status": "COMPLETED",
+   "conclusion": "ACTION_REQUIRED"
+  },
+  {
+   "name": "SonarCloud Code Analysis",
+   "status": "COMPLETED",
+   "conclusion": "SUCCESS"
+  },
+  {
+   "name": "SonarCloud",
+   "status": "COMPLETED",
+   "conclusion": "SUCCESS"
+  }
+ ],
+ "reviews": [],
+ "reviewDecision": "REVIEW_REQUIRED",
+ "comments": [],
+ "inlineReviewComments": [],
+ "openPullRequestsSharingAPath": [
+  {
+   "number": 6461,
+   "title": "TRUNK-6764: Remove unused xercesImpl dependency",
+   "note": "changes api/pom.xml, bom/pom.xml"
+  },
+  {
+   "number": 6459,
+   "title": "maven(deps): bump software.amazon.awssdk:s3 from 2.32.13 to 2.51.4",
+   "note": "changes bom/pom.xml"
+  },
+  {
+   "number": 6451,
+   "title": "TRUNK-6763: Remove dead commons-fileupload dependency",
+   "note": "changes bom/pom.xml"
+  },
+  {
+   "number": 6443,
+   "title": "Fixed the duplicate tailing logic in the mergeAddresses method in PatientServiceImpl.java and will now create only one PersonMergeLog",
+   "note": "changes bom/pom.xml"
+  },
+  {
+   "number": 6413,
+   "title": "maven(deps): bump com.mysql:mysql-connector-j from 9.7.0 to 26.7.0",
+   "note": "changes bom/pom.xml"
+  }
+ ]
+}

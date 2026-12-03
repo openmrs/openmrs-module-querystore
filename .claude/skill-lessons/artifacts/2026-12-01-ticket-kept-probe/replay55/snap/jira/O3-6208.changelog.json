@@ -1,0 +1,237 @@
+[
+ {
+  "id": "403193",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:16:19.181+1100",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "*Summary*\nTwo problems on the Reports page.\n\nReproduced on 2026-11-03 against a local RefApp 3 nightly backend running openmrs-module-stockmanagement#51 (O3-6137), with the frontend at main {{888bd29}}. The user needs a role scope with the Inventory Reporting role to see reports at all.\n\n*A. Only 10 reports*\n\n* With 13 reports, the list shows \"1\u201310 of 10 items\" on one page. The 3 oldest can't be reached.\n* Cause: {{src/stock-reports/stock-reports.resource.ts}} hard-codes {{limit=10}}, and {{totalItems}} is the length of that one page.\n\n*B. Wrong labels and a raw key*\n\n* Request a Most Moving/Least Moving report with Inventory by \"Stock Item\" and Rank \"Least Moving\".\n* The request sends {{InventoryGroupBy.value.desc=Stock Item Batch Number}} and {{MostLeastMoving.value.desc=Most Moving}}, and the list row shows those.\n* The Limit parameter shows as the raw key {{stockmanagement.report.edit.limit}}.\n* Cause: in {{src/stock-reports/generate-report/create-stock-report.workspace.tsx}}, {{inventoryGroupByName}} and {{mostLeastMovingName}} are never set. {{t('stockmanagement.report.edit.limit')}} (and the {{.months}}, {{.historicalstartdate}} and {{.historicalenddate}} keys) has no default and no {{en.json}} entry.\n\n*Expected behaviour*\n\n* The list pages through every report.\n* Each parameter shows the chosen value under a readable label.\n\n*Related*\nThe row's expanded status uses {{reports[index]}} against the sorted table ({{stock-reports.component.tsx}}), like part B of O3-6204. It couldn't be seen with identical test reports, so I haven't reproduced it.",
+    "to": null,
+    "toString": "*Summary*\nTwo problems on the Reports page. To see reports at all, the user needs a role scope with the Inventory Reporting role.\n\n*A. Only 10 reports*\n\n* With 13 reports, the list shows \"1\u201310 of 10 items\" on one page. The 3 oldest can't be reached.\n* Cause: {{src/stock-reports/stock-reports.resource.ts}} hard-codes {{limit=10}}, and {{totalItems}} is the length of that one page.\n\n*B. Wrong labels and a raw key*\n\n* Request a Most Moving/Least Moving report with Inventory by \"Stock Item\" and Rank \"Least Moving\".\n* The request sends {{InventoryGroupBy.value.desc=Stock Item Batch Number}} and {{MostLeastMoving.value.desc=Most Moving}}, and the list row shows those.\n* The Limit parameter shows as the raw key {{stockmanagement.report.edit.limit}}.\n* Cause: in {{src/stock-reports/generate-report/create-stock-report.workspace.tsx}}, {{inventoryGroupByName}} and {{mostLeastMovingName}} are never set. {{t('stockmanagement.report.edit.limit')}} (and the {{.months}}, {{.historicalstartdate}} and {{.historicalenddate}} keys) has no default and no {{en.json}} entry.\n\n*Expected behaviour*\n\n* The list pages through every report.\n* Each parameter shows the chosen value under a readable label.\n\n*Related*\nThe row's expanded status uses {{reports[index]}} against the sorted table ({{stock-reports.component.tsx}}), like part B of O3-6204. It couldn't be seen with identical test reports, so I haven't reproduced it."
+   }
+  ]
+ },
+ {
+  "id": "403217",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:18:47.036+1100",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "O3-6204",
+    "toString": "This work item relates to O3-6204"
+   }
+  ]
+ },
+ {
+  "id": "403252",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:22:28.633+1100",
+  "items": [
+   {
+    "field": "Complexity",
+    "fieldtype": "custom",
+    "fieldId": "customfield_10081",
+    "from": null,
+    "fromString": null,
+    "to": "10223",
+    "toString": "Medium"
+   }
+  ]
+ },
+ {
+  "id": "403303",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T20:24:41.576+1100",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "*Summary*\nTwo problems on the Reports page. To see reports at all, the user needs a role scope with the Inventory Reporting role.\n\n*A. Only 10 reports*\n\n* With 13 reports, the list shows \"1\u201310 of 10 items\" on one page. The 3 oldest can't be reached.\n* Cause: {{src/stock-reports/stock-reports.resource.ts}} hard-codes {{limit=10}}, and {{totalItems}} is the length of that one page.\n\n*B. Wrong labels and a raw key*\n\n* Request a Most Moving/Least Moving report with Inventory by \"Stock Item\" and Rank \"Least Moving\".\n* The request sends {{InventoryGroupBy.value.desc=Stock Item Batch Number}} and {{MostLeastMoving.value.desc=Most Moving}}, and the list row shows those.\n* The Limit parameter shows as the raw key {{stockmanagement.report.edit.limit}}.\n* Cause: in {{src/stock-reports/generate-report/create-stock-report.workspace.tsx}}, {{inventoryGroupByName}} and {{mostLeastMovingName}} are never set. {{t('stockmanagement.report.edit.limit')}} (and the {{.months}}, {{.historicalstartdate}} and {{.historicalenddate}} keys) has no default and no {{en.json}} entry.\n\n*Expected behaviour*\n\n* The list pages through every report.\n* Each parameter shows the chosen value under a readable label.\n\n*Related*\nThe row's expanded status uses {{reports[index]}} against the sorted table ({{stock-reports.component.tsx}}), like part B of O3-6204. It couldn't be seen with identical test reports, so I haven't reproduced it.",
+    "to": null,
+    "toString": "*Summary*\nTwo problems on the Reports page. To see reports at all, the user needs a role scope with the Inventory Reporting role.\n\n*A. Only 10 reports*\n\n* With 13 reports, the list shows \"1\u201310 of 10 items\" on one page. The 3 oldest can't be reached.\n* Cause: {{src/stock-reports/stock-reports.resource.ts}} hard-codes {{limit=10}}, and {{totalItems}} is the length of that one page. The table also renders every fetched row and ignores the pager.\n\n*B. Wrong labels and a raw key*\n\n* Request a Most Moving Items/Least Moving Items report with Inventory by \"Stock Item\" and Rank \"Least Moving\".\n* The request sends {{InventoryGroupBy.value.desc=Stock Item Batch Number}} and {{MostLeastMoving.value.desc=Most Moving}}, and the list row shows those.\n* The Limit parameter shows as the raw key {{stockmanagement.report.edit.limit}}.\n* Cause: in {{src/stock-reports/generate-report/create-stock-report.workspace.tsx}}, {{inventoryGroupByName}} and {{mostLeastMovingName}} are never set. The Limit label comes from {{t(getReportLimitLabel(...))}}, which resolves to {{stockmanagement.report.edit.limit}} ({{src/stock-reports/ReportType.ts}}). That key (and the {{.months}}, {{.historicalstartdate}} and {{.historicalenddate}} keys) has no default and no {{en.json}} entry.\n* The Rank parameter's label is always \"Most moving\", so even a correct value would read \"Most moving: Least Moving\".\n\n*Expected behaviour*\n\n* The list pages through every report.\n* Each parameter shows the chosen value under a readable label.\n\n*Related*\nThe row's expanded status uses {{reports[index]}} against the sorted table ({{stock-reports.component.tsx}}), like part B of O3-6204. It couldn't be seen with identical test reports, so I haven't reproduced it."
+   }
+  ]
+ },
+ {
+  "id": "403488",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Af12959e3-5a67-4637-b75d-f327efd85081",
+   "accountId": "712020:f12959e3-5a67-4637-b75d-f327efd85081",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/02bd8da7284227c99b360d7dd205e1d6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJW-4.png",
+    "24x24": "https://secure.gravatar.com/avatar/02bd8da7284227c99b360d7dd205e1d6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJW-4.png",
+    "16x16": "https://secure.gravatar.com/avatar/02bd8da7284227c99b360d7dd205e1d6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJW-4.png",
+    "32x32": "https://secure.gravatar.com/avatar/02bd8da7284227c99b360d7dd205e1d6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJW-4.png"
+   },
+   "displayName": "Juliet Wamalwa",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-05T22:19:52.965+1100",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": null,
+    "fromString": null,
+    "to": "712020:f12959e3-5a67-4637-b75d-f327efd85081",
+    "toString": "Juliet Wamalwa",
+    "tmpFromAccountId": null,
+    "tmpToAccountId": "712020:f12959e3-5a67-4637-b75d-f327efd85081"
+   }
+  ]
+ },
+ {
+  "id": "403567",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+   "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+   },
+   "displayName": "Automation for Jira",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "app"
+  },
+  "created": "2026-11-07T02:14:05.851+1100",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10077",
+    "fromString": "To Do",
+    "to": "3",
+    "toString": "In Progress"
+   }
+  ],
+  "historyMetadata": {}
+ },
+ {
+  "id": "403942",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+   "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+   },
+   "displayName": "Automation for Jira",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "app"
+  },
+  "created": "2026-11-12T06:58:05.803+1100",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "3",
+    "fromString": "In Progress",
+    "to": "10046",
+    "toString": "Done"
+   }
+  ],
+  "historyMetadata": {}
+ },
+ {
+  "id": "403943",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-12T07:18:41.165+1100",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10046",
+    "fromString": "Done",
+    "to": "10046",
+    "toString": "Done"
+   }
+  ]
+ }
+]

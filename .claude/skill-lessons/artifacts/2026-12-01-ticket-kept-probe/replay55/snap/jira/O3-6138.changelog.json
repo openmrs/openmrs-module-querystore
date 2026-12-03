@@ -1,0 +1,321 @@
+[
+ {
+  "id": "401973",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "accountId": "712020:8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "24x24": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "16x16": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "32x32": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png"
+   },
+   "displayName": "Samuel Lubwama",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-20T17:39:39.455+1100",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": null,
+    "fromString": null,
+    "to": "712020:8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+    "toString": "Samuel Lubwama",
+    "tmpFromAccountId": null,
+    "tmpToAccountId": "712020:8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e"
+   }
+  ]
+ },
+ {
+  "id": "401974",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "accountId": "712020:8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "24x24": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "16x16": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "32x32": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png"
+   },
+   "displayName": "Samuel Lubwama",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-20T17:39:43.727+1100",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10077",
+    "fromString": "To Do",
+    "to": "3",
+    "toString": "In Progress"
+   }
+  ]
+ },
+ {
+  "id": "401975",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "accountId": "712020:8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "24x24": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "16x16": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "32x32": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png"
+   },
+   "displayName": "Samuel Lubwama",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-20T17:40:23.622+1100",
+  "items": [
+   {
+    "field": "labels",
+    "fieldtype": "jira",
+    "fieldId": "labels",
+    "from": null,
+    "fromString": "",
+    "to": null,
+    "toString": "stock-management"
+   }
+  ]
+ },
+ {
+  "id": "401976",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "accountId": "712020:8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "24x24": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "16x16": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "32x32": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png"
+   },
+   "displayName": "Samuel Lubwama",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-20T17:40:39.888+1100",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": null,
+    "to": null,
+    "toString": "When a stock operation submission fails due to a backend validation error, database constraint violation, or unexpected server exception, the Stock Management ESM sometimes displays {{null}}, {{undefined}}, or blank messages in error notifications.\n\nThis prevents users from understanding why an operation failed and makes troubleshooting difficult.\n\nThe issue affects the shared {{extractErrorMessagesFromResponse()}} utility, which is also used by other stock-management workflows, including reporting and dispensing.\n\nh2. Root Cause\n\nThe {{extractErrorMessagesFromResponse()}} function does not adequately validate error messages returned by the backend.\n\nWhen the response contains missing, null, or blank messages, the function passes these values directly to the snackbar.\n\nAdditionally, field-specific error messages are not filtered, allowing empty values to appear in notifications.\n\nh2. Required Work\n\n# Update {{extractErrorMessagesFromResponse()}} to handle null, undefined, empty, and whitespace-only messages.\n# Introduce a meaningful fallback message when the backend does not provide a usable error description.\n# Preserve valid backend error messages so users can understand validation failures.\n# Maintain precedence for field-specific errors returned through {{error.fieldErrors}}.\n# Filter invalid or blank field-error messages.\n# Ensure all workflows using the shared error-extraction utility benefit from the improvement.\n# Add automated unit tests covering different error-response scenarios.\n\nh2. Acceptance Criteria\n\n* Error notifications never display {{null}}, {{undefined}}, or empty messages.\n* Valid backend error messages are displayed correctly.\n* Missing or blank backend messages trigger a user-friendly fallback.\n* Field-specific validation errors remain available for display.\n* Blank field-error messages are filtered out.\n* Existing success notifications remain unchanged.\n* Existing client-side validation behavior remains unchanged.\n* Unit tests cover valid, missing, null, blank, and field-specific messages.\n* TypeScript compilation and frontend automated tests pass.\n* Existing stock operations, reporting, and dispensing workflows have no notification regressions."
+   }
+  ]
+ },
+ {
+  "id": "401977",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "accountId": "712020:8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "24x24": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "16x16": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "32x32": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png"
+   },
+   "displayName": "Samuel Lubwama",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-20T17:40:54.648+1100",
+  "items": [
+   {
+    "field": "Complexity",
+    "fieldtype": "custom",
+    "fieldId": "customfield_10081",
+    "from": null,
+    "fromString": null,
+    "to": "10224",
+    "toString": "Low"
+   }
+  ]
+ },
+ {
+  "id": "401978",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "accountId": "712020:8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "24x24": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "16x16": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "32x32": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png"
+   },
+   "displayName": "Samuel Lubwama",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-20T17:41:07.633+1100",
+  "items": [
+   {
+    "field": "Component",
+    "fieldtype": "jira",
+    "fieldId": "components",
+    "from": null,
+    "fromString": null,
+    "to": "10242",
+    "toString": "Stock & Inventory Management"
+   }
+  ]
+ },
+ {
+  "id": "402773",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-27T16:25:07.540+1100",
+  "items": [
+   {
+    "field": "Version",
+    "fieldtype": "jira",
+    "fieldId": "versions",
+    "from": null,
+    "fromString": null,
+    "to": "14386",
+    "toString": "RefApp 3.8.0"
+   }
+  ]
+ },
+ {
+  "id": "402774",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-27T16:25:11.534+1100",
+  "items": [
+   {
+    "field": "Fix Version",
+    "fieldtype": "jira",
+    "fieldId": "fixVersions",
+    "from": null,
+    "fromString": null,
+    "to": "14690",
+    "toString": "RefApp 3.9.0"
+   }
+  ]
+ },
+ {
+  "id": "402775",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-27T16:25:14.622+1100",
+  "items": [
+   {
+    "field": "Sprint",
+    "fieldtype": "custom",
+    "fieldId": "customfield_10020",
+    "from": "",
+    "fromString": "",
+    "to": "501",
+    "toString": "RefApp 3.9.0 - 2026 Oct"
+   }
+  ]
+ },
+ {
+  "id": "402781",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-27T16:45:55.500+1100",
+  "items": [
+   {
+    "field": "RemoteWorkItemLink",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "13742",
+    "toString": "This work item links to \"Page (OpenMRS Wiki)\""
+   }
+  ]
+ },
+ {
+  "id": "403236",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:19:31.000+1100",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "O3-6218",
+    "toString": "This work item relates to O3-6218"
+   }
+  ]
+ }
+]

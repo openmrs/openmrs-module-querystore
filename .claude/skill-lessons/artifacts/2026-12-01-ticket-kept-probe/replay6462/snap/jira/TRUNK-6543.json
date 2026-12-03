@@ -1,0 +1,193 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "117788",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/117788",
+ "key": "TRUNK-6543",
+ "fields": {
+  "summary": "Add explicit @Deprecated metadata to previously Javadoc-deprecated core API elements",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10030",
+   "id": "10030",
+   "description": "(Migrated on 22 Nov 2023 12:27 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10310?size=medium",
+   "name": "Enhancement",
+   "subtask": false,
+   "avatarId": 10310,
+   "hierarchyLevel": 0
+  },
+  "components": [],
+  "created": "2026-02-11T22:25:35.252+1100",
+  "description": "Several core API elements are documented as deprecated only via Javadoc, without the corresponding @Deprecated annotation.\n\nThis enhancement adds explicit @Deprecated metadata (including since and forRemoval attributes) to already-deprecated API elements to improve clarity and consistency in generated API documentation and tooling support.\n\nChanges include:\n\n* Adding @Deprecated(since = \"X.Y\", forRemoval = true/false) to deprecated methods in BaseOpenmrsData and BaseOpenmrsMetadata.\n* Adding @Deprecated annotation to the HISTORY_OF enum constant in ConditionClinicalStatus.\n* Standardizing Javadoc deprecation formatting for consistency.\n\nMotivation:\n\n* Align Javadoc-based deprecation with compiler-level deprecation metadata.\n* Ensure IDEs and static analysis tools correctly flag deprecated usage.\n* Improve developer understanding of deprecation timelines.\n* Support future API cleanup during major version upgrades.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ac9a53e44-5041-4067-8321-94885092b5e9",
+   "accountId": "712020:c9a53e44-5041-4067-8321-94885092b5e9",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/edc9cd89ad32879b88d6df17ac2b30fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDS-2.png",
+    "24x24": "https://secure.gravatar.com/avatar/edc9cd89ad32879b88d6df17ac2b30fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDS-2.png",
+    "16x16": "https://secure.gravatar.com/avatar/edc9cd89ad32879b88d6df17ac2b30fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDS-2.png",
+    "32x32": "https://secure.gravatar.com/avatar/edc9cd89ad32879b88d6df17ac2b30fd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDS-2.png"
+   },
+   "displayName": "Dinesh Suthar",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+   "name": "Could",
+   "id": "10003"
+  },
+  "resolution": null,
+  "labels": [],
+  "resolutiondate": null,
+  "issuelinks": [
+   {
+    "id": "24549",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24549",
+    "type": {
+     "id": "10003",
+     "name": "1 Relates",
+     "inward": "relates to",
+     "outward": "relates to",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10003"
+    },
+    "outwardIssue": {
+     "id": "125780",
+     "key": "TRUNK-6760",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/125780",
+     "fields": {
+      "summary": "Fail the build on @Deprecated without since and forRemoval",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10052",
+       "description": "The issue has been reviewed and assessed, and it may now be assigned/claimed for work. (Migrated on 22 Nov 2023 12:26 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+       "name": "Ready for Work",
+       "id": "10052",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+        "id": 2,
+        "key": "new",
+        "colorName": "blue-gray",
+        "name": "To Do"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+       "name": "Could",
+       "id": "10003"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+       "id": "10020",
+       "description": "A task that needs to be done.",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+       "name": "Task",
+       "subtask": false,
+       "avatarId": 10518,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   }
+  ],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/117788/comment/190539",
+     "id": "190539",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A2d908f7e-de6f-48bf-9568-022a0d9e4b7d",
+      "accountId": "712020:2d908f7e-de6f-48bf-9568-022a0d9e4b7d",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/76a772fc51edfc48e6a0ea52ab44788d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYA-1.png",
+       "24x24": "https://secure.gravatar.com/avatar/76a772fc51edfc48e6a0ea52ab44788d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYA-1.png",
+       "16x16": "https://secure.gravatar.com/avatar/76a772fc51edfc48e6a0ea52ab44788d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYA-1.png",
+       "32x32": "https://secure.gravatar.com/avatar/76a772fc51edfc48e6a0ea52ab44788d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYA-1.png"
+      },
+      "displayName": "Youssef Gamal AbdelNasser",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "[~accountid:712020:c9a53e44-5041-4067-8321-94885092b5e9] Hey, I worked on the Issue and created a PR , If you have time, can you review please?\n\n\n\nyou can view the PR here : [https://github.com/openmrs/openmrs-core/pull/5884|https://github.com/openmrs/openmrs-core/pull/5884|smart-link] ",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A2d908f7e-de6f-48bf-9568-022a0d9e4b7d",
+      "accountId": "712020:2d908f7e-de6f-48bf-9568-022a0d9e4b7d",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/76a772fc51edfc48e6a0ea52ab44788d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYA-1.png",
+       "24x24": "https://secure.gravatar.com/avatar/76a772fc51edfc48e6a0ea52ab44788d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYA-1.png",
+       "16x16": "https://secure.gravatar.com/avatar/76a772fc51edfc48e6a0ea52ab44788d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYA-1.png",
+       "32x32": "https://secure.gravatar.com/avatar/76a772fc51edfc48e6a0ea52ab44788d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYA-1.png"
+      },
+      "displayName": "Youssef Gamal AbdelNasser",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-03-04T09:21:42.142+1100",
+     "updated": "2026-03-04T09:21:42.142+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/117788/comment/190540",
+     "id": "190540",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A2d908f7e-de6f-48bf-9568-022a0d9e4b7d",
+      "accountId": "712020:2d908f7e-de6f-48bf-9568-022a0d9e4b7d",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/76a772fc51edfc48e6a0ea52ab44788d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYA-1.png",
+       "24x24": "https://secure.gravatar.com/avatar/76a772fc51edfc48e6a0ea52ab44788d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYA-1.png",
+       "16x16": "https://secure.gravatar.com/avatar/76a772fc51edfc48e6a0ea52ab44788d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYA-1.png",
+       "32x32": "https://secure.gravatar.com/avatar/76a772fc51edfc48e6a0ea52ab44788d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYA-1.png"
+      },
+      "displayName": "Youssef Gamal AbdelNasser",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "[~accountid:712020:c9a53e44-5041-4067-8321-94885092b5e9] Sorry for the noise, another PR was addresed but it was not assigned to anyone here on Jira, If that one is merged, feel free to close this issue.\n\n[https://github.com/openmrs/openmrs-core/pull/5882|https://github.com/openmrs/openmrs-core/pull/5882|smart-link] ",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A2d908f7e-de6f-48bf-9568-022a0d9e4b7d",
+      "accountId": "712020:2d908f7e-de6f-48bf-9568-022a0d9e4b7d",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/76a772fc51edfc48e6a0ea52ab44788d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYA-1.png",
+       "24x24": "https://secure.gravatar.com/avatar/76a772fc51edfc48e6a0ea52ab44788d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYA-1.png",
+       "16x16": "https://secure.gravatar.com/avatar/76a772fc51edfc48e6a0ea52ab44788d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYA-1.png",
+       "32x32": "https://secure.gravatar.com/avatar/76a772fc51edfc48e6a0ea52ab44788d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYA-1.png"
+      },
+      "displayName": "Youssef Gamal AbdelNasser",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-03-04T09:52:38.204+1100",
+     "updated": "2026-03-04T09:54:31.362+1100",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/117788/comment",
+   "maxResults": 2,
+   "total": 2,
+   "startAt": 0
+  },
+  "assignee": null,
+  "updated": "2026-08-07T11:11:20.000+1000",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/10058",
+   "description": "The issue requires triage and assessment before work can begin. (Migrated on 22 Nov 2023 12:26 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+   "name": "Needs Assessment",
+   "id": "10058",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+    "id": 2,
+    "key": "new",
+    "colorName": "blue-gray",
+    "name": "To Do"
+   }
+  }
+ }
+}

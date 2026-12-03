@@ -1,0 +1,122 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "127463",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/127463",
+ "key": "O3-6281",
+ "fields": {
+  "summary": "Stock management: Use sentence case for titles, labels, column headers and buttons",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10033",
+   "id": "10033",
+   "description": "An improvement or enhancement to an existing feature or task. (Migrated on 26 Nov 2023 13:50 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10300?size=medium",
+   "name": "Improvement",
+   "subtask": false,
+   "avatarId": 10300,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "127201",
+   "key": "O3-6191",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127201",
+   "fields": {
+    "summary": "Stock Management Improvements 2026",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/10077",
+     "description": "(Migrated on 26 Nov 2023 13:58 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "To Do",
+     "id": "10077",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+      "id": 2,
+      "key": "new",
+      "colorName": "blue-gray",
+      "name": "To Do"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+     "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+     "name": "TBD",
+     "id": "10005"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-11-12T08:47:36.881+1100",
+  "description": "*Summary*\nMany strings use Title Case, where Carbon and the rest of O3 use sentence case.\n\n*Steps to reproduce*\nChecked on stock-management-app main {{ebc1487}} against a local backend on stockmanagement 3.0.0.\n\n# Browse Overview, Items, Operations, Sources and Reports.\n\n*Current behaviour*\nExamples from {{translations/en.json}}: \"View All\", \"Stock Item Details\", \"Stock Item Category\", \"Packaging Units\", \"Batch Information\", \"Responsible Person\", \"Date Requested\", \"Requested By\", \"Time Taken\", \"New Report\", \"Operation Date\", \"Delete Source\", \"Add New Rule\", \"Submit For Review\", \"Print Stock Card\", \"Download As CSV\", \"Purchase Price\". \"Inventory Alerts\" comes from {{text-transform: capitalize}} in {{stock-home-detail-card.scss}} (line 97).\n\n*Expected behaviour*\nSentence case for titles, labels, column headers and buttons ([Carbon writing style|https://carbondesignsystem.com/guidelines/content/writing-style/]). Edit only {{en.json}}; other locales come from Transifex.\n\nThis touches most of {{en.json}}, so it's best done once the open PRs that change it have merged.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+   "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+   "name": "TBD",
+   "id": "10005"
+  },
+  "resolution": null,
+  "labels": [
+   "stock-management"
+  ],
+  "resolutiondate": null,
+  "issuelinks": [],
+  "comment": {
+   "comments": [],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127463/comment",
+   "maxResults": 0,
+   "total": 0,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A7dfe58a9-daa9-4c4e-a4ee-223b5829689a",
+   "accountId": "712020:7dfe58a9-daa9-4c4e-a4ee-223b5829689a",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/24d01ec4ad21e2e183d2a1b9aaca774b?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAN-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/24d01ec4ad21e2e183d2a1b9aaca774b?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAN-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/24d01ec4ad21e2e183d2a1b9aaca774b?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAN-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/24d01ec4ad21e2e183d2a1b9aaca774b?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAN-3.png"
+   },
+   "displayName": "Abhay Nimbalkar",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-11-12T17:46:32.000+1100",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/10077",
+   "description": "(Migrated on 26 Nov 2023 13:58 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+   "name": "To Do",
+   "id": "10077",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+    "id": 2,
+    "key": "new",
+    "colorName": "blue-gray",
+    "name": "To Do"
+   }
+  }
+ }
+}

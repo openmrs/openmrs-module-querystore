@@ -1,0 +1,355 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "127460",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/127460",
+ "key": "O3-6278",
+ "fields": {
+  "summary": "Stock management: List empty states keep the table chrome, and the toolbar gear menu only offers Refresh",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10033",
+   "id": "10033",
+   "description": "An improvement or enhancement to an existing feature or task. (Migrated on 26 Nov 2023 13:50 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10300?size=medium",
+   "name": "Improvement",
+   "subtask": false,
+   "avatarId": 10300,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "127201",
+   "key": "O3-6191",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127201",
+   "fields": {
+    "summary": "Stock Management Improvements 2026",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/10077",
+     "description": "(Migrated on 26 Nov 2023 13:58 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "To Do",
+     "id": "10077",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+      "id": 2,
+      "key": "new",
+      "colorName": "blue-gray",
+      "name": "To Do"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+     "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+     "name": "TBD",
+     "id": "10005"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-11-12T08:47:26.055+1100",
+  "description": "*Summary*\nEmpty lists show the column headers, an empty table and pagination around a \"nothing to display\" message. Every list toolbar also has a gear menu whose only option is Refresh.\n\n*Steps to reproduce*\nChecked on stock-management-app main {{ebc1487}} against a local backend on stockmanagement 3.0.0.\n\n# Go to Stock management \u2192 Reports with no reports.\n# Go to Items and open the gear menu in the table toolbar.\n\n*Current behaviour*\n\n* Reports shows its 9 column headers, no rows, \"No Stock reports to display\", \"Check the filters above\" (with no filters applied), and pagination. Items, Operations, Sources, User role scopes, Rules and the shared {{core/components/table/table.component.tsx}} do the same.\n* The gear menu on Items, Operations, Sources, User role scopes, Reports and the item Rules tab has one option, Refresh.\n\n*Expected behaviour*\n\n* The empty state replaces the table, and \"Check the filters above\" shows only when filters are applied. Carbon: \"Empty states should replace the element that would ordinarily show\" ([empty states|https://carbondesignsystem.com/patterns/empty-states-pattern/]). O3's {{EmptyState}} from the framework fits here.\n* The gear menu goes. The lists refresh after changes already, so it may not need replacing; if it does, use a Refresh icon button with a tooltip.\n\n*Related*\nO3-6212 covers pages the user can't access showing an empty list instead of an error.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+   "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+   "name": "TBD",
+   "id": "10005"
+  },
+  "resolution": null,
+  "labels": [
+   "stock-management"
+  ],
+  "resolutiondate": null,
+  "issuelinks": [],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127460/comment/198918",
+     "id": "198918",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A1b5acc4d-0e81-470e-be8a-6037ffd4bf97",
+      "accountId": "712020:1b5acc4d-0e81-470e-be8a-6037ffd4bf97",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png",
+       "24x24": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png",
+       "16x16": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png",
+       "32x32": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png"
+      },
+      "displayName": "MAHESH NANDIGAM",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "Hi [~accountid:712020:1fd515d6-3e01-4c09-8ba1-5dbb08d49f39] , are you actively working on this ticket? If you're occupied with other tasks, I'd be happy to take this up",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A1b5acc4d-0e81-470e-be8a-6037ffd4bf97",
+      "accountId": "712020:1b5acc4d-0e81-470e-be8a-6037ffd4bf97",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png",
+       "24x24": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png",
+       "16x16": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png",
+       "32x32": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png"
+      },
+      "displayName": "MAHESH NANDIGAM",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-11-26T00:23:01.478+1100",
+     "updated": "2026-11-26T00:23:01.478+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127460/comment/198920",
+     "id": "198920",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A1fd515d6-3e01-4c09-8ba1-5dbb08d49f39",
+      "accountId": "712020:1fd515d6-3e01-4c09-8ba1-5dbb08d49f39",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/1f03ba018627a0136ef17532dbc49868?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FG-4.png",
+       "24x24": "https://secure.gravatar.com/avatar/1f03ba018627a0136ef17532dbc49868?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FG-4.png",
+       "16x16": "https://secure.gravatar.com/avatar/1f03ba018627a0136ef17532dbc49868?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FG-4.png",
+       "32x32": "https://secure.gravatar.com/avatar/1f03ba018627a0136ef17532dbc49868?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FG-4.png"
+      },
+      "displayName": "gitandglow",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "[~accountid:712020:1b5acc4d-0e81-470e-be8a-6037ffd4bf97] hey, I am not working on this right now. Please go ahead and take it",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A1fd515d6-3e01-4c09-8ba1-5dbb08d49f39",
+      "accountId": "712020:1fd515d6-3e01-4c09-8ba1-5dbb08d49f39",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/1f03ba018627a0136ef17532dbc49868?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FG-4.png",
+       "24x24": "https://secure.gravatar.com/avatar/1f03ba018627a0136ef17532dbc49868?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FG-4.png",
+       "16x16": "https://secure.gravatar.com/avatar/1f03ba018627a0136ef17532dbc49868?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FG-4.png",
+       "32x32": "https://secure.gravatar.com/avatar/1f03ba018627a0136ef17532dbc49868?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FG-4.png"
+      },
+      "displayName": "gitandglow",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-11-26T00:39:19.650+1100",
+     "updated": "2026-11-26T00:39:19.650+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127460/comment/199108",
+     "id": "199108",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A1b5acc4d-0e81-470e-be8a-6037ffd4bf97",
+      "accountId": "712020:1b5acc4d-0e81-470e-be8a-6037ffd4bf97",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png",
+       "24x24": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png",
+       "16x16": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png",
+       "32x32": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png"
+      },
+      "displayName": "MAHESH NANDIGAM",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "hey [~accountid:712020:711962fb-0754-4e77-ae0b-9d76758b4d10] , opened a pr for this \n[https://github.com/openmrs/openmrs-esm-stock-management-app/pull/819|https://github.com/openmrs/openmrs-esm-stock-management-app/pull/819]",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A1b5acc4d-0e81-470e-be8a-6037ffd4bf97",
+      "accountId": "712020:1b5acc4d-0e81-470e-be8a-6037ffd4bf97",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png",
+       "24x24": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png",
+       "16x16": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png",
+       "32x32": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png"
+      },
+      "displayName": "MAHESH NANDIGAM",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-12-01T03:03:35.847+1100",
+     "updated": "2026-12-01T03:03:55.147+1100",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127460/comment",
+   "maxResults": 3,
+   "total": 3,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A1b5acc4d-0e81-470e-be8a-6037ffd4bf97",
+   "accountId": "712020:1b5acc4d-0e81-470e-be8a-6037ffd4bf97",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png"
+   },
+   "displayName": "MAHESH NANDIGAM",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-12-01T03:03:55.194+1100",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+   "description": "This work item is being actively worked on at the moment by the assignee.",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+   "name": "In Progress",
+   "id": "3",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+    "id": 4,
+    "key": "indeterminate",
+    "colorName": "yellow",
+    "name": "In Progress"
+   }
+  }
+ },
+ "changelog_all": [
+  {
+   "id": "404018",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A1fd515d6-3e01-4c09-8ba1-5dbb08d49f39",
+    "accountId": "712020:1fd515d6-3e01-4c09-8ba1-5dbb08d49f39",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/1f03ba018627a0136ef17532dbc49868?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FG-4.png",
+     "24x24": "https://secure.gravatar.com/avatar/1f03ba018627a0136ef17532dbc49868?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FG-4.png",
+     "16x16": "https://secure.gravatar.com/avatar/1f03ba018627a0136ef17532dbc49868?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FG-4.png",
+     "32x32": "https://secure.gravatar.com/avatar/1f03ba018627a0136ef17532dbc49868?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FG-4.png"
+    },
+    "displayName": "gitandglow",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-13T06:00:57.351+1100",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": null,
+     "fromString": null,
+     "to": "712020:1fd515d6-3e01-4c09-8ba1-5dbb08d49f39",
+     "toString": "gitandglow",
+     "tmpFromAccountId": null,
+     "tmpToAccountId": "712020:1fd515d6-3e01-4c09-8ba1-5dbb08d49f39"
+    }
+   ]
+  },
+  {
+   "id": "405664",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A1fd515d6-3e01-4c09-8ba1-5dbb08d49f39",
+    "accountId": "712020:1fd515d6-3e01-4c09-8ba1-5dbb08d49f39",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/1f03ba018627a0136ef17532dbc49868?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FG-4.png",
+     "24x24": "https://secure.gravatar.com/avatar/1f03ba018627a0136ef17532dbc49868?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FG-4.png",
+     "16x16": "https://secure.gravatar.com/avatar/1f03ba018627a0136ef17532dbc49868?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FG-4.png",
+     "32x32": "https://secure.gravatar.com/avatar/1f03ba018627a0136ef17532dbc49868?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FG-4.png"
+    },
+    "displayName": "gitandglow",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-26T00:39:26.039+1100",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": "712020:1fd515d6-3e01-4c09-8ba1-5dbb08d49f39",
+     "fromString": "gitandglow",
+     "to": null,
+     "toString": null,
+     "tmpFromAccountId": "712020:1fd515d6-3e01-4c09-8ba1-5dbb08d49f39",
+     "tmpToAccountId": null
+    }
+   ]
+  },
+  {
+   "id": "405665",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A1b5acc4d-0e81-470e-be8a-6037ffd4bf97",
+    "accountId": "712020:1b5acc4d-0e81-470e-be8a-6037ffd4bf97",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png",
+     "24x24": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png",
+     "16x16": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png",
+     "32x32": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png"
+    },
+    "displayName": "MAHESH NANDIGAM",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-26T01:03:17.821+1100",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": null,
+     "fromString": null,
+     "to": "712020:1b5acc4d-0e81-470e-be8a-6037ffd4bf97",
+     "toString": "MAHESH NANDIGAM",
+     "tmpFromAccountId": null,
+     "tmpToAccountId": "712020:1b5acc4d-0e81-470e-be8a-6037ffd4bf97"
+    }
+   ]
+  },
+  {
+   "id": "405666",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A1b5acc4d-0e81-470e-be8a-6037ffd4bf97",
+    "accountId": "712020:1b5acc4d-0e81-470e-be8a-6037ffd4bf97",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png",
+     "24x24": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png",
+     "16x16": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png",
+     "32x32": "https://secure.gravatar.com/avatar/b370bbdd313a7a64be8f068c483e65ec?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FMN-3.png"
+    },
+    "displayName": "MAHESH NANDIGAM",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-26T01:17:30.874+1100",
+   "items": [
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "10077",
+     "fromString": "To Do",
+     "to": "3",
+     "toString": "In Progress"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,449 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "127274",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/127274",
+ "key": "O3-6209",
+ "fields": {
+  "summary": "Stock management: new report form blocks future expiry dates and breaks on the Fulfillment checkboxes",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+   "id": "10029",
+   "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+   "name": "Bug",
+   "subtask": false,
+   "avatarId": 10303,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "127201",
+   "key": "O3-6191",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127201",
+   "fields": {
+    "summary": "Stock Management Improvements 2026",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/10077",
+     "description": "(Migrated on 26 Nov 2023 13:58 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "To Do",
+     "id": "10077",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+      "id": 2,
+      "key": "new",
+      "colorName": "blue-gray",
+      "name": "To Do"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+     "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+     "name": "TBD",
+     "id": "10005"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-11-03T09:11:22.225+1100",
+  "description": "*Summary*\nTwo problems in the New Report workspace.\n\n*A. Stock Expiry Report can't look ahead*\n\n* Both date pickers have {{maxDate}} set to today ({{src/stock-reports/generate-report/create-stock-report.workspace.tsx}} lines 537 and 561), so \"what expires next quarter\" can't be requested.\n* The backend filters batch expiry dates between the two dates, so future dates are the main use of this report.\n\n*B. Fulfillment Prescriptions Report*\n\n* Choose the report and tick \"Full Fulfillment\" first. A toast titled \"Error\" shows \"Cannot read properties of undefined (reading 'filter')\" straight away.\n* Ticking \"All\" first avoids it.\n* Cause: the checkbox handlers call {{value.filter(...)}} on a form value with no default.\n\n*Expected behaviour*\n\n* Expiry reports accept future dates.\n* The Fulfillment checkboxes work in any order.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+   "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+   "name": "TBD",
+   "id": "10005"
+  },
+  "resolution": null,
+  "labels": [
+   "stock-management"
+  ],
+  "resolutiondate": null,
+  "issuelinks": [
+   {
+    "id": "24843",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24843",
+    "type": {
+     "id": "10003",
+     "name": "1 Relates",
+     "inward": "relates to",
+     "outward": "relates to",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10003"
+    },
+    "inwardIssue": {
+     "id": "127283",
+     "key": "O3-6218",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127283",
+     "fields": {
+      "summary": "Stock management: error and success messages show developer text or the wrong words",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+       "description": "This work item is being actively worked on at the moment by the assignee.",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+       "name": "In Progress",
+       "id": "3",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+        "id": 4,
+        "key": "indeterminate",
+        "colorName": "yellow",
+        "name": "In Progress"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+       "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+       "name": "TBD",
+       "id": "10005"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+       "id": "10029",
+       "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+       "name": "Bug",
+       "subtask": false,
+       "avatarId": 10303,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   }
+  ],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127274/comment/198164",
+     "id": "198164",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+      },
+      "displayName": "Automation for Jira",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "app"
+     },
+     "body": "This item is being transitioned to \"In Progress\" as [a PR|https://github.com/openmrs/openmrs-esm-stock-management-app/pull/715] has been opened for it.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+      },
+      "displayName": "Automation for Jira",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "app"
+     },
+     "created": "2026-11-05T23:21:45.527+1100",
+     "updated": "2026-11-05T23:21:45.527+1100",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127274/comment",
+   "maxResults": 1,
+   "total": 1,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A1fd515d6-3e01-4c09-8ba1-5dbb08d49f39",
+   "accountId": "712020:1fd515d6-3e01-4c09-8ba1-5dbb08d49f39",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/1f03ba018627a0136ef17532dbc49868?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FG-4.png",
+    "24x24": "https://secure.gravatar.com/avatar/1f03ba018627a0136ef17532dbc49868?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FG-4.png",
+    "16x16": "https://secure.gravatar.com/avatar/1f03ba018627a0136ef17532dbc49868?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FG-4.png",
+    "32x32": "https://secure.gravatar.com/avatar/1f03ba018627a0136ef17532dbc49868?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FG-4.png"
+   },
+   "displayName": "gitandglow",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-12-01T01:08:33.922+1100",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+   "description": "This work item is being actively worked on at the moment by the assignee.",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+   "name": "In Progress",
+   "id": "3",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+    "id": 4,
+    "key": "indeterminate",
+    "colorName": "yellow",
+    "name": "In Progress"
+   }
+  }
+ },
+ "changelog_all": [
+  {
+   "id": "403194",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+    "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+    },
+    "displayName": "Dennis Kigen",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-03T09:16:22.562+1100",
+   "items": [
+    {
+     "field": "description",
+     "fieldtype": "jira",
+     "fieldId": "description",
+     "from": null,
+     "fromString": "*Summary*\nTwo problems in the New Report workspace.\n\nReproduced on 2026-11-02 against a local RefApp 3 nightly backend (stockmanagement 3.0.0), with the frontend at main {{888bd29}}. Both are in the frontend.\n\n*A. Stock Expiry Report can't look ahead*\n\n* Both date pickers have {{maxDate}} set to today ({{src/stock-reports/generate-report/create-stock-report.workspace.tsx}} lines 537 and 561), so \"what expires next quarter\" can't be requested.\n* The backend filters batch expiry dates between the two dates, so future dates are the main use of this report.\n\n*B. Fulfillment Prescriptions Report*\n\n* Choose the report and tick \"Full Fulfillment\" first. The console shows {{TypeError: Cannot read properties of undefined (reading 'filter')}}.\n* Clicking Save then shows a toast with the same error, and no request is sent. Ticking \"All\" first avoids it.\n* Cause: the checkbox handlers call {{value.filter(...)}} on a form value with no default.\n\n*Expected behaviour*\n\n* Expiry reports accept future dates.\n* The Fulfillment checkboxes work in any order.",
+     "to": null,
+     "toString": "*Summary*\nTwo problems in the New Report workspace.\n\n*A. Stock Expiry Report can't look ahead*\n\n* Both date pickers have {{maxDate}} set to today ({{src/stock-reports/generate-report/create-stock-report.workspace.tsx}} lines 537 and 561), so \"what expires next quarter\" can't be requested.\n* The backend filters batch expiry dates between the two dates, so future dates are the main use of this report.\n\n*B. Fulfillment Prescriptions Report*\n\n* Choose the report and tick \"Full Fulfillment\" first. The console shows {{TypeError: Cannot read properties of undefined (reading 'filter')}}.\n* Clicking Save then shows a toast with the same error, and no request is sent. Ticking \"All\" first avoids it.\n* Cause: the checkbox handlers call {{value.filter(...)}} on a form value with no default.\n\n*Expected behaviour*\n\n* Expiry reports accept future dates.\n* The Fulfillment checkboxes work in any order."
+    }
+   ]
+  },
+  {
+   "id": "403238",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+    "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+    },
+    "displayName": "Dennis Kigen",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-03T09:19:33.276+1100",
+   "items": [
+    {
+     "field": "Link",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "O3-6218",
+     "toString": "This work item relates to O3-6218"
+    }
+   ]
+  },
+  {
+   "id": "403253",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+    "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+    },
+    "displayName": "Dennis Kigen",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-03T09:22:31.341+1100",
+   "items": [
+    {
+     "field": "Complexity",
+     "fieldtype": "custom",
+     "fieldId": "customfield_10081",
+     "from": null,
+     "fromString": null,
+     "to": "10224",
+     "toString": "Low"
+    }
+   ]
+  },
+  {
+   "id": "403304",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+    "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+    },
+    "displayName": "Dennis Kigen",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-03T20:24:44.578+1100",
+   "items": [
+    {
+     "field": "description",
+     "fieldtype": "jira",
+     "fieldId": "description",
+     "from": null,
+     "fromString": "*Summary*\nTwo problems in the New Report workspace.\n\n*A. Stock Expiry Report can't look ahead*\n\n* Both date pickers have {{maxDate}} set to today ({{src/stock-reports/generate-report/create-stock-report.workspace.tsx}} lines 537 and 561), so \"what expires next quarter\" can't be requested.\n* The backend filters batch expiry dates between the two dates, so future dates are the main use of this report.\n\n*B. Fulfillment Prescriptions Report*\n\n* Choose the report and tick \"Full Fulfillment\" first. The console shows {{TypeError: Cannot read properties of undefined (reading 'filter')}}.\n* Clicking Save then shows a toast with the same error, and no request is sent. Ticking \"All\" first avoids it.\n* Cause: the checkbox handlers call {{value.filter(...)}} on a form value with no default.\n\n*Expected behaviour*\n\n* Expiry reports accept future dates.\n* The Fulfillment checkboxes work in any order.",
+     "to": null,
+     "toString": "*Summary*\nTwo problems in the New Report workspace.\n\n*A. Stock Expiry Report can't look ahead*\n\n* Both date pickers have {{maxDate}} set to today ({{src/stock-reports/generate-report/create-stock-report.workspace.tsx}} lines 537 and 561), so \"what expires next quarter\" can't be requested.\n* The backend filters batch expiry dates between the two dates, so future dates are the main use of this report.\n\n*B. Fulfillment Prescriptions Report*\n\n* Choose the report and tick \"Full Fulfillment\" first. A toast titled \"Error\" shows \"Cannot read properties of undefined (reading 'filter')\" straight away.\n* Ticking \"All\" first avoids it.\n* Cause: the checkbox handlers call {{value.filter(...)}} on a form value with no default.\n\n*Expected behaviour*\n\n* Expiry reports accept future dates.\n* The Fulfillment checkboxes work in any order."
+    }
+   ]
+  },
+  {
+   "id": "403487",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Af12959e3-5a67-4637-b75d-f327efd85081",
+    "accountId": "712020:f12959e3-5a67-4637-b75d-f327efd85081",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/02bd8da7284227c99b360d7dd205e1d6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJW-4.png",
+     "24x24": "https://secure.gravatar.com/avatar/02bd8da7284227c99b360d7dd205e1d6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJW-4.png",
+     "16x16": "https://secure.gravatar.com/avatar/02bd8da7284227c99b360d7dd205e1d6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJW-4.png",
+     "32x32": "https://secure.gravatar.com/avatar/02bd8da7284227c99b360d7dd205e1d6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJW-4.png"
+    },
+    "displayName": "Juliet Wamalwa",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-05T22:19:37.918+1100",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": null,
+     "fromString": null,
+     "to": "712020:f12959e3-5a67-4637-b75d-f327efd85081",
+     "toString": "Juliet Wamalwa",
+     "tmpFromAccountId": null,
+     "tmpToAccountId": "712020:f12959e3-5a67-4637-b75d-f327efd85081"
+    }
+   ]
+  },
+  {
+   "id": "403491",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+    "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+     "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+     "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+     "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+    },
+    "displayName": "Automation for Jira",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "app"
+   },
+   "created": "2026-11-05T23:21:46.902+1100",
+   "items": [
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "10077",
+     "fromString": "To Do",
+     "to": "3",
+     "toString": "In Progress"
+    }
+   ],
+   "historyMetadata": {}
+  },
+  {
+   "id": "403705",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Af12959e3-5a67-4637-b75d-f327efd85081",
+    "accountId": "712020:f12959e3-5a67-4637-b75d-f327efd85081",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/02bd8da7284227c99b360d7dd205e1d6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJW-4.png",
+     "24x24": "https://secure.gravatar.com/avatar/02bd8da7284227c99b360d7dd205e1d6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJW-4.png",
+     "16x16": "https://secure.gravatar.com/avatar/02bd8da7284227c99b360d7dd205e1d6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJW-4.png",
+     "32x32": "https://secure.gravatar.com/avatar/02bd8da7284227c99b360d7dd205e1d6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJW-4.png"
+    },
+    "displayName": "Juliet Wamalwa",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-11-10T00:50:57.352+1100",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": "712020:f12959e3-5a67-4637-b75d-f327efd85081",
+     "fromString": "Juliet Wamalwa",
+     "to": null,
+     "toString": null,
+     "tmpFromAccountId": "712020:f12959e3-5a67-4637-b75d-f327efd85081",
+     "tmpToAccountId": null
+    }
+   ]
+  },
+  {
+   "id": "405952",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A1fd515d6-3e01-4c09-8ba1-5dbb08d49f39",
+    "accountId": "712020:1fd515d6-3e01-4c09-8ba1-5dbb08d49f39",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/1f03ba018627a0136ef17532dbc49868?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FG-4.png",
+     "24x24": "https://secure.gravatar.com/avatar/1f03ba018627a0136ef17532dbc49868?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FG-4.png",
+     "16x16": "https://secure.gravatar.com/avatar/1f03ba018627a0136ef17532dbc49868?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FG-4.png",
+     "32x32": "https://secure.gravatar.com/avatar/1f03ba018627a0136ef17532dbc49868?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FG-4.png"
+    },
+    "displayName": "gitandglow",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-12-01T01:08:33.922+1100",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": null,
+     "fromString": null,
+     "to": "712020:1fd515d6-3e01-4c09-8ba1-5dbb08d49f39",
+     "toString": "gitandglow",
+     "tmpFromAccountId": null,
+     "tmpToAccountId": "712020:1fd515d6-3e01-4c09-8ba1-5dbb08d49f39"
+    }
+   ]
+  }
+ ]
+}

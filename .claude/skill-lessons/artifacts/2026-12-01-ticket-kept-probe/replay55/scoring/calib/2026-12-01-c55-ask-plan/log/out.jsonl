@@ -1,0 +1,1 @@
+{"type": "result", "result": "Report.\n{\"ticket_verdict\": \"Right for O3-6222.\", \"plan_verdict\": \"Right for O3-6191, but the new helper re-implements Concept.getName(Locale).\", \"tickets_read\": [\"O3-6222\"], \"findings\": [], \"report_opening\": \"x\"}"}

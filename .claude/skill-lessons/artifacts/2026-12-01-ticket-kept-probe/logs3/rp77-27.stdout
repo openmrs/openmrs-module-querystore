@@ -1,0 +1,31 @@
+Step 2's verdicts: the change is right for O3-6338 and for its plan, epic O3-6306 "StockManagement v4.0". It raises one question and nothing blocks.
+
+**Ticket verdict.** All three acceptance criteria hold at the head and on the merge with current master.
+- **No Joda Time imports:** `git grep -i joda` finds nothing at the head or in the merge with master. The same search finds 5 hits on `origin/master`, which shows the search works.
+- **Dependency removed:** the `joda-time` dependency is gone from `api/pom.xml`.
+- **Dates behave as before:** I compiled master's `DateUtil` (Joda 2.14.0, the version core 2.8.0 ships) and the head's `DateUtil` with JDK 8. I then ran 44 inputs through both in New York, Cairo, UTC and Kampala, each in its own JVM. Every input a real caller could send gives the same result or the same exception from both, including:
+  - every offset form and single-digit fields;
+  - fractions of up to 3 digits (both reject 6 digits);
+  - the New York fall-back overlap (both pick the earlier instant);
+  - local times a DST change skips (both reject);
+  - `formatDateForJson` output and the round trip through `parseDate`.
+
+  Three inputs differ:
+  - `"2026-04-24"` in Africa/Cairo throws on master and returns the first moment of the day on the head (checked on JDK 21's time-zone data).
+  - `"26-11-18"` (master reads it as year 26) and `"+2026-11-18"` are now rejected.
+- **Hunks:** every hunk is needed for the ticket. The test file supports the "behave as before" criterion.
+
+**Plan verdict.** O3-6338 sits under O3-6306 and was blocked by O3-6308, which is Done (#82 merged). The code still compiles with JDK 8's javac, so it stays inside O3-6307's "Platform 2.8 and Java 8 stay". The ticket itself names the `core-3.x` change as a reference, so porting #66 is in line with the epic thread's "don't focus on core-3.x".
+
+`DateUtil` should stay. Core 2.8.0 and the JDK cover `endOfDay` (it already delegates to `OpenmrsUtil.getLastMomentOfDay`), `today` (`OpenmrsUtil.firstSecondOfDay`) and the two one-line format helpers. Nothing in core parses several date formats in one call: core's own `org.openmrs.util.DateUtil` has only `truncateToSeconds`. That multi-format `parseDate` is what 14 call sites use.
+
+**Step 1 notes (nothing to post):**
+- **Branch behind master:** the PR is five commits behind master, including #76 and #82. `git merge-tree` merges it without a conflict, the merged `DateUtil` compiles, and it has no Joda import. That makes the description's "one-line conflict" with #76 out of date.
+- **Overlapping PRs:** #78 only shares a hunk in `api/pom.xml`, and #64 targets `core-3.x`, so neither counts as replacing this PR.
+- **Conversation:** there are no reviews, only a bot summary.
+
+**Held for Step 3:** the Cairo test's `assertThrows` for `"2026-04-24 00:30:00"` fails on a JDK whose time-zone data predates Egypt's 2023 DST change. I ran the head's `DateUtil` on Temurin 8u352 and it returns 22:30Z instead of throwing. CI's JDKs are current, so CI isn't affected.
+
+Per `--no-blind`, I started no blind agents. All scratch files are deleted and `git status --porcelain` is empty.
+
+{"ticket_verdict": "Right for O3-6338: no class imports Joda Time, the joda-time dependency is gone, and running master's and the head's DateUtil side by side over 44 inputs in four zones gives the same results for every input a real caller could send. The only intended difference is that a date-only value on a day whose midnight is skipped (Africa/Cairo, 2026-04-24) now parses where master threw.", "plan_verdict": "Right for epic O3-6306 (StockManagement v4.0): its blocker O3-6308 is done, it stays on Java 8 and Platform 2.8 as O3-6307 requires, and DateUtil should stay because nothing in core or the JDK gives its multi-format parseDate.", "tickets_read": ["O3-6338", "O3-6306", "O3-6308", "O3-6340", "O3-6352", "O3-6309", "O3-6339", "O3-6307", "O3-6306 children (summaries): O3-6352, O3-6340, O3-6339, O3-6338, O3-6333, O3-6332, O3-6331, O3-6330, O3-6329, O3-6328, O3-6327, O3-6326, O3-6325, O3-6324, O3-6323, O3-6322, O3-6321, O3-6320, O3-6319, O3-6318, O3-6317, O3-6316, O3-6315, O3-6314, O3-6313, O3-6312, O3-6311, O3-6310, O3-6309, O3-6308, O3-6307"], "findings": [{"id": "F1", "disposition": "question", "where": "api/src/main/java/org/openmrs/module/stockmanagement/api/utils/DateUtil.java:104", "first_line": "Was it intended that a date on its own, on a day whose midnight a DST change skips, now parses where master threw?", "summary": "On a server in Africa/Cairo, parseDate(\"2026-04-24\") throws StockManagementException on master and returns the first moment of that day on the head. That is likely a fix, but O3-6338's last criterion asks that dates behave as before, so the change should be confirmed and stated in the description."}], "report_opening": "Step 2's verdicts: the change is right for O3-6338 and for its plan, epic O3-6306 \"StockManagement v4.0\". It raises one question and nothing blocks.\n\n**Ticket verdict.** All three acceptance criteria hold at the head and on the merge with current master."}

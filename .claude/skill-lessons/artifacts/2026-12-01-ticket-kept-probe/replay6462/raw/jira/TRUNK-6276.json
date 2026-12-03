@@ -1,0 +1,1131 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "64332",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/64332",
+ "key": "TRUNK-6276",
+ "fields": {
+  "summary": "Fix ValidateHibernateMappingsDatabaseIT test errors when running with MySQL",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10030",
+   "id": "10030",
+   "description": "(Migrated on 22 Nov 2023 12:27 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10310?size=medium",
+   "name": "Enhancement",
+   "subtask": false,
+   "avatarId": 10310,
+   "hierarchyLevel": 0
+  },
+  "components": [],
+  "created": "2024-10-23T20:41:07.641+1100",
+  "description": null,
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+   "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+   },
+   "displayName": "Wikum Weerakutti",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+   "name": "Could",
+   "id": "10003"
+  },
+  "resolution": null,
+  "labels": [
+   "GRAVE",
+   "Graveyard-2025-11"
+  ],
+  "resolutiondate": null,
+  "issuelinks": [
+   {
+    "id": "18492",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/18492",
+    "type": {
+     "id": "10000",
+     "name": "Blocks",
+     "inward": "is blocked by",
+     "outward": "blocks",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10000"
+    },
+    "inwardIssue": {
+     "id": "64337",
+     "key": "TRUNK-6277",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/64337",
+     "fields": {
+      "summary": "Migrate HL7InError from Hibernate Mapping XML to JPA annotations.",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/6",
+       "description": "The work item is considered finished, the resolution is correct. work items which are closed can be reopened.",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/closed.png",
+       "name": "Closed",
+       "id": "6",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/3",
+        "id": 3,
+        "key": "done",
+        "colorName": "green",
+        "name": "Done"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+       "name": "Could",
+       "id": "10003"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10030",
+       "id": "10030",
+       "description": "(Migrated on 22 Nov 2023 12:27 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10310?size=medium",
+       "name": "Enhancement",
+       "subtask": false,
+       "avatarId": 10310,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   },
+   {
+    "id": "18496",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/18496",
+    "type": {
+     "id": "10000",
+     "name": "Blocks",
+     "inward": "is blocked by",
+     "outward": "blocks",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10000"
+    },
+    "inwardIssue": {
+     "id": "64426",
+     "key": "TRUNK-6279",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/64426",
+     "fields": {
+      "summary": "Migrate OrderType from Hibernate Mapping XML to JPA annotations.",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/6",
+       "description": "The work item is considered finished, the resolution is correct. work items which are closed can be reopened.",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/closed.png",
+       "name": "Closed",
+       "id": "6",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/3",
+        "id": 3,
+        "key": "done",
+        "colorName": "green",
+        "name": "Done"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+       "name": "Could",
+       "id": "10003"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10030",
+       "id": "10030",
+       "description": "(Migrated on 22 Nov 2023 12:27 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10310?size=medium",
+       "name": "Enhancement",
+       "subtask": false,
+       "avatarId": 10310,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   },
+   {
+    "id": "24556",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24556",
+    "type": {
+     "id": "10007",
+     "name": "Dependency",
+     "inward": "is depended on by",
+     "outward": "depends on",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10007"
+    },
+    "outwardIssue": {
+     "id": "125846",
+     "key": "TRUNK-6772",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/125846",
+     "fields": {
+      "summary": "Run context-sensitive tests against MySQL and PostgreSQL in CI",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+       "description": "This work item is being actively worked on at the moment by the assignee.",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+       "name": "In Progress",
+       "id": "3",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+        "id": 4,
+        "key": "indeterminate",
+        "colorName": "yellow",
+        "name": "In Progress"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10002",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/major.svg",
+       "name": "Should",
+       "id": "10002"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+       "id": "10020",
+       "description": "A task that needs to be done.",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+       "name": "Task",
+       "subtask": false,
+       "avatarId": 10518,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   }
+  ],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/64332/comment/144026",
+     "id": "144026",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+      "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+      },
+      "displayName": "Wikum Weerakutti",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "[~accountid:712020:956089d3-d440-4594-a7dc-5c34a631ceae], [~accountid:712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a] please review this PR: https://github.com/openmrs/openmrs-core/pull/4806",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+      "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+      },
+      "displayName": "Wikum Weerakutti",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2024-10-28T02:30:00.754+1100",
+     "updated": "2024-10-28T02:30:00.754+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/64332/comment/172199",
+     "id": "172199",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A7ef381ee-b68f-43bf-bc43-cdee55c50bee",
+      "accountId": "712020:7ef381ee-b68f-43bf-bc43-cdee55c50bee",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/GP-1.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/GP-1.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/GP-1.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/GP-1.png"
+      },
+      "displayName": "Grace Potma",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "*Quarterly Clean-Up Notice*\r\nThis issue has not been updated in >1 year, and so has been identified as a Graveyard candidate - i.e. it will be auto-closed in 2 weeks.\r\n\r\nIf you want to keep this issue open (e.g. because it remains a priority or important thing to fix), please add a comment here explaining why, and remove the \u201cGraveyard_CANDIDATE\u201d label. For questions, you can reach out in this Talk thread: https://talk.openmrs.org/t/jira-graveyarding-session-this-thursday-nov-6/47385 ",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A7ef381ee-b68f-43bf-bc43-cdee55c50bee",
+      "accountId": "712020:7ef381ee-b68f-43bf-bc43-cdee55c50bee",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/GP-1.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/GP-1.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/GP-1.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/GP-1.png"
+      },
+      "displayName": "Grace Potma",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2025-11-07T01:29:31.350+1100",
+     "updated": "2025-11-07T01:29:31.350+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/64332/comment/176059",
+     "id": "176059",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+      "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+       "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+       "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+       "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+      },
+      "displayName": "Veronica Muthee",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "*Automatic Closure: No updates in >1yr*\r\n\r\nAutomatically closing this ticket as per [our quarterly Graveyard process](https://wiki.openmrs.org/x/RAvDDw).\r\nIf anyone becomes aware of a reason this ticket should be brought back to life, or if you have questions or concerns about closing this issue, please simply:\r\n\r\n1. Re-open the ticket\r\n2. Remove any \u201cGraveyard\u201d label(s)\r\n3. Add a comment explaining why this ticket is still important or should be addressed. If there is a particular site or organization counting on this work please also mention that.\r\n\r\nWhy we close issues that haven't been updated in >1yr:  Regular \"graveyarding\" helps us keep our Jira tidy, and helps prevent critical issues being missed due to too much noise.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+      "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+       "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+       "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+       "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+      },
+      "displayName": "Veronica Muthee",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2025-11-25T18:23:35.170+1100",
+     "updated": "2025-11-25T18:23:35.170+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/64332/comment/191012",
+     "id": "191012",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A2751fc02-04c2-458e-b2e8-534c56177c78",
+      "accountId": "712020:2751fc02-04c2-458e-b2e8-534c56177c78",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/d8be70df51e20330260202b7dd76700a?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FM-1.png",
+       "24x24": "https://secure.gravatar.com/avatar/d8be70df51e20330260202b7dd76700a?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FM-1.png",
+       "16x16": "https://secure.gravatar.com/avatar/d8be70df51e20330260202b7dd76700a?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FM-1.png",
+       "32x32": "https://secure.gravatar.com/avatar/d8be70df51e20330260202b7dd76700a?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FM-1.png"
+      },
+      "displayName": "mohammedatef",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "Hi [~accountid:712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2] , I would like to work on this issue if it is still available. I will start by reproducing the failing MySQL test and then investigate the cause of the failure. Please let me know if there are any suggestions before I start",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A2751fc02-04c2-458e-b2e8-534c56177c78",
+      "accountId": "712020:2751fc02-04c2-458e-b2e8-534c56177c78",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/d8be70df51e20330260202b7dd76700a?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FM-1.png",
+       "24x24": "https://secure.gravatar.com/avatar/d8be70df51e20330260202b7dd76700a?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FM-1.png",
+       "16x16": "https://secure.gravatar.com/avatar/d8be70df51e20330260202b7dd76700a?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FM-1.png",
+       "32x32": "https://secure.gravatar.com/avatar/d8be70df51e20330260202b7dd76700a?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FM-1.png"
+      },
+      "displayName": "mohammedatef",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-03-09T10:29:27.467+1100",
+     "updated": "2026-03-09T10:29:27.467+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/64332/comment/192058",
+     "id": "192058",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A9633b279-29a7-4446-a3ec-bdcba238a2c3",
+      "accountId": "712020:9633b279-29a7-4446-a3ec-bdcba238a2c3",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png"
+      },
+      "displayName": "Shavva Varshith Reddy",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "Hi @Wikum Weerakutti,\n\nI tried working on this issue and was able to reproduce the failing {{ValidateHibernateMappingsDatabaseIT}} test with MySQL.\n\nAfter debugging, I found that the failure was due to a mismatch between the Hibernate mapping and the Liquibase schema, particularly in the {{patient_state}} table date fields.\n\nI adjusted the schema to match the expected type, and after that the test started passing consistently on my side.\n\nI verified the fix by running the specific test, and it now completes successfully.\n\nPlease let me know if I can go ahead and open a PR for this.\n\nThanks!",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A9633b279-29a7-4446-a3ec-bdcba238a2c3",
+      "accountId": "712020:9633b279-29a7-4446-a3ec-bdcba238a2c3",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png"
+      },
+      "displayName": "Shavva Varshith Reddy",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-03-20T05:49:09.794+1100",
+     "updated": "2026-03-20T05:49:09.794+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/64332/comment/192104",
+     "id": "192104",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A9633b279-29a7-4446-a3ec-bdcba238a2c3",
+      "accountId": "712020:9633b279-29a7-4446-a3ec-bdcba238a2c3",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png"
+      },
+      "displayName": "Shavva Varshith Reddy",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "Hi @Wikum Weerakutti,\n\nI\u2019ve created a PR to address this issue:\n\n[https://github.com/openmrs/openmrs-core/pull/5951|https://github.com/openmrs/openmrs-core/pull/5951|smart-link] \n\nThe fix updates the {{start_date}} and {{end_date}} columns in the {{patient_state}} table to {{datetime(0)}} to resolve the Hibernate-Liquibase mismatch.\n\nThe {{ValidateHibernateMappingsDatabaseIT}} test now passes successfully with MySQL.\n\nPlease let me know if any changes are needed.\n\nThanks!",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A9633b279-29a7-4446-a3ec-bdcba238a2c3",
+      "accountId": "712020:9633b279-29a7-4446-a3ec-bdcba238a2c3",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png"
+      },
+      "displayName": "Shavva Varshith Reddy",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-03-20T20:20:04.271+1100",
+     "updated": "2026-03-20T20:20:04.271+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/64332/comment/192129",
+     "id": "192129",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A9633b279-29a7-4446-a3ec-bdcba238a2c3",
+      "accountId": "712020:9633b279-29a7-4446-a3ec-bdcba238a2c3",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png"
+      },
+      "displayName": "Shavva Varshith Reddy",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "Hi @Wikum Weerakutti,\n\nJust a gentle follow-up on this issue.\n\nI\u2019ve submitted a PR with the proposed fix and addressed the test failure by aligning the schema with the Hibernate mappings. The changes have been verified locally, and the tests are passing.\n\nPR: [https://github.com/openmrs/openmrs-core/pull/5951|https://github.com/openmrs/openmrs-core/pull/5951|smart-link] \n\nWhenever you have time, could you please take a look? Happy to make any adjustments if needed.\n\nThanks!",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A9633b279-29a7-4446-a3ec-bdcba238a2c3",
+      "accountId": "712020:9633b279-29a7-4446-a3ec-bdcba238a2c3",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png"
+      },
+      "displayName": "Shavva Varshith Reddy",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-03-21T13:26:13.732+1100",
+     "updated": "2026-03-21T13:26:13.732+1100",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/64332/comment",
+   "maxResults": 7,
+   "total": 7,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A9633b279-29a7-4446-a3ec-bdcba238a2c3",
+   "accountId": "712020:9633b279-29a7-4446-a3ec-bdcba238a2c3",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png"
+   },
+   "displayName": "Shavva Varshith Reddy",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-08-12T00:52:33.696+1000",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/10052",
+   "description": "The issue has been reviewed and assessed, and it may now be assigned/claimed for work. (Migrated on 22 Nov 2023 12:26 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+   "name": "Ready for Work",
+   "id": "10052",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+    "id": 2,
+    "key": "new",
+    "colorName": "blue-gray",
+    "name": "To Do"
+   }
+  }
+ },
+ "changelog_all": [
+  {
+   "id": "308520",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+    },
+    "displayName": "Wikum Weerakutti",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2024-10-23T20:41:19.695+1100",
+   "items": [
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "10058",
+     "fromString": "Needs Assessment",
+     "to": "10052",
+     "toString": "Ready for Work"
+    }
+   ]
+  },
+  {
+   "id": "308521",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+    },
+    "displayName": "Wikum Weerakutti",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2024-10-23T20:41:23.235+1100",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": null,
+     "fromString": null,
+     "to": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+     "toString": "Wikum Weerakutti",
+     "tmpFromAccountId": null,
+     "tmpToAccountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2"
+    }
+   ]
+  },
+  {
+   "id": "308534",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+    },
+    "displayName": "Wikum Weerakutti",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2024-10-23T22:01:21.852+1100",
+   "items": [
+    {
+     "field": "Link",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "TRUNK-6277",
+     "toString": "This issue is blocked by TRUNK-6277"
+    }
+   ]
+  },
+  {
+   "id": "308535",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+    },
+    "displayName": "Wikum Weerakutti",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2024-10-23T22:01:30.397+1100",
+   "items": [
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "10052",
+     "fromString": "Ready for Work",
+     "to": "3",
+     "toString": "In Progress"
+    }
+   ]
+  },
+  {
+   "id": "308769",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+    },
+    "displayName": "Wikum Weerakutti",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2024-10-25T20:38:56.609+1100",
+   "items": [
+    {
+     "field": "Link",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "TRUNK-6279",
+     "toString": "This issue is blocked by TRUNK-6279"
+    }
+   ]
+  },
+  {
+   "id": "308970",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+    },
+    "displayName": "Wikum Weerakutti",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2024-10-28T02:30:00.780+1100",
+   "items": [
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "3",
+     "fromString": "In Progress",
+     "to": "10054",
+     "toString": "Code Review (Initial)"
+    }
+   ]
+  },
+  {
+   "id": "361841",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A7ef381ee-b68f-43bf-bc43-cdee55c50bee",
+    "accountId": "712020:7ef381ee-b68f-43bf-bc43-cdee55c50bee",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/GP-1.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/GP-1.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/GP-1.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/GP-1.png"
+    },
+    "displayName": "Grace Potma",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2025-11-07T01:29:31.425+1100",
+   "items": [
+    {
+     "field": "labels",
+     "fieldtype": "jira",
+     "fieldId": "labels",
+     "from": null,
+     "fromString": "",
+     "to": null,
+     "toString": "Graveyard_CANDIDATE"
+    }
+   ]
+  },
+  {
+   "id": "367250",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+    "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+    },
+    "displayName": "Veronica Muthee",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2025-11-25T18:23:35.230+1100",
+   "items": [
+    {
+     "field": "labels",
+     "fieldtype": "jira",
+     "fieldId": "labels",
+     "from": null,
+     "fromString": "Graveyard_CANDIDATE",
+     "to": null,
+     "toString": "GRAVE Graveyard-2025-11 Graveyard_CANDIDATE"
+    }
+   ]
+  },
+  {
+   "id": "367294",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+    "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+    },
+    "displayName": "Veronica Muthee",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2025-11-25T18:29:52.719+1100",
+   "items": [
+    {
+     "field": "labels",
+     "fieldtype": "jira",
+     "fieldId": "labels",
+     "from": null,
+     "fromString": "GRAVE Graveyard-2025-11 Graveyard_CANDIDATE",
+     "to": null,
+     "toString": "GRAVE Graveyard-2025-11"
+    }
+   ]
+  },
+  {
+   "id": "368652",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+    "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+     "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+    },
+    "displayName": "Veronica Muthee",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2025-11-28T17:55:52.573+1100",
+   "items": [
+    {
+     "field": "resolution",
+     "fieldtype": "jira",
+     "fieldId": "resolution",
+     "from": null,
+     "fromString": null,
+     "to": "10001",
+     "toString": "Won't Do"
+    },
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "10054",
+     "fromString": "Code Review (Initial)",
+     "to": "6",
+     "toString": "Closed"
+    }
+   ]
+  },
+  {
+   "id": "381058",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+    },
+    "displayName": "Wikum Weerakutti",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-02-10T15:24:44.347+1100",
+   "items": [
+    {
+     "field": "resolution",
+     "fieldtype": "jira",
+     "fieldId": "resolution",
+     "from": "10001",
+     "fromString": "Won't Do",
+     "to": null,
+     "toString": null
+    },
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "6",
+     "fromString": "Closed",
+     "to": "4",
+     "toString": "Reopened"
+    }
+   ]
+  },
+  {
+   "id": "381059",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+    },
+    "displayName": "Wikum Weerakutti",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-02-10T15:24:48.214+1100",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+     "fromString": "Wikum Weerakutti",
+     "to": null,
+     "toString": null,
+     "tmpFromAccountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+     "tmpToAccountId": null
+    }
+   ]
+  },
+  {
+   "id": "381060",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+    },
+    "displayName": "Wikum Weerakutti",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-02-10T15:24:55.584+1100",
+   "items": [
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "4",
+     "fromString": "Reopened",
+     "to": "10052",
+     "toString": "Ready for Work"
+    }
+   ]
+  },
+  {
+   "id": "385782",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A2751fc02-04c2-458e-b2e8-534c56177c78",
+    "accountId": "712020:2751fc02-04c2-458e-b2e8-534c56177c78",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/d8be70df51e20330260202b7dd76700a?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FM-1.png",
+     "24x24": "https://secure.gravatar.com/avatar/d8be70df51e20330260202b7dd76700a?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FM-1.png",
+     "16x16": "https://secure.gravatar.com/avatar/d8be70df51e20330260202b7dd76700a?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FM-1.png",
+     "32x32": "https://secure.gravatar.com/avatar/d8be70df51e20330260202b7dd76700a?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FM-1.png"
+    },
+    "displayName": "mohammedatef",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-03-09T10:29:32.995+1100",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": null,
+     "fromString": null,
+     "to": "712020:2751fc02-04c2-458e-b2e8-534c56177c78",
+     "toString": "mohammedatef",
+     "tmpFromAccountId": null,
+     "tmpToAccountId": "712020:2751fc02-04c2-458e-b2e8-534c56177c78"
+    }
+   ]
+  },
+  {
+   "id": "385864",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A2751fc02-04c2-458e-b2e8-534c56177c78",
+    "accountId": "712020:2751fc02-04c2-458e-b2e8-534c56177c78",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/d8be70df51e20330260202b7dd76700a?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FM-1.png",
+     "24x24": "https://secure.gravatar.com/avatar/d8be70df51e20330260202b7dd76700a?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FM-1.png",
+     "16x16": "https://secure.gravatar.com/avatar/d8be70df51e20330260202b7dd76700a?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FM-1.png",
+     "32x32": "https://secure.gravatar.com/avatar/d8be70df51e20330260202b7dd76700a?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FM-1.png"
+    },
+    "displayName": "mohammedatef",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-03-10T02:53:53.868+1100",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": "712020:2751fc02-04c2-458e-b2e8-534c56177c78",
+     "fromString": "mohammedatef",
+     "to": null,
+     "toString": null,
+     "tmpFromAccountId": "712020:2751fc02-04c2-458e-b2e8-534c56177c78",
+     "tmpToAccountId": null
+    }
+   ]
+  },
+  {
+   "id": "387657",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A9633b279-29a7-4446-a3ec-bdcba238a2c3",
+    "accountId": "712020:9633b279-29a7-4446-a3ec-bdcba238a2c3",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+     "24x24": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+     "16x16": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+     "32x32": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png"
+    },
+    "displayName": "Shavva Varshith Reddy",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-03-20T06:05:52.456+1100",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": null,
+     "fromString": null,
+     "to": "712020:9633b279-29a7-4446-a3ec-bdcba238a2c3",
+     "toString": "Shavva Varshith Reddy",
+     "tmpFromAccountId": null,
+     "tmpToAccountId": "712020:9633b279-29a7-4446-a3ec-bdcba238a2c3"
+    }
+   ]
+  },
+  {
+   "id": "387659",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A9633b279-29a7-4446-a3ec-bdcba238a2c3",
+    "accountId": "712020:9633b279-29a7-4446-a3ec-bdcba238a2c3",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+     "24x24": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+     "16x16": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+     "32x32": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png"
+    },
+    "displayName": "Shavva Varshith Reddy",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-03-20T06:06:01.231+1100",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": "712020:9633b279-29a7-4446-a3ec-bdcba238a2c3",
+     "fromString": "Shavva Varshith Reddy",
+     "to": null,
+     "toString": null,
+     "tmpFromAccountId": "712020:9633b279-29a7-4446-a3ec-bdcba238a2c3",
+     "tmpToAccountId": null
+    }
+   ]
+  },
+  {
+   "id": "387818",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A9633b279-29a7-4446-a3ec-bdcba238a2c3",
+    "accountId": "712020:9633b279-29a7-4446-a3ec-bdcba238a2c3",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+     "24x24": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+     "16x16": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+     "32x32": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png"
+    },
+    "displayName": "Shavva Varshith Reddy",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-03-20T22:36:20.886+1100",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": null,
+     "fromString": null,
+     "to": "712020:9633b279-29a7-4446-a3ec-bdcba238a2c3",
+     "toString": "Shavva Varshith Reddy",
+     "tmpFromAccountId": null,
+     "tmpToAccountId": "712020:9633b279-29a7-4446-a3ec-bdcba238a2c3"
+    }
+   ]
+  },
+  {
+   "id": "387851",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A9633b279-29a7-4446-a3ec-bdcba238a2c3",
+    "accountId": "712020:9633b279-29a7-4446-a3ec-bdcba238a2c3",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+     "24x24": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+     "16x16": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+     "32x32": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png"
+    },
+    "displayName": "Shavva Varshith Reddy",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-03-21T19:20:42.113+1100",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": "712020:9633b279-29a7-4446-a3ec-bdcba238a2c3",
+     "fromString": "Shavva Varshith Reddy",
+     "to": null,
+     "toString": null,
+     "tmpFromAccountId": "712020:9633b279-29a7-4446-a3ec-bdcba238a2c3",
+     "tmpToAccountId": null
+    }
+   ]
+  },
+  {
+   "id": "387852",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A9633b279-29a7-4446-a3ec-bdcba238a2c3",
+    "accountId": "712020:9633b279-29a7-4446-a3ec-bdcba238a2c3",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+     "24x24": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+     "16x16": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png",
+     "32x32": "https://secure.gravatar.com/avatar/71558c2777eee8e6af71acd5c749e942?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSR-0.png"
+    },
+    "displayName": "Shavva Varshith Reddy",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-03-21T19:20:45.569+1100",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": null,
+     "fromString": null,
+     "to": "712020:9633b279-29a7-4446-a3ec-bdcba238a2c3",
+     "toString": "Shavva Varshith Reddy",
+     "tmpFromAccountId": null,
+     "tmpToAccountId": "712020:9633b279-29a7-4446-a3ec-bdcba238a2c3"
+    }
+   ]
+  },
+  {
+   "id": "397625",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+    },
+    "displayName": "Ian Bacher",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-08-12T00:52:33.696+1000",
+   "items": [
+    {
+     "field": "Link",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "TRUNK-6772",
+     "toString": "This work item depends on TRUNK-6772"
+    }
+   ]
+  }
+ ]
+}

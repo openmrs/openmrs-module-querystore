@@ -1,0 +1,59 @@
+[
+ {
+  "id": "404123",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "accountId": "712020:8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "24x24": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "16x16": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "32x32": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png"
+   },
+   "displayName": "Samuel Lubwama",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-14T01:06:05.386+1100",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": null,
+    "to": null,
+    "toString": "Some REST API operations return HTTP 500 (Internal Server Error) when a request violates a business rule.\n\nThese are expected validation failures and should return HTTP 400 (Bad Request) with a meaningful error message.\n\nh3. Expected Behavior\n\n* Return HTTP 400 for applicable business-rule validation failures.\n* Preserve meaningful error messages.\n* Continue returning HTTP 500 for unexpected server errors.\n* Maintain existing REST API error-response conventions.\n\nh3. Acceptance Criteria\n\n* Business-rule validation failures return HTTP 400.\n* Error responses contain meaningful messages.\n* Unexpected server errors continue returning HTTP 500.\n* Existing API behavior remains unaffected.\n* Automated tests cover the affected scenarios."
+   }
+  ]
+ },
+ {
+  "id": "404125",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "accountId": "712020:8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "24x24": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "16x16": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "32x32": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png"
+   },
+   "displayName": "Samuel Lubwama",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-14T01:08:59.989+1100",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "O3-6137",
+    "toString": "This work item relates to O3-6137"
+   }
+  ]
+ }
+]

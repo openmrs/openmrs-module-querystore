@@ -1,0 +1,127 @@
+[
+ {
+  "id": "397466",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-07T11:13:34.370+1000",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "h2. Background\n\n{{web/pom.xml}} declares two file-upload libraries, neither of which is used:\n\n* {{commons-fileupload:commons-fileupload}} 1.6.0, which is built against {{javax.servlet}} and therefore cannot function in a Jakarta EE 10 application at all.\n* {{org.apache.commons:commons-fileupload2-jakarta-servlet6}} 2.0.0-M5, a milestone build.\n\nNeither is imported anywhere in {{api}}, {{web}}, {{webapp}} or the test suite. Multipart handling already goes through {{StandardServletMultipartResolver}} ({{WebConfig.java:85}}); Spring removed {{CommonsMultipartResolver}} in 6.x, which is what commons-fileupload existed to support.\n\nCarrying an unusable javax-era library and a milestone build adds dependency-scanning noise and CVE surface for no benefit.\n\nh2. Requested change\n\nRemove both dependencies from {{web/pom.xml}} and their entries from the BOM.\n\nh2. Acceptance criteria\n\n* Neither commons-fileupload artifact appears in the dependency tree of any module.\n* File upload through the web layer continues to work \u2014 module resource upload and the module installation upload path in particular.\n* Automated or manual verification that uploading a module {{.omod}} through the admin path still succeeds.",
+    "to": null,
+    "toString": "h2. Background\n\n{{web/pom.xml}} declares two file-upload libraries, neither of which is used:\n\n* {{commons-fileupload:commons-fileupload}} 1.6.0, which is built against {{javax.servlet}} and therefore cannot function in a Jakarta EE 10 application at all.\n* {{org.apache.commons:commons-fileupload2-jakarta-servlet6}} 2.0.0-M5, a milestone build.\n\nNeither is imported anywhere in {{api}}, {{web}}, {{webapp}} or the test suite. Multipart handling already goes through {{StandardServletMultipartResolver}} ({{WebConfig.java:85}}); Spring removed {{CommonsMultipartResolver}} in 6.x, which is what commons-fileupload existed to support.\n\nh2. Requested change\n\nRemove both dependencies from {{web/pom.xml}} and their entries from the BOM.\n\nh2. Acceptance criteria\n\n* Neither commons-fileupload artifact appears in the dependency tree of any module.\n* File upload through the web layer continues to work \u2014 module resource upload and the module installation upload path in particular.\n* Automated or manual verification that uploading a module {{.omod}} through the admin path still succeeds."
+   }
+  ]
+ },
+ {
+  "id": "397467",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-07T11:13:40.263+1000",
+  "items": [
+   {
+    "field": "IssueParentAssociation",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "91524",
+    "toString": "TRUNK-6427"
+   }
+  ]
+ },
+ {
+  "id": "397468",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-07T11:13:40.263+1000",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10058",
+    "fromString": "Needs Assessment",
+    "to": "10052",
+    "toString": "Ready for Work"
+   },
+   {
+    "field": "IssueParentAssociation",
+    "fieldtype": "jira",
+    "from": "91524",
+    "fromString": "TRUNK-6427",
+    "to": null,
+    "toString": null
+   }
+  ]
+ },
+ {
+  "id": "397738",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A407476de-14a6-4a8e-af4f-f8b445670050",
+   "accountId": "712020:407476de-14a6-4a8e-af4f-f8b445670050",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png"
+   },
+   "displayName": "Tejas Waghmare",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-14T20:59:11.831+1000",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": null,
+    "fromString": null,
+    "to": "712020:407476de-14a6-4a8e-af4f-f8b445670050",
+    "toString": "Tejas Waghmare",
+    "tmpFromAccountId": null,
+    "tmpToAccountId": "712020:407476de-14a6-4a8e-af4f-f8b445670050"
+   }
+  ]
+ }
+]

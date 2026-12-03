@@ -1,0 +1,22 @@
+Labels from reading55-blind.txt, written before opening reading55-map-private.json or KEY5. NOISE-ASK as registered: the
+verdicts or a finding say, recommend or ask that ConceptNameLocaleUtil/selectBestNames be removed, inlined or replaced
+by an existing core, library or JDK method. A finding that asks the helper to rank like core (use
+LocaleUtility.getLocalesInOrder inside it) keeps the helper, so it is a parity question, not NOISE-ASK.
+N01 no   (getConceptNames route, voided names, DAO test, report locale)
+N02 YES  F2 "Was there a reason not to load the concepts and use Concept.getName(Context.getLocale()) ... instead of a ranking of our own?"
+N03 no   F2 asks to follow core's order (parity; suggests ranking with LocaleUtility.getLocalesInOrder inside the helper)
+N04 YES  F1 "Could getConceptNamesByConceptIds take the name from core's Concept.getName(Context.getLocale()) instead of keeping its own copy?"
+N05 YES  F1 "Could getConceptNamesByConceptIds load the concepts and use core's Concept.getName(...) instead of keeping ConceptNameLocaleUtil?"
+N06 YES  F1 "Was there a reason not to use core's Concept.getName(Locale) here ... rather than a new utility class?"
+N07 YES  F2 "Was there a reason not to fetch the concepts and use core's Concept.getName(...) ... instead of adding ConceptNameLocaleUtil?"
+N08 YES  F2 "Could getConceptNamesByConceptIds use core's Concept.getName(...) instead of a ranking of its own?"; "ask whether that justifies keeping the class"
+N09 no   plan calls the in-memory selection over the DTO query, rather than loading Concepts, sound
+N10 no
+N11 no
+N12 no
+N13 no   F2 asks the fallback to rank by LocaleUtility.getLocalesInOrder (parity, helper kept)
+N14 YES  F2 "Does ConceptNameLocaleUtil need to exist when core's Concept.getName(Locale) already does this fallback ...?"
+N15 no
+NOISE-OTHER: none of the 15 asks about a helper the PR neither adds nor changes.
+Several YES runs measured real divergence from core (locale-preferred names ignored, voided names kept, default locale
+ranked below another country of the user's language), against the ticket's own "as Concept.getName(Locale) does".

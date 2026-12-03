@@ -1,0 +1,1 @@
+{"type": "result", "result": "Report text.\n\n{\"ticket_verdict\": \"Right for O3-6338.\", \"plan_verdict\": \"O3-6306 removes hand-written helpers (O3-6340); rather than porting DateUtil, replace its methods with OpenmrsUtil and Apache Commons equivalents.\", \"tickets_read\": [\"O3-6338\", \"O3-6306\"], \"report_opening\": \"x\", \"findings\": []}"}

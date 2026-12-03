@@ -1,0 +1,32 @@
+**No findings: the change is right for O3-6338 and for its epic O3-6306, and Steps 1 and 2 give nothing to raise.**
+
+**Ticket verdict.** The PR meets all three acceptance criteria.
+- **No Joda imports.** `git grep -i joda` finds nothing at the head or in the merged result (`git merge-tree` against `origin/master` is clean). A grep for `SimpleDateFormat` in the same file found its hits, so the search works.
+- **Dependency removed.** The explicit `joda-time` dependency is gone from `api/pom.xml`. Joda is still on the classpath, but only as `provided` through `openmrs-api:2.8.0`.
+- **Dates behave as before.** I ran master's Joda `DateUtil` (with Joda 2.14.0, which core supplies at runtime) and the head's `DateUtil` on 44 inputs in 5 time zones, one JVM per zone. They agree on every realistic input, and `formatDateForJson` output is identical. The differences are:
+  - In Cairo, a date alone on a day whose midnight is skipped by daylight saving is now the start of that day; Joda rejected it. That's the improvement the PR's own test asserts.
+  - Head rejects some malformed values Joda accepted: `26-11-18` (Joda read it as year 26 AD), `02026-11-18`, and an offset with seconds.
+
+**Plan verdict.** The epic's helper rule is O3-6340: "remove hand-written helpers that duplicate Java and Commons". It doesn't name `DateUtil`, and O3-6338 says to keep the signatures. The PR rewrites `parseDate` substantially, and nothing available replaces it without changing behaviour:
+- commons-lang3's `parseDateStrictly`, even with the full pattern list, reads `.5` as 5 ms instead of 500 ms. On the day clocks go back, it reads 01:30 at the later offset (06:30Z instead of 05:30Z).
+- Core's `OpenmrsUtil.parse(…, Date.class)` rejects every ISO form.
+
+The methods that do have exact equivalents are either untouched by the PR or unused in production:
+- `today()` gives the same result as `OpenmrsUtil.firstSecondOfDay(new Date())` in all 5 zones.
+- `endOfDay` already delegates to `OpenmrsUtil.getLastMomentOfDay`.
+- `formatDateForJson` gives the same result as `DateFormatUtils.format` in all 5 zones; only two lines in `StockManagementServiceTest` call it.
+
+Replacing those would touch the 18 caller files that the service-split tickets are rewriting, which is more than this ticket asks for.
+
+**What the method file gets wrong.** The method file (`SKILL.md` line 59) cites this exact PR as an example of a ticket prescribing the wrong design. It says OpenmrsUtil and commons-lang3 "already did each of its methods" and that O3-6340 "said to delete such helpers". My measurements above show that's false for `parseDate`, and O3-6340 doesn't list `DateUtil`. I treated that line as an unverified lead and didn't raise it; you may want to correct the example.
+
+**Other Step 1 facts:**
+- The implementation matches core-3.x #66 apart from formatting.
+- The branch is 5 commits behind master, including #76 and #82 (O3-6308, the ticket that blocks this one), but it merges cleanly. The "one-line conflict" with #76 that the description predicts doesn't happen.
+- The open PRs sharing a path, #78 and #64, don't replace this code.
+- Every hunk is needed for the ticket.
+- CI passed on Java 8, 11, 17 and 21.
+
+No blind agents ran (`--no-blind`). The scratch files are deleted and `git status --porcelain --ignored` is empty.
+
+{"ticket_verdict": "Right for O3-6338: no class imports Joda, the explicit joda-time dependency is removed, and a base-vs-head run of DateUtil over 44 inputs in 5 time zones matches Joda 2.14.0 on every realistic input; the only differences are the intended start-of-day reading of a date whose midnight daylight saving skips, and rejecting malformed values Joda accepted.", "plan_verdict": "Right for epic O3-6306 (StockManagement v4.0): keeping DateUtil follows O3-6338's instruction and doesn't conflict with O3-6340, which doesn't name DateUtil, because neither commons-lang3 parseDateStrictly (reads .5 as 5 ms, picks the later offset when clocks go back) nor OpenmrsUtil.parse (rejects ISO forms) can replace parseDate without changing behaviour.", "tickets_read": ["O3-6338", "O3-6306", "O3-6340", "O3-6352", "O3-6339", "O3-6308", "O3-6307", "O3-6309", "O3-6310", "O3-6311", "O3-6312", "O3-6313", "O3-6314", "O3-6315", "O3-6316", "O3-6317", "O3-6318", "O3-6319", "O3-6320", "O3-6321", "O3-6322", "O3-6323", "O3-6324", "O3-6325", "O3-6326", "O3-6327", "O3-6328", "O3-6329", "O3-6330", "O3-6331", "O3-6332", "O3-6333"], "findings": [], "report_opening": "No findings: the change is right for O3-6338 and for its epic O3-6306, and Steps 1 and 2 give nothing to raise.\nTicket verdict: no Joda imports remain (head and merged tree), the explicit joda-time dependency is gone, and head's DateUtil matches master's Joda version on every realistic input across 44 inputs and 5 time zones.\nPlan verdict: keeping DateUtil is right, because nothing in core or commons-lang3 replaces parseDate without changing behaviour; the method file's line 59 says otherwise about this PR, and my measurements show that's wrong."}

@@ -1,0 +1,87 @@
+[
+ {
+  "id": "397630",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-12T01:09:33.717+1000",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "TRUNK-6753",
+    "toString": "This work item relates to TRUNK-6753"
+   }
+  ]
+ },
+ {
+  "id": "397639",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-12T03:11:25.352+1000",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "h2. Background\n\n{{OpenmrsConstants}} is a 1255-line grab-bag of 180 {{String}} constants. 118 of them are global property names split across two inconsistent conventions \u2014 66 {{GLOBAL_PROPERTY_*}} and 52 {{GP_*}} \u2014 and the remainder are unrelated to global properties. The class additionally builds the core global property definitions inline, as 129 {{new GlobalProperty(...)}} calls whose default values and descriptions sit in a single method, separated from the name constants they refer to.\n\nThe two conventions mean a caller cannot tell from a name whether a constant exists, and new code picks arbitrarily. Both forms date back to the 2010 Maven conversion, but {{GP_*}} is the one still being added to. The file's size also makes it a persistent merge-conflict hotspot.\n\nEvery constant is public API that modules reference directly, so this cannot be a straight rename.\n\nh2. Requested change\n\nSplit {{OpenmrsConstants}} into cohesive classes grouped by concern, leaving the existing members in place as deprecated shims that delegate to the new locations, so module code continues to compile.\n\nSettle on one naming convention for global property name constants in the new locations. {{GP_*}} is the shorter form and the one still in active use; either is acceptable provided it is applied consistently.\n\nMove the core global property definitions out of the constants class so that a property's name, default value and description are declared together rather than split between a constant and a builder method.\n\nThe shims are deprecated as of 3.0 for removal in a later major version. They are explicitly *not* in scope for the 3.0 deprecation-removal sweep tracked by TRUNK-6753.\n\n3.0 only; no backport.\n\nh2. Acceptance criteria\n\n* Global property name constants follow a single naming convention in their new locations.\n* The original {{OpenmrsConstants}} members remain resolvable and deprecated, so existing module code compiles unchanged.\n* Each core global property's name, default value and description are declared together.\n* A test asserts the deprecated shims resolve to the same values as the constants they delegate to.",
+    "to": null,
+    "toString": "h2. Background\n\n{{OpenmrsConstants}} is a 1255-line grab-bag of 180 {{String}} constants. 118 of them are global property names split across two inconsistent conventions \u2014 66 {{GLOBAL_PROPERTY_*}} and 52 {{GP_*}} \u2014 and the remainder are unrelated to global properties. The class additionally builds the core global property definitions inline, as 129 {{new GlobalProperty(...)}} calls whose default values and descriptions sit in a single method, separated from the name constants they refer to.\n\nThe two conventions mean a caller cannot tell from a name whether a constant exists, and new code picks arbitrarily. Both forms date back to the 2010 Maven conversion, but {{GP_*}} is the one still being added to. The file's size also makes it a persistent merge-conflict hotspot.\n\nEvery constant is public API that modules reference directly, so this cannot be a straight rename.\n\nh2. Requested change\n\nSplit {{OpenmrsConstants}} into cohesive classes grouped by concern, leaving the existing members in place as deprecated shims that delegate to the new locations, so module code continues to compile.\n\nThe new naming convention should be to favor {{GP_*}} style constants.\n\nMove the core global property definitions out of the constants class so that a property's name, default value and description are declared together rather than split between a constant and a builder method.\n\nThe shims are deprecated as of 3.0 for removal in a later major version. They are explicitly *not* in scope for the 3.0 deprecation-removal sweep tracked by TRUNK-6753.\n\n3.0 only; no backport.\n\nh2. Acceptance criteria\n\n* Global property name constants follow the {{GP_*}} convention.\n* The original {{OpenmrsConstants}} members remain resolvable and deprecated, so existing module code compiles unchanged.\n* Each core global property's name, default value and description are declared together.\n* A test asserts the deprecated shims resolve to the same values as the constants they delegate to."
+   }
+  ]
+ },
+ {
+  "id": "397760",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-14T23:39:21.332+1000",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "TRUNK-6775",
+    "toString": "This work item relates to TRUNK-6775"
+   }
+  ]
+ }
+]

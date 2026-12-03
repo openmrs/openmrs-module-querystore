@@ -1,0 +1,246 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "125816",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/125816",
+ "key": "TRUNK-6769",
+ "fields": {
+  "summary": "getGlobalPropertyValue rejects a null default value, breaking WebUtil.formatDate for TIMESTAMP and TIME",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+   "id": "10029",
+   "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+   "name": "Bug",
+   "subtask": false,
+   "avatarId": 10303,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "91524",
+   "key": "TRUNK-6427",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/91524",
+   "fields": {
+    "summary": "Modernize OpenMRS core codebase",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+     "description": "This work item is being actively worked on at the moment by the assignee.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+     "name": "In Progress",
+     "id": "3",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+     "name": "Could",
+     "id": "10003"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-08-11T00:43:58.995+1000",
+  "description": "h2. Background\n\n{{AdministrationService.getGlobalPropertyValue(String, T)}} throws {{IllegalArgumentException}} when the supplied default value is null. {{WebUtil.formatDate(Date, Locale, FORMAT_TYPE)}} passes null in both its {{TIMESTAMP}} and {{TIME}} branches, so both throw unconditionally. Only the {{DATE}} branch, which passes an empty string, works.\n\nAffects master and all 2.x branches.\n\nh2. Requested change\n\n{{getGlobalPropertyValue}} infers its target type from the default value, so when that value is null there is no type to convert to. Returning the raw {{String}} would break the generic contract \u2014 the compiler inserts a cast at the call site, so any caller expecting a non-{{String}} type would get a {{ClassCastException}}. Instead, a null default value should yield a null return, and the javadoc should state that no conversion is performed in that case.\n\nThat alone would leave {{WebUtil}} silently ignoring a configured {{GP_SEARCH_DATE_DISPLAY_FORMAT}} rather than throwing, so the call sites need fixing too: {{WebUtil}} reads a plain {{String}} property and should call the untyped {{getGlobalProperty(...)}} accessor rather than the converting one. {{getGlobalPropertyValue}} is the wrong method for a String-valued property.\n\n{{org.openmrs.util.Format.format(Date, Locale, FORMAT_TYPE)}} is a near-duplicate formatter that performs no global property lookup and is null-safe; consolidating {{WebUtil.formatDate}} onto it is worth considering as part of this fix, but is not required.\n\nShould be backported to *2.9.x*.\n\nh2. Acceptance criteria\n\n* {{getGlobalPropertyValue(name, null)}} returns null instead of throwing, and does not attempt conversion.\n* {{WebUtil.formatDate}} returns formatted output for all three {{FORMAT_TYPE}} values, and honours a configured {{GP_SEARCH_DATE_DISPLAY_FORMAT}} for each.\n* Unit tests cover the null default value and all three formatting branches, including the case where the format property is set.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10002",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/major.svg",
+   "name": "Should",
+   "id": "10002"
+  },
+  "resolution": null,
+  "labels": [
+   "backport",
+   "tech-debt"
+  ],
+  "resolutiondate": null,
+  "issuelinks": [
+   {
+    "id": "24552",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24552",
+    "type": {
+     "id": "10003",
+     "name": "1 Relates",
+     "inward": "relates to",
+     "outward": "relates to",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10003"
+    },
+    "outwardIssue": {
+     "id": "125819",
+     "key": "TRUNK-6770",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/125819",
+     "fields": {
+      "summary": "Replace the reflective String-constructor conversion in getGlobalPropertyValue",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10056",
+       "description": "A post-commit code review is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+       "name": "Code Review (Initial)",
+       "id": "10054",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+        "id": 4,
+        "key": "indeterminate",
+        "colorName": "yellow",
+        "name": "Code Review (Initial)"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10002",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/major.svg",
+       "name": "Should",
+       "id": "10002"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10030",
+       "id": "10030",
+       "description": "(Migrated on 22 Nov 2023 12:27 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10310?size=medium",
+       "name": "Enhancement",
+       "subtask": false,
+       "avatarId": 10310,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   }
+  ],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/125816/comment/196306",
+     "id": "196306",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A407476de-14a6-4a8e-af4f-f8b445670050",
+      "accountId": "712020:407476de-14a6-4a8e-af4f-f8b445670050",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png"
+      },
+      "displayName": "Tejas Waghmare",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "Implemented the fix for *TRUNK-6769* and opened *PR #6456* for review:\n[https://github.com/openmrs/openmrs-core/pull/6456|https://github.com/openmrs/openmrs-core/pull/6456|smart-link] \n\nThe fix addresses null default-value handling in {{getGlobalPropertyValue}} and updates {{WebUtil.formatDate}} accordingly. Tests have also been added to cover the relevant cases.\n\nCould someone please review the PR? Thank you!",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A407476de-14a6-4a8e-af4f-f8b445670050",
+      "accountId": "712020:407476de-14a6-4a8e-af4f-f8b445670050",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png"
+      },
+      "displayName": "Tejas Waghmare",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-08-14T19:32:54.503+1000",
+     "updated": "2026-08-14T19:32:54.503+1000",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/125816/comment/196317",
+     "id": "196317",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A407476de-14a6-4a8e-af4f-f8b445670050",
+      "accountId": "712020:407476de-14a6-4a8e-af4f-f8b445670050",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png"
+      },
+      "displayName": "Tejas Waghmare",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "Hi [~accountid:712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a] , I\u2019ve submitted PR #6456 for TRUNK-6769. When you get a chance, could you please take a look and review it?\n\n[https://github.com/openmrs/openmrs-core/pull/6456|https://github.com/openmrs/openmrs-core/pull/6456|smart-link] \n\nThanks!",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A407476de-14a6-4a8e-af4f-f8b445670050",
+      "accountId": "712020:407476de-14a6-4a8e-af4f-f8b445670050",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png"
+      },
+      "displayName": "Tejas Waghmare",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-08-16T00:34:56.106+1000",
+     "updated": "2026-08-16T00:34:56.106+1000",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/125816/comment",
+   "maxResults": 2,
+   "total": 2,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A407476de-14a6-4a8e-af4f-f8b445670050",
+   "accountId": "712020:407476de-14a6-4a8e-af4f-f8b445670050",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png"
+   },
+   "displayName": "Tejas Waghmare",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-08-16T00:34:56.000+1000",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/10054",
+   "description": "An initial spot-check review of the code is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+   "name": "Code Review (Initial)",
+   "id": "10054",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+    "id": 4,
+    "key": "indeterminate",
+    "colorName": "yellow",
+    "name": "In Progress"
+   }
+  }
+ }
+}

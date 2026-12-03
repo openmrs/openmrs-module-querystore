@@ -1,0 +1,6 @@
+# openmrs-core #6862 round 2 (head e5e0597fd3): round 1 missed a test gap on the PR's own new condition
+- PR https://github.com/openmrs/openmrs-core/pull/6862, round 1 at e1ebcb75ab, round 2 at e5e0597fd3 (same main code bar two @since lines).
+- Missed in round 1: the success clean-up became `attempts != null || backoff != null`; mutating `||` to `&&` passes the whole api suite (5905/0) and the login ITs, and then a successful login after one typo keeps the counter (with the back-off at 0, no success ever resets it). Round 2's AC8 agent found it as m08; posted as r4756021397 with a suggested test that goes red under it.
+- Seen and set aside, or never noticed: never noticed. Round 1's AC8 agent ran 31 single mutations, none an operator swap on that clause; its brief listed "invert a comparison, delete a clear, drop a condition, change a constant", and round 1 dropped the `||` clause (m07, near-dead) without asking what `&&` does to the other operand.
+- Rule that should have caught it: SKILL.md test-coverage section ("invert or remove each predicate, branch or guard"); a boolean-operator swap is not named there or in the AC8 brief template, so neither prompted it.
+- Session 6576596c-211c-4c77-95cd-8562b664e718.

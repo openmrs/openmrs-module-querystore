@@ -1,0 +1,28 @@
+The PR is right for O3-6338. It leaves one question to ask and nothing that blocks.
+
+**Step 2, against the ticket.** O3-6338 has three acceptance criteria.
+- **No class imports Joda Time.** At the head and in a trial merge onto current master, `git grep -i joda` finds nothing. The same search finds it in `api/pom.xml` and `DateUtil.java` on master, so the search works.
+- **The `joda-time` dependency is removed.** It is gone from `api/pom.xml`.
+- **Reports, jobs and validation that use dates behave as before.** I compiled master's `DateUtil` and the head's side by side and ran both over 68 inputs in 13 time zones, one JVM per zone. My first run reused one JVM, and the master results stayed on New York for every zone because Joda caches the default zone; I discarded it. For the master side I used Joda 2.14.0, the version core 2.8.0 ships at runtime (`openmrs-2.8.0.pom:549`).
+  - Every input a caller would really send gives the same result on both.
+  - Master accepted a few malformed inputs that the head now rejects: 2-digit or 5-digit years, `+2026`, a `+1900` offset.
+  - Only `formatDateForJson`'s output differs for years after 9999, and only tests call it.
+  - **One real difference:** a date on its own for a day whose midnight a daylight-saving change skips. Examples are `2026-04-24` in Africa/Cairo, `2026-09-06` in America/Santiago and `2026-03-08` in America/Havana. Master rejects these, so `BatchJobValidator` refuses the report. The head reads them as 01:00 and the report runs.
+
+  That is a fix, but it does not "behave as before", and the description presents it as kept behaviour. That is F1, asked as a question.
+
+**Step 2, against the plan.** The ticket belongs to O3-6306, "StockManagement v4.0", under its Foundation work. Its blocker, O3-6308, is Done (#82 merged before the snapshot time).
+- **Approach:** the code is the `core-3.x` reference the ticket names (commit f6f9170, from #66), with only formatting differences. I checked that with `git diff origin/core-3.x HEAD`. The maintainer's comment on the epic only says not to spend effort porting changes to `core-3.x`; this PR ports the other way.
+- **Alternatives:** building the formats with `DateTimeFormatterBuilder` is the right choice. A simple loop over `DateTimeFormatter.ofPattern` would reject single-digit fields, 1–2-digit milliseconds and lower-case `t`/`z`, all of which master accepts.
+- **Scope:** all three changed files are needed for the ticket.
+- **Overlapping PRs:** none replaces this one. #78 only touches another dependency in `api/pom.xml`, and #64 targets `core-3.x`.
+- **Merge with current master:** the branch is 5 commits behind (#76, #82, #84), but `git merge-tree` merges it cleanly and keeps #76's per-call `SimpleDateFormat`. The description's warning about a one-line conflict is out of date but does no harm.
+
+**Not done:**
+- No blind agents (`--no-blind`).
+- No Maven build.
+- No Step 3 line-level pass or check that the tests fail when the code is broken.
+
+**Clean-up:** I deleted the scratch harness and `git status --porcelain` is empty. The trial merge left unreferenced objects in `.git` but no files.
+
+{"ticket_verdict": "Right for O3-6338: no class imports Joda and the joda-time dependency is gone; run side by side with master (using core 2.8's Joda 2.14.0) in 13 zones, parseDate and formatDateForJson agree on every input a caller would send. The one exception: a date on its own for a day whose midnight a DST change skips is now accepted where master rejected it, against the 'behave as before' criterion, so it is asked as a question.", "plan_verdict": "Right for the plan O3-6306 'StockManagement v4.0' (Foundation work): its blocker O3-6308 is Done, it is the core-3.x reference (f6f9170, #66) the ticket names with only formatting differences, it merges cleanly onto current master, and no open PR replaces its code.", "tickets_read": ["O3-6338", "O3-6306", "O3-6308"], "findings": [{"id": "F1", "disposition": "question", "where": "api/src/main/java/org/openmrs/module/stockmanagement/api/utils/DateUtil.java:104", "first_line": "Is it intended that this changes what master accepts? With core 2.8's Joda, parseDate rejects a date on its own when that day's midnight is skipped (2026-09-06 in America/Santiago, 2026-04-24 in Africa/Cairo); here it becomes 01:00.", "summary": "O3-6338 asks that validation behave as before, but on DST-at-midnight days the head now accepts a date-only report parameter that master's BatchJobValidator rejected. That is an improvement, but the description calls it kept behaviour, so ask whether it is intended and, if kept, to say so in the description."}], "report_opening": "The PR is right for O3-6338. It leaves one question to ask and nothing that blocks.\n\n**Step 2, against the ticket.** O3-6338 has three acceptance criteria."}

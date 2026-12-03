@@ -1,0 +1,293 @@
+[
+ {
+  "id": "403192",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:16:16.019+1100",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "*Summary*\nMost of the Overview page's numbers don't reflect stock.\n\nReproduced on 2026-11-03 against a local RefApp 3 nightly backend running openmrs-module-stockmanagement#51 (O3-6137), with the frontend at main {{888bd29}}.\n\n*Steps to reproduce and current behaviour*\n\n* *Out of stock* shows 2 when one of two items is out of stock. {{src/stock-home/stock-home-metrics.component.tsx}} uses the number of items (first 50 only). *Understocked* and *Overstocked* are hard-coded to 0.\n* *Inventory Alerts* card: reads \"Quantity: Comprimido\" with no number, because the {{stockbatch}} representation has no quantity.\n* *Inventory Alerts \u2192 View All*:\n** The modal is titled \"Expired stock\" but lists every batch with an expiry date, including ones expiring in 2028 and 2029, all with Quantity \"N/A\".\n** It also lists batches that never entered stock, from a cancelled receipt, a returned receipt and NEW receipts.\n* *Disposed stock*: after a completed disposal with reason \"Medication expired\", the tile shows Disposed 1 but Expired 0.\n** Expired and Poor Quality match the hard-coded names \"Drug not available due to expired medication\" and \"Poor Quality\" (line 47).\n** The RefApp's reasons are \"Medication expired\", \"Medication spillage\" and \"Miscellaneous\".\n* *Receiving / Issuing* cards read the 50 newest operations of any type and filter in the browser.\n** With more than 50 operations, Issuing shows \"No issued stock to display\" while a Stock Issue exists.\n** {{src/stock-home/stock-home-receiving.resource.ts}} and {{stock-home-issuing.resource.ts}} don't use the server's {{operationTypeUuid}}/{{status}} filters.\n\n*Expected behaviour*\nEach tile counts what its label says, using server-side filters rather than the first page of results. The alerts modal lists only batches that expire within the notice period and have stock, with their quantities.",
+    "to": null,
+    "toString": "*Summary*\nMost of the Overview page's numbers don't reflect stock.\n\n*Steps to reproduce and current behaviour*\n\n* *Out of stock* shows 2 when one of two items is out of stock. {{src/stock-home/stock-home-metrics.component.tsx}} uses the number of items (first 50 only). *Understocked* and *Overstocked* are hard-coded to 0.\n* *Inventory Alerts* card: reads \"Quantity: Comprimido\" with no number, because the {{stockbatch}} representation has no quantity.\n* *Inventory Alerts \u2192 View All*:\n** The modal is titled \"Expired stock\" but lists every batch with an expiry date, including ones expiring in 2028 and 2029, all with Quantity \"N/A\".\n** It also lists batches that never entered stock, from a cancelled receipt, a returned receipt and NEW receipts.\n* *Disposed stock*: after a completed disposal with reason \"Medication expired\", the tile shows Disposed 1 but Expired 0.\n** Expired and Poor Quality match the hard-coded names \"Drug not available due to expired medication\" and \"Poor Quality\" (line 47).\n** The RefApp's reasons are \"Medication expired\", \"Medication spillage\" and \"Miscellaneous\".\n* *Receiving / Issuing* cards read the 50 newest operations of any type and filter in the browser.\n** With more than 50 operations, Issuing shows \"No issued stock to display\" while a Stock Issue exists.\n** {{src/stock-home/stock-home-receiving.resource.ts}} and {{stock-home-issuing.resource.ts}} don't use the server's {{operationTypeUuid}}/{{status}} filters.\n\n*Expected behaviour*\nEach tile counts what its label says, using server-side filters rather than the first page of results. The alerts modal lists only batches that expire within the notice period and have stock, with their quantities."
+   }
+  ]
+ },
+ {
+  "id": "403240",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:19:35.594+1100",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "O3-6218",
+    "toString": "This work item relates to O3-6218"
+   }
+  ]
+ },
+ {
+  "id": "403251",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:22:25.818+1100",
+  "items": [
+   {
+    "field": "Complexity",
+    "fieldtype": "custom",
+    "fieldId": "customfield_10081",
+    "from": null,
+    "fromString": null,
+    "to": "10222",
+    "toString": "High"
+   }
+  ]
+ },
+ {
+  "id": "403272",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:50:25.125+1100",
+  "items": [
+   {
+    "field": "Attachment",
+    "fieldtype": "jira",
+    "fieldId": "attachment",
+    "from": null,
+    "fromString": null,
+    "to": "40950",
+    "toString": "o3-6207-inventory-alerts-card.png"
+   }
+  ]
+ },
+ {
+  "id": "403276",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:52:44.297+1100",
+  "items": [
+   {
+    "field": "Attachment",
+    "fieldtype": "jira",
+    "fieldId": "attachment",
+    "from": null,
+    "fromString": null,
+    "to": "40954",
+    "toString": "o3-6207-overview-tiles.png"
+   }
+  ]
+ },
+ {
+  "id": "403277",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T09:52:58.272+1100",
+  "items": [
+   {
+    "field": "Attachment",
+    "fieldtype": "jira",
+    "fieldId": "attachment",
+    "from": null,
+    "fromString": null,
+    "to": "40955",
+    "toString": "o3-6207-expired-stock-modal.png"
+   }
+  ]
+ },
+ {
+  "id": "403302",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T20:23:59.803+1100",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "*Summary*\nMost of the Overview page's numbers don't reflect stock.\n\n*Steps to reproduce and current behaviour*\n\n* *Out of stock* shows 2 when one of two items is out of stock. {{src/stock-home/stock-home-metrics.component.tsx}} uses the number of items (first 50 only). *Understocked* and *Overstocked* are hard-coded to 0.\n* *Inventory Alerts* card: reads \"Quantity: Comprimido\" with no number, because the {{stockbatch}} representation has no quantity.\n* *Inventory Alerts \u2192 View All*:\n** The modal is titled \"Expired stock\" but lists every batch with an expiry date, including ones expiring in 2028 and 2029, all with Quantity \"N/A\".\n** It also lists batches that never entered stock, from a cancelled receipt, a returned receipt and NEW receipts.\n* *Disposed stock*: after a completed disposal with reason \"Medication expired\", the tile shows Disposed 1 but Expired 0.\n** Expired and Poor Quality match the hard-coded names \"Drug not available due to expired medication\" and \"Poor Quality\" (line 47).\n** The RefApp's reasons are \"Medication expired\", \"Medication spillage\" and \"Miscellaneous\".\n* *Receiving / Issuing* cards read the 50 newest operations of any type and filter in the browser.\n** With more than 50 operations, Issuing shows \"No issued stock to display\" while a Stock Issue exists.\n** {{src/stock-home/stock-home-receiving.resource.ts}} and {{stock-home-issuing.resource.ts}} don't use the server's {{operationTypeUuid}}/{{status}} filters.\n\n*Expected behaviour*\nEach tile counts what its label says, using server-side filters rather than the first page of results. The alerts modal lists only batches that expire within the notice period and have stock, with their quantities.",
+    "to": null,
+    "toString": "*Summary*\nMost of the Overview page's numbers don't reflect stock.\n\n*Steps to reproduce and current behaviour*\n\n* *Out of stock* shows 2 when one of two items is out of stock. {{src/stock-home/stock-home-metrics.component.tsx}} uses the number of items (first 50 only). *Understocked* and *Overstocked* are hard-coded to 0.\n* *Inventory Alerts* card: reads \"Quantity: Comprimido\" with no number, because the {{stockbatch}} representation has no quantity.\n* *Inventory Alerts \u2192 View All*:\n** The modal is titled \"Expired stock\" but lists every batch with an expiry date, including ones expiring in 2028 and 2029, all with Quantity \"N/A\".\n** It also lists batches that never entered stock, from a cancelled receipt, a returned receipt and NEW receipts.\n* *Disposed stock*: after a completed disposal with reason \"Medication expired\", the tile shows Disposed 1 but Expired 0.\n** Expired and Poor Quality match the hard-coded names \"Drug not available due to expired medication\" and \"Poor Quality\" (lines 47\u201348).\n** The RefApp's reasons are \"Medication expired\", \"Medication spillage\" and \"Miscellaneous\".\n** The tile also only counts disposals among the newest 50 operations.\n* *Receiving / Issuing* cards read the 50 newest operations of any type and filter in the browser.\n** Once every open Stock Issue is older than the newest 50 operations, Issuing shows \"No issued stock to display\".\n** {{src/stock-home/stock-home-receiving.resource.ts}} and {{stock-home-issuing.resource.ts}} don't use the server's {{operationTypeUuid}}/{{status}} filters.\n\n*Expected behaviour*\nEach tile counts what its label says across all records, not just the first page of results, using the server's {{operationTypeUuid}}/{{status}} filters where they exist. Overstocked needs a definition (the backend has no maximum stock level) or should be removed. The alerts modal lists only batches that expire within the notice period and have stock, with their quantities."
+   }
+  ]
+ },
+ {
+  "id": "403331",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T21:29:11.134+1100",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "O3-6225",
+    "toString": "This work item relates to O3-6225"
+   }
+  ]
+ },
+ {
+  "id": "403489",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Af12959e3-5a67-4637-b75d-f327efd85081",
+   "accountId": "712020:f12959e3-5a67-4637-b75d-f327efd85081",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/02bd8da7284227c99b360d7dd205e1d6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJW-4.png",
+    "24x24": "https://secure.gravatar.com/avatar/02bd8da7284227c99b360d7dd205e1d6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJW-4.png",
+    "16x16": "https://secure.gravatar.com/avatar/02bd8da7284227c99b360d7dd205e1d6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJW-4.png",
+    "32x32": "https://secure.gravatar.com/avatar/02bd8da7284227c99b360d7dd205e1d6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FJW-4.png"
+   },
+   "displayName": "Juliet Wamalwa",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-05T22:20:05.970+1100",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": null,
+    "fromString": null,
+    "to": "712020:f12959e3-5a67-4637-b75d-f327efd85081",
+    "toString": "Juliet Wamalwa",
+    "tmpFromAccountId": null,
+    "tmpToAccountId": "712020:f12959e3-5a67-4637-b75d-f327efd85081"
+   }
+  ]
+ },
+ {
+  "id": "404010",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+   "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+   },
+   "displayName": "Automation for Jira",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "app"
+  },
+  "created": "2026-11-13T01:03:04.498+1100",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10077",
+    "fromString": "To Do",
+    "to": "3",
+    "toString": "In Progress"
+   }
+  ],
+  "historyMetadata": {}
+ }
+]

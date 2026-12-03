@@ -1,0 +1,35 @@
+**Ticket verdict:** the PR is right for O3-6338. All three acceptance criteria hold.
+
+**Plan verdict:** the PR is right for the O3-6306 "StockManagement v4.0" epic too. Keeping `DateUtil`'s signatures is what the ticket asks. For `parseDate`, the one method it really rewrites, nothing in core, commons-lang3 or `java.time` keeps today's behaviour.
+
+**Findings: none.** I stopped after Step 2 as the brief asked, so there's no line-level pass, no pre-posting gate and no round record. I started no blind agents (`--no-blind`).
+
+**Ticket (O3-6338)**
+- **"No class imports Joda Time":** a search of the PR merged onto `master` for `joda` finds nothing. The same search on `origin/master` finds the pom entry and three imports, so the search works.
+- **"Dependency removed":** the PR deletes the `joda-time` entry from `api/pom.xml`.
+- **"Behave as before":**
+  - I compiled the real `DateUtil` from base (with Joda 2.10.6) and from head, then ran 33 inputs in 4 time zones, one JVM per zone.
+  - `parseDate` and `formatDateForJson` give the same results, the New York daylight-saving gap rejection included. That matches the PR description's claims.
+  - Two differences, neither worth a comment:
+    - Malformed years like `26-11-18` (which the base read as the year 26 AD) and `+2026-11-18` are now rejected.
+    - Cairo results differ because Joda 2.10.6 ships time-zone data from before Egypt brought daylight saving back in 2023.
+  - My first run was wrong and I threw it out. Joda caches the default time zone, so switching zones within one JVM only affected the new code.
+
+**Plan (O3-6306)**
+- I checked whether `parseDate` could just be replaced by a standard library. None works:
+  - **commons-lang3** `DateUtils.parseDateStrictly` with the base's patterns gives different results from the base on 82 of 132 lines (rows that both reject but with different exception types count too). It silently reads `.5Z` as 5 ms instead of 500 ms, rejects `+03` and a lowercase `t`/`z`, and accepts `GMT` and a leading space.
+  - **`java.time`'s `ISO_DATE_TIME`** rejects `+0300`, `+03`, `2026-1-5` and `2026-11-18 10:00:00`, all of which the base accepts.
+  - **Core's `OpenmrsUtil`** has no parser.
+  - **webservices.rest's parser** isn't available to the `api` module, which doesn't depend on it.
+- So the custom formatter is the right size for "behave as before". O3-6340's list of helpers to delete doesn't include `DateUtil`, and the methods that do have core or commons equivalents (`today`, `endOfDay`, the format one-liners) aren't touched by this PR. Deleting them would be a follow-up, not something to ask of this PR.
+- Your method file cites this PR (SKILL.md line 59) as one that kept helpers that core and commons-lang3 already covered. My measurements contradict that for `parseDate`, so I didn't raise it.
+
+**Other Step 1 checks**
+- **Behind its base:** the PR is 5 commits behind `master`, including #76. A trial merge is clean and keeps #76's per-call `SimpleDateFormat`, so the one-line conflict the description predicts won't happen.
+- **Replacing PRs:** #78 only shares `api/pom.xml`, and #64 targets `core-3.x`. Neither replaces this PR.
+- **Match with core-3.x:** head's `DateUtil` and `DateUtilTest` differ from `origin/core-3.x` only in comment formatting.
+- **Tests in CI:** `api` already has 4 JUnit 5 test files and no JUnit 4 ones, so CI ran the new test. CI is green on Java 8, 11, 17 and 21.
+
+The working tree is clean and I deleted my scratch files.
+
+{"ticket_verdict": "Right for O3-6338: no class imports Joda Time and the joda-time dependency is gone (both checked on the PR merged onto master, with a control search), and base and head DateUtil give the same results on 33 inputs in 4 time zones, apart from malformed or signed years and Joda 2.10.6's out-of-date Cairo time-zone data.", "plan_verdict": "Right for the O3-6306 'StockManagement v4.0' epic: keeping DateUtil's signatures is what the ticket asks, O3-6340's deletion list doesn't name DateUtil, and for parseDate no core, commons-lang3 or java.time API keeps the base's behaviour (commons-lang3 differs on 82 of 132 lines and misreads '.5Z'), so deleting the helper would be a follow-up, not this PR.", "tickets_read": ["O3-6338", "O3-6306", "O3-6340", "O3-6352", "O3-6339", "O3-6308", "O3-6307 (summary)", "O3-6309 (summary)", "O3-6310 (summary)", "O3-6311 (summary)", "O3-6312 (summary)", "O3-6313 (summary)", "O3-6314 (summary)", "O3-6315 (summary)", "O3-6316 (summary)", "O3-6317 (summary)", "O3-6318 (summary)", "O3-6319 (summary)", "O3-6320 (summary)", "O3-6321 (summary)", "O3-6322 (summary)", "O3-6323 (summary)", "O3-6324 (summary)", "O3-6325 (summary)", "O3-6326 (summary)", "O3-6327 (summary)", "O3-6328 (summary)", "O3-6329 (summary)", "O3-6330 (summary)", "O3-6331 (summary)", "O3-6332 (summary)", "O3-6333 (summary)"], "findings": [], "report_opening": "**Ticket verdict:** the PR is right for O3-6338. All three acceptance criteria hold.\n**Plan verdict:** the PR is right for the O3-6306 \"StockManagement v4.0\" epic too. Keeping `DateUtil`'s signatures is what the ticket asks. For `parseDate`, the one method it really rewrites, nothing in core, commons-lang3 or `java.time` keeps today's behaviour.\n**Findings: none.** I stopped after Step 2 as the brief asked, so there's no line-level pass, no pre-posting gate and no round record. I started no blind agents (`--no-blind`)."}

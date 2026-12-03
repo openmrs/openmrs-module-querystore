@@ -1,0 +1,33 @@
+[
+ {
+  "id": "404202",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A1fd515d6-3e01-4c09-8ba1-5dbb08d49f39",
+   "accountId": "712020:1fd515d6-3e01-4c09-8ba1-5dbb08d49f39",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/1f03ba018627a0136ef17532dbc49868?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FG-4.png",
+    "24x24": "https://secure.gravatar.com/avatar/1f03ba018627a0136ef17532dbc49868?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FG-4.png",
+    "16x16": "https://secure.gravatar.com/avatar/1f03ba018627a0136ef17532dbc49868?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FG-4.png",
+    "32x32": "https://secure.gravatar.com/avatar/1f03ba018627a0136ef17532dbc49868?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FG-4.png"
+   },
+   "displayName": "gitandglow",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-15T20:20:38.917+1100",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": null,
+    "fromString": null,
+    "to": "712020:1fd515d6-3e01-4c09-8ba1-5dbb08d49f39",
+    "toString": "gitandglow",
+    "tmpFromAccountId": null,
+    "tmpToAccountId": "712020:1fd515d6-3e01-4c09-8ba1-5dbb08d49f39"
+   }
+  ]
+ }
+]

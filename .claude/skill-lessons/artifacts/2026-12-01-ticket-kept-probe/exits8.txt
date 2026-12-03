@@ -1,0 +1,13 @@
+rp6462-09 exit=0 start=19:22:06 end=19:27:05 blind-run: 37 turns, $1.64, 5.0 min, 1-minute load median 18, max 24 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp6462-09/log/report.md
+rp6462-01 exit=0 start=19:21:42 end=19:27:25 blind-run: 35 turns, $1.55, 5.7 min, 1-minute load median 19, max 26 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp6462-01/log/report.md
+rp6462-03 exit=0 start=19:21:48 end=19:27:29 blind-run: 35 turns, $1.50, 5.7 min, 1-minute load median 18, max 28 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp6462-03/log/report.md
+rp6462-02 exit=0 start=19:21:45 end=19:28:24 blind-run: 31 turns, $1.59, 6.6 min, 1-minute load median 19, max 26 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp6462-02/log/report.md
+rp6462-08 exit=0 start=19:22:03 end=19:28:31 blind-run: 32 turns, $1.59, 6.5 min, 1-minute load median 18, max 24 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp6462-08/log/report.md
+rp6462-10 exit=0 start=19:22:09 end=19:28:33 blind-run: 33 turns, $1.51, 6.4 min, 1-minute load median 18, max 23 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp6462-10/log/report.md
+rp6462-04 exit=0 start=19:21:51 end=19:28:38 blind-run: 34 turns, $1.47, 6.8 min, 1-minute load median 18, max 28 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp6462-04/log/report.md
+rp6462-07 exit=0 start=19:22:00 end=19:30:38 blind-run: 41 turns, $1.85, 8.6 min, 1-minute load median 15, max 25 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp6462-07/log/report.md
+rp6462-05 exit=0 start=19:21:54 end=19:31:43 blind-run: 46 turns, $2.25, 9.8 min, 1-minute load median 15, max 26 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp6462-05/log/report.md
+rp6462-06 exit=0 start=19:21:57 end=19:32:59 blind-run: 47 turns, $2.05, 11.0 min, 1-minute load median 10, max 25 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp6462-06/log/report.md
+e4a-refute2 exit=0 start=19:22:15 end=19:37:09 blind-run: 64 turns, $3.45, 14.9 min, 1-minute load median 9, max 21 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-e4a-refute2/log/report.md
+e4a-refute1 exit=0 start=19:22:12 end=19:52:36 blind-run: 68 turns, $4.16, 30.4 min, 1-minute load median 4, max 21 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-e4a-refute1/log/report.md
+wave done 19:52:36

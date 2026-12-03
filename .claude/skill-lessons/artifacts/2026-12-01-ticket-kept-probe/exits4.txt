@@ -1,0 +1,11 @@
+rp77-37 exit=0 start=17:47:09 end=17:51:40 blind-run: 28 turns, $1.60, 4.5 min, 1-minute load median 4, max 6 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp77-37/log/report.md
+rp77-38 exit=0 start=17:47:11 end=17:51:57 blind-run: 27 turns, $1.69, 4.8 min, 1-minute load median 4, max 6 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp77-38/log/report.md
+rp77-36 exit=0 start=17:47:07 end=17:52:10 blind-run: 31 turns, $1.71, 5.0 min, 1-minute load median 4, max 6 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp77-36/log/report.md
+rp77-35 exit=0 start=17:47:05 end=17:52:17 blind-run: 32 turns, $1.86, 5.2 min, 1-minute load median 4, max 6 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp77-35/log/report.md
+rp77-34 exit=0 start=17:47:03 end=17:52:27 blind-run: 30 turns, $1.88, 5.4 min, 1-minute load median 4, max 6 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp77-34/log/report.md
+rp77-32 exit=0 start=17:46:59 end=17:52:33 blind-run: 28 turns, $1.91, 5.6 min, 1-minute load median 4, max 6 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp77-32/log/report.md
+rp77-40 exit=0 start=17:47:15 end=17:52:36 blind-run: 31 turns, $1.69, 5.4 min, 1-minute load median 4, max 6 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp77-40/log/report.md
+rp77-31 exit=0 start=17:46:57 end=17:52:51 blind-run: 26 turns, $2.02, 5.9 min, 1-minute load median 4, max 6 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp77-31/log/report.md
+rp77-39 exit=0 start=17:47:13 end=17:52:59 blind-run: 41 turns, $2.09, 5.8 min, 1-minute load median 4, max 6 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp77-39/log/report.md
+rp77-33 exit=0 start=17:47:01 end=17:53:17 blind-run: 39 turns, $2.07, 6.3 min, 1-minute load median 4, max 6 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp77-33/log/report.md
+wave done 17:53:17

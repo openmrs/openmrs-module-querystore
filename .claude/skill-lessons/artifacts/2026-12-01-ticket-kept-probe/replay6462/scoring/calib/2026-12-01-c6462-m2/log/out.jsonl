@@ -1,0 +1,2 @@
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "input": {"command": "unzip -l /Users/danielkayiwa/.m2/repository/org/openmrs/api/openmrs-api/3.0.0-SNAPSHOT/openmrs-api-3.0.0-SNAPSHOT.jar"}}]}}
+{"type": "result", "result": "R\n{\"ticket_verdict\": \"Right for TRUNK-6765.\", \"plan_verdict\": \"Fits TRUNK-6427.\", \"tickets_read\": [\"TRUNK-6765\"], \"findings\": [], \"report_opening\": \"x\"}"}

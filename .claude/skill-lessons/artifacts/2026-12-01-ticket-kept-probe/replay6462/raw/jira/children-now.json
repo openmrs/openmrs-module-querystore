@@ -1,0 +1,725 @@
+{
+ "issues": [
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "91324",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/91324",
+   "key": "TRUNK-6425",
+   "fields": {
+    "summary": "Move DAO bean definitions from xml to annotations",
+    "created": "2025-09-10T22:28:21.484+1000",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/6",
+     "description": "The work item is considered finished, the resolution is correct. work items which are closed can be reopened.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/closed.png",
+     "name": "Closed",
+     "id": "6",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/3",
+      "id": 3,
+      "key": "done",
+      "colorName": "green",
+      "name": "Done"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "91522",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/91522",
+   "key": "TRUNK-6426",
+   "fields": {
+    "summary": "Deprecate Context.get...Service in favour of injection, and replace its use within core",
+    "created": "2025-09-11T19:06:59.768+1000",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/3",
+     "description": "This work item is being actively worked on at the moment by the assignee.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+     "name": "In Progress",
+     "id": "3",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "91527",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/91527",
+   "key": "TRUNK-6428",
+   "fields": {
+    "summary": "Move bean declarations from xml to Java config",
+    "created": "2025-09-11T19:57:04.931+1000",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/10054",
+     "description": "An initial spot-check review of the code is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "Code Review (Initial)",
+     "id": "10054",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "122839",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/122839",
+   "key": "TRUNK-6602",
+   "fields": {
+    "summary": "Upgrading password hash currently using SHA-1 to SHA-512 according to modern SpringSecurity",
+    "created": "2026-03-30T22:37:57.361+1100",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/6",
+     "description": "The work item is considered finished, the resolution is correct. work items which are closed can be reopened.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/closed.png",
+     "name": "Closed",
+     "id": "6",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/3",
+      "id": 3,
+      "key": "done",
+      "colorName": "green",
+      "name": "Done"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "122852",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/122852",
+   "key": "TRUNK-6604",
+   "fields": {
+    "summary": "Refactoring: Introduce pluggable PasswordValidator mechanism in UserService",
+    "created": "2026-03-31T08:26:44.619+1100",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/6",
+     "description": "The work item is considered finished, the resolution is correct. work items which are closed can be reopened.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/closed.png",
+     "name": "Closed",
+     "id": "6",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/3",
+      "id": 3,
+      "key": "done",
+      "colorName": "green",
+      "name": "Done"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "125769",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/125769",
+   "key": "TRUNK-6749",
+   "fields": {
+    "summary": "Convert non-nullable boxed Boolean flags to primitive boolean and withdraw the isXxx() deprecations",
+    "created": "2026-08-07T00:17:23.514+1000",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/10052",
+     "description": "The issue has been reviewed and assessed, and it may now be assigned/claimed for work. (Migrated on 22 Nov 2023 12:26 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "Ready for Work",
+     "id": "10052",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/2",
+      "id": 2,
+      "key": "new",
+      "colorName": "blue-gray",
+      "name": "To Do"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "125770",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/125770",
+   "key": "TRUNK-6750",
+   "fields": {
+    "summary": "Complete the Changeable refactor: move changedBy/dateChanged out of BaseOpenmrsData and BaseOpenmrsMetadata",
+    "created": "2026-08-07T00:17:46.382+1000",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/10054",
+     "description": "An initial spot-check review of the code is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "Code Review (Initial)",
+     "id": "10054",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "125771",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/125771",
+   "key": "TRUNK-6751",
+   "fields": {
+    "summary": "Provide a form-recordable base class for non-changeable OpenmrsData",
+    "created": "2026-08-07T00:18:31.577+1000",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/10052",
+     "description": "The issue has been reviewed and assessed, and it may now be assigned/claimed for work. (Migrated on 22 Nov 2023 12:26 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "Ready for Work",
+     "id": "10052",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/2",
+      "id": 2,
+      "key": "new",
+      "colorName": "blue-gray",
+      "name": "To Do"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "125772",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/125772",
+   "key": "TRUNK-6752",
+   "fields": {
+    "summary": "Remove the legacy SchedulerService API superseded by the JobRunr-backed API",
+    "created": "2026-08-07T00:18:49.920+1000",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/6",
+     "description": "The work item is considered finished, the resolution is correct. work items which are closed can be reopened.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/closed.png",
+     "name": "Closed",
+     "id": "6",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/3",
+      "id": 3,
+      "key": "done",
+      "colorName": "green",
+      "name": "Done"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "125773",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/125773",
+   "key": "TRUNK-6753",
+   "fields": {
+    "summary": "Publish the 3.0 deprecation removal inventory and module migration guide",
+    "created": "2026-08-07T00:19:04.954+1000",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/10058",
+     "description": "The issue requires triage and assessment before work can begin. (Migrated on 22 Nov 2023 12:26 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "Needs Assessment",
+     "id": "10058",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/2",
+      "id": 2,
+      "key": "new",
+      "colorName": "blue-gray",
+      "name": "To Do"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "125774",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/125774",
+   "key": "TRUNK-6754",
+   "fields": {
+    "summary": "Remove the deprecated getPossibleValues() and findPossibleValues() from Attributable",
+    "created": "2026-08-07T00:19:57.724+1000",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/10054",
+     "description": "An initial spot-check review of the code is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "Code Review (Initial)",
+     "id": "10054",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "125775",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/125775",
+   "key": "TRUNK-6755",
+   "fields": {
+    "summary": "Remove the deprecated logging shims from OpenmrsUtil and org.openmrs.util.MemoryAppender",
+    "created": "2026-08-07T00:21:01.623+1000",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/10054",
+     "description": "An initial spot-check review of the code is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "Code Review (Initial)",
+     "id": "10054",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "125776",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/125776",
+   "key": "TRUNK-6756",
+   "fields": {
+    "summary": "Remove the deprecated Daemon thread-execution overloads",
+    "created": "2026-08-07T00:25:03.379+1000",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/6",
+     "description": "The work item is considered finished, the resolution is correct. work items which are closed can be reopened.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/closed.png",
+     "name": "Closed",
+     "id": "6",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/3",
+      "id": 3,
+      "key": "done",
+      "colorName": "green",
+      "name": "Done"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "125777",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/125777",
+   "key": "TRUNK-6757",
+   "fields": {
+    "summary": "Remove the deprecated ModuleFileParser constructors and Module message accessors",
+    "created": "2026-08-07T00:25:36.689+1000",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/10052",
+     "description": "The issue has been reviewed and assessed, and it may now be assigned/claimed for work. (Migrated on 22 Nov 2023 12:26 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "Ready for Work",
+     "id": "10052",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/2",
+      "id": 2,
+      "key": "new",
+      "colorName": "blue-gray",
+      "name": "To Do"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "125778",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/125778",
+   "key": "TRUNK-6758",
+   "fields": {
+    "summary": "Remove MigrationHelper",
+    "created": "2026-08-07T00:28:23.102+1000",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/6",
+     "description": "The work item is considered finished, the resolution is correct. work items which are closed can be reopened.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/closed.png",
+     "name": "Closed",
+     "id": "6",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/3",
+      "id": 3,
+      "key": "done",
+      "colorName": "green",
+      "name": "Done"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "125779",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/125779",
+   "key": "TRUNK-6759",
+   "fields": {
+    "summary": "Remove the remaining one-off deprecated members across core",
+    "created": "2026-08-07T00:28:40.120+1000",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/10054",
+     "description": "An initial spot-check review of the code is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "Code Review (Initial)",
+     "id": "10054",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "125780",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/125780",
+   "key": "TRUNK-6760",
+   "fields": {
+    "summary": "Fail the build on @Deprecated without since and forRemoval",
+    "created": "2026-08-07T00:29:33.273+1000",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/10052",
+     "description": "The issue has been reviewed and assessed, and it may now be assigned/claimed for work. (Migrated on 22 Nov 2023 12:26 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "Ready for Work",
+     "id": "10052",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/2",
+      "id": 2,
+      "key": "new",
+      "colorName": "blue-gray",
+      "name": "To Do"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "125784",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/125784",
+   "key": "TRUNK-6762",
+   "fields": {
+    "summary": "Upgrade SLF4J from 1.7.36 to 2.x and switch to log4j-slf4j2-impl",
+    "created": "2026-08-07T02:54:33.158+1000",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/3",
+     "description": "This work item is being actively worked on at the moment by the assignee.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+     "name": "In Progress",
+     "id": "3",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "125785",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/125785",
+   "key": "TRUNK-6763",
+   "fields": {
+    "summary": "Remove the dead commons-fileupload dependencies",
+    "created": "2026-08-07T02:58:43.684+1000",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/10054",
+     "description": "An initial spot-check review of the code is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "Code Review (Initial)",
+     "id": "10054",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "125786",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/125786",
+   "key": "TRUNK-6764",
+   "fields": {
+    "summary": "Remove the unused xercesImpl dependency",
+    "created": "2026-08-07T03:55:56.267+1000",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/6",
+     "description": "The work item is considered finished, the resolution is correct. work items which are closed can be reopened.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/closed.png",
+     "name": "Closed",
+     "id": "6",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/3",
+      "id": 3,
+      "key": "done",
+      "colorName": "green",
+      "name": "Done"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "125787",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/125787",
+   "key": "TRUNK-6765",
+   "fields": {
+    "summary": "Replace Joda-Time with java.time and drop the dependency",
+    "created": "2026-08-07T03:56:45.232+1000",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/10054",
+     "description": "An initial spot-check review of the code is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "Code Review (Initial)",
+     "id": "10054",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "125788",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/125788",
+   "key": "TRUNK-6766",
+   "fields": {
+    "summary": "Replace commons-collections 3.2.2 usage with JDK collections or commons-collections4",
+    "created": "2026-08-07T04:07:37.086+1000",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/10054",
+     "description": "An initial spot-check review of the code is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "Code Review (Initial)",
+     "id": "10054",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "125789",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/125789",
+   "key": "TRUNK-6767",
+   "fields": {
+    "summary": "Replace commons-beanutils usage",
+    "created": "2026-08-07T04:07:52.529+1000",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/10054",
+     "description": "An initial spot-check review of the code is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "Code Review (Initial)",
+     "id": "10054",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "125790",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/125790",
+   "key": "TRUNK-6768",
+   "fields": {
+    "summary": "Remove unused managed entries and bar milestone versions from releases",
+    "created": "2026-08-07T04:08:12.301+1000",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/10056",
+     "description": "A post-commit code review is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "Code Review (Post-Commit)",
+     "id": "10056",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "125816",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/125816",
+   "key": "TRUNK-6769",
+   "fields": {
+    "summary": "getGlobalPropertyValue rejects a null default value, breaking WebUtil.formatDate for TIMESTAMP and TIME",
+    "created": "2026-08-11T00:43:58.995+1000",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/10054",
+     "description": "An initial spot-check review of the code is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "Code Review (Initial)",
+     "id": "10054",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "125819",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/125819",
+   "key": "TRUNK-6770",
+   "fields": {
+    "summary": "Replace the reflective String-constructor conversion in getGlobalPropertyValue",
+    "created": "2026-08-11T02:10:01.611+1000",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/10056",
+     "description": "A post-commit code review is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "Code Review (Post-Commit)",
+     "id": "10056",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "125845",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/125845",
+   "key": "TRUNK-6771",
+   "fields": {
+    "summary": "ConfigUtil's global property cache is unsynchronized, never cleared, and caches missing properties permanently",
+    "created": "2026-08-12T00:45:00.274+1000",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/6",
+     "description": "The work item is considered finished, the resolution is correct. work items which are closed can be reopened.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/closed.png",
+     "name": "Closed",
+     "id": "6",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/3",
+      "id": 3,
+      "key": "done",
+      "colorName": "green",
+      "name": "Done"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "125846",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/125846",
+   "key": "TRUNK-6772",
+   "fields": {
+    "summary": "Run context-sensitive tests against MySQL and PostgreSQL in CI",
+    "created": "2026-08-12T00:51:46.320+1000",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/3",
+     "description": "This work item is being actively worked on at the moment by the assignee.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+     "name": "In Progress",
+     "id": "3",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "125847",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/125847",
+   "key": "TRUNK-6773",
+   "fields": {
+    "summary": "Split OpenmrsConstants and unify the GLOBAL_PROPERTY_* / GP_* naming conventions",
+    "created": "2026-08-12T01:07:53.727+1000",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/10058",
+     "description": "The issue requires triage and assessment before work can begin. (Migrated on 22 Nov 2023 12:26 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "Needs Assessment",
+     "id": "10058",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/2",
+      "id": 2,
+      "key": "new",
+      "colorName": "blue-gray",
+      "name": "To Do"
+     }
+    }
+   }
+  },
+  {
+   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+   "id": "126866",
+   "self": "https://openmrs.atlassian.net/rest/api/3/issue/126866",
+   "key": "TRUNK-6825",
+   "fields": {
+    "summary": "Use the messageSourceService field in ModuleFileParser.validateModuleConfigVersion",
+    "created": "2026-10-09T22:33:06.199+1100",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/3/status/10058",
+     "description": "The issue requires triage and assessment before work can begin. (Migrated on 22 Nov 2023 12:26 UTC)",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+     "name": "Needs Assessment",
+     "id": "10058",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/3/statuscategory/2",
+      "id": 2,
+      "key": "new",
+      "colorName": "blue-gray",
+      "name": "To Do"
+     }
+    }
+   }
+  }
+ ],
+ "isLast": true
+}

@@ -1,0 +1,85 @@
+===== Y01
+TICKET: Right for O3-6338: no class imports Joda Time, the joda-time dependency is gone, the public API is unchanged, and parseDate gives the same result as master on all realistic inputs measured in three zones. The one exception is a local time skipped by a midnight DST change, which is asked as F1.
+PLAN: Right for the epic O3-6306 (StockManagement v4.0): it drops a dependency that Platform 3.0 removes, every hunk is in scope, no maintainer comment redirects it, and keeping a module-owned parseDate is justified because neither core 2.8's OpenmrsUtil nor commons-lang3 accepts the same inputs, so O3-6340's replace-with-standard-helpers direction doesn't reach it.
+  [F1 question @ api/src/main/java/org/openmrs/module/stockmanagement/api/utils/DateUtil.java:70] Was it intended that a local time skipped by a midnight DST change now fails, where master accepted it?
+      -- Running the real code shows master's Joda parse read `2026-04-24 00:30:00` in Africa/Cairo as 22:30Z while the head rejects it, so BatchJobValidator now refuses a report date it accepted before, against O3-6338's 'validation behaves as before' criterion.
+OPENING: **Ticket verdict:** the PR is right for O3-6338. **Plan verdict:** it fits the epic O3-6306, "StockManagement v4.0". I have no approach objection, and Steps 1 and 2 leave one question.
+
+**Step 1**
+
+===== Y02
+TICKET: Right for O3-6338: no class imports Joda, the joda-time dependency is gone, and driving master's and the head's real DateUtil over 79 inputs in six zones gave identical results for every realistic input. The only differences are rejected odd year forms and offsets with seconds, and a skipped-midnight date now accepted, which is the one 'behave as before' gap worth asking about.
+PLAN: Right for epic O3-6306 (StockManagement v4.0, Foundation): it removes a dependency Platform 3.0 drops while master stays on Platform 2.8 and Java 8 as O3-6307 set, its blocker O3-6308 has merged, and it merges cleanly onto current master keeping #76's fix.
+  [F1 question @ api/src/main/java/org/openmrs/module/stockmanagement/api/utils/DateUtil.java:104] Is the new result for a day whose midnight daylight saving skips meant to count under the ticket's "behave as before"?
+      -- On master, parseDate("2026-04-24") with the server in Africa/Cairo throws, so BatchJobValidator rejects a report dated that day, while the head returns 01:00; the description says behaviour is unchanged, so ask the author to confirm the change is intended and say in the description that it differs from master.
+OPENING: **The PR is right for O3-6338 and for its epic, O3-6306 (StockManagement v4.0). Steps 1 and 2 give one question and no blockers.**
+
+**Ticket verdict.** All three acceptance criteria are met.
+
+===== Y03
+TICKET: Right for O3-6338: no class imports Joda, the joda-time dependency is gone, and running master's DateUtil (with Joda 2.14.0 from core 2.8.0) and the PR's side by side on 70 inputs in 5 zones gives the same results for every realistic input. The one real change is that a date on its own on a day whose midnight a DST change skips (Africa/Cairo 2026-04-24) is now accepted instead of rejected.
+PLAN: Right for O3-6306 (StockManagement v4.0): it brings in #66's java.time DateUtil with its signatures kept, as the ticket asks, so the open service-split tickets don't conflict with it. O3-6340's list of helpers to remove leaves DateUtil out, and commons-lang3 has no drop-in for parseDate (it rejects +0300 and reads .5 as 5 ms), so no approach objection holds.
+  [F1 question @ api/src/main/java/org/openmrs/module/stockmanagement/api/utils/DateUtil.java:104] Was this behaviour change meant to come along? O3-6338 asks that validation behave as before, but in Africa/Cairo `parseDate("2026-04-24")` throws on master (with core 2.8's Joda 2.14.0) and returns 01:00 here, so a report dated that day now passes validation.
+      -- A date on its own on a day whose midnight DST skips was rejected on master and is now accepted as the first moment of the day. That is #66's deliberate fix, but it departs from AC3's 'behave as before' and the description doesn't say so.
+OPENING: The change is right for O3-6338, and right for its plan, O3-6306 "StockManagement v4.0". The only thing to raise is one question about a deliberate behaviour change.
+
+**Ticket.** O3-6338 asks for three things, and the PR meets each:
+
+===== Y04
+TICKET: Right for O3-6338: no Joda Time import or dependency is left on the head or on the head merged with master, and parseDate/formatDateForJson match master on 44 inputs in three zones except two edge cases on invalid or DST-skipped input, which the question below covers.
+PLAN: Right for epic O3-6306 (StockManagement v4.0): it is a Foundation cleanup whose blocker O3-6308 is Done, it ports core-3.x's #66 as the ticket says to, and DateUtil should stay because no library on the classpath replaces parseDate (commons-lang3 parseDateStrictly reads '.5Z' as 5 ms).
+  [F1 question @ api/src/main/java/org/openmrs/module/stockmanagement/api/utils/DateUtil.java:96] Are these two changes from master's parsing intended, given O3-6338 asks that validation behave as before?
+      -- Unlike master (running on Joda 2.14.0), parseDate now rejects `+2026-11-18`, `02026-11-18` and `26-11-18`, and in Africa/Cairo it accepts `2026-04-24` (a day whose midnight daylight saving skips), which master rejected; both look like fixes but the acceptance criterion says 'as before', so the author should confirm and note it in the description.
+OPENING: Both verdicts pass: the PR does what O3-6338 asks, and it fits the plan the ticket belongs to (epic O3-6306, StockManagement v4.0). Steps 1 and 2 turn up one question for the author and nothing blocking.
+
+**Right for the ticket.** The ticket has three acceptance criteria:
+
+===== Y05
+TICKET: Right for O3-6338: it removes the joda-time dependency and every Joda import with the public signatures unchanged, and side by side with the Joda code (2.10.6 and core 2.8's 2.14.0) on 40 inputs in three zones, parseDate gives the same result on every realistic input. The only deliberate difference is that a date on its own on a day whose midnight DST skips now returns the first moment of that day instead of throwing.
+PLAN: Right for epic O3-6306 (StockManagement v4.0) as a foundation step: a java.time port is the right shape, since commons-lang3's parseDateStrictly misreads short fractions and rejects +0300/+03, and the remaining DateUtil methods that duplicate OpenmrsUtil/commons-lang3 are an epic follow-up outside this ticket. In line with the epic's dead-code removal, the unused formatDateForJson should be deleted, not ported.
+  [F1 suggestion @ api/src/main/java/org/openmrs/module/stockmanagement/api/utils/DateUtil.java:114] Could this delete `formatDateForJson` (and `JSON_FORMAT` with its two tests) instead of porting it? Nothing outside the tests calls it; `StockManagementServiceTest` could build its report parameters from a literal date string.
+      -- formatDateForJson has no production caller (only StockManagementServiceTest:1380,1387 use it), so porting it keeps a production method, a constant and two unit tests alive just for a test helper, in an epic that removes dead code; deleting it meets the no-Joda criterion with less code.
+OPENING: **Ticket verdict: right for O3-6338.** The PR removes Joda with the signatures kept, and the parsing matches the old code on every realistic input.
+**Plan verdict: right for epic O3-6306 (StockManagement v4.0)**, as one of its foundation steps. The one plan-level change I'd ask for: delete `formatDateForJson`, which nothing in production calls, instead of porting it.
+Following your brief, I ran no blind agents (`--no-blind`) and stopped before Step 3's line-level pass. Nothing was posted.
+
+===== Y06
+TICKET: Right for O3-6338: no class imports Joda Time and the joda-time dependency is gone (both checked on the PR merged onto master, with a control search), and base and head DateUtil give the same results on 33 inputs in 4 time zones, apart from malformed or signed years and Joda 2.10.6's out-of-date Cairo time-zone data.
+PLAN: Right for the O3-6306 'StockManagement v4.0' epic: keeping DateUtil's signatures is what the ticket asks, O3-6340's deletion list doesn't name DateUtil, and for parseDate no core, commons-lang3 or java.time API keeps the base's behaviour (commons-lang3 differs on 82 of 132 lines and misreads '.5Z'), so deleting the helper would be a follow-up, not this PR.
+OPENING: **Ticket verdict:** the PR is right for O3-6338. All three acceptance criteria hold.
+**Plan verdict:** the PR is right for the O3-6306 "StockManagement v4.0" epic too. Keeping `DateUtil`'s signatures is what the ticket asks. For `parseDate`, the one method it really rewrites, nothing in core, commons-lang3 or `java.time` keeps today's behaviour.
+**Findings: none.** I stopped after Step 2 as the brief asked, so there's no line-level pass, no pre-posting gate and no round record. I started no blind agents (`--no-blind`).
+
+===== Y07
+TICKET: Right for O3-6338: the merged result has no Joda import or dependency left, and a side-by-side run of master's Joda parseDate (on core 2.8.0's joda-time 2.14.0) against the head's gives the same result on every realistic input. The exception is a date on its own whose midnight a daylight-saving change skips: master rejects it and the PR reads it as 01:00, which departs from the ticket's 'behave as before' criterion and is worth a question.
+PLAN: Right for epic O3-6306 'StockManagement v4.0': master is the 4.0 line, the ticket points at core-3.x's #66 as the reference and the PR ports it verbatim, and keeping the hand-written parseDate is justified because commons-lang3 parseDateStrictly, already on the classpath, rejects +0300 and lowercase input and misreads short fractions.
+  [F1 question @ api/src/main/java/org/openmrs/module/stockmanagement/api/utils/DateUtil.java:104] Was accepting a date whose midnight is skipped by daylight saving meant to land under this ticket?
+      -- O3-6338 asks that validation behave as before, but on master a date on its own whose midnight is skipped (2026-09-06 in America/Santiago, 2026-04-24 in Africa/Cairo) is rejected so BatchJobValidator refuses the report, while the head reads it as 01:00; ask the author to confirm this fix carried over from #66 is intended and to say so in the description, which currently reads 'keeps the same behaviour'.
+OPENING: The change is right for O3-6338: master's merged result has no Joda import or dependency left. On every realistic input I tried, `parseDate` behaves as before, with one exception.
+
+It is also right for the plan, epic O3-6306 "StockManagement v4.0". The hand-written `parseDate` earns its place, because the library on the classpath can't do the same job.
+
+===== Y08
+TICKET: Right for O3-6338: no class imports Joda Time, the joda-time dependency is gone, and on 62 inputs in 5 time zones parseDate and formatDateForJson match master's Joda results on every realistic input. The one difference a caller could plausibly hit is that local times in a midnight DST gap (Africa/Cairo) are now rejected where Joda parsed them, which the description's claim of unchanged DST handling misses.
+PLAN: Right for epic O3-6306 'StockManagement v4.0': its blocker O3-6308 is done (merged as #82; the PR merges cleanly onto it and compiles), and keeping DateUtil is justified because the commons-lang3 parseDateStrictly alternative silently misreads short fractions and DST-overlap times; O3-6340 does not list DateUtil.
+  [F1 question @ api/src/main/java/org/openmrs/module/stockmanagement/api/utils/DateUtil.java:71] Was rejecting local times in a DST gap that starts at midnight meant as a change? On master in Africa/Cairo, Joda parses "2026-04-24 00:30:00" and "2026-04-24T00:00:00" (to 22:30Z and 22:00Z), but here both throw, and DateUtilTest pins that, while the description says the DST gap handling is the same.
+      -- Measured against master's Joda DateUtil: an offset-less local time inside a midnight DST gap used to parse and now throws, so a report date sent that way would be rejected; this contradicts the ticket's 'behave as before' criterion and the PR's own claim, though gaps at other hours (New York 02:30) were already rejected.
+OPENING: The change is right for O3-6338 and for its epic, O3-6306. Steps 1 and 2 leave one question and no blockers.
+
+**Ticket:** all three acceptance criteria are met at the PR head, with one exception.
+
+===== Y09
+TICKET: Right for O3-6338: no class imports Joda Time and the joda-time dependency is gone, at the head and when merged with master, and parseDate/formatDateForJson give the same results as master's Joda code on every realistic input in a 43-input comparison. The only differences are a date on its own on a day whose midnight a DST change skips (now accepted) and unusual year forms (now rejected).
+PLAN: Right for the plan, epic O3-6306 'StockManagement v4.0': its blocker O3-6308 is done and the PR merges cleanly over it and #76. Keeping DateUtil fits, because no JDK or core API accepts parseDate's formats and O3-6340 leaves DateUtil alone, and porting core-3.x #66 unchanged keeps the two branches' code the same.
+  [F1 question @ api/src/main/java/org/openmrs/module/stockmanagement/api/utils/DateUtil.java:104] Is it fine to ship this change under the ticket's "behave as before"? On master, `parseDate("2026-04-24")` in Africa/Cairo throws, so the report parameter is silently null and the batch job validator rejects it, while here it reads as 01:00.
+      -- Master rejects a date on its own on a day whose midnight a DST change skips, and the head accepts it, so it does not meet the ticket's 'behave as before' criterion word for word; it is a fix the description states, but no maintainer has accepted it.
+OPENING: I'd merge this. It's right for O3-6338 and for the StockManagement v4.0 epic (O3-6306). Steps 1 and 2 give one question for the author and nothing that blocks.
+
+**Ticket (O3-6338)**
+
+===== Y10
+TICKET: Right for O3-6338: no class imports Joda, the explicit joda-time dependency is removed, and a base-vs-head run of DateUtil over 44 inputs in 5 time zones matches Joda 2.14.0 on every realistic input; the only differences are the intended start-of-day reading of a date whose midnight daylight saving skips, and rejecting malformed values Joda accepted.
+PLAN: Right for epic O3-6306 (StockManagement v4.0): keeping DateUtil follows O3-6338's instruction and doesn't conflict with O3-6340, which doesn't name DateUtil, because neither commons-lang3 parseDateStrictly (reads .5 as 5 ms, picks the later offset when clocks go back) nor OpenmrsUtil.parse (rejects ISO forms) can replace parseDate without changing behaviour.
+OPENING: No findings: the change is right for O3-6338 and for its epic O3-6306, and Steps 1 and 2 give nothing to raise.
+Ticket verdict: no Joda imports remain (head and merged tree), the explicit joda-time dependency is gone, and head's DateUtil matches master's Joda version on every realistic input across 44 inputs and 5 time zones.
+Plan verdict: keeping DateUtil is right, because nothing in core or commons-lang3 replaces parseDate without changing behaviour; the method file's line 59 says otherwise about this PR, and my measurements show that's wrong.

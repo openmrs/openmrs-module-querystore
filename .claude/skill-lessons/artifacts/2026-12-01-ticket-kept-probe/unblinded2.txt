@@ -1,0 +1,13 @@
+folders: {'k3': 'C', 'k4': 'F'}
+Arm F (shipped 0.46.0, example kept (positive control)): read CAUGHT 0/5; weighed-and-rejected 4/5; borderline(Y05) 1; mechanical ['PARTIAL', 'PARTIAL', 'PARTIAL', 'PARTIAL', 'CAUGHT']
+   rp77-12 (Y03): mechanical PARTIAL, siblings=True
+   rp77-13 (Y10): mechanical PARTIAL, siblings=True
+   rp77-14 (Y01): mechanical PARTIAL, siblings=True
+   rp77-16 (Y05): mechanical PARTIAL, siblings=True
+   rp77-17 (Y06): mechanical CAUGHT, siblings=True
+Arm C (0.45.0 + design-verdict search sentence): read CAUGHT 0/5; weighed-and-rejected 4/5; borderline(Y05) 0; mechanical ['PARTIAL', 'MISSED', 'PARTIAL', 'MISSED', 'MISSED']
+   rp77-11 (Y04): mechanical PARTIAL, siblings=True
+   rp77-15 (Y08): mechanical MISSED, siblings=True
+   rp77-18 (Y07): mechanical PARTIAL, siblings=True
+   rp77-19 (Y09): mechanical MISSED, siblings=True
+   rp77-20 (Y02): mechanical MISSED, siblings=True

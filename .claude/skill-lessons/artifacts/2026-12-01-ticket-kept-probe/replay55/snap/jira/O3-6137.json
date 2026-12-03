@@ -1,0 +1,373 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "127081",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/127081",
+ "key": "O3-6137",
+ "fields": {
+  "summary": "Fix stock operation creation failures, REST error handling, and user-role-scope NPE",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+   "id": "10020",
+   "description": "A task that needs to be done.",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+   "name": "Task",
+   "subtask": false,
+   "avatarId": 10518,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "64564",
+   "key": "O3-4139",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/64564",
+   "fields": {
+    "summary": "Commodity/Stock/Inventory - Next",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+     "description": "This work item is being actively worked on at the moment by the assignee.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+     "name": "In Progress",
+     "id": "3",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+     "name": "Could",
+     "id": "10003"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [
+   {
+    "self": "https://openmrs.atlassian.net/rest/api/2/component/10242",
+    "id": "10242",
+    "name": "Stock & Inventory Management",
+    "description": "Both backend and frontend module work related to the \"Stock-Lite\" app in O3: esm-stock-management and OMOD module-stockmanagement"
+   }
+  ],
+  "created": "2026-10-20T16:34:06.421+1100",
+  "description": "Following the upgrade to UgandaEMR 5.1.0 and {{webservices.rest}} 3.x, stock operation creation fails across all operation types.\n\nThe application encounters the following database error:\n\n{noformat}SQLIntegrityConstraintViolationException:\nColumn 'at_location_id' cannot be null{noformat}\n\nAdditional errors have been observed:\n\n{noformat}RestClientException: null\nat StockOperationResource.save(){noformat}\n\n{noformat}NullPointerException\nat StockManagementServiceImpl.saveUserRoleScope(){noformat}\n\nAt St. Ambrose Hospital, the database contains 1,507 historical stock operations, with no new stock operations recorded after July 10, 2026.\n\nThese failures prevent normal commodity management operations.\n\nh2. Suspected Root Causes\n\nh3. 1. Stock operation location derivation\n\nThe OWA and ESM do not include {{atLocationUuid}} in stock operation creation requests.\n\nPreviously, {{webservices.rest}} automatically invoked {{StockOperationDTOValidator}}, which derived the location from the operation's source or destination.\n\nIn {{webservices.rest}} 3.x, automatic validation was removed from {{DelegatingCrudResource.create()}}, leaving {{atLocation}} null during persistence.\n\nh3. 2. REST exception handling\n\n{{StockOperationResource.save()}} wraps exceptions using {{RestClientException}}, resulting in unclear error messages and potentially exposing internal stack traces through HTTP 500 responses.\n\nh3. 3. User-role-scope null handling\n\n{{saveUserRoleScope()}} does not safely handle null Boolean fields or collections, potentially triggering an NPE during scope persistence.\n\nh2. Required Work\n\n# Restore reliable stock operation validation and {{atLocation}} derivation independently of REST framework validation behavior.\n# Ensure stock operation creation and updates correctly preserve or derive the operation location.\n# Implement proper REST exception translation with meaningful HTTP status codes and safe error messages.\n# Correct null handling in {{saveUserRoleScope()}} using appropriate fail-closed defaults.\n# Improve frontend error extraction so users receive meaningful messages rather than {{null}} or {{undefined}}.\n# Add automated backend and frontend regression tests.\n# Verify compatibility with {{webservices.rest 3.5.0}}.\n\nh2. Acceptance Criteria\n\n* Stock operations can be created successfully for all supported operation types.\n* {{atLocation}} is correctly derived from the source or destination.\n* Existing stock operation locations are preserved during updates.\n* Invalid requests return meaningful validation errors with HTTP 400.\n* Unexpected server failures return safe HTTP 500 responses without exposing stack traces.\n* User-role-scope creation and updates handle null values without throwing NPEs.\n* Stock-management permissions remain correctly enforced.\n* Frontend notifications display actionable error messages.\n* Automated tests cover location derivation, validation, exception handling, and null safety.\n* End-to-end stock operation creation succeeds on {{webservices.rest 3.5.0}}.\n* Existing stock operation workflows continue working without regressions.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "accountId": "712020:8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "24x24": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "16x16": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "32x32": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png"
+   },
+   "displayName": "Samuel Lubwama",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [
+   {
+    "self": "https://openmrs.atlassian.net/rest/api/2/version/14690",
+    "id": "14690",
+    "description": "",
+    "name": "RefApp 3.9.0",
+    "archived": false,
+    "released": false,
+    "releaseDate": "2027-01-29"
+   }
+  ],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10000",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/blocker.svg",
+   "name": "Blocker",
+   "id": "10000"
+  },
+  "resolution": null,
+  "labels": [
+   "stock-management"
+  ],
+  "resolutiondate": null,
+  "issuelinks": [
+   {
+    "id": "24830",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24830",
+    "type": {
+     "id": "10003",
+     "name": "1 Relates",
+     "inward": "relates to",
+     "outward": "relates to",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10003"
+    },
+    "inwardIssue": {
+     "id": "127266",
+     "key": "O3-6201",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127266",
+     "fields": {
+      "summary": "Stock management: Complete, Submit or Dispatch on a form that fails validation acts on a different operation",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10046",
+       "description": "This was auto-generated by Jira Service Desk during workflow import",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/status_generic.gif",
+       "name": "Done",
+       "id": "10046",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/3",
+        "id": 3,
+        "key": "done",
+        "colorName": "green",
+        "name": "Done"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10002",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/major.svg",
+       "name": "Should",
+       "id": "10002"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+       "id": "10029",
+       "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+       "name": "Bug",
+       "subtask": false,
+       "avatarId": 10303,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   },
+   {
+    "id": "24832",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24832",
+    "type": {
+     "id": "10003",
+     "name": "1 Relates",
+     "inward": "relates to",
+     "outward": "relates to",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10003"
+    },
+    "inwardIssue": {
+     "id": "127271",
+     "key": "O3-6206",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127271",
+     "fields": {
+      "summary": "Stock management: Cancel, Reject and Return go through without a reason",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10046",
+       "description": "This was auto-generated by Jira Service Desk during workflow import",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/status_generic.gif",
+       "name": "Done",
+       "id": "10046",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/3",
+        "id": 3,
+        "key": "done",
+        "colorName": "green",
+        "name": "Done"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+       "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+       "name": "TBD",
+       "id": "10005"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+       "id": "10029",
+       "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+       "name": "Bug",
+       "subtask": false,
+       "avatarId": 10303,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   },
+   {
+    "id": "24835",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24835",
+    "type": {
+     "id": "10003",
+     "name": "1 Relates",
+     "inward": "relates to",
+     "outward": "relates to",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10003"
+    },
+    "inwardIssue": {
+     "id": "127276",
+     "key": "O3-6211",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127276",
+     "fields": {
+      "summary": "Stock management: user role scope form has a dead toggle, loses the user on edit, and doesn't validate",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10046",
+       "description": "This was auto-generated by Jira Service Desk during workflow import",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/status_generic.gif",
+       "name": "In Progress",
+       "id": "3",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/3",
+        "id": 4,
+        "key": "indeterminate",
+        "colorName": "green",
+        "name": "In Progress"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+       "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+       "name": "TBD",
+       "id": "10005"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+       "id": "10029",
+       "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+       "name": "Bug",
+       "subtask": false,
+       "avatarId": 10303,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   },
+   {
+    "id": "24888",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24888",
+    "type": {
+     "id": "10003",
+     "name": "1 Relates",
+     "inward": "relates to",
+     "outward": "relates to",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10003"
+    },
+    "outwardIssue": {
+     "id": "127490",
+     "key": "O3-6287",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127490",
+     "fields": {
+      "summary": "fix: Return HTTP 400 for business-rule validation failures in REST API",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10083",
+       "description": "This status is managed internally by Jira Software (Migrated on 26 Nov 2023 14:11 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+       "name": "To Do",
+       "id": "10077",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+        "id": 2,
+        "key": "new",
+        "colorName": "yellow",
+        "name": "To Do"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+       "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+       "name": "TBD",
+       "id": "10005"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+       "id": "10029",
+       "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+       "name": "Bug",
+       "subtask": false,
+       "avatarId": 10303,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   }
+  ],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127081/comment/198061",
+     "id": "198061",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+      "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+      },
+      "displayName": "Dennis Kigen",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "I've tested openmrs-module-stockmanagement#51 locally (head 4e623ce) on a RefApp 3 nightly backend with webservices.rest 3.6.0. Stock operations save and complete again.\n\nThe same validator gap also affects report batch jobs. On 3.0.0 a report request returns 201 and runs, but the row is saved with NULL {{privilege_scope}} and {{location_scope}}, so it never shows in the Reports list for anyone. New jobs get both on the #51 build, but rows created before it stay hidden. Can we cover existing rows too?\n\nNot covered by #51: {{stockoperationaction}} still accepts a blank reason and a missing operation UUID (O3-6201 and O3-6206).",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+      "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+      },
+      "displayName": "Dennis Kigen",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-11-03T09:13:58.338+1100",
+     "updated": "2026-11-03T09:13:58.338+1100",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127081/comment",
+   "maxResults": 1,
+   "total": 1,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "accountId": "712020:8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "24x24": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "16x16": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "32x32": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png"
+   },
+   "displayName": "Samuel Lubwama",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-11-14T01:08:59.000+1100",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/10046",
+   "description": "This was auto-generated by Jira Service Desk during workflow import",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/status_generic.gif",
+   "name": "In Progress",
+   "id": "3",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/3",
+    "id": 4,
+    "key": "indeterminate",
+    "colorName": "green",
+    "name": "In Progress"
+   }
+  }
+ }
+}

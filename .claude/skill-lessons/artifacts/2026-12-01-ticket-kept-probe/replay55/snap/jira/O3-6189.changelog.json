@@ -1,0 +1,91 @@
+[
+ {
+  "id": "402705",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A0dec6796-ff87-412e-a390-234b72e92aa3",
+   "accountId": "712020:0dec6796-ff87-412e-a390-234b72e92aa3",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png"
+   },
+   "displayName": "Shumo Lu",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-27T14:07:53.674+1100",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "O3-6106",
+    "toString": "This work item relates to O3-6106"
+   }
+  ]
+ },
+ {
+  "id": "403051",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A0dec6796-ff87-412e-a390-234b72e92aa3",
+   "accountId": "712020:0dec6796-ff87-412e-a390-234b72e92aa3",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png"
+   },
+   "displayName": "Shumo Lu",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-30T12:54:02.783+1100",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": null,
+    "fromString": null,
+    "to": "712020:0dec6796-ff87-412e-a390-234b72e92aa3",
+    "toString": "Shumo Lu",
+    "tmpFromAccountId": null,
+    "tmpToAccountId": "712020:0dec6796-ff87-412e-a390-234b72e92aa3"
+   }
+  ]
+ },
+ {
+  "id": "403052",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+   "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+   },
+   "displayName": "Automation for Jira",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "app"
+  },
+  "created": "2026-10-30T12:57:52.505+1100",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10077",
+    "fromString": "To Do",
+    "to": "3",
+    "toString": "In Progress"
+   }
+  ],
+  "historyMetadata": {}
+ }
+]

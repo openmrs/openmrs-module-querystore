@@ -1,0 +1,177 @@
+[
+ {
+  "id": "385334",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A2d908f7e-de6f-48bf-9568-022a0d9e4b7d",
+   "accountId": "712020:2d908f7e-de6f-48bf-9568-022a0d9e4b7d",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/76a772fc51edfc48e6a0ea52ab44788d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYA-1.png",
+    "24x24": "https://secure.gravatar.com/avatar/76a772fc51edfc48e6a0ea52ab44788d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYA-1.png",
+    "16x16": "https://secure.gravatar.com/avatar/76a772fc51edfc48e6a0ea52ab44788d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYA-1.png",
+    "32x32": "https://secure.gravatar.com/avatar/76a772fc51edfc48e6a0ea52ab44788d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYA-1.png"
+   },
+   "displayName": "Youssef Gamal AbdelNasser",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-03-04T01:54:02.766+1100",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": null,
+    "fromString": null,
+    "to": "712020:2d908f7e-de6f-48bf-9568-022a0d9e4b7d",
+    "toString": "Youssef Gamal AbdelNasser",
+    "tmpFromAccountId": null,
+    "tmpToAccountId": "712020:2d908f7e-de6f-48bf-9568-022a0d9e4b7d"
+   }
+  ]
+ },
+ {
+  "id": "385378",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A2d908f7e-de6f-48bf-9568-022a0d9e4b7d",
+   "accountId": "712020:2d908f7e-de6f-48bf-9568-022a0d9e4b7d",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/76a772fc51edfc48e6a0ea52ab44788d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYA-1.png",
+    "24x24": "https://secure.gravatar.com/avatar/76a772fc51edfc48e6a0ea52ab44788d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYA-1.png",
+    "16x16": "https://secure.gravatar.com/avatar/76a772fc51edfc48e6a0ea52ab44788d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYA-1.png",
+    "32x32": "https://secure.gravatar.com/avatar/76a772fc51edfc48e6a0ea52ab44788d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FYA-1.png"
+   },
+   "displayName": "Youssef Gamal AbdelNasser",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-03-04T10:00:26.358+1100",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": "712020:2d908f7e-de6f-48bf-9568-022a0d9e4b7d",
+    "fromString": "Youssef Gamal AbdelNasser",
+    "to": null,
+    "toString": null,
+    "tmpFromAccountId": "712020:2d908f7e-de6f-48bf-9568-022a0d9e4b7d",
+    "tmpToAccountId": null
+   }
+  ]
+ },
+ {
+  "id": "397454",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-07T11:10:07.763+1000",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "TRUNK-6760",
+    "toString": "This work item relates to TRUNK-6760"
+   }
+  ]
+ },
+ {
+  "id": "397456",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-07T11:10:27.312+1000",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "Several core API elements are documented as deprecated only via Javadoc, without the corresponding @Deprecated annotation.\n\nThis enhancement adds explicit @Deprecated metadata (including since and forRemoval attributes) to already-deprecated API elements to improve clarity and consistency in generated API documentation and tooling support.\n\nChanges include:\n\n* Adding @Deprecated(since = \"X.Y\", forRemoval = true/false) to deprecated methods in BaseOpenmrsData and BaseOpenmrsMetadata.\n* Adding @Deprecated annotation to the HISTORY_OF enum constant in ConditionClinicalStatus.\n* Standardizing Javadoc deprecation formatting for consistency.\n\nMotivation:\n\n* Align Javadoc-based deprecation with compiler-level deprecation metadata.\n* Ensure IDEs and static analysis tools correctly flag deprecated usage.\n* Improve developer understanding of deprecation timelines.\n* Support future API cleanup during major version upgrades.\n\nImpact:\n\n* No functional or behavioral changes.\n* Backward-compatible.\n* No public API signatures modified.\n* Improves API documentation and developer experience.",
+    "to": null,
+    "toString": "Several core API elements are documented as deprecated only via Javadoc, without the corresponding @Deprecated annotation.\n\nThis enhancement adds explicit @Deprecated metadata (including since and forRemoval attributes) to already-deprecated API elements to improve clarity and consistency in generated API documentation and tooling support.\n\nChanges include:\n\n* Adding @Deprecated(since = \"X.Y\", forRemoval = true/false) to deprecated methods in BaseOpenmrsData and BaseOpenmrsMetadata.\n* Adding @Deprecated annotation to the HISTORY_OF enum constant in ConditionClinicalStatus.\n* Standardizing Javadoc deprecation formatting for consistency.\n\nMotivation:\n\n* Align Javadoc-based deprecation with compiler-level deprecation metadata.\n* Ensure IDEs and static analysis tools correctly flag deprecated usage.\n* Improve developer understanding of deprecation timelines.\n* Support future API cleanup during major version upgrades."
+   }
+  ]
+ },
+ {
+  "id": "397458",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-07T11:11:16.929+1000",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "TRUNK-6760",
+    "toString": "This work item is depended on by TRUNK-6760"
+   }
+  ]
+ },
+ {
+  "id": "397460",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-07T11:11:20.984+1000",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": "TRUNK-6760",
+    "fromString": "This work item is depended on by TRUNK-6760",
+    "to": null,
+    "toString": null
+   }
+  ]
+ }
+]

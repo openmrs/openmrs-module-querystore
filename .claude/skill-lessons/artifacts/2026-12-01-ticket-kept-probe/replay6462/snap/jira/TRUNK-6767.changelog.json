@@ -1,0 +1,181 @@
+[
+ {
+  "id": "397413",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-07T10:49:19.799+1000",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "h2. Background\n\ncommons-beanutils is used in six files, including {{PersonAddressValidator}}, {{NameTemplate}}, {{ConceptServiceImpl}} and {{OpenmrsObjectSaveHandler}}, for reflective property access.\n\nThe library has a long history of security advisories arising from its property-access behaviour, and the uses here are narrow enough that reflective bean introspection is more machinery than the problem needs. It also relies on JavaBeans introspection, which interacts badly with the {{isXxx()}} accessor question being addressed separately: {{java.beans.Introspector}} does not recognise {{isFoo()}} returning boxed {{Boolean}} as a property, so beanutils-based property access can silently miss those fields.\n\nh2. Requested change\n\nReplace commons-beanutils with direct accessor calls where the property is known at compile time, or with plain {{java.lang.reflect}} where genuinely dynamic access is required. Remove the dependency once no usages remain.\n\nCoordinate with the boxed-{{Boolean}}-to-primitive work, since converting those fields changes which properties Introspector-based access can see.\n\nh2. Acceptance criteria\n\n* No imports of {{org.apache.commons.beanutils}} remain.\n* The dependency is absent from every module's dependency tree and the BOM.\n* Person address validation, name templating and object save handling behave identically, including for properties whose accessors use the {{is}} prefix.\n* Automated tests cover each replaced call site, including a property that Introspector would not have resolved.",
+    "to": null,
+    "toString": "h2. Background\n\ncommons-beanutils is used in files, including {{PersonAddressValidator}}, {{NameTemplate}}, {{ConceptServiceImpl}} and {{OpenmrsObjectSaveHandler}}, for reflective property access.\n\nh2. Requested change\n\nReplace commons-beanutils with direct accessor calls where the property is known at compile time, or with plain {{java.lang.reflect}} where genuinely dynamic access is required. Remove the dependency once no usages remain.\n\nCoordinate with the boxed-{{Boolean}}-to-primitive work, since converting those fields changes which properties Introspector-based access can see.\n\nh2. Acceptance criteria\n\n* No imports of {{org.apache.commons.beanutils}} remain.\n* The dependency is absent from every module's dependency tree and the BOM.\n* Person address validation, name templating and object save handling behave identically, including for properties whose accessors use the {{is}} prefix.\n* Automated tests cover each replaced call site, including a property that Introspector would not have resolved."
+   }
+  ]
+ },
+ {
+  "id": "397414",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-07T10:49:35.273+1000",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "h2. Background\n\ncommons-beanutils is used in files, including {{PersonAddressValidator}}, {{NameTemplate}}, {{ConceptServiceImpl}} and {{OpenmrsObjectSaveHandler}}, for reflective property access.\n\nh2. Requested change\n\nReplace commons-beanutils with direct accessor calls where the property is known at compile time, or with plain {{java.lang.reflect}} where genuinely dynamic access is required. Remove the dependency once no usages remain.\n\nCoordinate with the boxed-{{Boolean}}-to-primitive work, since converting those fields changes which properties Introspector-based access can see.\n\nh2. Acceptance criteria\n\n* No imports of {{org.apache.commons.beanutils}} remain.\n* The dependency is absent from every module's dependency tree and the BOM.\n* Person address validation, name templating and object save handling behave identically, including for properties whose accessors use the {{is}} prefix.\n* Automated tests cover each replaced call site, including a property that Introspector would not have resolved.",
+    "to": null,
+    "toString": "h2. Background\n\ncommons-beanutils is used in files, including {{PersonAddressValidator}}, {{ConceptServiceImpl}} and {{OpenmrsObjectSaveHandler}}, for reflective property access.\n\nh2. Requested change\n\nReplace commons-beanutils with direct accessor calls where the property is known at compile time, or with plain {{java.lang.reflect}} where genuinely dynamic access is required. Remove the dependency once no usages remain.\n\nCoordinate with the boxed-{{Boolean}}-to-primitive work, since converting those fields changes which properties Introspector-based access can see.\n\nh2. Acceptance criteria\n\n* No imports of {{org.apache.commons.beanutils}} remain.\n* The dependency is absent from every module's dependency tree and the BOM.\n* Person address validation, name templating and object save handling behave identically, including for properties whose accessors use the {{is}} prefix.\n* Automated tests cover each replaced call site, including a property that Introspector would not have resolved."
+   }
+  ]
+ },
+ {
+  "id": "397417",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-07T10:50:27.200+1000",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "TRUNK-6717",
+    "toString": "This work item relates to TRUNK-6717"
+   }
+  ]
+ },
+ {
+  "id": "397418",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-07T10:52:45.271+1000",
+  "items": [
+   {
+    "field": "IssueParentAssociation",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "91524",
+    "toString": "TRUNK-6427"
+   }
+  ]
+ },
+ {
+  "id": "397419",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-07T10:52:45.271+1000",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10058",
+    "fromString": "Needs Assessment",
+    "to": "10052",
+    "toString": "Ready for Work"
+   },
+   {
+    "field": "IssueParentAssociation",
+    "fieldtype": "jira",
+    "from": "91524",
+    "fromString": "TRUNK-6427",
+    "to": null,
+    "toString": null
+   }
+  ]
+ },
+ {
+  "id": "397421",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-08-07T10:54:04.522+1000",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "TRUNK-6749",
+    "toString": "This work item relates to TRUNK-6749"
+   }
+  ]
+ }
+]

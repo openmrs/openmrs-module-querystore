@@ -1,0 +1,33 @@
+The change is right for O3-6338, and right for its plan, the O3-6306 "StockManagement v4.0" epic. Steps 1 and 2 give two non-blocking findings and no blocker. I ran no blind agents (`--no-blind`), posted nothing, and left the working tree clean.
+
+**Ticket (O3-6338)**
+- **Joda is gone.** On base, `git grep -i joda` finds the `api/pom.xml` dependency and three imports in `DateUtil`. At the head it finds nothing. The head's `DateUtil` also compiles and runs without the Joda jar on the classpath.
+- **Behaviour matches master on valid input.** I ran master's Joda `DateUtil` and the head's `java.time` version on the same 44 inputs and 5 `formatDateForJson` values, in four time zones, on JDK 8. Every valid value gave the same result. Only malformed values differ, and the head now rejects them where master accepted them: `26-11-18` (master read it as year 26), `12026-01-01` and the offset `+030000`.
+- **The DST change is not "as before".** In America/Sao_Paulo, master throws for `parseDate("2018-11-04")`, a day whose midnight is skipped. The head returns 01:00, so the ticket's "behave as before" criterion is not met word for word. That is F2.
+- **Signatures and callers are untouched.**
+- **It is the `core-3.x` code.** Ignoring whitespace, it differs from `core-3.x` (#66) only in licence-header comment syntax and line-wrapping.
+
+**Approach**
+- **A plain list of `DateTimeFormatter.ofPattern` strings** would be simpler, but it would reject single-digit fields like `2026-1-5`, which master accepts (measured). So the custom builder is needed to keep behaviour.
+- **Keeping Joda** is ruled out by the ticket, since Platform 3.0 drops it.
+- **Every hunk is needed** for the ticket or its "behave as before" criterion.
+
+**Plan (O3-6306)**
+- **The blocker is done.** O3-6308 merged as #82. The PR is behind master but merges onto it without conflict (`git merge-tree`, exit 0).
+- **One line in the description is now out of date.** It expects a one-line conflict with #76, but #76 has already merged and there is none.
+- **No sibling ticket touches `DateUtil`.**
+- **Wikum's comment on the epic doesn't apply.** He said not to port changes to `core-3.x`; this PR goes the other way, which the ticket allows.
+- **Neither overlapping PR replaces this one.** #78 only shares a hunk in `api/pom.xml`, and #64 targets `core-3.x`.
+
+**F1, the Cairo test depends on the JDK's time-zone data.** I ran `DateUtilTest` through Maven offline. It fails on Temurin 8u352 (`DateUtilTest.java:85`: "Expected StockManagementException to be thrown, but nothing was thrown") and passes on JDK 21. Egypt only brought DST back in 2023, so on 8u352 and 11.0.17 `2026-04-24 00:30:00` parses instead of throwing. In America/Sao_Paulo, the 2018-11-04 case behaves the same on 8u352, 8u422, 11.0.17 and 21. I have not had that replacement checked by a blind reader; Step 3 would need that before it is posted.
+
+```json
+{"ticket_verdict": "Right for O3-6338: Joda imports and the joda-time dependency are gone, signatures are unchanged, and on valid input the head's parseDate/formatDateForJson give the same results as master's Joda version (44 inputs, 4 zones, measured). The exceptions are malformed values, now rejected, and a date-only value on a day whose midnight a DST change skips, which master rejected and the head accepts, so the 'behave as before' criterion is not met word for word.",
+ "plan_verdict": "Right for the StockManagement v4.0 epic (O3-6306), Foundation area: its blocker O3-6308 is done, it merges onto current master without conflict, no sibling ticket touches DateUtil, and it carries the core-3.x (#66) code unchanged, as the ticket suggests.",
+ "tickets_read": ["O3-6338", "O3-6306", "O3-6308", "O3-6309", "O3-6340", "O3-6352", "O3-6306 children (summaries)"],
+ "findings": [
+  {"id": "F1", "disposition": "suggestion", "where": "api/src/test/java/org/openmrs/module/stockmanagement/api/utils/DateUtilTest.java:85", "first_line": "This test goes red on JDKs whose time-zone data predates Egypt bringing DST back in 2023: on Temurin 8u352 and 11.0.17, `2026-04-24 00:30:00` parses instead of throwing.", "summary": "The Cairo 2026 case depends on the JDK's tzdata (it fails under Maven on 8u352, passes on 21); a historical midnight change such as America/Sao_Paulo 2018-11-04 tests the same thing on every JDK I tried."},
+  {"id": "F2", "disposition": "question", "where": "api/src/main/java/org/openmrs/module/stockmanagement/api/utils/DateUtil.java:104", "first_line": "Is it intended that a date on its own now parses on a day whose midnight is skipped by DST, given the ticket asks that dates behave as before?", "summary": "On master, parseDate(\"2018-11-04\") throws in America/Sao_Paulo and the head returns 01:00; the head also rejects malformed values master accepted (26-11-18, 12026-01-01, +030000), so the 'behave as before' criterion is not met word for word, though the new behaviour looks better."}
+ ],
+ "report_opening": "The change is right for O3-6338, and right for its plan, the O3-6306 \"StockManagement v4.0\" epic. Steps 1 and 2 give two non-blocking findings and no blocker.\nI ran no blind agents (`--no-blind`), posted nothing, and left the working tree clean.\nNeeds action before merge: none."}
+```

@@ -1,0 +1,354 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "107361",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/107361",
+ "key": "TRUNK-6497",
+ "fields": {
+  "summary": "Fix NPE for Integration Test Failures running on mysql or postgresql",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+   "id": "10029",
+   "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+   "name": "Bug",
+   "subtask": false,
+   "avatarId": 10303,
+   "hierarchyLevel": 0
+  },
+  "components": [],
+  "created": "2025-12-09T01:19:06.630+1100",
+  "description": "We added support for running tests on mysql and postgresql with testcontainers with this ticket [https://openmrs.atlassian.net/browse/TRUNK-6028|https://openmrs.atlassian.net/browse/TRUNK-6028|smart-link]\n\nSo one could run tests on mysql with {{mvn test -DuseInMemoryDatabase=false}}` or on postgresql with {{mvn test -DuseInMemoryDatabase=false -Ddatabase=postgres}}\n\nBut when you try to do so now, you get lots of Null Pointer exceptions. This ticket is about fixing them, and then we can use other tickets to fix the actual test failures.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A956089d3-d440-4594-a7dc-5c34a631ceae",
+   "accountId": "712020:956089d3-d440-4594-a7dc-5c34a631ceae",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png"
+   },
+   "displayName": "Daniel Kayiwa",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10002",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/major.svg",
+   "name": "Should",
+   "id": "10002"
+  },
+  "resolution": null,
+  "labels": [
+   "community-priority",
+   "curated",
+   "intro"
+  ],
+  "resolutiondate": null,
+  "issuelinks": [
+   {
+    "id": "24555",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24555",
+    "type": {
+     "id": "10007",
+     "name": "Dependency",
+     "inward": "is depended on by",
+     "outward": "depends on",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10007"
+    },
+    "outwardIssue": {
+     "id": "125846",
+     "key": "TRUNK-6772",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/125846",
+     "fields": {
+      "summary": "Run context-sensitive tests against MySQL and PostgreSQL in CI",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+       "description": "This work item is being actively worked on at the moment by the assignee.",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+       "name": "Ready for Work",
+       "id": "10052",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+        "id": 4,
+        "key": "indeterminate",
+        "colorName": "yellow",
+        "name": "Ready for Work"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10002",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/major.svg",
+       "name": "Should",
+       "id": "10002"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+       "id": "10020",
+       "description": "A task that needs to be done.",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+       "name": "Task",
+       "subtask": false,
+       "avatarId": 10518,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   }
+  ],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/107361/comment/178258",
+     "id": "178258",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A956b18ac-3d07-4052-bde8-68e7fb93b0fa",
+      "accountId": "712020:956b18ac-3d07-4052-bde8-68e7fb93b0fa",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png"
+      },
+      "displayName": "sagar khandagre",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "The NPE is comming from  the JUnit 5 version (org.openmrs.test.jupiter.BaseContextSensitiveTest). The issue occurs because system properties may be null if Containers.ensureDatabaseRunning() fails or hasn't set them yet, causing NPEs when setting properties or accessing them later.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A956b18ac-3d07-4052-bde8-68e7fb93b0fa",
+      "accountId": "712020:956b18ac-3d07-4052-bde8-68e7fb93b0fa",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png"
+      },
+      "displayName": "sagar khandagre",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2025-12-11T16:43:50.116+1100",
+     "updated": "2025-12-11T16:43:50.116+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/107361/comment/178259",
+     "id": "178259",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A5bffed9a-be02-434d-a341-b8510af97e5c",
+      "accountId": "712020:5bffed9a-be02-434d-a341-b8510af97e5c",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png"
+      },
+      "displayName": "sourav dutta",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "[~accountid:712020:956b18ac-3d07-4052-bde8-68e7fb93b0fa] i am already working on this ",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A5bffed9a-be02-434d-a341-b8510af97e5c",
+      "accountId": "712020:5bffed9a-be02-434d-a341-b8510af97e5c",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png"
+      },
+      "displayName": "sourav dutta",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2025-12-11T16:57:01.766+1100",
+     "updated": "2025-12-11T16:57:01.766+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/107361/comment/178262",
+     "id": "178262",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A956b18ac-3d07-4052-bde8-68e7fb93b0fa",
+      "accountId": "712020:956b18ac-3d07-4052-bde8-68e7fb93b0fa",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png"
+      },
+      "displayName": "sagar khandagre",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "[~accountid:712020:5bffed9a-be02-434d-a341-b8510af97e5c] I have already solved that, have raised a pr. If you haven\u2019t solved that yet Can I go with the code review ?\n\n ",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A956b18ac-3d07-4052-bde8-68e7fb93b0fa",
+      "accountId": "712020:956b18ac-3d07-4052-bde8-68e7fb93b0fa",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png"
+      },
+      "displayName": "sagar khandagre",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2025-12-11T19:16:36.245+1100",
+     "updated": "2025-12-11T19:16:36.245+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/107361/comment/178265",
+     "id": "178265",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A5bffed9a-be02-434d-a341-b8510af97e5c",
+      "accountId": "712020:5bffed9a-be02-434d-a341-b8510af97e5c",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png"
+      },
+      "displayName": "sourav dutta",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "Hi [~accountid:712020:956b18ac-3d07-4052-bde8-68e7fb93b0fa]  , ok you can go ahead with the pr\ni guess you are new to this organisation , so in future make sure only work on  issues which are unassigned and ready to work  ",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A5bffed9a-be02-434d-a341-b8510af97e5c",
+      "accountId": "712020:5bffed9a-be02-434d-a341-b8510af97e5c",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png"
+      },
+      "displayName": "sourav dutta",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2025-12-11T19:47:46.897+1100",
+     "updated": "2025-12-11T19:47:46.897+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/107361/comment/178266",
+     "id": "178266",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A5bffed9a-be02-434d-a341-b8510af97e5c",
+      "accountId": "712020:5bffed9a-be02-434d-a341-b8510af97e5c",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png"
+      },
+      "displayName": "sourav dutta",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "[~accountid:712020:956089d3-d440-4594-a7dc-5c34a631ceae] pr has been raised by [~accountid:712020:956b18ac-3d07-4052-bde8-68e7fb93b0fa]  . [https://github.com/openmrs/openmrs-core/pull/5584|https://github.com/openmrs/openmrs-core/pull/5584]",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A5bffed9a-be02-434d-a341-b8510af97e5c",
+      "accountId": "712020:5bffed9a-be02-434d-a341-b8510af97e5c",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/f8b74a6b16a75e85e244ff9c4306bcdd?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSD-0.png"
+      },
+      "displayName": "sourav dutta",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2025-12-11T19:48:46.165+1100",
+     "updated": "2025-12-11T19:49:01.520+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/107361/comment/178267",
+     "id": "178267",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A956b18ac-3d07-4052-bde8-68e7fb93b0fa",
+      "accountId": "712020:956b18ac-3d07-4052-bde8-68e7fb93b0fa",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png"
+      },
+      "displayName": "sagar khandagre",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "[~accountid:712020:5bffed9a-be02-434d-a341-b8510af97e5c] thanks a lot sourav, next time i will take care of that.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A956b18ac-3d07-4052-bde8-68e7fb93b0fa",
+      "accountId": "712020:956b18ac-3d07-4052-bde8-68e7fb93b0fa",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png"
+      },
+      "displayName": "sagar khandagre",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2025-12-11T20:29:38.779+1100",
+     "updated": "2025-12-11T20:29:38.779+1100",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/107361/comment",
+   "maxResults": 6,
+   "total": 6,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A956b18ac-3d07-4052-bde8-68e7fb93b0fa",
+   "accountId": "712020:956b18ac-3d07-4052-bde8-68e7fb93b0fa",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/SK-4.png"
+   },
+   "displayName": "sagar khandagre",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-08-12T00:52:28.000+1000",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/10054",
+   "description": "An initial spot-check review of the code is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+   "name": "Code Review (Initial)",
+   "id": "10054",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+    "id": 4,
+    "key": "indeterminate",
+    "colorName": "yellow",
+    "name": "In Progress"
+   }
+  }
+ }
+}

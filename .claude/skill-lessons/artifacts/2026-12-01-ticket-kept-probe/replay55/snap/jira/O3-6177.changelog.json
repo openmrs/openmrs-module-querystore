@@ -1,0 +1,412 @@
+[
+ {
+  "id": "402659",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-27T01:10:15.840+1100",
+  "items": [
+   {
+    "field": "IssueParentAssociation",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "64564",
+    "toString": "O3-4139"
+   }
+  ]
+ },
+ {
+  "id": "402661",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-27T01:17:51.116+1100",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "*Summary*\n\nOn a stock item's Transactions tab, both entries of the Print menu open a modal that has no title, no content and no buttons. The page dims and the only way out is the Escape key. Neither card can be previewed or printed.\n\n*Steps to reproduce* (dev3, 2026-10-26, Amoxicillin 500mg)\n\n# Stock Management, Items, open any item, Transactions tab.\n# Open the Print menu and choose _Print Bin Card_.\n# The page dims. Nothing is shown. Press Escape to recover.\n# Repeat with _Print Stock Card_. Same result.\n\n*Current behaviour*\n\n* The DOM contains a Carbon modal container with {{role=\"dialog\"}} and an empty body (innerHTML length 0). No console error, and no failed request other than the known 404 on the print logo.\n* Both menu items call {{showModal}} with {{transactions-print-bincard-preview-modal}} and {{transactions-print-stockcard-preview-modal}}. Both names are registered in {{src/routes.json}} and exported from {{src/index.ts}} via {{getSyncLifecycle}}, so the modal mounts but renders nothing.\n* The modal components in {{src/stock-items/add-stock-item/transactions/printout/}} call {{useReactToPrint({ content: () => ref.current })}} from react-to-print 2.x and render a header component that loads the implementation logo, a Carbon DataTable of the rows passed in, and a footer.\n* Root cause not yet isolated. The two likely candidates are a render failure inside the modal that the framework's modal host swallows, or the Stock Card path's balance loop, which fires one inventory request per transaction row and updates state on every response. The Bin Card path has no such loop and fails the same way, which points at the first.\n\n*Expected behaviour*\n\n* _Print Bin Card_ opens a preview titled \"Print Bin Card\" showing the facility logo if configured, the item name, and the item's transactions with Date, Location, Transaction, IN, OUT, Batch, Balance, Reference and Status, in the same order and filter as the Transactions tab. Cancel closes it. Print opens the browser print dialog with only the card content.\n* _Print Stock Card_ opens the same kind of preview for patient dispensing rows, with patient identifier, date, location, quantity and balance.\n* A missing logo must not break the preview; the header renders without it.\n* If the preview cannot be built, the modal shows an error message with a Close button instead of an empty container.\n\n*Technical notes*\n\n* Reproduce in isolation first by rendering {{TransactionsBincardPrintPreviewModal}} in a unit test with a few rows; the existing test suite has no test for either modal.\n* The balance loop in {{transactions-print-action.component.tsx}} should go. A balance per row belongs on the transaction returned by the backend, which is a separate ticket; until then compute the running balance once from the rows already loaded.\n* Add an error boundary inside both modals so a render failure shows a message rather than a blank dialog.\n* Add unit tests for both previews: renders title and rows, renders without a logo, Print handler is wired.\n\n*Related*\n\nO3-6168 to O3-6171 (same review). The running-balance ticket, when filed, should link here.",
+    "to": null,
+    "toString": "*Summary*\n\nOn a stock item's Transactions tab, both entries of the Print menu open a modal that has no title, no content and no buttons. The page dims and the only way out is the Escape key. Neither card can be previewed or printed.\n\n*Steps to reproduce* (dev3, 2026-10-26, Amoxicillin 500mg)\n\n# Stock Management, Items, open any item, Transactions tab.\n# Open the Print menu and choose _Print Bin Card_.\n# The page dims. Nothing is shown. Press Escape to recover.\n# Repeat with _Print Stock Card_. Same result.\n\n*Current behaviour*\n\n* The DOM contains a Carbon modal container with {{role=\"dialog\"}} and an empty body (innerHTML length 0). No console error, and no failed request other than the known 404 on the print logo.\n* Both menu items call {{showModal}} with {{transactions-print-bincard-preview-modal}} and {{transactions-print-stockcard-preview-modal}}. Both names are registered in {{src/routes.json}} and exported from {{src/index.ts}} via {{getSyncLifecycle}}, so the modal mounts but renders nothing.\n* The modal components in {{src/stock-items/add-stock-item/transactions/printout/}} call {{useReactToPrint({ content: () => ref.current })}} from react-to-print 2.x and render a header component that loads the implementation logo, a Carbon DataTable of the rows passed in, and a footer.\n* Root cause not yet isolated. The two likely candidates are a render failure inside the modal that the framework's modal host swallows, or the Stock Card path's balance loop, which fires one inventory request per transaction row and updates state on every response. The Bin Card path has no such loop and fails the same way, which points at the first.\n\n*Expected behaviour*\n\n* _Print Bin Card_ opens a preview titled \"Print Bin Card\" showing the facility logo if configured, the item name, and the item's transactions with Date, Location, Transaction, IN, OUT, Batch, Balance, Reference and Status, in the same order and filter as the Transactions tab. Cancel closes it. Print opens the browser print dialog with only the card content.\n* _Print Stock Card_ opens the same kind of preview for patient dispensing rows, with patient identifier, date, location, quantity and balance.\n* A missing logo must not break the preview; the header renders without it.\n* If the preview cannot be built, the modal shows an error message with a Close button instead of an empty container.\n\n*Technical notes*\n\n* Reproduce in isolation first by rendering {{TransactionsBincardPrintPreviewModal}} in a unit test with a few rows; the existing test suite has no test for either modal.\n* The balance loop in {{transactions-print-action.component.tsx}} should go. A balance per row belongs on the transaction returned by the backend, which is a separate ticket; until then compute the running balance once from the rows already loaded.\n* Add an error boundary inside both modals so a render failure shows a message rather than a blank dialog.\n* Add unit tests for both previews: renders title and rows, renders without a logo, Print handler is wired.\n\n*Related*\n\nO3-6168 to O3-6171 (same review). The running-balance ticket, when filed, should link here.\n\n!image-20261026-141726.png|width=275,alt=\"image-20261026-141726.png\"!\n\n!image-20261026-141737.png|width=275,alt=\"image-20261026-141737.png\"!"
+   }
+  ]
+ },
+ {
+  "id": "402660",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-27T01:17:51.368+1100",
+  "items": [
+   {
+    "field": "Attachment",
+    "fieldtype": "jira",
+    "fieldId": "attachment",
+    "from": null,
+    "fromString": null,
+    "to": "40895",
+    "toString": "image-20261026-141737.png"
+   },
+   {
+    "field": "Attachment",
+    "fieldtype": "jira",
+    "fieldId": "attachment",
+    "from": null,
+    "fromString": null,
+    "to": "40896",
+    "toString": "image-20261026-141726.png"
+   }
+  ]
+ },
+ {
+  "id": "402663",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-27T01:20:39.754+1100",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "*Summary*\n\nOn a stock item's Transactions tab, both entries of the Print menu open a modal that has no title, no content and no buttons. The page dims and the only way out is the Escape key. Neither card can be previewed or printed.\n\n*Steps to reproduce* (dev3, 2026-10-26, Amoxicillin 500mg)\n\n# Stock Management, Items, open any item, Transactions tab.\n# Open the Print menu and choose _Print Bin Card_.\n# The page dims. Nothing is shown. Press Escape to recover.\n# Repeat with _Print Stock Card_. Same result.\n\n*Current behaviour*\n\n* The DOM contains a Carbon modal container with {{role=\"dialog\"}} and an empty body (innerHTML length 0). No console error, and no failed request other than the known 404 on the print logo.\n* Both menu items call {{showModal}} with {{transactions-print-bincard-preview-modal}} and {{transactions-print-stockcard-preview-modal}}. Both names are registered in {{src/routes.json}} and exported from {{src/index.ts}} via {{getSyncLifecycle}}, so the modal mounts but renders nothing.\n* The modal components in {{src/stock-items/add-stock-item/transactions/printout/}} call {{useReactToPrint({ content: () => ref.current })}} from react-to-print 2.x and render a header component that loads the implementation logo, a Carbon DataTable of the rows passed in, and a footer.\n* Root cause not yet isolated. The two likely candidates are a render failure inside the modal that the framework's modal host swallows, or the Stock Card path's balance loop, which fires one inventory request per transaction row and updates state on every response. The Bin Card path has no such loop and fails the same way, which points at the first.\n\n*Expected behaviour*\n\n* _Print Bin Card_ opens a preview titled \"Print Bin Card\" showing the facility logo if configured, the item name, and the item's transactions with Date, Location, Transaction, IN, OUT, Batch, Balance, Reference and Status, in the same order and filter as the Transactions tab. Cancel closes it. Print opens the browser print dialog with only the card content.\n* _Print Stock Card_ opens the same kind of preview for patient dispensing rows, with patient identifier, date, location, quantity and balance.\n* A missing logo must not break the preview; the header renders without it.\n* If the preview cannot be built, the modal shows an error message with a Close button instead of an empty container.\n\n*Technical notes*\n\n* Reproduce in isolation first by rendering {{TransactionsBincardPrintPreviewModal}} in a unit test with a few rows; the existing test suite has no test for either modal.\n* The balance loop in {{transactions-print-action.component.tsx}} should go. A balance per row belongs on the transaction returned by the backend, which is a separate ticket; until then compute the running balance once from the rows already loaded.\n* Add an error boundary inside both modals so a render failure shows a message rather than a blank dialog.\n* Add unit tests for both previews: renders title and rows, renders without a logo, Print handler is wired.\n\n*Related*\n\nO3-6168 to O3-6171 (same review). The running-balance ticket, when filed, should link here.\n\n!image-20261026-141726.png|width=275,alt=\"image-20261026-141726.png\"!\n\n!image-20261026-141737.png|width=275,alt=\"image-20261026-141737.png\"!",
+    "to": null,
+    "toString": "*Summary*\n\nOn a stock item's Transactions tab, both entries of the Print menu open a modal that has no title, no content and no buttons. The page dims and the only way out is the Escape key. Neither card can be previewed or printed.\n\n*Steps to reproduce* (dev3, 2026-10-26, Amoxicillin 500mg)\n\n# Stock Management, Items, open any item, Transactions tab.\n# Open the Print menu and choose _Print Bin Card_.\n# The page dims. Nothing is shown. Press Escape to recover.\n# Repeat with _Print Stock Card_. Same result.\n\n*Current behaviour*\n\n* The DOM contains a Carbon modal container with {{role=\"dialog\"}} and an empty body (innerHTML length 0). No console error, and no failed request other than the known 404 on the print logo.\n* Both menu items call {{showModal}} with {{transactions-print-bincard-preview-modal}} and {{transactions-print-stockcard-preview-modal}}. Both names are registered in {{src/routes.json}} and exported from {{src/index.ts}} via {{getSyncLifecycle}}, so the modal mounts but renders nothing.\n* The modal components in {{src/stock-items/add-stock-item/transactions/printout/}} call {{useReactToPrint({ content: () => ref.current })}} from react-to-print 2.x and render a header component that loads the implementation logo, a Carbon DataTable of the rows passed in, and a footer.\n* Root cause not yet isolated. The two likely candidates are a render failure inside the modal that the framework's modal host swallows, or the Stock Card path's balance loop, which fires one inventory request per transaction row and updates state on every response. The Bin Card path has no such loop and fails the same way, which points at the first.\n\n*Expected behaviour*\n\n* _Print Bin Card_ opens a preview titled \"Print Bin Card\" showing the facility logo if configured, the item name, and the item's transactions with Date, Location, Transaction, IN, OUT, Batch, Balance, Reference and Status, in the same order and filter as the Transactions tab. Cancel closes it. Print opens the browser print dialog with only the card content.\n* _Print Stock Card_ opens the same kind of preview for patient dispensing rows, with patient identifier, date, location, quantity and balance.\n* A missing logo must not break the preview; the header renders without it.\n* If the preview cannot be built, the modal shows an error message with a Close button instead of an empty container.\n\n*Technical notes*\n\n* Reproduce in isolation first by rendering {{TransactionsBincardPrintPreviewModal}} in a unit test with a few rows; the existing test suite has no test for either modal.\n* The balance loop in {{transactions-print-action.component.tsx}} should go. A balance per row belongs on the transaction returned by the backend, which is a separate ticket; until then compute the running balance once from the rows already loaded.\n* Add an error boundary inside both modals so a render failure shows a message rather than a blank dialog.\n* Add unit tests for both previews: renders title and rows, renders without a logo, Print handler is wired.\n\n*Related*\n\nO3-6168 to O3-6171 (same review). The running-balance ticket, when filed, should link here.\n\n!image-20261026-141726.png|width=275,alt=\"image-20261026-141726.png\"!\n\n!image-20261026-141737.png|width=275,alt=\"image-20261026-141737.png\"!\n\nExpected - example in taifa cara\n\n!image-20261026-142019.png|width=275,alt=\"image-20261026-142019.png\"!"
+   }
+  ]
+ },
+ {
+  "id": "402662",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-27T01:20:39.930+1100",
+  "items": [
+   {
+    "field": "Attachment",
+    "fieldtype": "jira",
+    "fieldId": "attachment",
+    "from": null,
+    "fromString": null,
+    "to": "40897",
+    "toString": "image-20261026-142019.png"
+   }
+  ]
+ },
+ {
+  "id": "402692",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+   "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+   },
+   "displayName": "Automation for Jira",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "app"
+  },
+  "created": "2026-10-27T04:48:22.221+1100",
+  "items": [
+   {
+    "field": "status",
+    "fieldtype": "jira",
+    "fieldId": "status",
+    "from": "10077",
+    "fromString": "To Do",
+    "to": "3",
+    "toString": "In Progress"
+   }
+  ],
+  "historyMetadata": {}
+ },
+ {
+  "id": "402718",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-27T15:59:38.910+1100",
+  "items": [
+   {
+    "field": "IssueParentAssociation",
+    "fieldtype": "jira",
+    "from": "64564",
+    "fromString": "O3-4139",
+    "to": null,
+    "toString": null
+   }
+  ]
+ },
+ {
+  "id": "402719",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-27T15:59:46.606+1100",
+  "items": [
+   {
+    "field": "IssueParentAssociation",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "127201",
+    "toString": "O3-6191"
+   }
+  ]
+ },
+ {
+  "id": "402720",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-27T15:59:54.237+1100",
+  "items": [
+   {
+    "field": "Version",
+    "fieldtype": "jira",
+    "fieldId": "versions",
+    "from": null,
+    "fromString": null,
+    "to": "14386",
+    "toString": "RefApp 3.8.0"
+   }
+  ]
+ },
+ {
+  "id": "402721",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-27T15:59:57.313+1100",
+  "items": [
+   {
+    "field": "Fix Version",
+    "fieldtype": "jira",
+    "fieldId": "fixVersions",
+    "from": null,
+    "fromString": null,
+    "to": "14690",
+    "toString": "RefApp 3.9.0"
+   }
+  ]
+ },
+ {
+  "id": "402722",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-27T15:59:59.511+1100",
+  "items": [
+   {
+    "field": "Sprint",
+    "fieldtype": "custom",
+    "fieldId": "customfield_10020",
+    "from": "",
+    "fromString": "",
+    "to": "501",
+    "toString": "RefApp 3.9.0 - 2026 Oct"
+   }
+  ]
+ },
+ {
+  "id": "402785",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-27T17:46:29.290+1100",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "O3-6192",
+    "toString": "This work item relates to O3-6192"
+   }
+  ]
+ },
+ {
+  "id": "402893",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8065febe-de94-482d-b210-63c409a6e06b",
+   "accountId": "712020:8065febe-de94-482d-b210-63c409a6e06b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "24x24": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "16x16": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png",
+    "32x32": "https://secure.gravatar.com/avatar/eab0224778d6c96c1053143e0589caf8?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FVM-3.png"
+   },
+   "displayName": "Veronica Muthee",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-10-28T19:09:22.155+1100",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "O3-6197",
+    "toString": "This work item relates to O3-6197"
+   }
+  ]
+ },
+ {
+  "id": "403327",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "accountId": "712020:711962fb-0754-4e77-ae0b-9d76758b4d10",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/DK-0.png"
+   },
+   "displayName": "Dennis Kigen",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-03T21:29:06.263+1100",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "O3-6228",
+    "toString": "This work item relates to O3-6228"
+   }
+  ]
+ }
+]

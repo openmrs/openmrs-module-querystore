@@ -1,0 +1,104 @@
+{
+ "number": 55,
+ "url": "https://github.com/openmrs/openmrs-module-stockmanagement/pull/55",
+ "title": "(fix) O3-6222: Show concept names in the user's locale",
+ "body": "## Requirements\n\n- [x] This PR has a title that briefly describes the work done including the ticket number. If there is a ticket, make sure your PR title includes a [conventional commit](https://o3-docs.openmrs.org/en-US/docs/frontend-modules/contributing/#contributing-guidelines) label. See existing PR titles for inspiration.\n- [ ] My work is based on designs, which are linked or shown either in the Jira ticket or the description below. (See also: [Styleguide](http://om.rs/o3ui))\n- [x] My work includes tests or is validated by existing tests.\n\n## Summary\n\nWith the UI in English, stock item fields could show unit names in another language, such as \"Comprimido\" for Tablet. `getConceptNamesByConceptIds` returned every fully specified name in every locale, and its callers took the first one they found.\n\nIt now returns one name per concept, chosen by `ConceptNameLocaleUtil.selectBestNames` in this order:\n\n1. The user's exact locale\n2. The user's language, preferring a name with no country (for example, `en` over `en_US` for an `en_GB` user)\n3. The default locale\n4. The default locale's language\n5. Any other name, so a concept with a name never ends up blank\n\nEvery caller of `getConceptNamesByConceptIds` gets this without being changed, including stock items, stock operation items, transactions, order items, stock rules and report line items.\n\nThe packaging unit lookup also had its own locale filter, which fell back to any locale when there was no exact match. An `en_GB` user could still get \"Comprimido\" there. That filter is no longer needed, so I removed it.\n\n## Screenshots\n\nNone. This is a backend change, and seeing it in the UI needs a running backend, which I couldn't start in my environment.\n\n## Related Issue\n\nhttps://openmrs.atlassian.net/browse/O3-6222\n\n## Other\n\n**Testing:** Added `ConceptNameLocaleUtilTest` with 9 unit tests covering the locale order, one name per concept, names with no locale and an empty list. They pass with `mvn -pl api -am test -Dtest=ConceptNameLocaleUtilTest -Djacoco.skip=true`.\n\n**Not tested:**\n\n- I haven't run this against a real backend or database. `BaseModuleContextSensitiveTest` can't load its Spring context on the Java 25 I have, even on clean `master`, so the DAO change is only compiled, not run.\n- For that reason, this PR has no DAO-level test. I wrote one but removed it because I couldn't see it pass. I can add it back if that would help.\n\n**Behaviour to check:**\n\n- `Context.getLocale()` is now read inside the lookup, so it also applies to report generation, which may run outside a user's request. I haven't confirmed which locale reports get in that case.\n- If two names tie in the same step, the first one the query returns is used.\n",
+ "author": {
+  "login": "bhavya-jpg"
+ },
+ "state": "OPEN",
+ "isDraft": false,
+ "createdAt": "2026-11-04T21:41:00Z",
+ "baseRefName": "master",
+ "headRefName": "fix/O3-6222-concept-name-locale",
+ "headRepositoryOwner": {
+  "login": "bhavya-jpg"
+ },
+ "headRefOid": "6e7f43b531fe3cda4a9e2e7a3062b3824621be1e",
+ "additions": 172,
+ "deletions": 10,
+ "changedFiles": 3,
+ "files": [
+  {
+   "path": "api/src/main/java/org/openmrs/module/stockmanagement/api/dao/StockManagementDao.java",
+   "additions": 6,
+   "deletions": 10
+  },
+  {
+   "path": "api/src/main/java/org/openmrs/module/stockmanagement/api/utils/ConceptNameLocaleUtil.java",
+   "additions": 69,
+   "deletions": 0
+  },
+  {
+   "path": "api/src/test/java/org/openmrs/module/stockmanagement/api/utils/ConceptNameLocaleUtilTest.java",
+   "additions": 97,
+   "deletions": 0
+  }
+ ],
+ "commits": [
+  {
+   "oid": "6e7f43b531fe3cda4a9e2e7a3062b3824621be1e",
+   "messageHeadline": "(fix) O3-6222: Show concept names in the user's locale",
+   "committedDate": "2026-11-04T21:37:11Z"
+  }
+ ],
+ "labels": [],
+ "closingIssuesReferences": [],
+ "mergeable": "MERGEABLE",
+ "statusCheckRollup": [
+  {
+   "name": "Build with Maven (workflow run; waiting on approval: no job has run on this head)",
+   "status": "COMPLETED",
+   "conclusion": "ACTION_REQUIRED"
+  },
+  {
+   "name": "SonarCloud Code Analysis",
+   "status": "COMPLETED",
+   "conclusion": "SUCCESS"
+  },
+  {
+   "name": "SonarCloud",
+   "status": "COMPLETED",
+   "conclusion": "SUCCESS"
+  },
+  {
+   "name": "Greptile Review",
+   "status": "COMPLETED",
+   "conclusion": "SUCCESS"
+  }
+ ],
+ "reviews": [],
+ "reviewDecision": "",
+ "comments": [
+  {
+   "author": {
+    "login": "greptile-apps"
+   },
+   "createdAt": "2026-11-04T21:43:37Z",
+   "body": "<!-- greptile_summary -->\n\n<h2><a href=\"https://app.greptile.com/api/retrigger?id=96206651\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://greptile-static-assets.s3.amazonaws.com/badges/RetriggerDark.svg?v=2\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://greptile-static-assets.s3.amazonaws.com/badges/Retrigger.svg?v=2\"><img alt=\"Retrigger\" src=\"https://greptile-static-assets.s3.amazonaws.com/badges/Retrigger.svg?v=2\" align=\"right\"></picture></a><a href=\"https://app.greptile.com/-/switch-tenant?tenant=openmrs&amp;next=%2Fopenmrs%2Fopenmrs-module-stockmanagement%2Fpull%2F55&amp;utm_source=greptile_review&amp;utm_medium=github&amp;utm_campaign=view_in_greptile\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://greptile-static-assets.s3.amazonaws.com/badges/ViewInGreptileDark.svg?v=2\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://greptile-static-assets.s3.amazonaws.com/badges/ViewInGreptile.svg?v=2\"><img alt=\"View in Greptile\" src=\"https://greptile-static-assets.s3.amazonaws.com/badges/ViewInGreptile.svg?v=2\" align=\"right\"></picture></a>Confidence Score: 5/5</h2>\n\n**[Medium impact]** The PR appears safe to merge.\n\n<details open><summary><h3>Summary</h3></summary>\n\nNo actionable issues found.\n\nbhavya-jpg noted that background report locales remain unconfirmed, equal-ranked names use query order, and database-level tests were not run because the existing Spring context failed on Java 25.\n\n- Stock-management labels now follow the user's locale.\n</details>\n\n<!-- greptile_confidence_score:5 -->\n\n<sub>Reviews (1) \u00b7 Last reviewed commit: [\"(fix) O3-6222: Show concept names in the...\"](https://github.com/openmrs/openmrs-module-stockmanagement/commit/6e7f43b531fe3cda4a9e2e7a3062b3824621be1e) \u00b7 [Reviewed by Greptile](https://www.greptile.com/?utm_source=greptile_review&utm_medium=github&utm_campaign=review_public&utm_content=openmrs/openmrs-module-stockmanagement)</sub>"
+  }
+ ],
+ "inlineReviewComments": [],
+ "openPullRequestsSharingAPath": [
+  {
+   "number": 36,
+   "title": "Add endpoint metrics for out of stock item total",
+   "note": "changes api/src/main/java/org/openmrs/module/stockmanagement/api/dao/StockManagementDao.java"
+  },
+  {
+   "number": 52,
+   "title": "O3-6167 feat(stockmanagement): Support external references for Stock Item Packaging UOMs",
+   "note": "changes api/src/main/java/org/openmrs/module/stockmanagement/api/dao/StockManagementDao.java"
+  },
+  {
+   "number": 56,
+   "title": "(fix) O3-6176: Reject stock sources with a duplicate name or acronym",
+   "note": "changes api/src/main/java/org/openmrs/module/stockmanagement/api/dao/StockManagementDao.java"
+  },
+  {
+   "number": 61,
+   "title": "(fix) O3-6283: Fix the balance query for stock rules that exclude child locations",
+   "note": "changes api/src/main/java/org/openmrs/module/stockmanagement/api/dao/StockManagementDao.java"
+  }
+ ]
+}

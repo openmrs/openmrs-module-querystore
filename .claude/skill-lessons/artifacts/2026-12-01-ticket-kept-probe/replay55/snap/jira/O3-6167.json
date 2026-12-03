@@ -1,0 +1,226 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "127167",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/127167",
+ "key": "O3-6167",
+ "fields": {
+  "summary": "feat(stockmanagement): Support external references for Stock Item Packaging UOMs",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+   "id": "10020",
+   "description": "A task that needs to be done.",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+   "name": "Task",
+   "subtask": false,
+   "avatarId": 10518,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "64564",
+   "key": "O3-4139",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/64564",
+   "fields": {
+    "summary": "Commodity/Stock/Inventory - Next",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+     "description": "This work item is being actively worked on at the moment by the assignee.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+     "name": "In Progress",
+     "id": "3",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+     "name": "Could",
+     "id": "10003"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [
+   {
+    "self": "https://openmrs.atlassian.net/rest/api/2/component/10242",
+    "id": "10242",
+    "name": "Stock & Inventory Management",
+    "description": "Both backend and frontend module work related to the \"Stock-Lite\" app in O3: esm-stock-management and OMOD module-stockmanagement"
+   }
+  ],
+  "created": "2026-10-26T03:18:31.133+1100",
+  "description": "The OpenMRS Stock Management module supports external references for stock items through the existing {{StockItemReference}} entity.\n\nHowever, external systems may identify products at the packaging-unit level rather than exclusively at the stock-item level.\n\nFor example, the Uganda National Health Terminology Service (UNHTS) may provide different identifiers for the underlying pharmaceutical product and its specific packaging configuration.\n\n||UNHTS code||Entity||Purpose||\n|{{M221680001E}}|{{StockItem}}|Identifies the base pharmaceutical product|\n|{{M221680001EP30T}}|{{StockItemPackagingUOM}}|Identifies a specific packaging configuration|\n\nA stock item may have multiple packaging configurations, each with its own external identifier.\n\nCurrently, {{StockItemReference}} associates references with the parent stock item. It cannot accurately represent identifiers belonging to individual packaging configurations.\n\nAssociating packaging-specific identifiers with the parent stock item introduces ambiguity, particularly when multiple packaging configurations exist for the same product.\n\nh3. Problem\n\nThere is no dedicated mechanism for associating external references with {{StockItemPackagingUOM}} entities.\n\nThis prevents reliable mapping between external terminology/product catalogs and packaging configurations maintained in OpenMRS Stock Management.\n\nh2. 2. Objective\n\nIntroduce a dedicated {{StockItemPackagingUomReference}} entity and supporting persistence, service, and REST capabilities to allow external systems to reference individual stock item packaging configurations.\n\nThe implementation must preserve existing stock item reference behavior and remain compatible with current Stock Management integrations.\n\nh2. 3. Proposed solution\n\nh3. 3.1 Domain model\n\nIntroduce {{StockItemPackagingUomReference}} as a separate entity associated with {{StockItemPackagingUOM}}.\n\nThe entity should support:\n\n||Field||Description||\n|{{id}}|Internal primary key|\n|{{uuid}}|Public identifier|\n|{{stockItemPackagingUom}}|Associated packaging configuration|\n|{{referenceCode}}|External identifier|\n|{{referenceSource}}|External system or namespace|\n|{{name}}|Optional human-readable reference name|\n|{{description}}|Optional reference description|\n|Audit fields|Creation, modification and voiding metadata, consistent with existing module conventions|\n\nUse the existing {{StockItemReference}} conventions for field naming, persistence, auditing, and DTO representation where appropriate.\n\nDo not duplicate packaging quantities or UOM definitions within the reference entity.\n\nh3. 3.2 Database migration\n\nIntroduce a new database table through a versioned Liquibase changeset.\n\nRequirements:\n\n* Include {{uuid}} in the initial {{createTable}} statement.\n* Establish a foreign key to the existing packaging UOM table.\n* Create appropriate indexes for reference lookup and packaging association.\n* Define uniqueness constraints for external reference identifiers within their source namespace.\n* Follow existing module conventions for voiding and audit fields.\n* Ensure the migration does not modify or invalidate existing stock item reference records.\n\n*Important:* Avoid the historical migration issue observed in {{stockmanagement-2023-01-05-0700}}, where UUID handling required additional corrective migration logic.\n\nh3. 3.3 Business rules and validation\n\n# A packaging UOM may have zero or more external references.\n# Every reference must belong to exactly one existing packaging UOM.\n# A reference must contain a nonblank external code and source identifier.\n# A source/code pair must identify at most one active packaging UOM reference.\n# Different external sources may use the same reference code.\n# Packaging references must remain separate from stock item references.\n# A packaging reference must not be reassigned implicitly when its packaging configuration changes.\n# Deletion and voiding behavior must follow existing Stock Management conventions.\n\nThe database and service layers must enforce the same uniqueness rules, including any treatment of voided references.\n\nh3. 3.4 Persistence and service layer\n\nImplement the appropriate DAO and service operations for:\n\n* Creating packaging UOM references.\n* Updating existing references.\n* Retrieving references by UUID.\n* Retrieving all references associated with a packaging UOM.\n* Resolving a packaging UOM using its external source and reference code.\n* Voiding or removing references according to module conventions.\n\nReference resolution must return an unambiguous result and must not silently select one of multiple conflicting matches.\n\nExisting {{StockItemReference}} service methods, including {{getStockItemByReference}}, must retain their current semantics.\n\nh3. 3.5 REST API\n\nExpose packaging UOM references through the existing Stock Management REST resource structure.\n\nThe API should support:\n\n||Operation||Expected behavior||\n|Create|Associate an external reference with an existing packaging UOM|\n|Read|Retrieve a reference by UUID|\n|List|Retrieve references for a specified packaging UOM|\n|Update|Modify supported reference metadata|\n|Delete/void|Remove or void a reference according to module conventions|\n|Resolve|Find the packaging UOM associated with a source/code pair|\n\nThe resource should follow existing OpenMRS REST conventions for representations, privileges, error handling, and validation.\n\nIllustrative creation payload (final field names must align with existing module conventions):\n\n{code:json}{\n  \"stockItemPackagingUom\": \"packaging-uom-uuid\",\n  \"referenceSource\": \"UNHTS\",\n  \"referenceCode\": \"M221680001EP30T\",\n  \"name\": \"UNHTS packaging reference\"\n}{code}\n\nDo not introduce a new authentication or authorization mechanism.\n\nh3. 3.6 Backward compatibility\n\nThe implementation must not change the meaning or behavior of existing stock item references.\n\nSpecifically:\n\n* {{StockItemReference}} continues to identify stock items.\n* {{StockItemPackagingUomReference}} identifies packaging configurations.\n* Existing stock item reference lookup methods remain unchanged.\n* Existing REST responses and DTO conversion must not encounter null reference relationships.\n* Existing stock item imports must continue to work.\n* The two reference types must not be combined into an ambiguous lookup namespace.\n\nShared implementation utilities may be introduced where beneficial, but the two entity relationships must remain explicit.\n\nh2. 4. Alternatives considered\n\nh3. Alternative A: Generalize {{StockItemReference}}\n\nModify the existing reference entity to support either stock items or packaging UOMs.\n\n*Not recommended because:*\n\n* Existing lookup methods assume references belong to stock items.\n* DTO conversion logic may dereference a missing stock item and produce a {{NullPointerException}}.\n* Existing integrations may assume every reference resolves to a stock item.\n* Combining entity types introduces ambiguity into existing reference-resolution behavior.\n* The migration and regression-testing scope would be substantially larger.\n\nh3. Alternative B: Add a reference-code column to {{StockItemPackagingUOM}}\n\nAdd a single external reference field directly to the packaging entity.\n\n*Not recommended because:*\n\n* A packaging configuration may be referenced by multiple external systems.\n* A single column cannot represent independent source namespaces.\n* Future integrations may require additional identifiers.\n* Reference lifecycle management becomes coupled to packaging configuration management.\n\nh3. Selected approach\n\nIntroduce a separate {{StockItemPackagingUomReference}} entity, following the established {{StockItemReference}} architectural pattern.\n\nh2. 5. Acceptance criteria\n\n* A packaging UOM can have multiple external references from supported source namespaces.\n* References can be created, retrieved, updated, listed, and voided through the service layer.\n* Equivalent operations are exposed through REST using established module conventions.\n* An external source/code pair can resolve the associated packaging UOM.\n* Duplicate active references within the same namespace are rejected.\n* Identical codes from different namespaces are supported.\n* References cannot be created for nonexistent packaging UOMs.\n* Required fields are validated with meaningful error responses.\n* Database constraints prevent invalid associations and duplicate active mappings.\n* Existing stock item reference behavior is unchanged.\n* Existing stock item reference REST resources remain backward compatible.\n* Liquibase migrations execute successfully on an existing database.\n* New UUID values are created and persisted correctly.\n* DAO, service, and REST integration tests pass.\n* Existing Stock Management regression tests pass.\n\nh2. 6. Testing plan\n\nh3. DAO tests\n\nVerify persistence, retrieval, uniqueness, foreign-key enforcement, and voiding behavior.\n\nh3. Service tests\n\nVerify reference creation, updates, validation, source-scoped resolution, and conflicting mappings.\n\nh3. REST tests\n\nUse {{BaseModuleWebContextSensitiveTest}}, consistent with existing module test infrastructure.\n\nVerify successful operations, malformed requests, missing packaging UOMs, duplicate references, insufficient privileges, and appropriate HTTP status codes.\n\nh3. Regression tests\n\nVerify that existing {{StockItemReference}} lookup, DTO conversion, REST operations, and import workflows remain functional.\n\nh3. Migration tests\n\nVerify the new changeset on both fresh installations and databases upgraded from existing Stock Management versions.\n\nh2. 7. Implementation checklist\n\n* Create {{StockItemPackagingUomReference}} entity.\n* Create the Liquibase changeset.\n* Implement DAO interface and implementation.\n* Extend the appropriate service interface and implementation.\n* Add service validation.\n* Implement REST resource and representations.\n* Add required privilege enforcement.\n* Add DAO tests.\n* Add service tests.\n* Add REST integration tests.\n* Add migration and regression tests.\n* Update relevant technical documentation.\n\nh2. 8. Out of scope\n\nThe following are not required for this ticket:\n\n* ESM frontend interfaces for managing packaging references.\n* UNHTS-specific synchronization jobs.\n* Modifications to the existing {{StockItemImportJob}}.\n* Changes to existing stock item reference semantics.\n* Bulk import/export of packaging references.\n* Automatic creation of packaging configurations from external terminology data.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "accountId": "712020:8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "24x24": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "16x16": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "32x32": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png"
+   },
+   "displayName": "Samuel Lubwama",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [
+   {
+    "self": "https://openmrs.atlassian.net/rest/api/2/version/14690",
+    "id": "14690",
+    "description": "",
+    "name": "RefApp 3.9.0",
+    "archived": false,
+    "released": false,
+    "releaseDate": "2027-01-29"
+   }
+  ],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10002",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/major.svg",
+   "name": "Should",
+   "id": "10002"
+  },
+  "resolution": null,
+  "labels": [
+   "stock-management"
+  ],
+  "resolutiondate": null,
+  "issuelinks": [
+   {
+    "id": "24813",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24813",
+    "type": {
+     "id": "10003",
+     "name": "1 Relates",
+     "inward": "relates to",
+     "outward": "relates to",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10003"
+    },
+    "outwardIssue": {
+     "id": "127203",
+     "key": "O3-6193",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127203",
+     "fields": {
+      "summary": "Stock management: item References tab shares one code field across rows, does not refresh after delete, errors on open, has no validation, and edits create duplicates",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+       "description": "This work item is being actively worked on at the moment by the assignee.",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+       "name": "In Progress",
+       "id": "3",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+        "id": 4,
+        "key": "indeterminate",
+        "colorName": "yellow",
+        "name": "In Progress"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+       "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+       "name": "TBD",
+       "id": "10005"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+       "id": "10029",
+       "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+       "name": "Bug",
+       "subtask": false,
+       "avatarId": 10303,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   }
+  ],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127167/comment/197856",
+     "id": "197856",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+      },
+      "displayName": "Automation for Jira",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "app"
+     },
+     "body": "This item is being transitioned to \"In Progress\" as [a PR|https://github.com/openmrs/openmrs-module-stockmanagement/pull/52] has been opened for it.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+      },
+      "displayName": "Automation for Jira",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "app"
+     },
+     "created": "2026-10-26T04:15:23.025+1100",
+     "updated": "2026-10-26T04:15:23.025+1100",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127167/comment",
+   "maxResults": 1,
+   "total": 1,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "accountId": "712020:8b4a82d4-7017-4a1f-a5d4-4d50cd77c47e",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "24x24": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "16x16": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png",
+    "32x32": "https://secure.gravatar.com/avatar/0c1e3d698b739ff0a7e91b7f8c12e7ad?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-5.png"
+   },
+   "displayName": "Samuel Lubwama",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-10-27T18:34:34.000+1100",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/10046",
+   "description": "This was auto-generated by Jira Service Desk during workflow import",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/status_generic.gif",
+   "name": "In Progress",
+   "id": "3",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/3",
+    "id": 4,
+    "key": "indeterminate",
+    "colorName": "green",
+    "name": "In Progress"
+   }
+  }
+ }
+}

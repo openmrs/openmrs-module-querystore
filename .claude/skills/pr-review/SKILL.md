@@ -2,7 +2,7 @@
 name: pr-review
 description: Review a GitHub pull request — check that the change actually resolves the issue it claims to and by the best approach available rather than merely one that works, verify every finding empirically, and write clearly-labeled review comments, optionally posting them inline on GitHub or staging them as a pending draft review the user finishes in the GitHub UI. Use when asked to review a PR, post review findings as PR comments, or stage them for approval. Trigger phrases include "review PR", "review this pull request", "post review comments", "stage review comments".
 argument-hint: <pr-number-or-url> [--post|--stage] [--no-blind]
-version: 0.46.0
+version: 0.47.0
 ---
 
 # PR review — verified findings, unambiguous comments
@@ -199,9 +199,9 @@ Before answering the user about a PR's state (what a reviewer said, what is stil
 
 **As each agent reports, before a long probe, and at the end of each round, a clean one included, outside CI, append to the PR's round record** with `mkdir -p ~/.claude/pr-review-rounds && cat >> <file> <<'EOF'`, rather than Edit or Write, so a second session's entry is not overwritten, under a `# <date> <head sha>` header: what you posted (links), what you weighed and set aside and why, and what is still owed (a check that did not finish, such as a refuter stopped by a usage limit, a change not yet applied, or a question the user has not answered); a lead about another PR goes in that PR's record as owed. A mid-round entry names the scratchpad, any rig's ports and data directory, and what each running agent checks, so a resumed session reads them instead of rebuilding them. Append what the user decides as its own entry, under a `# <date> <head sha> decision` header, in the turn they decide; a staged review not yet submitted or discarded is recorded as pending. A private PR's record stays there with the rest; that directory is not mirrored to a repository.
 
-**Outside CI, when the user asks you to address the review comments** on a PR, that means fixing every open review comment, a bot's included, or telling the user why one stays; building and testing; then committing and pushing to the PR's head branch (`gh pr view <n> --json headRepositoryOwner,headRefName` names it, often a fork), not leaving local changes; then reply in each thread you addressed with what changed, and, on the user's own PR, correct any line of its description the push made false. Resolving a thread, a push to any other branch, or any other write needs its own ask.
+**Outside CI, when the user asks you to address the review comments** on a PR, that means fixing every open review comment, a bot's included, or telling the user why one stays; building and testing; then committing and pushing to the PR's head branch (`gh pr view <n> --json headRepositoryOwner,headRefName` names it, often a fork), not leaving local changes; then reply in each thread you addressed with what changed, and, on the user's own PR, correct any line of its description the push made false. Resolving a thread, a push to any other branch, or any other write needs its own ask. On the user's own PR, before you change its code for a comment or a finding, say whether its ticket, or its description where it has none, needs it. List apart, each with its evidence, those whose code or behavior the base already has, or whose case the ticket never reported, unless they only shrink what the PR itself adds or fix a blocking defect the PR's own lines introduce. Change none of those until the user picks from that list: a blanket ask to fix all or to address them is a pick only once they have seen it, and one naming the item is.
 
-**On the user's own PR** (`author.login` equals `gh api user --jq .login`), outside CI, end the report by offering to apply the findings, bar one held back under the exploit rule above, and push them to the PR's branch.
+**On the user's own PR** (`author.login` equals `gh api user --jq .login`), outside CI, end the report by offering to apply the findings, sorted as the paragraph above says, bar one held back under the exploit rule above, and push them to the PR's branch.
 
 ## Anti-patterns
 

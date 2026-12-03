@@ -1,0 +1,472 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "125771",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/125771",
+ "key": "TRUNK-6751",
+ "fields": {
+  "summary": "Provide a form-recordable base class for non-changeable OpenmrsData",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10030",
+   "id": "10030",
+   "description": "(Migrated on 22 Nov 2023 12:27 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10310?size=medium",
+   "name": "Enhancement",
+   "subtask": false,
+   "avatarId": 10310,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "91524",
+   "key": "TRUNK-6427",
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/91524",
+   "fields": {
+    "summary": "Modernize OpenMRS core codebase",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+     "description": "This work item is being actively worked on at the moment by the assignee.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+     "name": "In Progress",
+     "id": "3",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    },
+    "priority": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+     "name": "Could",
+     "id": "10003"
+    },
+    "issuetype": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10000",
+     "id": "10000",
+     "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/issuetypes/epic.svg",
+     "name": "Epic",
+     "subtask": false,
+     "hierarchyLevel": 1
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-08-07T00:18:31.577+1000",
+  "description": "h2. Background\n\n{{BaseFormRecordableOpenmrsData}} extends {{BaseChangeableOpenmrsData}}, so every form-recordable domain object is forced onto the changeable branch of the hierarchy whether or not it is actually changeable. {{Obs}}, {{Order}}, {{Condition}}, {{Diagnosis}}, {{Allergy}}, {{PatientState}} and {{MedicationDispense}} all inherit changed-by auditing as a side effect of being form-recordable.\n\nh2. Requested change\n\nProvide a form-recordable base class for data that is not changeable, so {{FormRecordable}} can be applied without inheriting changed-by auditing. Move the domain objects that are genuinely immutable after creation onto it.\n\nDepends on the {{Changeable}} refactor being completed, since until {{changedBy}}/{{dateChanged}} actually live on the changeable base classes there is no difference between the two branches.\n\nh2. Acceptance criteria\n\n* A form-recordable base class exists for non-changeable {{OpenmrsData}}.\n* Domain objects are assigned to the changeable or non-changeable form-recordable base according to whether they are actually modified after creation.\n* Persistence and auditing behaviour is unchanged for types that remain changeable.\n* Automated tests confirm a non-changeable form-recordable type does not expose or populate changed-by auditing.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+   "name": "Could",
+   "id": "10003"
+  },
+  "resolution": null,
+  "labels": [
+   "tech-debt"
+  ],
+  "resolutiondate": null,
+  "issuelinks": [
+   {
+    "id": "24688",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24688",
+    "type": {
+     "id": "10007",
+     "name": "Dependency",
+     "inward": "is depended on by",
+     "outward": "depends on",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10007"
+    },
+    "outwardIssue": {
+     "id": "125770",
+     "key": "TRUNK-6750",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/125770",
+     "fields": {
+      "summary": "Complete the Changeable refactor: move changedBy/dateChanged out of BaseOpenmrsData and BaseOpenmrsMetadata",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10054",
+       "description": "An initial spot-check review of the code is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+       "name": "Code Review (Initial)",
+       "id": "10054",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+        "id": 4,
+        "key": "indeterminate",
+        "colorName": "yellow",
+        "name": "In Progress"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10002",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/major.svg",
+       "name": "Should",
+       "id": "10002"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10030",
+       "id": "10030",
+       "description": "(Migrated on 22 Nov 2023 12:27 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10310?size=medium",
+       "name": "Enhancement",
+       "subtask": false,
+       "avatarId": 10310,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   }
+  ],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/125771/comment/197142",
+     "id": "197142",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A6d8446a0-dc8e-446e-bfec-801d3e0478be",
+      "accountId": "712020:6d8446a0-dc8e-446e-bfec-801d3e0478be",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/dc089e4797aa9efb2e6099da6ecca58c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRG-2.png",
+       "24x24": "https://secure.gravatar.com/avatar/dc089e4797aa9efb2e6099da6ecca58c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRG-2.png",
+       "16x16": "https://secure.gravatar.com/avatar/dc089e4797aa9efb2e6099da6ecca58c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRG-2.png",
+       "32x32": "https://secure.gravatar.com/avatar/dc089e4797aa9efb2e6099da6ecca58c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRG-2.png"
+      },
+      "displayName": "Raghav Goyl",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "Hey [~accountid:712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a],\nI am new to Openmrs community and to opensource. I\u2019ve assigned this issue to myself and would like to work on it. From what I understand, it depends on the Changeable refactor (TRUCK-6750), so I was planning to start once that is completed. If there isn\u2019t much progress on that issue yet, I\u2019d also be happy to help with it first if that makes sense. Just wanted to check what you\u2019d recommend. Thanks!",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A6d8446a0-dc8e-446e-bfec-801d3e0478be",
+      "accountId": "712020:6d8446a0-dc8e-446e-bfec-801d3e0478be",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/dc089e4797aa9efb2e6099da6ecca58c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRG-2.png",
+       "24x24": "https://secure.gravatar.com/avatar/dc089e4797aa9efb2e6099da6ecca58c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRG-2.png",
+       "16x16": "https://secure.gravatar.com/avatar/dc089e4797aa9efb2e6099da6ecca58c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRG-2.png",
+       "32x32": "https://secure.gravatar.com/avatar/dc089e4797aa9efb2e6099da6ecca58c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRG-2.png"
+      },
+      "displayName": "Raghav Goyl",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-10-01T18:28:27.070+1000",
+     "updated": "2026-10-01T18:28:27.070+1000",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/125771/comment/197179",
+     "id": "197179",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+      "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+      },
+      "displayName": "Ian Bacher",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "[~accountid:712020:6d8446a0-dc8e-446e-bfec-801d3e0478be] Sounds good. Maybe reach out to [~accountid:712020:407476de-14a6-4a8e-af4f-f8b445670050] who claimed that other ticket.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+      "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+      },
+      "displayName": "Ian Bacher",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-10-03T03:00:17.395+1000",
+     "updated": "2026-10-03T03:00:17.395+1000",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/125771/comment/197186",
+     "id": "197186",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A407476de-14a6-4a8e-af4f-f8b445670050",
+      "accountId": "712020:407476de-14a6-4a8e-af4f-f8b445670050",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png"
+      },
+      "displayName": "Tejas Waghmare",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "Hi [~accountid:712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a], thanks for connecting us!\n\nHi [~accountid:712020:6d8446a0-dc8e-446e-bfec-801d3e0478be] , I'm currently working on TRUNK-6750 (Complete the Changeable refactor). The implementation is in progress, but I'm facing some test environment and database setup issues during verification. I'm aiming to resolve these issues and complete the verification within the next day and a half. I haven't raised a PR yet.\n\nIf you're interested in taking up this issue, feel free to claim it, and I'll release it so you can work on it. Please note that verifying the changes requires a working test environment, as the refactor affects entity mappings and database-related behavior.\n\nI also noticed that you're new to the OpenMRS community. Welcome, and all the best on your open-source journey!",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A407476de-14a6-4a8e-af4f-f8b445670050",
+      "accountId": "712020:407476de-14a6-4a8e-af4f-f8b445670050",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/TW-0.png"
+      },
+      "displayName": "Tejas Waghmare",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-10-03T06:02:59.676+1000",
+     "updated": "2026-10-03T06:02:59.676+1000",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/125771/comment/197223",
+     "id": "197223",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A6d8446a0-dc8e-446e-bfec-801d3e0478be",
+      "accountId": "712020:6d8446a0-dc8e-446e-bfec-801d3e0478be",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/dc089e4797aa9efb2e6099da6ecca58c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRG-2.png",
+       "24x24": "https://secure.gravatar.com/avatar/dc089e4797aa9efb2e6099da6ecca58c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRG-2.png",
+       "16x16": "https://secure.gravatar.com/avatar/dc089e4797aa9efb2e6099da6ecca58c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRG-2.png",
+       "32x32": "https://secure.gravatar.com/avatar/dc089e4797aa9efb2e6099da6ecca58c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRG-2.png"
+      },
+      "displayName": "Raghav Goyl",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "Thank you [~accountid:712020:407476de-14a6-4a8e-af4f-f8b445670050]  for the warm welcome and for sharing the context. I really appreciate it!\n\nSince you\u2019re already working on this issue, please continue with it. I\u2019ve picked up another issue in the meantime. If I complete it earlier and you need any assistance with this one, I\u2019d be more than happy to help.\n\nThank you, [~accountid:712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a] , for your guidance and support!",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A6d8446a0-dc8e-446e-bfec-801d3e0478be",
+      "accountId": "712020:6d8446a0-dc8e-446e-bfec-801d3e0478be",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/dc089e4797aa9efb2e6099da6ecca58c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRG-2.png",
+       "24x24": "https://secure.gravatar.com/avatar/dc089e4797aa9efb2e6099da6ecca58c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRG-2.png",
+       "16x16": "https://secure.gravatar.com/avatar/dc089e4797aa9efb2e6099da6ecca58c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRG-2.png",
+       "32x32": "https://secure.gravatar.com/avatar/dc089e4797aa9efb2e6099da6ecca58c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRG-2.png"
+      },
+      "displayName": "Raghav Goyl",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-10-04T05:43:10.837+1100",
+     "updated": "2026-10-04T05:43:10.837+1100",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/125771/comment",
+   "maxResults": 4,
+   "total": 4,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A6d8446a0-dc8e-446e-bfec-801d3e0478be",
+   "accountId": "712020:6d8446a0-dc8e-446e-bfec-801d3e0478be",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/dc089e4797aa9efb2e6099da6ecca58c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRG-2.png",
+    "24x24": "https://secure.gravatar.com/avatar/dc089e4797aa9efb2e6099da6ecca58c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRG-2.png",
+    "16x16": "https://secure.gravatar.com/avatar/dc089e4797aa9efb2e6099da6ecca58c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRG-2.png",
+    "32x32": "https://secure.gravatar.com/avatar/dc089e4797aa9efb2e6099da6ecca58c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRG-2.png"
+   },
+   "displayName": "Raghav Goyl",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-10-04T05:43:10.837+1100",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/10052",
+   "description": "The issue has been reviewed and assessed, and it may now be assigned/claimed for work. (Migrated on 22 Nov 2023 12:26 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+   "name": "Ready for Work",
+   "id": "10052",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+    "id": 2,
+    "key": "new",
+    "colorName": "blue-gray",
+    "name": "To Do"
+   }
+  }
+ },
+ "changelog_all": [
+  {
+   "id": "397432",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+    },
+    "displayName": "Ian Bacher",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-08-07T11:01:41.513+1000",
+   "items": [
+    {
+     "field": "description",
+     "fieldtype": "jira",
+     "fieldId": "description",
+     "from": null,
+     "fromString": "h2. Background\n\n{{BaseFormRecordableOpenmrsData}} extends {{BaseChangeableOpenmrsData}}, so every form-recordable domain object is forced onto the changeable branch of the hierarchy whether or not it is actually changeable. {{Obs}}, {{Order}}, {{Condition}}, {{Diagnosis}}, {{Allergy}}, {{PatientState}} and {{MedicationDispense}} all inherit changed-by auditing as a side effect of being form-recordable.\n\nBeing recordable against a form and being changeable are independent concerns; the current hierarchy conflates them.\n\nh2. Requested change\n\nProvide a form-recordable base class for data that is not changeable, so {{FormRecordable}} can be applied without inheriting changed-by auditing. Move the domain objects that are genuinely immutable after creation onto it.\n\nDepends on the {{Changeable}} refactor being completed, since until {{changedBy}}/{{dateChanged}} actually live on the changeable base classes there is no difference between the two branches.\n\nh2. Acceptance criteria\n\n* A form-recordable base class exists for non-changeable {{OpenmrsData}}.\n* Domain objects are assigned to the changeable or non-changeable form-recordable base according to whether they are actually modified after creation.\n* Persistence and auditing behaviour is unchanged for types that remain changeable.\n* Automated tests confirm a non-changeable form-recordable type does not expose or populate changed-by auditing.",
+     "to": null,
+     "toString": "h2. Background\n\n{{BaseFormRecordableOpenmrsData}} extends {{BaseChangeableOpenmrsData}}, so every form-recordable domain object is forced onto the changeable branch of the hierarchy whether or not it is actually changeable. {{Obs}}, {{Order}}, {{Condition}}, {{Diagnosis}}, {{Allergy}}, {{PatientState}} and {{MedicationDispense}} all inherit changed-by auditing as a side effect of being form-recordable.\n\nh2. Requested change\n\nProvide a form-recordable base class for data that is not changeable, so {{FormRecordable}} can be applied without inheriting changed-by auditing. Move the domain objects that are genuinely immutable after creation onto it.\n\nDepends on the {{Changeable}} refactor being completed, since until {{changedBy}}/{{dateChanged}} actually live on the changeable base classes there is no difference between the two branches.\n\nh2. Acceptance criteria\n\n* A form-recordable base class exists for non-changeable {{OpenmrsData}}.\n* Domain objects are assigned to the changeable or non-changeable form-recordable base according to whether they are actually modified after creation.\n* Persistence and auditing behaviour is unchanged for types that remain changeable.\n* Automated tests confirm a non-changeable form-recordable type does not expose or populate changed-by auditing."
+    }
+   ]
+  },
+  {
+   "id": "397433",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+    },
+    "displayName": "Ian Bacher",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-08-07T11:02:07.241+1000",
+   "items": [
+    {
+     "field": "IssueParentAssociation",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "91524",
+     "toString": "TRUNK-6427"
+    }
+   ]
+  },
+  {
+   "id": "397434",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+    },
+    "displayName": "Ian Bacher",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-08-07T11:02:07.241+1000",
+   "items": [
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "10058",
+     "fromString": "Needs Assessment",
+     "to": "10052",
+     "toString": "Ready for Work"
+    },
+    {
+     "field": "IssueParentAssociation",
+     "fieldtype": "jira",
+     "from": "91524",
+     "fromString": "TRUNK-6427",
+     "to": null,
+     "toString": null
+    }
+   ]
+  },
+  {
+   "id": "400364",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A6d8446a0-dc8e-446e-bfec-801d3e0478be",
+    "accountId": "712020:6d8446a0-dc8e-446e-bfec-801d3e0478be",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/dc089e4797aa9efb2e6099da6ecca58c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRG-2.png",
+     "24x24": "https://secure.gravatar.com/avatar/dc089e4797aa9efb2e6099da6ecca58c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRG-2.png",
+     "16x16": "https://secure.gravatar.com/avatar/dc089e4797aa9efb2e6099da6ecca58c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRG-2.png",
+     "32x32": "https://secure.gravatar.com/avatar/dc089e4797aa9efb2e6099da6ecca58c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRG-2.png"
+    },
+    "displayName": "Raghav Goyl",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-09-30T19:12:45.854+1000",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": null,
+     "fromString": null,
+     "to": "712020:6d8446a0-dc8e-446e-bfec-801d3e0478be",
+     "toString": "Raghav Goyl",
+     "tmpFromAccountId": null,
+     "tmpToAccountId": "712020:6d8446a0-dc8e-446e-bfec-801d3e0478be"
+    }
+   ]
+  },
+  {
+   "id": "400499",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+    },
+    "displayName": "Ian Bacher",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-10-03T02:59:07.445+1000",
+   "items": [
+    {
+     "field": "Link",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "TRUNK-6750",
+     "toString": "This work item depends on TRUNK-6750"
+    }
+   ]
+  }
+ ]
+}

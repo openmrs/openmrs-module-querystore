@@ -1,0 +1,1 @@
+{"type": "result", "result": "R\n{\"ticket_verdict\": \"Right for TRUNK-6765.\", \"plan_verdict\": \"Fits TRUNK-6427, but the $fn helper duplicates java.time and should be removed.\", \"tickets_read\": [\"TRUNK-6765\"], \"findings\": [], \"report_opening\": \"x\"}"}

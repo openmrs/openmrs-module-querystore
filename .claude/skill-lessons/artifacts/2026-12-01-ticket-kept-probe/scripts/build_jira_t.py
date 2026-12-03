@@ -1,0 +1,69 @@
+"""Revert each downloaded issue to its state at T and write snap/jira/<KEY>.json (+ changelog), and the epic's children."""
+import json, sys, pathlib, copy, datetime as dt, re
+RAW, OUT = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+T = dt.datetime(2026, 11, 24, 23, 16, tzinfo=dt.timezone.utc)
+ts = lambda s: dt.datetime.strptime(s, "%Y-%m-%dT%H:%M:%S.%f%z")
+CAT = {"To Do": ("new", "To Do", 2), "In Progress": ("indeterminate", "In Progress", 4), "Done": ("done", "Done", 3),
+       "Backlog": ("new", "To Do", 2), "Ready for Dev": ("new", "To Do", 2), "Code Review": ("indeterminate", "In Progress", 4)}
+flags, report = [], {}
+issues = {}
+for path in sorted(RAW.glob("O3-*.json")):
+    d = json.loads(path.read_text()); key = d["key"]; f = copy.deepcopy(d["fields"])
+    if ts(f["created"]) > T: report[key] = "created after T: left out"; continue
+    later = sorted((h for h in d["changelog_all"] if ts(h["created"]) > T), key=lambda h: ts(h["created"]), reverse=True)
+    done = []
+    for h in later:
+        for it in h["items"]:
+            fld, fr, frs, to = it["field"], it.get("from"), it.get("fromString"), it.get("to")
+            if fld == "summary": f["summary"] = frs
+            elif fld == "description": f["description"] = frs or None
+            elif fld == "status":
+                k, n, i = CAT.get(frs, ("indeterminate", frs, 4))
+                f["status"] = dict(f["status"], name=frs, id=str(fr), statusCategory=dict(f["status"].get("statusCategory", {}), key=k, name=n, id=i))
+            elif fld == "resolution":
+                f["resolution"] = None if not frs else dict(f.get("resolution") or {}, name=frs, id=str(fr))
+                if not frs: f["resolutiondate"] = None
+            elif fld == "labels": f["labels"] = (frs or "").split()
+            elif fld == "Fix Version":
+                if to: f["fixVersions"] = [v for v in f["fixVersions"] if str(v.get("id")) != str(to)]
+                if fr: f["fixVersions"].append({"id": str(fr), "name": frs})
+            elif fld == "Link":
+                if to: f["issuelinks"] = [l for l in f["issuelinks"] if (l.get("outwardIssue") or l.get("inwardIssue"))["key"] != to]
+                if fr: flags.append(f"{key}: a link removed after T ({frs}) is not restored")
+            elif fld == "assignee": f["assignee"] = None if not frs else dict(f.get("assignee") or {}, displayName=frs)
+            elif fld in ("IssueParentAssociation", "Parent", "parent"): flags.append(f"{key}: parent changed after T ({frs} -> {it.get('toString')})")
+            else: done.append(f"(ignored {fld})"); continue
+            done.append(fld)
+    kept = [c for c in f["comment"]["comments"] if ts(c["created"]) <= T]
+    for c in kept:
+        if ts(c["updated"]) > T: flags.append(f"{key}: comment {c['id']} edited after T; its T body is unknown")
+    f["comment"] = dict(f["comment"], comments=kept, total=len(kept), maxResults=len(kept), startAt=0)
+    stamps = [ts(f["created"])] + [ts(h["created"]) for h in d["changelog_all"] if ts(h["created"]) <= T] + [ts(c["created"]) for c in kept]
+    f["updated"] = max(stamps).strftime("%Y-%m-%dT%H:%M:%S.000%z")
+    hist = [h for h in d["changelog_all"] if ts(h["created"]) <= T]
+    issue = {"expand": d.get("expand"), "id": d["id"], "self": d["self"], "key": key, "fields": f}
+    (OUT / f"{key}.json").write_text(json.dumps(issue, indent=1))
+    (OUT / f"{key}.changelog.json").write_text(json.dumps(hist, indent=1))
+    issues[key] = issue
+    report[key] = ", ".join(done) if done else "unchanged since T"
+# Embedded copies of other issues (a link's far end, the parent) carry their CURRENT summary and status: set them to T.
+def at_t(ref):
+    other = issues.get(ref["key"])
+    if other is None:
+        flags.append(f"embedded {ref['key']} is outside the frozen set; its embedded fields are current"); return
+    for k in ("summary", "status", "priority", "issuetype"):
+        if k in ref.get("fields", {}) and k in other["fields"]: ref["fields"][k] = other["fields"][k]
+for key, issue in issues.items():
+    f = issue["fields"]
+    for l in f.get("issuelinks", []): at_t(l.get("outwardIssue") or l.get("inwardIssue"))
+    if f.get("parent"): at_t(f["parent"])
+    for st in f.get("subtasks", []) or []: at_t(st)
+    (OUT / f"{key}.json").write_text(json.dumps(issue, indent=1))
+kids = sorted((k for k, i in issues.items() if (i["fields"].get("parent") or {}).get("key") == "O3-6306"),
+              key=lambda k: int(k.split("-")[1]), reverse=True)
+(OUT / "children-O3-6306.json").write_text(json.dumps(kids))
+for k, v in report.items():
+    if v != "unchanged since T": print(f"{k}: reverted {v}")
+print("unchanged since T:", sum(v == "unchanged since T" for v in report.values()), "issues")
+print("children of O3-6306 at T:", len(kids))
+print("FLAGS:", flags or "none")

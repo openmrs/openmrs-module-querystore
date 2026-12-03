@@ -1,0 +1,4 @@
+36	master	Add endpoint metrics for out of stock item total
+52	master	O3-6167 feat(stockmanagement): Support external references for Stock Item Packaging UOMs
+56	master	(fix) O3-6176: Reject stock sources with a duplicate name or acronym
+61	master	(fix) O3-6283: Fix the balance query for stock rules that exclude child locations

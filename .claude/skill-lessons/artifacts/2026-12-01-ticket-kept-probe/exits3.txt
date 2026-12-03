@@ -1,0 +1,11 @@
+rp77-27 exit=0 start=14:20:10 end=14:24:30 blind-run: 24 turns, $1.42, 4.3 min, 1-minute load median 11, max 18 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp77-27/log/report.md
+rp77-24 exit=0 start=14:20:04 end=14:24:41 blind-run: 26 turns, $1.49, 4.6 min, 1-minute load median 11, max 17 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp77-24/log/report.md
+rp77-29 exit=0 start=14:20:14 end=14:24:57 blind-run: 31 turns, $1.71, 4.7 min, 1-minute load median 11, max 18 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp77-29/log/report.md
+rp77-28 exit=0 start=14:20:12 end=14:25:35 blind-run: 34 turns, $1.73, 5.4 min, 1-minute load median 10, max 18 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp77-28/log/report.md
+rp77-21 exit=0 start=14:19:58 end=14:25:45 blind-run: 30 turns, $1.93, 5.8 min, 1-minute load median 10, max 15 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp77-21/log/report.md
+rp77-22 exit=0 start=14:20:00 end=14:25:49 blind-run: 35 turns, $2.07, 5.8 min, 1-minute load median 10, max 17 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp77-22/log/report.md
+rp77-25 exit=0 start=14:20:06 end=14:26:02 blind-run: 32 turns, $1.93, 5.9 min, 1-minute load median 10, max 19 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp77-25/log/report.md
+rp77-23 exit=0 start=14:20:02 end=14:26:20 blind-run: 33 turns, $2.20, 6.3 min, 1-minute load median 9, max 17 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp77-23/log/report.md
+rp77-30 exit=0 start=14:20:16 end=14:26:25 blind-run: 33 turns, $2.00, 6.1 min, 1-minute load median 11, max 18 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp77-30/log/report.md
+rp77-26 exit=0 start=14:20:08 end=14:27:41 blind-run: 43 turns, $2.51, 7.5 min, 1-minute load median 10, max 19 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp77-26/log/report.md
+wave done 14:27:41

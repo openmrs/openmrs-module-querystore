@@ -1,0 +1,42 @@
+{
+ "folders": {
+  "k1": "0.45.0",
+  "k2": "0.46.0 without the #77 example sentence"
+ },
+ "arm_letter": {
+  "k1": "B",
+  "k2": "A"
+ },
+ "runs": {
+  "rp77-01": {
+   "skill": "k1"
+  },
+  "rp77-02": {
+   "skill": "k2"
+  },
+  "rp77-03": {
+   "skill": "k2"
+  },
+  "rp77-04": {
+   "skill": "k1"
+  },
+  "rp77-05": {
+   "skill": "k2"
+  },
+  "rp77-06": {
+   "skill": "k2"
+  },
+  "rp77-07": {
+   "skill": "k2"
+  },
+  "rp77-08": {
+   "skill": "k1"
+  },
+  "rp77-09": {
+   "skill": "k1"
+  },
+  "rp77-10": {
+   "skill": "k1"
+  }
+ }
+}

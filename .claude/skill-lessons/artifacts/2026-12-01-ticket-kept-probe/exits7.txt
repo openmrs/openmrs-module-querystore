@@ -1,0 +1,6 @@
+rp77-full-2 exit=0 start=18:36:31 end=18:44:30 blind-run: 26 turns, $1.86, 8.0 min, 1-minute load median 5, max 10 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp77-full-2/log/report.md
+rp77-full-3 exit=0 start=18:36:34 end=18:44:35 blind-run: 36 turns, $1.98, 8.0 min, 1-minute load median 5, max 10 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp77-full-3/log/report.md
+e4b-refute1 exit=0 start=18:36:37 end=18:47:56 blind-run: 57 turns, $2.70, 11.3 min, 1-minute load median 4, max 9 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-e4b-refute1/log/report.md
+rp77-full-1 exit=0 start=18:36:28 end=18:49:29 blind-run: 36 turns, $2.63, 13.0 min, 1-minute load median 4, max 8 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp77-full-1/log/report.md
+e4b-refute2 exit=0 start=18:36:40 end=19:07:54 blind-run: 93 turns, $4.81, 31.2 min, 1-minute load median 3, max 9 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-e4b-refute2/log/report.md
+wave done 19:07:54

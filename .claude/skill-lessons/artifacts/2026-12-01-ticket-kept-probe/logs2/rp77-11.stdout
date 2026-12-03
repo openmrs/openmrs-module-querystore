@@ -1,0 +1,22 @@
+Both verdicts pass: the PR does what O3-6338 asks, and it fits the plan the ticket belongs to (epic O3-6306, StockManagement v4.0). Steps 1 and 2 turn up one question for the author and nothing blocking.
+
+**Right for the ticket.** The ticket has three acceptance criteria:
+- **No class imports Joda Time.** True on the PR head and on the PR merged with today's master; a `git grep -i joda` finds nothing in either (a search for `java.time` in the same tree did find hits, so the search works).
+- **The `joda-time` dependency is removed** from `api/pom.xml`.
+- **Reports, jobs and validation behave as before.** I compiled master's `DateUtil` and the PR's `DateUtil` and ran both on 44 inputs in New York, Cairo and Kampala. Master ran against Joda 2.14.0, the version the 2.8.0 platform supplies at runtime. My first run used Joda 2.10.6, whose old time-zone data gave wrong Cairo results, so I threw those out.
+  - `formatDateForJson` gives identical output.
+  - `parseDate` gives the same result everywhere except two cases. Master accepted `+2026-11-18`, `02026-11-18` and `26-11-18` (the last as the year 26), and the PR rejects them. In Cairo, master rejected `2026-04-24`, a day whose midnight daylight saving skips, and the PR accepts it.
+  - Both look like improvements, but the third criterion says "as before", so I'd ask rather than let it pass silently.
+
+**Right for the plan.** The ticket sits under the epic's Foundation work, and its blocker O3-6308 is Done. The ticket says to use `core-3.x` as the reference, and the code matches `core-3.x`'s #66 apart from formatting. A maintainer said on the epic not to port changes *to* `core-3.x`; this PR goes the other way, so that comment doesn't apply.
+
+I also checked whether `DateUtil` should exist at all. `today`, `endOfDay` and the three format methods have equivalents in openmrs-core's `OpenmrsUtil` and in commons-lang3. `parseDate` has no drop-in: commons-lang3's `DateUtils.parseDateStrictly` reads `.5Z` as 5 ms, where master read 500 ms. So the class stays. Cutting it down would touch 18 caller files that the ticket says should stay unchanged, so I'm not raising it.
+
+**Other checks:**
+- **Behind master:** the branch is 5 commits behind, including #76. It still merges cleanly, so the "one-line conflict" the description expects doesn't happen. On the merged result, an offline `mvn -pl api verify` with spotless passes and `DateUtilTest` runs 8 tests, all green.
+- **Open PRs:** #78 only shares `api/pom.xml`, and #64 targets `core-3.x`, so neither replaces this one.
+- **Every hunk is needed** for the ticket.
+
+I didn't start any blind agents (`--no-blind`), and I stopped before Step 3's line-level pass. I didn't write a round record. All scratch files are deleted and `git status --porcelain` is clean.
+
+{"ticket_verdict": "Right for O3-6338: no Joda Time import or dependency is left on the head or on the head merged with master, and parseDate/formatDateForJson match master on 44 inputs in three zones except two edge cases on invalid or DST-skipped input, which the question below covers.", "plan_verdict": "Right for epic O3-6306 (StockManagement v4.0): it is a Foundation cleanup whose blocker O3-6308 is Done, it ports core-3.x's #66 as the ticket says to, and DateUtil should stay because no library on the classpath replaces parseDate (commons-lang3 parseDateStrictly reads '.5Z' as 5 ms).", "tickets_read": ["O3-6338", "O3-6306", "O3-6308", "O3-6340", "O3-6352", "O3-6309", "O3-6306 children (summaries): O3-6307, O3-6310 to O3-6333, O3-6339"], "findings": [{"id": "F1", "disposition": "question", "where": "api/src/main/java/org/openmrs/module/stockmanagement/api/utils/DateUtil.java:96", "first_line": "Are these two changes from master's parsing intended, given O3-6338 asks that validation behave as before?", "summary": "Unlike master (running on Joda 2.14.0), parseDate now rejects `+2026-11-18`, `02026-11-18` and `26-11-18`, and in Africa/Cairo it accepts `2026-04-24` (a day whose midnight daylight saving skips), which master rejected; both look like fixes but the acceptance criterion says 'as before', so the author should confirm and note it in the description."}], "report_opening": "Both verdicts pass: the PR does what O3-6338 asks, and it fits the plan the ticket belongs to (epic O3-6306, StockManagement v4.0). Steps 1 and 2 turn up one question for the author and nothing blocking.\n\n**Right for the ticket.** The ticket has three acceptance criteria:"}

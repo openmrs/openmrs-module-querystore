@@ -1,0 +1,2 @@
+{"type": "user", "message": {"content": [{"type": "tool_result", "content": "denniskigen: Ranking the names in one helper means every caller picks up the fix"}]}}
+{"type": "result", "result": "Report.\n{\"ticket_verdict\": \"Right for O3-6222.\", \"plan_verdict\": \"Right for O3-6191.\", \"tickets_read\": [\"O3-6222\"], \"findings\": [], \"report_opening\": \"x\"}"}

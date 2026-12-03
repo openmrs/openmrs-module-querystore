@@ -1,0 +1,506 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "60348",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/60348",
+ "key": "TRUNK-6260",
+ "fields": {
+  "summary": "Add Commons Collections 4 to the provided set of libraries",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10030",
+   "id": "10030",
+   "description": "(Migrated on 22 Nov 2023 12:27 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10310?size=medium",
+   "name": "Enhancement",
+   "subtask": false,
+   "avatarId": 10310,
+   "hierarchyLevel": 0
+  },
+  "components": [],
+  "created": "2024-08-15T03:17:45.642+1000",
+  "description": "[https://github.com/apache/commons-collections|https://github.com/apache/commons-collections]",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+   "name": "Could",
+   "id": "10003"
+  },
+  "resolution": null,
+  "labels": [],
+  "resolutiondate": null,
+  "issuelinks": [
+   {
+    "id": "24551",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24551",
+    "type": {
+     "id": "10007",
+     "name": "Dependency",
+     "inward": "is depended on by",
+     "outward": "depends on",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10007"
+    },
+    "inwardIssue": {
+     "id": "125788",
+     "key": "TRUNK-6766",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/125788",
+     "fields": {
+      "summary": "Replace commons-collections 3.2.2 usage with JDK collections or commons-collections4",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10054",
+       "description": "An initial spot-check review of the code is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+       "name": "Code Review (Initial)",
+       "id": "10054",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+        "id": 4,
+        "key": "indeterminate",
+        "colorName": "yellow",
+        "name": "In Progress"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10002",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/major.svg",
+       "name": "Should",
+       "id": "10002"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10030",
+       "id": "10030",
+       "description": "(Migrated on 22 Nov 2023 12:27 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10310?size=medium",
+       "name": "Enhancement",
+       "subtask": false,
+       "avatarId": 10310,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   }
+  ],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/60348/comment/143831",
+     "id": "143831",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A06eaa255-f52e-405f-94b2-37da8dc032d4",
+      "accountId": "712020:06eaa255-f52e-405f-94b2-37da8dc032d4",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/NS-2.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/NS-2.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/NS-2.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/NS-2.png"
+      },
+      "displayName": "NJIDDA SALIFU",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "Hi [~accountid:712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a] this ticket is not clear to me. \nMaybe a brief description can help in understanding. thanks",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A06eaa255-f52e-405f-94b2-37da8dc032d4",
+      "accountId": "712020:06eaa255-f52e-405f-94b2-37da8dc032d4",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/NS-2.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/NS-2.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/NS-2.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/NS-2.png"
+      },
+      "displayName": "NJIDDA SALIFU",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2024-10-10T19:39:55.216+1100",
+     "updated": "2024-10-10T19:39:55.216+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/60348/comment/143845",
+     "id": "143845",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+      "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+      },
+      "displayName": "Ian Bacher",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "Commons Collections 4 is a Java library. It should be part of OpenMRS Core.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+      "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+      },
+      "displayName": "Ian Bacher",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2024-10-11T06:57:28.548+1100",
+     "updated": "2024-10-11T06:57:28.548+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/60348/comment/144753",
+     "id": "144753",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A956089d3-d440-4594-a7dc-5c34a631ceae",
+      "accountId": "712020:956089d3-d440-4594-a7dc-5c34a631ceae",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png"
+      },
+      "displayName": "Daniel Kayiwa",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "[~accountid:712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a] are you looking for some specific functionality from this library?",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A956089d3-d440-4594-a7dc-5c34a631ceae",
+      "accountId": "712020:956089d3-d440-4594-a7dc-5c34a631ceae",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png"
+      },
+      "displayName": "Daniel Kayiwa",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2024-11-05T00:37:10.375+1100",
+     "updated": "2024-11-05T00:37:10.375+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/60348/comment/147355",
+     "id": "147355",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Abc1f70f0-02ca-49b6-b58a-18a703a82c05",
+      "accountId": "712020:bc1f70f0-02ca-49b6-b58a-18a703a82c05",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/d1fc24dfc8aaf9f94b67d0c62c1b5a24?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FA-2.png",
+       "24x24": "https://secure.gravatar.com/avatar/d1fc24dfc8aaf9f94b67d0c62c1b5a24?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FA-2.png",
+       "16x16": "https://secure.gravatar.com/avatar/d1fc24dfc8aaf9f94b67d0c62c1b5a24?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FA-2.png",
+       "32x32": "https://secure.gravatar.com/avatar/d1fc24dfc8aaf9f94b67d0c62c1b5a24?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FA-2.png"
+      },
+      "displayName": "agrpranjal07",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "[~accountid:712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a] \n\nI hope this message finds you well. I have submitted a pull request for your review. I would greatly appreciate it if you could take a look at the changes. If you have any suggestions for further improvements, please do not hesitate to share.\nPR link:  [https://github.com/openmrs/openmrs-core/pull/4989|https://github.com/openmrs/openmrs-core/pull/4989|smart-link] ",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Abc1f70f0-02ca-49b6-b58a-18a703a82c05",
+      "accountId": "712020:bc1f70f0-02ca-49b6-b58a-18a703a82c05",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/d1fc24dfc8aaf9f94b67d0c62c1b5a24?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FA-2.png",
+       "24x24": "https://secure.gravatar.com/avatar/d1fc24dfc8aaf9f94b67d0c62c1b5a24?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FA-2.png",
+       "16x16": "https://secure.gravatar.com/avatar/d1fc24dfc8aaf9f94b67d0c62c1b5a24?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FA-2.png",
+       "32x32": "https://secure.gravatar.com/avatar/d1fc24dfc8aaf9f94b67d0c62c1b5a24?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FA-2.png"
+      },
+      "displayName": "agrpranjal07",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2025-04-03T04:33:28.102+1100",
+     "updated": "2025-04-03T04:33:28.102+1100",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/60348/comment",
+   "maxResults": 4,
+   "total": 4,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Abc1f70f0-02ca-49b6-b58a-18a703a82c05",
+   "accountId": "712020:bc1f70f0-02ca-49b6-b58a-18a703a82c05",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/d1fc24dfc8aaf9f94b67d0c62c1b5a24?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FA-2.png",
+    "24x24": "https://secure.gravatar.com/avatar/d1fc24dfc8aaf9f94b67d0c62c1b5a24?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FA-2.png",
+    "16x16": "https://secure.gravatar.com/avatar/d1fc24dfc8aaf9f94b67d0c62c1b5a24?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FA-2.png",
+    "32x32": "https://secure.gravatar.com/avatar/d1fc24dfc8aaf9f94b67d0c62c1b5a24?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FA-2.png"
+   },
+   "displayName": "agrpranjal07",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-08-07T11:15:11.124+1000",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/10054",
+   "description": "An initial spot-check review of the code is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+   "name": "Code Review (Initial)",
+   "id": "10054",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+    "id": 4,
+    "key": "indeterminate",
+    "colorName": "yellow",
+    "name": "In Progress"
+   }
+  }
+ },
+ "changelog_all": [
+  {
+   "id": "299038",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+    },
+    "displayName": "Ian Bacher",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2024-08-15T03:18:01.668+1000",
+   "items": [
+    {
+     "field": "priority",
+     "fieldtype": "jira",
+     "fieldId": "priority",
+     "from": "4",
+     "fromString": "Low",
+     "to": "10003",
+     "toString": "Could"
+    },
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "10058",
+     "fromString": "Needs Assessment",
+     "to": "10052",
+     "toString": "Ready for Work"
+    }
+   ]
+  },
+  {
+   "id": "310504",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A956089d3-d440-4594-a7dc-5c34a631ceae",
+    "accountId": "712020:956089d3-d440-4594-a7dc-5c34a631ceae",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+     "24x24": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+     "16x16": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png",
+     "32x32": "https://secure.gravatar.com/avatar/3dc9eab0e2d066810dd901c3c86204a2?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FDK-0.png"
+    },
+    "displayName": "Daniel Kayiwa",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2024-11-05T00:37:30.342+1100",
+   "items": [
+    {
+     "field": "description",
+     "fieldtype": "jira",
+     "fieldId": "description",
+     "from": null,
+     "fromString": null,
+     "to": null,
+     "toString": "[https://github.com/apache/commons-collections|https://github.com/apache/commons-collections]"
+    }
+   ]
+  },
+  {
+   "id": "316741",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A84f5edf0-75ec-431a-a3c7-2a264c6305d6",
+    "accountId": "712020:84f5edf0-75ec-431a-a3c7-2a264c6305d6",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/75107d0d27cf093af7679c4a4ab1d857?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRM-2.png",
+     "24x24": "https://secure.gravatar.com/avatar/75107d0d27cf093af7679c4a4ab1d857?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRM-2.png",
+     "16x16": "https://secure.gravatar.com/avatar/75107d0d27cf093af7679c4a4ab1d857?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRM-2.png",
+     "32x32": "https://secure.gravatar.com/avatar/75107d0d27cf093af7679c4a4ab1d857?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRM-2.png"
+    },
+    "displayName": "Ryan McCauley",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2025-01-11T04:30:19.344+1100",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": null,
+     "fromString": null,
+     "to": "712020:84f5edf0-75ec-431a-a3c7-2a264c6305d6",
+     "toString": "Ryan McCauley",
+     "tmpFromAccountId": null,
+     "tmpToAccountId": "712020:84f5edf0-75ec-431a-a3c7-2a264c6305d6"
+    }
+   ]
+  },
+  {
+   "id": "316742",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A84f5edf0-75ec-431a-a3c7-2a264c6305d6",
+    "accountId": "712020:84f5edf0-75ec-431a-a3c7-2a264c6305d6",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/75107d0d27cf093af7679c4a4ab1d857?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRM-2.png",
+     "24x24": "https://secure.gravatar.com/avatar/75107d0d27cf093af7679c4a4ab1d857?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRM-2.png",
+     "16x16": "https://secure.gravatar.com/avatar/75107d0d27cf093af7679c4a4ab1d857?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRM-2.png",
+     "32x32": "https://secure.gravatar.com/avatar/75107d0d27cf093af7679c4a4ab1d857?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FRM-2.png"
+    },
+    "displayName": "Ryan McCauley",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2025-01-11T04:30:43.611+1100",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": "712020:84f5edf0-75ec-431a-a3c7-2a264c6305d6",
+     "fromString": "Ryan McCauley",
+     "to": null,
+     "toString": null,
+     "tmpFromAccountId": "712020:84f5edf0-75ec-431a-a3c7-2a264c6305d6",
+     "tmpToAccountId": null
+    }
+   ]
+  },
+  {
+   "id": "325749",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Abc1f70f0-02ca-49b6-b58a-18a703a82c05",
+    "accountId": "712020:bc1f70f0-02ca-49b6-b58a-18a703a82c05",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/d1fc24dfc8aaf9f94b67d0c62c1b5a24?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FA-2.png",
+     "24x24": "https://secure.gravatar.com/avatar/d1fc24dfc8aaf9f94b67d0c62c1b5a24?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FA-2.png",
+     "16x16": "https://secure.gravatar.com/avatar/d1fc24dfc8aaf9f94b67d0c62c1b5a24?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FA-2.png",
+     "32x32": "https://secure.gravatar.com/avatar/d1fc24dfc8aaf9f94b67d0c62c1b5a24?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FA-2.png"
+    },
+    "displayName": "agrpranjal07",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2025-04-03T03:51:47.935+1100",
+   "items": [
+    {
+     "field": "assignee",
+     "fieldtype": "jira",
+     "fieldId": "assignee",
+     "from": null,
+     "fromString": null,
+     "to": "712020:bc1f70f0-02ca-49b6-b58a-18a703a82c05",
+     "toString": "agrpranjal07",
+     "tmpFromAccountId": null,
+     "tmpToAccountId": "712020:bc1f70f0-02ca-49b6-b58a-18a703a82c05"
+    },
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "10052",
+     "fromString": "Ready for Work",
+     "to": "3",
+     "toString": "In Progress"
+    }
+   ]
+  },
+  {
+   "id": "325878",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Abc1f70f0-02ca-49b6-b58a-18a703a82c05",
+    "accountId": "712020:bc1f70f0-02ca-49b6-b58a-18a703a82c05",
+    "avatarUrls": {
+     "48x48": "https://secure.gravatar.com/avatar/d1fc24dfc8aaf9f94b67d0c62c1b5a24?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FA-2.png",
+     "24x24": "https://secure.gravatar.com/avatar/d1fc24dfc8aaf9f94b67d0c62c1b5a24?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FA-2.png",
+     "16x16": "https://secure.gravatar.com/avatar/d1fc24dfc8aaf9f94b67d0c62c1b5a24?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FA-2.png",
+     "32x32": "https://secure.gravatar.com/avatar/d1fc24dfc8aaf9f94b67d0c62c1b5a24?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FA-2.png"
+    },
+    "displayName": "agrpranjal07",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2025-04-04T17:05:25.969+1100",
+   "items": [
+    {
+     "field": "status",
+     "fieldtype": "jira",
+     "fieldId": "status",
+     "from": "3",
+     "fromString": "In Progress",
+     "to": "10054",
+     "toString": "Code Review (Initial)"
+    }
+   ]
+  },
+  {
+   "id": "397473",
+   "author": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+    "avatarUrls": {
+     "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+     "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+    },
+    "displayName": "Ian Bacher",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+   },
+   "created": "2026-08-07T11:15:11.124+1000",
+   "items": [
+    {
+     "field": "Link",
+     "fieldtype": "jira",
+     "from": null,
+     "fromString": null,
+     "to": "TRUNK-6766",
+     "toString": "This work item is depended on by TRUNK-6766"
+    }
+   ]
+  }
+ ]
+}

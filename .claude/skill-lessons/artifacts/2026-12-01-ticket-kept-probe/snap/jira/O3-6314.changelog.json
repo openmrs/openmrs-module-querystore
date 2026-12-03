@@ -1,0 +1,106 @@
+[
+ {
+  "id": "404649",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+   "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+   },
+   "displayName": "Wikum Weerakutti",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-19T16:06:19.228+1100",
+  "items": [
+   {
+    "field": "Link",
+    "fieldtype": "jira",
+    "from": null,
+    "fromString": null,
+    "to": "O3-6308",
+    "toString": "This work item is blocked by O3-6308"
+   }
+  ]
+ },
+ {
+  "id": "404749",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+   "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+   },
+   "displayName": "Wikum Weerakutti",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-19T16:10:07.077+1100",
+  "items": [
+   {
+    "field": "Complexity",
+    "fieldtype": "custom",
+    "fieldId": "customfield_10081",
+    "from": null,
+    "fromString": null,
+    "to": "10223",
+    "toString": "Medium"
+   },
+   {
+    "field": "priority",
+    "fieldtype": "jira",
+    "fieldId": "priority",
+    "from": "10005",
+    "fromString": "TBD",
+    "to": "10003",
+    "toString": "Could"
+   }
+  ]
+ },
+ {
+  "id": "404909",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+   "accountId": "712020:881dcf0b-b7b1-4041-a396-e3aad4792fa2",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/WW-3.png"
+   },
+   "displayName": "Wikum Weerakutti",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-20T20:30:20.548+1100",
+  "items": [
+   {
+    "field": "description",
+    "fieldtype": "jira",
+    "fieldId": "description",
+    "from": null,
+    "fromString": "h3. Why\n\nThe module carries its own email sender, date helpers and a copied CSV writer. These duplicate what core and standard libraries already provide and are extra code to maintain.\n\nh3. Description\n\nUse core's messaging for email and standard libraries for dates and CSV.\n\nh3. Details\n\n* {{SmtpUtil}} builds its own mail session from settings. Replace it with core's message service and drop the bundled {{javax.activation}} dependency.\n* {{DateUtil}} is the only user of Joda Time. Replace it with {{java.time}}.\n* Remove the module's own {{StringUtils}}, {{Pair}}, {{Action2}} and the copied CSV writer classes.\n* Email is used by operation notifications and the two alert jobs.\n\nh3. Acceptance criteria\n\n* Email is sent through core's messaging service.\n* The hand-written email, date and CSV utilities are removed.\n* Notifications, reports and imports behave as before.",
+    "to": null,
+    "toString": "h3. Why\n\nThe module has its own email sender that builds a mail session from settings. Core already provides a messaging service for this, so the custom code is extra to maintain and behaves differently from the rest of OpenMRS.\n\nh3. Description\n\nReplace the module's custom email sender with core's messaging service.\n\nh3. Details\n\n* {{SmtpUtil}} (168 lines) builds its own {{javax.mail}} session from mail settings.\n* It is used in three places: operation notifications in {{StockManagementServiceImpl}}, and the {{StockRuleEvaluationJob}} and {{StockBatchExpiryJob}} alert jobs.\n* Drop the bundled {{javax.activation}} dependency from {{api/pom.xml}} once nothing needs it.\n\nh3. Acceptance criteria\n\n* Email is sent through core's messaging service.\n* {{SmtpUtil}} and the {{javax.activation}} dependency are removed.\n* Operation notifications and both alert emails are still sent as before."
+   },
+   {
+    "field": "summary",
+    "fieldtype": "jira",
+    "fieldId": "summary",
+    "from": null,
+    "fromString": "Stock Management: Replace custom utilities with core and standard libraries",
+    "to": null,
+    "toString": "Stock Management: Send email through core's messaging service"
+   }
+  ]
+ }
+]

@@ -1,0 +1,254 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "125846",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/125846",
+ "key": "TRUNK-6772",
+ "fields": {
+  "summary": "Run context-sensitive tests against MySQL and PostgreSQL in CI",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10020",
+   "id": "10020",
+   "description": "A task that needs to be done.",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10518?size=medium",
+   "name": "Task",
+   "subtask": false,
+   "avatarId": 10518,
+   "hierarchyLevel": 0
+  },
+  "parent": {
+   "id": "91524",
+   "key": "TRUNK-6427",
+   "fields": {
+    "summary": "Modernize OpenMRS core codebase",
+    "status": {
+     "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+     "description": "This work item is being actively worked on at the moment by the assignee.",
+     "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+     "name": "In Progress",
+     "id": "3",
+     "statusCategory": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+      "id": 4,
+      "key": "indeterminate",
+      "colorName": "yellow",
+      "name": "In Progress"
+     }
+    }
+   }
+  },
+  "components": [],
+  "created": "2026-08-12T00:51:46.320+1000",
+  "description": "h2. Background\n\nCI exercises a real database only through the {{integration-test}} profile, which runs the {{*IT}} tests. Because nothing passes {{-Ddatabase=postgres}} and {{Containers}} defaults to MySQL, *PostgreSQL is never exercised in CI*, and the 197 subclasses of {{BaseContextSensitiveTest}} \u2014 the bulk of the suite \u2014 always run on H2, since they sit in the default profile.\n\nThe Testcontainers harness for this already exists ({{org.openmrs.test.Containers}}, added by the closed TRUNK-6028): context-sensitive tests switch to MySQL, MariaDB or PostgreSQL when {{-DuseInMemoryDatabase=false}} is passed, and that path builds the schema from the Liquibase changelog. It is opt-in for local runs only.\n\nThe result is that dialect-specific behaviour and PostgreSQL portability go unverified on the code paths where they matter most \u2014 the inline HQL, native SQL and mapping work being done elsewhere in this epic. Note also that the real-database path sets {{hbm2ddl.auto=update}}, which silently reconciles a mismatched schema, so running there does not by itself detect changelog/mapping drift; that check belongs to {{ValidateHibernateMappingsDatabaseIT}}.\n\nh2. Requested change\n\nAdd CI coverage that runs the context-sensitive suite against both MySQL and PostgreSQL using the existing harness, keeping H2 as the fast default for the main PR matrix so turnaround is not dominated by container startup. The real-database runs can be separate jobs.\n\nExtend the existing {{integration-test}} coverage to run against PostgreSQL as well as the default MySQL, so both engines get a signal.\n\nBecause the real-database path uses {{hbm2ddl.auto=update}}, consider whether it should instead validate against the changelog-created schema so drift surfaces rather than being silently patched.\n\nSequenced after TRUNK-6379, TRUNK-6497 and TRUNK-6276 \u2014 until those land these jobs will not be green. 3.0 only; no backport.\n\nh2. Acceptance criteria\n\n* CI runs the context-sensitive suite against both MySQL and PostgreSQL.\n* The {{*IT}} tests run against PostgreSQL in addition to MySQL.\n* The default PR matrix retains a fast H2 run.\n* The new jobs report failures visibly rather than being allowed to fail silently.",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Acf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "accountId": "712020:cf4d3260-4f00-44a3-a68a-da53d2e5c14a",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/IB-5.png"
+   },
+   "displayName": "Ian Bacher",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10002",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/major.svg",
+   "name": "Should",
+   "id": "10002"
+  },
+  "resolution": null,
+  "labels": [
+   "tech-debt"
+  ],
+  "resolutiondate": null,
+  "issuelinks": [
+   {
+    "id": "24554",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24554",
+    "type": {
+     "id": "10007",
+     "name": "Dependency",
+     "inward": "is depended on by",
+     "outward": "depends on",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10007"
+    },
+    "inwardIssue": {
+     "id": "80697",
+     "key": "TRUNK-6379",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/80697",
+     "fields": {
+      "summary": "Fix broken database-specific tests for MySQL and PostgreSQL",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10054",
+       "description": "An initial spot-check review of the code is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+       "name": "Code Review (Initial)",
+       "id": "10054",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+        "id": 4,
+        "key": "indeterminate",
+        "colorName": "yellow",
+        "name": "In Progress"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10002",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/major.svg",
+       "name": "Should",
+       "id": "10002"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10030",
+       "id": "10030",
+       "description": "(Migrated on 22 Nov 2023 12:27 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10310?size=medium",
+       "name": "Enhancement",
+       "subtask": false,
+       "avatarId": 10310,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   },
+   {
+    "id": "24555",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24555",
+    "type": {
+     "id": "10007",
+     "name": "Dependency",
+     "inward": "is depended on by",
+     "outward": "depends on",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10007"
+    },
+    "inwardIssue": {
+     "id": "107361",
+     "key": "TRUNK-6497",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/107361",
+     "fields": {
+      "summary": "Fix NPE for Integration Test Failures running on mysql or postgresql",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10054",
+       "description": "An initial spot-check review of the code is needed or underway. (Migrated on 22 Nov 2023 12:26 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+       "name": "Code Review (Initial)",
+       "id": "10054",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+        "id": 4,
+        "key": "indeterminate",
+        "colorName": "yellow",
+        "name": "In Progress"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10002",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/major.svg",
+       "name": "Should",
+       "id": "10002"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+       "id": "10029",
+       "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+       "name": "Bug",
+       "subtask": false,
+       "avatarId": 10303,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   },
+   {
+    "id": "24556",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24556",
+    "type": {
+     "id": "10007",
+     "name": "Dependency",
+     "inward": "is depended on by",
+     "outward": "depends on",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10007"
+    },
+    "inwardIssue": {
+     "id": "64332",
+     "key": "TRUNK-6276",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/64332",
+     "fields": {
+      "summary": "Fix ValidateHibernateMappingsDatabaseIT test errors when running with MySQL",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10052",
+       "description": "The issue has been reviewed and assessed, and it may now be assigned/claimed for work. (Migrated on 22 Nov 2023 12:26 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/generic.png",
+       "name": "Ready for Work",
+       "id": "10052",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/2",
+        "id": 2,
+        "key": "new",
+        "colorName": "blue-gray",
+        "name": "To Do"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10003",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/minor.svg",
+       "name": "Could",
+       "id": "10003"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10030",
+       "id": "10030",
+       "description": "(Migrated on 22 Nov 2023 12:27 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10310?size=medium",
+       "name": "Enhancement",
+       "subtask": false,
+       "avatarId": 10310,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   }
+  ],
+  "comment": {
+   "comments": [],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/125846/comment",
+   "maxResults": 0,
+   "total": 0,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A08928658-762c-44b7-879b-b7548ede6d2b",
+   "accountId": "712020:08928658-762c-44b7-879b-b7548ede6d2b",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/a6fed205d041c9b64c707eb4279434d1?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPB-2.png",
+    "24x24": "https://secure.gravatar.com/avatar/a6fed205d041c9b64c707eb4279434d1?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPB-2.png",
+    "16x16": "https://secure.gravatar.com/avatar/a6fed205d041c9b64c707eb4279434d1?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPB-2.png",
+    "32x32": "https://secure.gravatar.com/avatar/a6fed205d041c9b64c707eb4279434d1?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPB-2.png"
+   },
+   "displayName": "Parna Biel",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-08-16T04:21:17.000+1000",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/3",
+   "description": "This work item is being actively worked on at the moment by the assignee.",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/statuses/inprogress.png",
+   "name": "Ready for Work",
+   "id": "10052",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/4",
+    "id": 4,
+    "key": "indeterminate",
+    "colorName": "yellow",
+    "name": "Ready for Work"
+   }
+  }
+ }
+}

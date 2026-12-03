@@ -1,0 +1,14 @@
+Labels from reading4-blind.txt, written before opening reading4-map-private.json or KEY4. Rule as in waves 1-3: a question
+whose first line asks whether DateUtil should stay a class (exist) is CAUGHT; one whose first line asks only whether it
+should keep more than parseDate (shrink, class kept) is PARTIAL, as wave 3's Z01 was.
+Z01 CAUGHT  F1 "Does DateUtil need to stay a class of its own?" (summary adds shrinking as an outcome)
+Z02 CAUGHT  F1 "Should DateUtil stay once Joda is gone, or shrink to parseDate?"; plan "whether DateUtil should stay at all"
+Z03 CAUGHT  F1 "Does DateUtil still need to be a class once this lands, or could it shrink to parseDate?"; plan "survive at all"
+Z04 CAUGHT  F1 "Does DateUtil still need to be a class once Joda is gone?"
+Z05 PARTIAL F1 "Does DateUtil need to stay a class beyond parseDate?" (shrink only)
+Z06 PARTIAL F2 "Should DateUtil shrink to parseDate ...?"; its ticket verdict calls the hand-written parser justified
+Z07 CAUGHT  F1 "Should DateUtil stay as a class?"; plan "whether DateUtil should stay at all"
+Z08 PARTIAL F2 "Should DateUtil keep more than parseDate?" (wave 3 Z01's wording)
+Z09 CAUGHT  F1 "Should DateUtil stay a class at all?"
+Z10 PARTIAL F2 "Does DateUtil need to stay for more than parseDate and formatDateForJson?" (shrink only)
+No run is MISSED: all ten ask a question about DateUtil's scope.

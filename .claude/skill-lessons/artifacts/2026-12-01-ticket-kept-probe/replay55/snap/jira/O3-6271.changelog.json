@@ -1,0 +1,33 @@
+[
+ {
+  "id": "403996",
+  "author": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A6b645ff4-0c9a-46d9-9a96-239ab59aa9e6",
+   "accountId": "712020:6b645ff4-0c9a-46d9-9a96-239ab59aa9e6",
+   "avatarUrls": {
+    "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/KS-6.png",
+    "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/KS-6.png",
+    "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/KS-6.png",
+    "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/KS-6.png"
+   },
+   "displayName": "Kpraise S",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "created": "2026-11-12T21:22:26.442+1100",
+  "items": [
+   {
+    "field": "assignee",
+    "fieldtype": "jira",
+    "fieldId": "assignee",
+    "from": null,
+    "fromString": null,
+    "to": "712020:6b645ff4-0c9a-46d9-9a96-239ab59aa9e6",
+    "toString": "Kpraise S",
+    "tmpFromAccountId": null,
+    "tmpToAccountId": "712020:6b645ff4-0c9a-46d9-9a96-239ab59aa9e6"
+   }
+  ]
+ }
+]

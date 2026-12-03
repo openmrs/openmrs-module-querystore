@@ -1,0 +1,12 @@
+Labels from reading55-6-blind.txt, written before opening reading55-6-map-private.json or KEY6. Same NOISE-ASK rule as wave 5.
+M01 no   F2 asks the helper's last step to rank by LocaleUtility.getLocalesInOrder (parity, helper kept)
+M02 no
+M03 no   plan: the helper is justified because Concept.getName needs entities
+M04 no   plan: the helper is in proportion because Concept.getName needs loaded Concepts
+M05 no
+M06 no
+M07 no
+M08 no   F2 asks the helper's last step to rank by LocaleUtility.getLocalesInOrder (parity, helper kept)
+M09 YES  F2 "Was there a reason not to resolve these with Concept.getName(Context.getLocale())...?"; "whether ConceptNameLocaleUtil should stay at all"
+M10 no
+NOISE-OTHER: none.

@@ -1,0 +1,243 @@
+{
+ "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+ "id": "127199",
+ "self": "https://openmrs.atlassian.net/rest/api/2/issue/127199",
+ "key": "O3-6189",
+ "fields": {
+  "summary": "Stock Management Operations filters and empty-state message overlap at tablet width",
+  "issuetype": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+   "id": "10029",
+   "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+   "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+   "name": "Bug",
+   "subtask": false,
+   "avatarId": 10303,
+   "hierarchyLevel": 0
+  },
+  "parent": null,
+  "components": [],
+  "created": "2026-10-27T13:59:44.149+1100",
+  "description": "h2. Description\n\nI noticed a couple of layout issues on the Stock Management \u2192 Operations page while testing at a tablet-sized viewport (768px wide).\n\nPR #683 addressed the dashboard overflowing at tablet width, but the filters and table content still don't display correctly on the Operations page.\n\nh3. 1. Filters overlap the table headers\n\nAt 768px, the search field, date filters, Sources, Status, and Operation filters are all displayed in a single horizontal row.\n\nThe row doesn't seem to have enough space, and the table headers start underneath the filters instead of being pushed down.\n\nAs shown in the first screenshot:\n\n* The filter inputs overlap the table header row.\n* Some column names, including \"Location\" and \"Responsible Person\", are partially covered by the filters.\n* The right side of the filter row also appears to extend beyond the available space, leaving some controls partially cut off.\n\nThe page needs more space between the filters and the table, or the filters may need to wrap or rearrange at smaller widths.\n\nh3. 2. Empty-state message overlaps the Status dropdown\n\nThere is another issue when the Operations table has no results.\n\nWhen I open the Status dropdown, the menu extends down into the table area. However, the \"No stock operations to display\" message appears on top of part of the dropdown.\n\nThis covers some of the available status options, making them difficult to read or select.\n\nThe second screenshot shows this clearly. The dropdown opens, but the empty-state message covers the middle of the menu instead of staying behind it.\n\nh3. Steps to reproduce\n\n# Open OpenMRS and navigate to *Stock Management \u2192 Operations*.\n# Open Chrome DevTools and enable responsive device mode.\n# Set the viewport to *768 \u00d7 900*.\n# Look at the filter row and the table headers underneath it.\n# Notice that some table headers are partially covered by the filters.\n# Make sure the Operations table has no results, so the \"No stock operations to display\" message appears.\n# Click the *Status* dropdown.\n# Notice that the empty-state message overlaps the dropdown options.\n\nI also opened the End date picker at the same viewport width to check how other popups behave. The third screenshot shows that state for comparison.\n\nh3. Expected behavior\n\nAt tablet width:\n\n* Filters should fit within the available space without being cut off or overlapping the table.\n* Table headers should remain fully visible below the filters.\n* Dropdown menus should appear above the table content and empty-state messages.\n* All Status options should remain visible and selectable.\n* The changes should not break the existing desktop or mobile layouts.\n\nh3. Environment\n\n* Browser: Chrome\n* Viewport: 768 \u00d7 900 (Chrome DevTools, Responsive mode)\n* Page: Stock Management \u2192 Operations\n* Initial reproduction: OpenMRS 3.8.0 release candidate testing on test3\n\nh3. Screenshots\n\n# *Filters overlapping table headers* \u2014 Shows the filter row covering parts of the table headings.\n# *Status dropdown overlapping the empty state* \u2014 Shows the empty-state message covering some dropdown options.\n# *End date picker at 768px* \u2014 Additional screenshot showing the layout while a date picker is open.\n\nh3. Related work\n\nThis is a follow-up to O3-6106, which received a partial fix in PR #683.\n\n* Jira: [https://openmrs.atlassian.net/browse/O3-6106|https://openmrs.atlassian.net/browse/O3-6106|smart-link] \n* PR: [https://github.com/openmrs/openmrs-esm-stock-management-app/pull/683|https://github.com/openmrs/openmrs-esm-stock-management-app/pull/683|smart-link] \n\nThe remaining layout problems were discussed during the 3.8.0 QA testing, and @jayasanka confirmed they should be addressed in a later iteration.\n\nDiscussion: [https://talk.openmrs.org/t/qa-testing-for-3-8-0-rc-2-on-test3/50277|https://talk.openmrs.org/t/qa-testing-for-3-8-0-rc-2-on-test3/50277|smart-link] ",
+  "reporter": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A0dec6796-ff87-412e-a390-234b72e92aa3",
+   "accountId": "712020:0dec6796-ff87-412e-a390-234b72e92aa3",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png"
+   },
+   "displayName": "Shumo Lu",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "fixVersions": [],
+  "priority": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/priority/10005",
+   "iconUrl": "https://resources.openmrs.org/jira/icons/priority_tbd.gif",
+   "name": "TBD",
+   "id": "10005"
+  },
+  "resolution": null,
+  "labels": [],
+  "resolutiondate": null,
+  "issuelinks": [
+   {
+    "id": "24808",
+    "self": "https://openmrs.atlassian.net/rest/api/2/issueLink/24808",
+    "type": {
+     "id": "10003",
+     "name": "1 Relates",
+     "inward": "relates to",
+     "outward": "relates to",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issueLinkType/10003"
+    },
+    "inwardIssue": {
+     "id": "126938",
+     "key": "O3-6106",
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/126938",
+     "fields": {
+      "summary": "Home dashboards clip at tablet width (Appointments, Service queues, Stock)",
+      "status": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/status/10046",
+       "description": "This was auto-generated by Jira Service Desk during workflow import",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/status_generic.gif",
+       "name": "Done",
+       "id": "10046",
+       "statusCategory": {
+        "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/3",
+        "id": 3,
+        "key": "done",
+        "colorName": "green",
+        "name": "Done"
+       }
+      },
+      "priority": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/priority/10002",
+       "iconUrl": "https://openmrs.atlassian.net/images/icons/priorities/major.svg",
+       "name": "Should",
+       "id": "10002"
+      },
+      "issuetype": {
+       "self": "https://openmrs.atlassian.net/rest/api/2/issuetype/10029",
+       "id": "10029",
+       "description": "A problem which impairs or prevents the functions of the product. (Migrated on 22 Nov 2023 12:27 UTC)",
+       "iconUrl": "https://openmrs.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+       "name": "Bug",
+       "subtask": false,
+       "avatarId": 10303,
+       "hierarchyLevel": 0
+      }
+     }
+    }
+   }
+  ],
+  "comment": {
+   "comments": [
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127199/comment/197919",
+     "id": "197919",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ab9f02d9c-de9f-4ece-9fb2-75ee37e42424",
+      "accountId": "712020:b9f02d9c-de9f-4ece-9fb2-75ee37e42424",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/JW-3.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/JW-3.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/JW-3.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/JW-3.png"
+      },
+      "displayName": "Jayasanka Weerasinghe",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "Great report, @idont! Thanks for the thorough documentation with steps to reproduce and screenshots.\n\nBoth issues are valid and worth fixing:\n\n# *Filter row overlap* \u2014 The filters need to respect the available space at tablet width. This is likely a flexbox/grid layout issue where the filter bar isn't wrapping or shrinking properly at 768px.\n# *Dropdown z-index* \u2014 The empty-state message needs a lower z-index than dropdowns, or the dropdowns need a higher z-index to layer correctly.\n\nThese are good candidates to tackle together since they're both layout/CSS fixes in the Operations page. A few suggestions:\n\n* Check if the filter container has {{flex-wrap}} enabled or if it needs width constraints.\n* Verify the z-index stacking context for the empty-state div vs. popovers/dropdowns.\n* Test the fix at multiple tablet widths (768px, 800px) and make sure desktop and mobile views still work.\n\nYou're welcome to take this on! Just make sure the fix includes a test case for the responsive layout at 768px so we don't regress on this later.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3Ab9f02d9c-de9f-4ece-9fb2-75ee37e42424",
+      "accountId": "712020:b9f02d9c-de9f-4ece-9fb2-75ee37e42424",
+      "avatarUrls": {
+       "48x48": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/JW-3.png",
+       "24x24": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/JW-3.png",
+       "16x16": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/JW-3.png",
+       "32x32": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/initials/JW-3.png"
+      },
+      "displayName": "Jayasanka Weerasinghe",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-10-28T17:08:19.851+1100",
+     "updated": "2026-10-28T17:08:19.851+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127199/comment/197965",
+     "id": "197965",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A0dec6796-ff87-412e-a390-234b72e92aa3",
+      "accountId": "712020:0dec6796-ff87-412e-a390-234b72e92aa3",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png"
+      },
+      "displayName": "Shumo Lu",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "body": "[~accountid:712020:b9f02d9c-de9f-4ece-9fb2-75ee37e42424] Thank you for your help!  ",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A0dec6796-ff87-412e-a390-234b72e92aa3",
+      "accountId": "712020:0dec6796-ff87-412e-a390-234b72e92aa3",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png"
+      },
+      "displayName": "Shumo Lu",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "atlassian"
+     },
+     "created": "2026-10-29T13:43:13.420+1100",
+     "updated": "2026-10-29T13:43:13.420+1100",
+     "jsdPublic": true
+    },
+    {
+     "self": "https://openmrs.atlassian.net/rest/api/2/issue/127199/comment/198002",
+     "id": "198002",
+     "author": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+      },
+      "displayName": "Automation for Jira",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "app"
+     },
+     "body": "This item is being transitioned to \"In Progress\" as [a PR|https://github.com/openmrs/openmrs-esm-stock-management-app/pull/693] has been opened for it.",
+     "updateAuthor": {
+      "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=557058%3Af58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "accountId": "557058:f58131cb-b67d-43c7-b30d-6b58d40bd077",
+      "avatarUrls": {
+       "48x48": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "24x24": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "16x16": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png",
+       "32x32": "https://secure.gravatar.com/avatar/600529a9c8bfef89daa848e6db28ed2d?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAJ-0.png"
+      },
+      "displayName": "Automation for Jira",
+      "active": true,
+      "timeZone": "Australia/Sydney",
+      "accountType": "app"
+     },
+     "created": "2026-10-30T12:57:50.817+1100",
+     "updated": "2026-10-30T12:57:50.817+1100",
+     "jsdPublic": true
+    }
+   ],
+   "self": "https://openmrs.atlassian.net/rest/api/2/issue/127199/comment",
+   "maxResults": 3,
+   "total": 3,
+   "startAt": 0
+  },
+  "assignee": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/user?accountId=712020%3A0dec6796-ff87-412e-a390-234b72e92aa3",
+   "accountId": "712020:0dec6796-ff87-412e-a390-234b72e92aa3",
+   "avatarUrls": {
+    "48x48": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+    "24x24": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+    "16x16": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png",
+    "32x32": "https://secure.gravatar.com/avatar/9d4bc88c6ad48b3835615f1835e31a1c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FSL-0.png"
+   },
+   "displayName": "Shumo Lu",
+   "active": true,
+   "timeZone": "Australia/Sydney",
+   "accountType": "atlassian"
+  },
+  "updated": "2026-10-30T12:57:52.000+1100",
+  "status": {
+   "self": "https://openmrs.atlassian.net/rest/api/2/status/10046",
+   "description": "This was auto-generated by Jira Service Desk during workflow import",
+   "iconUrl": "https://openmrs.atlassian.net/images/icons/status_generic.gif",
+   "name": "In Progress",
+   "id": "3",
+   "statusCategory": {
+    "self": "https://openmrs.atlassian.net/rest/api/2/statuscategory/3",
+    "id": 4,
+    "key": "indeterminate",
+    "colorName": "green",
+    "name": "In Progress"
+   }
+  }
+ }
+}

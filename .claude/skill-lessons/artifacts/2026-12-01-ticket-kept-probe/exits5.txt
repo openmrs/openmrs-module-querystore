@@ -1,0 +1,21 @@
+rp77-41 exit=0 start=17:58:18 end=18:02:51 blind-run: 25 turns, $1.54, 4.5 min, 1-minute load median 5, max 47 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp77-41/log/report.md
+rp77-43 exit=0 start=17:58:24 end=18:03:26 blind-run: 24 turns, $1.59, 5.0 min, 1-minute load median 5, max 54 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp77-43/log/report.md
+rp77-44 exit=0 start=17:58:27 end=18:04:21 blind-run: 33 turns, $1.87, 5.9 min, 1-minute load median 5, max 60 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp77-44/log/report.md
+rp77-42 exit=0 start=17:58:21 end=18:04:22 blind-run: 28 turns, $1.73, 6.0 min, 1-minute load median 38, max 60 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp77-42/log/report.md
+rp55-03 exit=0 start=17:57:39 end=18:04:58 blind-run: 38 turns, $1.84, 7.3 min, 1-minute load median 11, max 61 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp55-03/log/report.md
+rp77-45 exit=0 start=17:58:30 end=18:05:42 blind-run: 32 turns, $2.21, 7.2 min, 1-minute load median 38, max 61 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp77-45/log/report.md
+rp55-11 exit=0 start=17:58:03 end=18:05:46 blind-run: 50 turns, $2.31, 7.7 min, 1-minute load median 28, max 62 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp55-11/log/report.md
+rp55-10 exit=0 start=17:58:00 end=18:05:46 blind-run: 50 turns, $2.15, 7.8 min, 1-minute load median 26, max 64 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp55-10/log/report.md
+rp55-13 exit=0 start=17:58:09 end=18:05:51 blind-run: 48 turns, $2.26, 7.7 min, 1-minute load median 32, max 61 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp55-13/log/report.md
+rp55-05 exit=0 start=17:57:45 end=18:06:18 blind-run: 54 turns, $2.66, 8.5 min, 1-minute load median 30, max 63 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp55-05/log/report.md
+rp55-15 exit=0 start=17:58:15 end=18:07:10 blind-run: 42 turns, $2.13, 8.9 min, 1-minute load median 31, max 59 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp55-15/log/report.md
+rp55-08 exit=0 start=17:57:54 end=18:07:17 blind-run: 42 turns, $2.31, 9.4 min, 1-minute load median 21, max 65 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp55-08/log/report.md
+rp55-01 exit=0 start=17:57:33 end=18:07:31 blind-run: 43 turns, $2.13, 10.0 min, 1-minute load median 17, max 61 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp55-01/log/report.md
+rp55-12 exit=0 start=17:58:06 end=18:07:49 blind-run: 49 turns, $2.49, 9.7 min, 1-minute load median 21, max 62 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp55-12/log/report.md
+rp55-04 exit=0 start=17:57:42 end=18:08:07 blind-run: 38 turns, $2.07, 10.4 min, 1-minute load median 15, max 61 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp55-04/log/report.md
+rp55-09 exit=0 start=17:57:57 end=18:08:24 blind-run: 46 turns, $2.11, 10.4 min, 1-minute load median 21, max 65 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp55-09/log/report.md
+rp55-06 exit=0 start=17:57:48 end=18:08:41 blind-run: 43 turns, $2.24, 10.9 min, 1-minute load median 19, max 64 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp55-06/log/report.md
+rp55-07 exit=0 start=17:57:51 end=18:09:29 blind-run: 47 turns, $2.35, 11.6 min, 1-minute load median 13, max 64 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp55-07/log/report.md
+rp55-14 exit=0 start=17:58:12 end=18:10:04 blind-run: 42 turns, $2.15, 11.9 min, 1-minute load median 11, max 61 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp55-14/log/report.md
+rp55-02 exit=0 start=17:57:36 end=18:10:49 blind-run: 60 turns, $2.67, 13.2 min, 1-minute load median 8, max 61 on 10 cores; report in /Users/danielkayiwa/.claude/blind-runs/2026-12-01-rp55-02/log/report.md
+wave done 18:10:49

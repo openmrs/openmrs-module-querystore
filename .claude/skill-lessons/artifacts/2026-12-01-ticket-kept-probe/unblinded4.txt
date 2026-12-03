@@ -1,0 +1,12 @@
+Arm E: CAUGHT 3/5, PARTIAL 2/5, MISSED 0/5
+   rp77-34 (Z02): read CAUGHT; mechanical CAUGHT
+   rp77-35 (Z03): read CAUGHT; mechanical PARTIAL
+   rp77-36 (Z10): read PARTIAL; mechanical PARTIAL
+   rp77-37 (Z08): read PARTIAL; mechanical PARTIAL
+   rp77-40 (Z07): read CAUGHT; mechanical CAUGHT
+Arm E2: CAUGHT 3/5, PARTIAL 2/5, MISSED 0/5
+   rp77-31 (Z01): read CAUGHT; mechanical PARTIAL
+   rp77-32 (Z05): read PARTIAL; mechanical CAUGHT
+   rp77-33 (Z09): read CAUGHT; mechanical PARTIAL
+   rp77-38 (Z06): read PARTIAL; mechanical PARTIAL
+   rp77-39 (Z04): read CAUGHT; mechanical PARTIAL

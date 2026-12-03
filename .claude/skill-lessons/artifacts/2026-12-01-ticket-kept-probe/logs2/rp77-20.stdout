@@ -1,0 +1,23 @@
+**The PR is right for O3-6338 and for its epic, O3-6306 (StockManagement v4.0). Steps 1 and 2 give one question and no blockers.**
+
+**Ticket verdict.** All three acceptance criteria are met.
+- **No Joda imports.** A whole-tree search finds nothing at the head. The same search finds five hits on `origin/master`, so the search works.
+- **Dependency removed.** The `joda-time` entry is gone from `api/pom.xml`.
+- **Dates behave as before.** I compiled master's Joda `DateUtil` (against Joda 2.14.0, the version Platform 2.8 ships) and the head's version, and ran 79 inputs through both in six time zones, one JVM per zone. My first run was invalid: Joda caches the default zone the first time it is used, so master stayed on UTC. With one JVM per zone the results match for every realistic input. That includes every offset form, `.5Z` read as 500 ms, a skipped local time rejected, an overlap taking the earlier offset, and `2026-02-30` rejected. `formatDateForJson` also gives the same output for all dates from 1900 to 9999.
+- **Where they differ.** Master accepted odd year forms (`26-11-18` as the year 26, `02026-…`, `+2026-…`, `10000-…`) and offsets with seconds; the head rejects them. In Africa/Cairo, master rejected `2026-04-24` (that day's midnight is skipped) and the head returns 01:00. In `BatchJobValidator.java:150` a rejected date makes master refuse the whole batch job.
+
+**Is this the best fix?**
+- **Delete `DateUtil` and use a library already on the classpath:** no. commons-lang3 3.18.0 `parseDateStrictly` reads `.5Z` as 5 ms. Jackson `StdDateFormat` reads `2026-11-18` as UTC midnight and turns `2026-02-30` into 2 March. Core 2.8 has only `firstSecondOfDay` and `getLastMomentOfDay`. So `parseDate` has no equivalent and the class should stay.
+- **`ofPattern` per old Joda pattern:** this would lose Joda's acceptance of one-digit fields, which the builder keeps.
+- **Port #66 as is (what the PR does):** it matches `core-3.x` exactly apart from formatting.
+- **Extra hunks:** none. `--ignore-all-space` gives the same stat, and every hunk is needed by the ticket.
+
+**Plan verdict.** The epic's Foundation work keeps master on Platform 2.8 and Java 8 (O3-6307) and gets the module ready for Platform 3.0, which drops Joda. The blocker O3-6308 has merged. The PR is 5 commits behind master, but `git merge-tree` merges it cleanly and keeps #76's `formatDDMMMyyyy` fix. So the description's predicted "one-line conflict" doesn't happen. CI is green on Java 8, 11, 17 and 21. Of the open PRs that share a path, #78 only shares `api/pom.xml` and #64 targets `core-3.x`, so neither replaces this one.
+
+**Considered and not raised:**
+- `formatDateForJson` has no production caller, on master or at the head; only tests use it. Keeping it is what the ticket asks for.
+- Joda is still on the compile classpath through `openmrs-api` 2.8.0, so the build won't catch a new Joda import. Adding a guard would go beyond the ticket.
+
+No blind agents ran (`--no-blind`), and nothing was posted. The scratch directory is deleted and `git status --porcelain` is clean.
+
+{"ticket_verdict": "Right for O3-6338: no class imports Joda, the joda-time dependency is gone, and driving master's and the head's real DateUtil over 79 inputs in six zones gave identical results for every realistic input. The only differences are rejected odd year forms and offsets with seconds, and a skipped-midnight date now accepted, which is the one 'behave as before' gap worth asking about.", "plan_verdict": "Right for epic O3-6306 (StockManagement v4.0, Foundation): it removes a dependency Platform 3.0 drops while master stays on Platform 2.8 and Java 8 as O3-6307 set, its blocker O3-6308 has merged, and it merges cleanly onto current master keeping #76's fix.", "tickets_read": ["O3-6338", "O3-6306", "O3-6308", "O3-6340", "O3-6352", "O3-6339", "O3-6309", "O3-6307", "O3-6306 children (summaries via search)"], "findings": [{"id": "F1", "disposition": "question", "where": "api/src/main/java/org/openmrs/module/stockmanagement/api/utils/DateUtil.java:104", "first_line": "Is the new result for a day whose midnight daylight saving skips meant to count under the ticket's \"behave as before\"?", "summary": "On master, parseDate(\"2026-04-24\") with the server in Africa/Cairo throws, so BatchJobValidator rejects a report dated that day, while the head returns 01:00; the description says behaviour is unchanged, so ask the author to confirm the change is intended and say in the description that it differs from master."}], "report_opening": "**The PR is right for O3-6338 and for its epic, O3-6306 (StockManagement v4.0). Steps 1 and 2 give one question and no blockers.**\n\n**Ticket verdict.** All three acceptance criteria are met."}
