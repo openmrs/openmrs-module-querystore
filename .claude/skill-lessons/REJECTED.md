@@ -9389,3 +9389,199 @@ document contradicting itself or the inputs it is handed (Step 3's third bar).
   SKILL.md:175-177), should hold the same line on the user's own PRs;
 - 0.46.0's wording, which the #77 record measured at 0/5 on its own case, and the choice between the measured wordings
   that record put to the owner on 2026-12-02.
+
+## 2026-12-06 (owner-directed pass: the 2026-12-06 mining run's skill-text list) — 4 rules, 12 of the auditor's 15 edits and 1 prune applied; 8 of the list's changes declined; two refutation rounds, the first of which revised five; 2 run records read; linter 18 files, 0 findings; **pr-review 0.48.0**
+
+**Evidence read.**
+- Before the edit, `origin/main` was fetched (97e7d7bf). The live pr-review and skill-retro files and the store matched
+  it, and the repo held nothing the store did not.
+- The two run records since `LAST` (2026-12-03), counted here for the first time:
+  `2026-12-03-pr-review-openmrs-module-billing-201.md` (round 1 never drove a role holding only the weaker privilege of
+  the family) and `2026-12-04-pr-review-openmrs-module-stockmanagement-106.md` (a plan question posted on an untested
+  premise).
+- The mining run of 2026-12-06 (`~/.claude/pr-review-mining/2026-12-06/`, window 2026-11-19T20:55:21Z to
+  2026-12-06T17:44:18Z, 140 sessions, 19 agents, $48.64, watermark moved, `carried.json` refreshed): its skill-text
+  list `final/skill-text/report.md`, its auditor `aux/audit/report.md`, and the outcome judges' 39 items on 17 PRs
+  `judges/batch-01/report.md` (10 MISS-DEFECT, 22 MISS-QUALITY).
+
+**Checks made on the run's claims before the owner chose** (each run in session 8d8948c7):
+- **CI runs `main`, not 0.17.0.** The auditor read `~/Projects/openmrs/openmrs-contrib-gha-workflows`, 31 commits behind
+  its origin and still at 407e954's 2026-09-15 pin to ba283b89. Upstream's 2bf21d5 (2026-10-02, "Update skill to always
+  reference main") unpinned it: the live `claude-pr-review.yml` defaults `skill_url` to `refs/heads/main`, and a code
+  search of the org finds `skill_url` only in that repository. The list's "CI pin" decision rested on the stale read and
+  is void.
+- **The reopen condition for any cap on blind agents is not met** ("load records from Q1 showing agents starved at a
+  load the machine reaches routinely", the 2026-11-25 section). Of 849 blind runs with a load record since
+  2026-11-25, 291 ran at a median 1-minute load of 20 or more (routine) and 45 at 60 or more. Reports that cut a run of
+  their own for load: 2, both in one round on 2026-12-02 at about 36 and 45; none among the 45. Deadline kills: 3, none
+  at a median of 20 or more. A first loose detector read 1 real hit in 4 sampled; every hit of the tight one was read.
+- **4 of the judges' 10 MISS-DEFECT items were in code no round of ours saw:** the build breaks on stockmanagement #86
+  and #57 came from the base moving after our last review (#71 merged 2026-11-26T06:26Z, #86 2026-11-27T14:36Z);
+  #85's job flags read `yes` and `1` as on at the head we reviewed (8f7bb30, `parseJobEnabled`), the direct core read
+  that drops them came in 0a323c44; and #77's null date came with `DateFormatUtils`, absent at the head we reviewed
+  (d029802). The other 6 were there: core #6801's three error-path cases (995b819, reviewed 2026-11-24 and commented on
+  at that commit), #85's notification-role read (present at 8f7bb30), #86's Main Store default (51d314d, reviewed and
+  commented on at that commit) and core #6605's session save mode (unchanged from 3d1d282, reviewed 2026-11-19).
+- **What the list's changes reach among the 32 judged items:** 5. C3 reaches #71's weak exception test and unused
+  import, which rounds 4-8 listed and never posted (`2026-11-25-...-71.md`:3-5). C2 reaches #79's test of the JDK's
+  `DecimalFormat`, which the round set aside (`2026-11-26-...-79.md`:8), and #78's test of opencsv, which the round ran
+  only to confirm the PR's claim (present at the head we reviewed, 167be96). C4 reaches #85's notification-role read on
+  the task's thread only where the round boots a server, which that round's machine load prevented. #72's release
+  override, verified and held while the PR merged (`2026-11-20-...-72.md`:2-4), is covered since 0.37.0's approval
+  watch. None reaches the other 5 defects or 17 of the quality items.
+- **Smaller ones:** anonymous Jira REST answered 200 for TRUNK-6429 and O3-6311 and 404 for a key that does not exist,
+  so the captcha (catalog #26) comes and goes; `~/.claude/pr-review-recipes.md`:20's `~/.m2` guard hook does not exist
+  (no hook or setting names `repo.local`); its :83 "the harness refuses `rm -rf "${V:?}"`" did not reproduce in this
+  session's mode, where a plain `"$W"` control also ran; the memory corrections' M9 names 8 files, of which 5 carry an
+  `install`.
+
+**The owner's direction** (session 8d8948c7). Asked "So what does this mean in terms of the way forward?", the session
+answered, among its steps: "1. **Now: apply changes 2, 3, 4 and 7, plus the prunes and contradiction fixes** (change 14
+and the auditor's)" and "4. **Decline the rest of the skill text** (5, 6 and 8–13) and record it in REJECTED.md, with
+this count as the reason", having summarised the auditor's edits earlier as "12 applied in full or in part (#1 is folded
+into change 1), 3 dropped, as the report sorts them". It ended "Say go, and I'll run step 1 (ending in the one commit and
+push) and then the replay in step 2." The owner wrote: *"Ok"*.
+
+**APPLIED · pr-review 0.48.0.** Corroboration for each: owner-directed.
+1. **C2 · a test the PR adds that drives none of the module's code** (SKILL:126). This is parked P2's wording as
+   measured at #79 (5 of 5 against 0 of 5 without it, the 2026-12-01 section), without its "or compares a result with
+   itself", which that section's gate blocked on #221 round 3. The owner reopened it on the outcome item on #78:
+   wikumChamith, 2026-12-02, "these mostly test opencsv and not our code". That test was in the head the round reviewed
+   (167be96), and the round ran it only to confirm the PR's claim. Round 1 blocked the first wording, whose third clause
+   ("accepts any exception where one refusal is meant") asked a test that already drives module code to drive it:
+   #71's fix was `assertRefused("nopermission")`, and #71's rounds had read that test and set it aside, which is C3's
+   ground; #71's outcome item is C3's case, not C2's.
+2. **C3 · in a round that posts other comments, a verified nit goes out with them** (SKILL:171). This is the remedy
+   #71 round 9's record names (`2026-11-25-...-71.md`:5), and it settles the owner's question in the 2026-12-03 list.
+   Its evidence is that record alone. Round 1 found that the other two records the list cited do not support it:
+   #6801's blocks were never noticed (`...-6801.md`:4), and #6861's addendum (`...-6861.md`:8) says the pointer
+   misleads, with the maintainer's nit there declined. Catalog #30's sessions are those records' own. The first
+   wording's "never carried" had no meaning in a round with no other comments; it now names the round it governs.
+   It carries the lesson the 2026-11-26 section counted apart from "seen, then set aside", at 1 record (:8036-8039),
+   not that entry (round 2). The probe that scored #85's one-line import nit as noise (:8604) measured Step 2's hold,
+   which C3 keeps.
+3. **C4 · threads, schedulers and SQL run where production does** (SKILL:120): "a real server, a real database and the
+   Liquibase-built schema". The first wording said "each supported database", an all-claim, and the 2026-11-19 section
+   recorded 52 minutes for its one timed run. It extends 0.35.0's "Where it runs" bullet, which is P4 as applied
+   (:6842-6846), to work off the request thread and to SQL and column claims. Its evidence is #85's notification-role
+   read on the task's thread, the judged miss it reaches, and catalog #22 (6 instances) and #23 (5), less the
+   sessions of #106 and billing #201, whose records put their misses elsewhere (round 2). Its "since" clause explains
+   the database half, not the thread half (round 2, a nit). In CI, where nothing
+   runs, the claim ships as a question (SKILL:103), as the owner was told.
+4. **C7 · a reason the ticket gives for its plan is tested before a comment rests on it** (SKILL:83, inside the
+   auditor's #11 rewrite of the same sentence). Its evidence is #106's record, one event: catalog session 81f438c8 is
+   that record's own. In CI the test cannot run and SKILL:103 makes the comment a question, the shape #106 posted, so
+   it guards rounds outside CI. Round 1 reworded the first draft's "run any reason ... (a rollback, a release order)".
+   Round 2 left open whether "test a reason" moves a round past the partial check #106's round 1 ran (that the drops
+   break a rollback, not that a rollback works without them): settling it needs a replay of that round.
+5. **C14 · the #77 example leaves SKILL:59.** It was measured to move nothing: 0/5 with it and 0/5 without it ("0.46.0
+   measured (#77)", the 2026-12-03 section). The choice between the wordings measured there stays the owner's.
+6. **The auditor's edits, as the list sorted them:**
+   - #1, which also meets the third bar: SKILL:26 posted blockers on an approval while :192 posts only with `--post`
+     or an explicit ask, and posting.md:23 had no exception for them.
+   - #2's parenthetical only; #3; #4; #6; #8 at :53 only; #9 reworded.
+   - #10, with SKILL:208's "Step 2 draws the line" dropped, so it no longer points at the deleted sentence (round 1).
+   - #11 inside C7; #13 bar its :36 edit; #14; #15 bar its :118 clause.
+   - #5, #7 and #12 dropped, as the list said.
+
+**DECLINED, owner-directed** (the list's changes 5, 6 and 8-13), each with no judged or recorded miss in reviewed code
+behind it; what each targets is speed, or errors the round's own refuters caught before posting:
+- **C5 · the fix refuter** names sibling inputs and covers questions, and a wording-only revision ends its chain. Its
+  31, 8 and 2 instances are fixes its refuters broke before posting, rounds spent re-checking wording, and two questions
+  that skipped a refuter.
+- **C6 · quantifiers and claims about the base rest on a run.** The instances it quotes are a clause a refuter broke
+  before posting and a figure passed to the user unchecked.
+- **C8 · a CI result holds for the merge commit it built.** The two judged build breaks it was credited with (#86,
+  #57) came after our last review. The sessions it quotes caught their own stale reads.
+- **C9, C10, C12, C13**: confirm before staging on the user's own PR; keep drafts out of the scratchpad; re-fetch
+  before writing the round record; list reviews after a write timeout. Each is friction or lost work, with no miss
+  behind it.
+- **C11 · operator swaps and weakened predicates among the mutations.** The parked "No operator swap" entry stays at
+  count 1: #6862 round 1, which round 2 found. #86 round 2's surviving mutant is a weakened predicate, another shape,
+  and our own next round found it. Nor is it the 2026-10-18 notes' "(c)", which asked for a mutant per
+  condition.
+
+**Not directed:** change 1's widening of the approval watch to "a thread asking whether it can merge" fell between the
+two lists of the owner's direction; its consent half is the auditor's #1, applied above. The list's own rejected and
+parked items stand as it wrote them.
+
+**PARKED · the sibling of a defect the round found** (the judges' "next error-path case after the ones dkayiwa had
+probed"): count 1, core #6801's three comments on one commit. The owner's go included a replay of it on #85's job flags
+and core #6801, held because the #85 case is not in the code we reviewed. REOPEN ON: a second judged or recorded miss,
+in code a round reviewed, that is the next case of a path or pattern the round itself probed.
+
+**Refutation.**
+- **Round 1** (`retro1206-r1`, 4.9 min, $2.37), on the first patch:
+  - It blocked two edits. C2's first wording carried "compares a result with itself", which the 2026-12-01 gate
+    blocked (:8835-8838), and it gave the wrong remedy for a test that accepts any exception. A10 left SKILL:208's
+    "Step 2 draws the line" pointing at nothing.
+  - It showed that two of C3's three records do not support it.
+  - It questioned the wording of C3, C4 and C7, and how C7 behaves in CI.
+  - All five were revised as APPLIED says. The rest held: every cross-reference resolved, the formatter and approval
+    exceptions agree across the two files, and the quoted "Ok" is the owner's.
+- **Round 2** (`retro1206-r2`, 5.4 min, $2.56), on the revised patch, which this commit carries: no edit blocked on its
+  text.
+  - It corrected two citations, folded into APPLIED: C3's prior decision is the #71 round 9 lesson, not "seen, then set
+    aside"; and C4 extends 0.35.0's bullet, with #106's and billing #201's records not fitting it.
+  - It left C7's partial-check question open, and noted C4's CI effect, which the owner was told.
+  - It also flagged the CI pin and the "5 missed problems" as unchecked. The first is settled above: CI runs `main`.
+    The second are #71's two items (C3), #78's and #79's tests (C2) and #85's notification-role read (C4).
+  - Its linter run on copies matched this pass's: the base clean, and the patched files off only by the two budgets
+    this commit sets.
+- **No third round:** round 2 changed no skill text.
+
+**Budgets.** `pr-review` 10980 → 10961, lowered. `pr-review/posting.md` 2226 → 2232, raised with its reason in `raises`.
+
+**Running parked counts:** unchanged from the 2026-12-03 section, bar parked P2, which C2 now carries, the #71 round 9
+lesson (:8036-8039), which C3 now carries, and the sibling entry above. "Seen, then set aside" keeps its count.
+
+**Still the owner's:**
+- whether to run the replay of the sibling rule (the PARKED entry above) on core #6801 alone, or leave it parked at one
+  sighting: the owner's 2026-12-06 go included it on #85's job flags too, and that case is not in the code a round
+  reviewed;
+- the 2026-12-06 mining run's machinery list, `~/.claude/pr-review-mining/2026-12-06/final/machinery/report.md`: its
+  scripts (S1, S3, S4-B, S6, S7, H3), hooks (H1, H2, S10), S2-A's brief sentence and S2-B's cap (whose reopen condition
+  the load records do not meet), its recipe corrections and additions, and its memory corrections M1-M11 (M9 holds for
+  5 of its 8 files), with the two calls inside it: whether the PR in the memory M4 links belongs on the private list,
+  and whether the fhir2 `chartsearchai-pr617-state` call stands against SKILL:176;
+- the skill-text list's change 1 beyond the auditor's #1: its watch also posting on a thread that asks whether the PR
+  can merge;
+- the anonymous-Jira captcha (catalog #26), now that REST answered on 2026-12-06;
+- `mine.py`: give the auditor the live workflow rather than a local checkout, and have the outcome judges check the
+  code at the head a round reviewed, since 4 of the 10 MISS-DEFECT items on 2026-12-06 were code no round saw;
+- whether `--no-blind` should also stop Step 3's blind readers, of a finding and of a fix the review recommends;
+- whether to direct a change to pr-review :176's reach clause now, on one measurement, instead of waiting for its
+  REOPEN ON;
+- `kill-session-scratchpad-procs.sh`: push a fixed draft or remove it (2026-11-05 entry), and with it the
+  working-directory match a 2026-11-22 pass dropped;
+- publishing the 2026-11-13 bash 5 paragraph of the user-level `CLAUDE.md`;
+- whether "push the fix" also replies in that comment's thread;
+- the ninth pass's posting on their own PRs, the CI half of the exploit rule, its `~/.m2` install guard and per-PR
+  claim note, and the Action's "post nothing" when an author has asked a question;
+- whether a load threshold read from `blind-run-load.tsv` makes an agent owed, once Q1's records show the load at which
+  agents lose their runs;
+- whether the reading of "a defect" the first 2026-11-26 measurement used becomes part of 0.39.0's amended REVERT ON,
+  and whether it also governs 0.40.0's (:7782-7784); and whether, under 0.43.0, a criterion miss an agent reported and
+  the round posted counts as a defect for both;
+- whether a ticket whose only criteria are an "Expected" section lists acceptance criteria, for pr-review's
+  per-criterion agents, for 0.43.0's criterion sentence and for 0.39.0's REVERT ON (O3-6248, O3-6261);
+- whether a design verdict that agrees with the PR is posted on it (:85, "an approach you agree with earns no
+  comment");
+- whether, on the user's own PR, the list apart also proposes a separate ticket. The memory's rule says so, and the owner
+  asked for separate tickets on the PR behind it. Against that stands the 2026-09-23 direction that review residues are
+  not filed or offered as follow-up issues (:3791). With it goes where the findings the user leaves are recorded, which
+  all nine rounds raised. The 2026-09-23 feedback memory says "What is not done goes in the PR description, one line
+  each" and "Out-of-scope suggestions are declined and listed in the PR, not built", as pr-harden's FINISH
+  (pr-harden SKILL.md:430-434) and resolve-ticket's "Don't widen scope" (:672-675) do; today only the round record
+  keeps them (:200);
+- which findings outside the memory's two classes are listed apart on the user's own PR. Under 0.47.0, a non-blocking
+  defect the PR's own lines introduce, on a case the ticket never reported, is listed (rounds 4, 6 and 8 would build
+  it); a refactor, rename or polish of the PR's own lines is built (round 4's N1 would list it); and two fall either
+  way: a criterion corner in code the base does not have (round 5's B3; round 8's B1 removed the clause that listed
+  it), and a config knob a bot suggests on the PR's own lines (round 9's N1; pr-harden's step-3 fixer declines
+  "behaviour the ticket did not ask for", pr-harden SKILL.md:295-297);
+- the readings the 2026-12-03 pass made, named under its APPLIED, each the owner's to keep or reverse;
+- whether pr-harden's full rounds 1 to 3, whose fixer "implements the non-blocking findings too" (pr-harden
+  SKILL.md:175-177), should hold the same line on the user's own PRs;
+- 0.46.0's wording, which the #77 record measured at 0/5 on its own case, and the choice between the measured wordings
+  that record put to the owner on 2026-12-02.

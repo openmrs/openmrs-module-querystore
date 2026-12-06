@@ -38,9 +38,9 @@
       "why": "On the user's own PR, Step 5's paragraph on addressing review comments now says, before any code changes, whether the ticket needs each review comment or finding, and lists apart, with its evidence, those whose code or behavior the base already has or whose case the ticket never reported, until the user picks. Owner-directed 2026-12-03: it carries into pr-review the rule an openmrs-core project memory gained on 2026-12-02 from a private PR whose review rounds built every finding into it, several under 'fix all', and 43% of whose production lines served its ticket. These parts are this pass's readings, not the owner's words: the exceptions for findings that only shrink what the PR itself adds or fix a blocking defect the PR's own lines introduce; a blanket ask counting as a pick only once the user has seen the list, and a named one counting; and the description standing in for a missing ticket. No replay measured. No rule retired (+112 words)."
     },
     "pr-review/posting.md": {
-      "from": 2185,
-      "to": 2236,
-      "why": "posting.md's gate fills its brackets each round and names the stacked PRs that merge first, after 47 sessions recited the bracket unfilled and 15 said 'not posted' after posting; the pre-post re-fetch covers every open PR in a stack, after six duplicate asks across one; posting waits for agents only up to their budget; per the readers' catalogs, 2026-11-19 (+51 words)"
+      "from": 2226,
+      "to": 2232,
+      "why": "posting.md's gate stops contradicting SKILL.md: its formatter line takes SKILL.md's condition that the reviewer could run the formatter, its body line the extra-hunk exception SKILL.md already makes, and its post-last rule the exception for blockers Step 1's watch posts on an approval, while two clauses that repeated other bullets go (owner-directed 2026-12-06, the mining run's auditor, edits 1, 3, 4 and 14)."
     },
     "pr-review/blind-agents.md": {
       "from": 332,
@@ -81,8 +81,8 @@
     "pr-harden/fixer.md": 1264,
     "pr-harden/reviewer.md": 542,
     "pr-harden/verifier.md": 1736,
-    "pr-review": 10980,
-    "pr-review/posting.md": 2226,
+    "pr-review": 10979,
+    "pr-review/posting.md": 2232,
     "pr-review/blind-agents.md": 339,
     "resolve-ticket": 8028,
     "resolve-ticket/refuter.md": 601,
