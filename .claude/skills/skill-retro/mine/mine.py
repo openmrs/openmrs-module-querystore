@@ -8,8 +8,9 @@ limit resumes where it stopped:
             brief and report (a background agent's report arrives as a task notification)
   measure   time to first report, context fill, compactions, refuter verdicts
   github    PR outcomes: threads, reactions, PRs closed unmerged, other reviewers' later comments
-  memories  project memories changed inside the window (from --memories-since, for a backfill) that carry a
-            review lesson or a build, probe, shell or tooling one; a lesson kept only there reaches one folder
+  memories  project memories changed inside the window (from --memories-since, for a backfill, which window.json
+            keeps for a resumed run) that carry a review lesson or a build, probe, shell or tooling one; a lesson
+            kept only there reaches one folder
   challenges every time the owner challenged a pick ("are you sure", "best and most generic") in any session,
             not only reviews, with the reply's opening: how often a pick went out before it was refuted
   agents    headless readers, outcomes judges, memory readers, a skill auditor, synthesizers, and the
@@ -564,15 +565,26 @@ def memories(since, until, out_dir, chunk_chars=350000):
     return len(files), len(chunks)
 
 
+def memory_scope(mem_from, since, until):
+    """The briefs' words for which memories the readers got: a brief saying "changed since the last run" called a
+    backfill's older files new."""
+    day = lambda t: iso(t)[:10]
+    if mem_from == since:
+        return f"changed during this run's window, {day(since)} to {day(until)}"
+    return f'changed between {day(mem_from)} and {day(until)}' + (
+        f" (a one-time backfill reaching back before this run's window, {day(since)} to {day(until)})" if mem_from < since else '')
+
+
 # ---------------------------------------------------------------- challenges
 def challenges(since, until, path):
     """Every owner challenge to a pick inside the window, from every session the owner typed in, each with the reply's
-    opening. Replays (/private/tmp folders), blind runs (~/.claude/blind-runs) and pipeline sessions
-    (~/.claude/pipeline) are skipped: their prompts are briefs, not the owner. A PR link is masked: this file goes to agents."""
+    opening. Replays (/private/tmp folders), blind runs (~/.claude/blind-runs), pipeline sessions (~/.claude/pipeline) and
+    this script's own agents (~/.claude/pr-review-mining) are skipped: their prompts are briefs, not the owner, and the
+    machinery brief quotes "are you sure". A PR link is masked: this file goes to agents."""
     rows = []
     for p in glob.glob(os.path.join(PROJECTS, '*', '*.jsonl')):
         folder = os.path.basename(os.path.dirname(p))
-        if folder.startswith('-private-') or '-claude-blind-runs-' in folder or '-claude-pipeline-' in folder:
+        if folder.startswith('-private-') or any(x in folder for x in ('-claude-blind-runs-', '-claude-pipeline-', '-claude-pr-review-mining-')):
             continue
         typed, pending = 0, None
         for _, d in entries(p, until):
@@ -709,7 +721,7 @@ def ledger_extracts(dst):
     open(os.path.join(dst, 'killed.md'), 'w').write('\n\n'.join(killed) + '\n')
 
 
-def agents(out, args, n_chunks, sessions_n, window, login, n_mem, since, until):
+def agents(out, args, n_chunks, sessions_n, window, login, n_mem, since, until, mem_scope):
     common = {'SKILL.md': os.path.join(SKILLS, 'pr-review', 'SKILL.md'), 'posting.md': os.path.join(SKILLS, 'pr-review', 'posting.md'),
               'PRS-private.txt': PRS_FILE if os.path.exists(PRS_FILE) else ''}
     version = (re.search(r'^version:\s*(\S+)', open(common['SKILL.md']).read(), re.M) or [None, '?'])[1]
@@ -733,9 +745,11 @@ def agents(out, args, n_chunks, sessions_n, window, login, n_mem, since, until):
     for b in sorted(glob.glob(os.path.join(out, 'outcomes', 'batch-*.json'))):
         d = stage(os.path.join(out, 'judges', os.path.basename(b)[:-5]), {'batch.json': b, 'PRS-private.txt': common['PRS-private.txt']})
         jobs.append((d, fill('outcomes.md', LOGIN=login)))
+    recipes = os.path.join(HOME, '.claude', 'pr-review-recipes.md')
+    recipes = recipes if os.path.exists(recipes) else '(no recipes file yet)\n'  # the memory readers' brief asks what it lacks
     for m in sorted(glob.glob(os.path.join(out, 'memories', 'memories-*.txt'))):
-        d = stage(os.path.join(out, 'aux', os.path.basename(m)[:-4]), {**common, 'memories.txt': m})
-        jobs.append((d, fill('memories.md', VERSION=version, N_FILES=open(m).read().count('\n##### FILE '))))
+        d = stage(os.path.join(out, 'aux', os.path.basename(m)[:-4]), {**common, 'memories.txt': m, 'recipes.md': recipes})
+        jobs.append((d, fill('memories.md', VERSION=version, N_FILES=open(m).read().count('\n##### FILE '), MEM_SCOPE=mem_scope)))
     d = stage(os.path.join(out, 'aux', 'audit'), {**common, 'skill-retro.SKILL.md': os.path.join(SKILLS, 'skill-retro', 'SKILL.md')})
     words = lambda p: len(open(p).read().split())
     jobs.append((d, fill('audit.md', VERSION=version, SKILL_WORDS=words(common['SKILL.md']), POSTING_WORDS=words(common['posting.md']))))
@@ -786,13 +800,12 @@ def agents(out, args, n_chunks, sessions_n, window, login, n_mem, since, until):
         shutil.copy(j, os.path.join(D1, 'outcomes-' + os.path.basename(os.path.dirname(j)) + '.md'))
     for r in sorted(glob.glob(os.path.join(out, 'aux', 'memories-*', 'report.md'))):
         shutil.copy(r, os.path.join(D2, 'memreader-' + os.path.basename(os.path.dirname(r))[-2:] + '.md'))
-    recipes = os.path.join(HOME, '.claude', 'pr-review-recipes.md')
-    stage(D2, {'recipes.md': recipes if os.path.exists(recipes) else '(no recipes file yet)\n'})
+    stage(D2, {'recipes.md': recipes})
     ledger_extracts(D1); ledger_extracts(D2)
     open(os.path.join(D1, 'pr-review-history.txt'), 'w').write(hist)
     open(os.path.join(D1, 'pr-review-history-full.txt'), 'w').write(full)
     go([(D1, fill('skill-text.md', VERSION=version, SESSIONS=sessions_n, WINDOW=window)),
-        (D2, fill('machinery.md', VERSION=version, SESSIONS=sessions_n, WINDOW=window, N_MEM=n_mem))])
+        (D2, fill('machinery.md', VERSION=version, SESSIONS=sessions_n, WINDOW=window, N_MEM=n_mem, MEM_SCOPE=mem_scope))])
     return version, costs, fails
 
 
@@ -816,10 +829,17 @@ def resolve_window(args, started):
         while os.path.exists(os.path.join(out, 'window.json')):
             out = os.path.join(MINE_ROOT, started.strftime('%Y-%m-%d') + f'-{k}'); k += 1
     wj = os.path.join(out, 'window.json')
+    ms = getattr(args, 'memories_since', None)
     if os.path.exists(wj):
         w = json.load(open(wj))
         if explicit and (args.since and whole(args.since) != T(w['since']) or args.until and whole(args.until) != T(w['until'])):
             raise SystemExit(f'{out} holds another window ({w["since"]} to {w["until"]}); pass --out for a new folder')
+        if ms and (not w.get('memories_since') or whole(ms) != T(w['memories_since'])):
+            if os.path.isdir(os.path.join(out, 'memories')):  # read already: the readers would never see another start
+                raise SystemExit(f'{out} read its memories from {w.get("memories_since") or "its window start"}, not {ms}; '
+                                 'resume it without --memories-since')
+            w['memories_since'] = iso(whole(ms))  # not read yet, so this run still takes the backfill, and keeps it
+            json.dump(w, open(wj, 'w'))
         return out, T(w['since']), T(w['until']), w['from_watermark']
     if args.since:
         since = whole(args.since)
@@ -829,7 +849,8 @@ def resolve_window(args, started):
         raise SystemExit('no watermark: pass --since <ISO time> for the first run')
     until = whole(args.until) if args.until else started.replace(microsecond=0)  # as window.json and the watermark store it
     os.makedirs(out, exist_ok=True)
-    json.dump({'since': iso(since), 'until': iso(until), 'from_watermark': not explicit, 'dry_run': bool(getattr(args, 'dry_run', False))}, open(wj, 'w'))
+    json.dump({'since': iso(since), 'until': iso(until), 'from_watermark': not explicit, 'dry_run': bool(getattr(args, 'dry_run', False)),
+               'memories_since': iso(whole(ms)) if ms else None}, open(wj, 'w'))  # a resumed run reads the memories its start chose
     return out, since, until, not explicit
 
 
@@ -855,6 +876,8 @@ def main():
     out, since, until, from_watermark = resolve_window(args, started)
     window = f'{iso(since)} to {iso(until)}'
     wj = os.path.join(out, 'window.json')
+    ms = json.load(open(wj)).get('memories_since')  # a backfill's start: window.json keeps it, as the hint below does not
+    mem_from = T(ms) if ms else since
     again = f'rerun with --out {shlex.quote(out)}' + (' --dry-run' if args.dry_run else '')  # resumes any run, re-mines and dry runs included
     print(f'window {window}; output {out}', flush=True)
 
@@ -889,7 +912,7 @@ def main():
     if os.path.isdir(mdir):
         n_mem = sum(open(m).read().count('\n##### FILE ') for m in glob.glob(os.path.join(mdir, 'memories-*.txt')))
     else:
-        n_mem, _ = memories(T(args.memories_since) if args.memories_since else since, until, mdir)
+        n_mem, _ = memories(mem_from, until, mdir)
     cp = os.path.join(out, 'challenges.md')
     if not os.path.exists(cp):
         challenges(since, until, cp)
@@ -900,7 +923,8 @@ def main():
         print('\n'.join('  ' + e for e in gh_errors)); return
     if args.dry_run:
         print('dry run: no agents; watermark unchanged'); return
-    version, costs, fails = hinted(agents, out, args, n_chunks, n_blocks, window, login, n_mem, since, until)
+    version, costs, fails = hinted(agents, out, args, n_chunks, n_blocks, window, login, n_mem, since, until,
+                                   memory_scope(mem_from, since, until))
     summary = [f'# Review mining {window}', '', f'- pr-review {version}; sessions {n_blocks}; chunks {n_chunks}; agents run now {len(costs)}; cost of this run ${sum(costs):.2f}.',
                '- Decision lists: `final/skill-text/report.md` (skill text) and `final/machinery/report.md` (scripts, hooks, recipes, memories).',
                '- Evidence: `measurements.md`, `github.md`, `readers/`, `synth/`, `judges/`, `aux/`; each agent\'s brief and stream in `<its folder>.log/`.'] + \
@@ -1120,6 +1144,10 @@ def self_test():
         os.utime(p, (t0.timestamp() + when,) * 2)
     check('memories: a build or tooling lesson is read, a product one is not', memories(since, until, os.path.join(tmp, 'mem2'))[0], 3)
     check('memories: a backfill reaches lessons older than the window', memories(since - dt.timedelta(days=60), until, os.path.join(tmp, 'mem3'))[0], 5)
+    day = dt.timedelta(days=1)
+    check('memory scope: the window, a backfill, and a later start, each in its own words',
+          ("during this run's window" in memory_scope(since, since, until), 'backfill' in memory_scope(since - day, since, until),
+           memory_scope(since + day, since, until)), (True, True, f'changed between {iso(since + day)[:10]} and {iso(until)[:10]}'))
     # challenges: one after a pick and one opening a session; a compaction summary, a replay and a status question are none
     chd = os.path.join(PROJECTS, '-Users-x-Projects-openmrs-chartsearchai'); os.makedirs(chd)
     U = lambda ts, c: json.dumps({'type': 'user', 'timestamp': ts, 'message': {'content': c}})
@@ -1130,11 +1158,12 @@ def self_test():
         U(at(240), 'This session is being continued from a previous conversation. Are you sure it held?'),
         U(at(250), 'how far?'), A(at(260), 'Halfway.')]) + '\n')
     open(os.path.join(chd, 'ffffffff-0000.jsonl'), 'w').write(U(at(300), 'Are you sure there is nothing to improve here?') + '\n' + A(at(310), 'Checking.') + '\n')
-    for fd in ('-private-tmp-replay', '-Users-x--claude-blind-runs-2026-11-20-r-work', '-Users-x--claude-pipeline-worktrees-o-r-1'):
+    for fd in ('-private-tmp-replay', '-Users-x--claude-blind-runs-2026-11-20-r-work', '-Users-x--claude-pipeline-worktrees-o-r-1',
+               '-Users-x--claude-pr-review-mining-2026-01-01-final-machinery'):  # the machinery brief quotes "are you sure"
         os.makedirs(os.path.join(PROJECTS, fd))
         open(os.path.join(PROJECTS, fd, 'gggggggg-0000.jsonl'), 'w').write(U(at(400), 'Are you sure?') + '\n')
     cpath = os.path.join(tmp, 'challenges.md'); got = challenges(since, until, cpath); ctext = open(cpath).read()
-    check('challenges: every owner session but replays, after a pick or opening one', got, (2, 1))
+    check('challenges: every owner session but replays and briefs (blind runs, pipeline, this script\'s agents), after a pick or opening one', got, (2, 1))
     check('challenges: a PR link is masked, the reply opening kept', ('pull/4242' in ctext, '"No, it is not proven yet."' in ctext), (False, True))
     # trap: an agent given its own log beside its inputs reads it; and it must run with read-only tools only
     fakec = os.path.join(tmp, 'cbin'); os.makedirs(fakec)
@@ -1175,10 +1204,11 @@ def self_test():
     open(os.path.join(repo, '.claude', 'skills', 'pr-review', 'SKILL.md'), 'w').write('Run the refuter first.\n')
     git('-C', repo, 'add', '.'); git('-C', repo, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-qm', 'one')
     git('-C', repo, 'push', '-q', 'origin', 'main')
-    calls, fail_agents, real_run_agent = [], [], run_agent
+    calls, fail_agents, real_run_agent, briefs = [], [], run_agent, {}
 
     def stub(d, brief, model, allow=None):
         calls.append((os.path.relpath(d, MINE_ROOT), allow or READ_ONLY))
+        briefs[d] = brief
         if any(d.endswith(x) for x in fail_agents):
             return d, 'error: stubbed', 0.0
         open(os.path.join(d, 'report.md'), 'w').write('stub report ' + 'x' * 300)
@@ -1243,6 +1273,29 @@ def self_test():
     said = drive('--since', iso(since), stop=True)
     del os.environ['FAKE_GH_NO_LOGIN']
     check('a stage that stops a re-mine names the folder to resume', ('gave no login' in stops[-1], 'rerun with --out ' + re.search(r'output (\S+)', said).group(1) in stops[-1]), (True, True))
+    # trap: a backfill that stopped before its memories stage, resumed as its hint says, dropped the backfill and still moved
+    # the watermark; its briefs called the older memories changed since the last run; its memory readers lacked recipes.md
+    open(WATERMARK, 'w').write(iso(since) + '\n')
+    os.environ['FAKE_GH_NO_LOGIN'] = '1'
+    bf = re.search(r'output (\S+)', drive('--memories-since', '1970-01-01', stop=True)).group(1)
+    del os.environ['FAKE_GH_NO_LOGIN']
+    n = re.search(r'memories changed (\d+)', drive('--out', bf))
+    mb = lambda run, who: briefs.get(os.path.join(run, *who.split('/')), '')
+    check('a resumed backfill reads the memories older than its window, its briefs say so, and its memory readers get recipes.md',
+          (int(n.group(1)) if n else None, 'one-time backfill' in mb(bf, 'aux/memories-01'), 'one-time backfill' in mb(bf, 'final/machinery'),
+           os.path.exists(os.path.join(bf, 'aux', 'memories-01', 'recipes.md'))), (6, True, True, True))
+    plain = [b for d, b in briefs.items() if d.endswith(os.path.join('aux', 'memories-01')) and os.path.dirname(os.path.dirname(d)) != bf]
+    check('a run without a backfill says its memories are its window\'s', (bool(plain), all("during this run's window" in b and 'backfill' not in b for b in plain)), (True, True))
+    drive('--out', bf, '--memories-since', '2020-01-01', stop=True)
+    check('a resume given another --memories-since after its memories were read stops', 'read its memories from 1970-01-01' in stops[-1], True)
+    # trap: a run started without a backfill and stopped before its memories stage must still take one on resume, not stop
+    open(WATERMARK, 'w').write(iso(since) + '\n')
+    os.environ['FAKE_GH_NO_LOGIN'] = '1'
+    late = re.search(r'output (\S+)', drive(stop=True)).group(1)
+    del os.environ['FAKE_GH_NO_LOGIN']
+    n = re.search(r'memories changed (\d+)', drive('--out', late, '--memories-since', '1970-01-01'))
+    check('a run stopped before its memories stage takes a backfill on resume, and keeps it for the next',
+          (int(n.group(1)) if n else None, json.load(open(os.path.join(late, 'window.json'))).get('memories_since')), (6, '1970-01-01T00:00:00Z'))
     run_agent = real_run_agent
     shutil.rmtree(tmp)
     print('self-test', 'passed' if ok else 'FAILED')

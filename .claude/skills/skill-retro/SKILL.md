@@ -2,7 +2,7 @@
 name: skill-retro
 description: Turn the run records the pipeline skills leave behind into skill improvements — read the accumulated evidence, propose edits where a lesson is corroborated or the owner directs one, have every proposal refuted by a fresh agent, prune as much as you add, then version-bump and push. Also runs the mechanical self-contradiction linter over the skill files. Use when asked to improve the skills from what recent runs learned, or on a cadence. Trigger phrases include "improve the skills", "add this to the skill", "mine the review sessions", "run the retro", "what did the last runs teach us", "skill-retro".
 argument-hint: "[mine] [--since <date>] [--lint-only] [--dry-run]"
-version: 0.10.0
+version: 0.10.1
 ---
 
 # Skill retro — evidence in, governance change out

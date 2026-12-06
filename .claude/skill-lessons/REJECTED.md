@@ -9281,3 +9281,111 @@ code changes (P1).** Bar: owner-directed.
   SKILL.md:175-177), should hold the same line on the user's own PRs;
 - 0.46.0's wording, which the #77 record measured at 0/5 on its own case, and the choice between the measured wordings
   that record put to the owner on 2026-12-02.
+
+## 2026-12-06 (owner-directed pass: skill-retro's mining script fixed before the mining run) — 5 applied; two refutation rounds, the first of which revised one; no run record counted; linter 18 files, 0 findings; **skill-retro 0.10.1**
+
+**Evidence read.**
+- Before the edit, `origin/main` was fetched (5e9284e6). The live skill-retro `SKILL.md`, `mine.py` and its seven
+  briefs matched it.
+- The store held two records `origin/main` did not, mirrored here: `2026-12-03-pr-review-openmrs-module-billing-201.md`
+  and `2026-12-04-pr-review-openmrs-module-stockmanagement-106.md`. Neither names a key or PR `PRS` lists. No change
+  here rests on a run record, so **`LAST` stays 2026-12-03**: the next retro still reads both, and the mining run's
+  mergers get them as run records of its window.
+- The defects are what the 2026-12-04 blind rounds on the mining run's command found: `2026-12-04-mine-now-r1` (its
+  cases 1 and 2, and the two briefs' wording) and `-r2` (the memory readers' recipes file), each re-read on 2026-12-03
+  against the lines it cites.
+
+**The owner's direction** (session 8d8948c7). At 2026-12-03T21:27Z the session answered "What do you think about the
+mining run?" with "Yes, run it. Fix three small defects in `mine.py` first, and include the memory backfill that
+skill-retro says this run owes", and closed: "Say go and I'll do the fix pass, then start the run." At 2026-12-06T17:19Z
+the owner wrote: *"do the mining run"*.
+
+**APPLIED · skill-retro 0.10.1 — `mine.py` and two of its briefs.** Corroboration: owner-directed, and each is also a
+document contradicting itself or the inputs it is handed (Step 3's third bar).
+1. **A backfill survives a resume.** `window.json` records `--memories-since` as `memories_since` when a run starts,
+   and a resume, bare or with the `--out` its stop names, reads it. Before, neither the stop hint (`rerun with --out
+   <folder>`) nor `window.json` carried it, so a run stopped before its memories stage read only its window's memories
+   when resumed and still moved the watermark (`mine-now-r1` case 1, reproduced there), against SKILL.md:62-63's "The
+   same command resumes a stopped run". The hint stays as it was: `window.json` carries the date for both ways of
+   resuming.
+2. **A backfill given on resume** (revised after round 1): a run whose memories are not read yet takes it and records
+   it; one whose memories are read stops, saying so, and asks to be resumed without it. The first wording stopped both,
+   and its "or pass --out for a new folder" left the first run open for a later bare command to resume, pay for in full
+   and end with "another run moved it".
+3. **The challenges stage skips `-claude-pr-review-mining-` folders.** The mine's agents run in
+   `~/.claude/pr-review-mining/<run>/…`, so their transcripts land in folders named so, and the machinery brief quotes
+   "are you sure": the next run would have counted that as the owner's challenge (`mine-now-r1` case 2), against
+   `challenges()`'s own "their prompts are briefs, not the owner". No such folder exists yet; this run makes the first.
+4. **The two briefs say which memories were read** (`memory_scope()`): "changed during this run's window, <since> to
+   <until>", or "changed between <start> and <until> (a one-time backfill reaching back before this run's window,
+   <since> to <until>)". Before, `memories.md` said "changed since the last run" and `machinery.md` "changed during the
+   window"; under today's backfill, 441 of the 536 files were changed before the window.
+5. **The memory readers get `recipes.md`**, which `memories.md` asks about; its item 3 now reads "belong in
+   `recipes.md` but are not in it yet". Before, only the machinery merger had the file (`mine-now-r2`).
+- **Tests:** self-test 61 checks, all ok. Controls: the checks for 1, 3, 4 and 5, added alone to the pushed `mine.py`,
+  fail there with (3, 1), (4, False, False, False), (True, False) and False while its other 55 pass; the check for 2
+  fails on round 1's wording with (None, None).
+- **Real data**, dry runs without GitHub: started with `--memories-since 1970-01-01` (140 sessions, 7 chunks, 536
+  memories), then resumed without it after its memories folder was moved aside: 536 again, chunks byte-identical.
+  Started without it (95 memories, `memories_since` null), memories moved aside, resumed with it: 536, recorded in
+  `window.json`; then resumed with `--memories-since 2020-01-01`: "read its memories from 1970-01-01T00:00:00Z, not
+  2020-01-01; resume it without --memories-since", exit 1.
+- **Pruned:** nothing. `mine.py` and the briefs carry no word budget, and `SKILL.md` changes only its version.
+
+**Refutation.**
+- **Round 1** (`minefix-r1`, 4.4 min, $0.91): no case broke the four goals or the command; one regression off its
+  path, which became 2 above. Each of its eight mutations of the patch turned a check red. Held: real dry runs resumed
+  with and without the flag, the window check, the challenges folder name (inferred from a 2026-11-19 agent's folder),
+  and the filled briefs.
+- **Round 2** (`minefix-r2`, 3.7 min, $0.98), on the revised patch: nothing broke the five changes or the command, and
+  each of its seven mutations turned a check red. Two cases, checked and left:
+  - A backfill run written by the pre-patch script, which has no `memories_since` key, with its memories read and
+    resumed with its own `--memories-since`, now stops with a false "read its memories from its window start"; resumed
+    without it, its briefs would say "during this run's window". No such run exists: the only `window.json` under
+    `~/.claude/pr-review-mining/` is 2026-11-19's, which is complete and explicit, and every folder the patched script
+    writes records the key.
+  - A run without a backfill, its memories read, resumed with `--memories-since` set to its own window start stops,
+    though nothing would change. It costs a rerun, and that flag value has no use.
+
+**Running parked counts:** unchanged from the 2026-12-03 section.
+
+**Still the owner's:** (the 2026-12-03 list restated, with one item added first)
+- the two decision lists of the 2026-12-06 mining run, `~/.claude/pr-review-mining/2026-12-06/final/skill-text/report.md`
+  and `final/machinery/report.md`, once it completes;
+- whether `--no-blind` should also stop Step 3's blind readers, of a finding and of a fix the review recommends;
+- whether to direct a change to pr-review :176's reach clause now, on one measurement, instead of waiting for its
+  REOPEN ON;
+- `kill-session-scratchpad-procs.sh`: push a fixed draft or remove it (2026-11-05 entry), and with it the
+  working-directory match a 2026-11-22 pass dropped;
+- publishing the 2026-11-13 bash 5 paragraph of the user-level `CLAUDE.md`;
+- whether "push the fix" also replies in that comment's thread;
+- the ninth pass's posting on their own PRs, the CI half of the exploit rule, its `~/.m2` install guard and per-PR
+  claim note, and the Action's "post nothing" when an author has asked a question;
+- whether a load threshold read from `blind-run-load.tsv` makes an agent owed, once Q1's records show the load at which
+  agents lose their runs;
+- whether a round that posts other comments anyway also posts the verified nits it would set aside (#71 round 9);
+- whether the reading of "a defect" the first 2026-11-26 measurement used becomes part of 0.39.0's amended REVERT ON,
+  and whether it also governs 0.40.0's (:7782-7784); and whether, under 0.43.0, a criterion miss an agent reported and
+  the round posted counts as a defect for both;
+- whether a ticket whose only criteria are an "Expected" section lists acceptance criteria, for pr-review's
+  per-criterion agents, for 0.43.0's criterion sentence and for 0.39.0's REVERT ON (O3-6248, O3-6261);
+- whether a design verdict that agrees with the PR is posted on it (:85, "an approach you agree with earns no
+  comment");
+- whether, on the user's own PR, the list apart also proposes a separate ticket. The memory's rule says so, and the owner
+  asked for separate tickets on the PR behind it. Against that stands the 2026-09-23 direction that review residues are
+  not filed or offered as follow-up issues (:3791). With it goes where the findings the user leaves are recorded, which
+  all nine rounds raised. The 2026-09-23 feedback memory says "What is not done goes in the PR description, one line
+  each" and "Out-of-scope suggestions are declined and listed in the PR, not built", as pr-harden's FINISH
+  (pr-harden SKILL.md:430-434) and resolve-ticket's "Don't widen scope" (:672-675) do; today only the round record
+  keeps them (:200);
+- which findings outside the memory's two classes are listed apart on the user's own PR. Under 0.47.0, a non-blocking
+  defect the PR's own lines introduce, on a case the ticket never reported, is listed (rounds 4, 6 and 8 would build
+  it); a refactor, rename or polish of the PR's own lines is built (round 4's N1 would list it); and two fall either
+  way: a criterion corner in code the base does not have (round 5's B3; round 8's B1 removed the clause that listed
+  it), and a config knob a bot suggests on the PR's own lines (round 9's N1; pr-harden's step-3 fixer declines
+  "behaviour the ticket did not ask for", pr-harden SKILL.md:295-297);
+- the readings the 2026-12-03 pass made, named under its APPLIED, each the owner's to keep or reverse;
+- whether pr-harden's full rounds 1 to 3, whose fixer "implements the non-blocking findings too" (pr-harden
+  SKILL.md:175-177), should hold the same line on the user's own PRs;
+- 0.46.0's wording, which the #77 record measured at 0/5 on its own case, and the choice between the measured wordings
+  that record put to the owner on 2026-12-02.
