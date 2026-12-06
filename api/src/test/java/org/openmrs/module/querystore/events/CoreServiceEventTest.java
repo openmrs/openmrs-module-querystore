@@ -120,7 +120,7 @@ public class CoreServiceEventTest extends BaseModuleContextSensitiveTest {
 
 		assertTrue("the merged-away patient's documents must be swept (bulkDeleteByPatient(loser))",
 		    mergeListener.sweptLoserUuids().contains(loserUuid));
-		assertTrue("the surviving patient's chart must be re-projected (reindexPatient(winner))",
+		assertTrue("the surviving patient's chart must be re-projected (reindexAfterMerge(winner))",
 		    mergeListener.reindexedWinnerUuids().contains(winnerUuid));
 	}
 
