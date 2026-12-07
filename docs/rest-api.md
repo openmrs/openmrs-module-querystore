@@ -248,6 +248,8 @@ status; re-check `GET /drift` afterward.
   evented out), since the scan only visits live core records.
 - **Validated:** `resourceType` is checked against the registered indexed types; an unknown value is
   rejected with `400` synchronously, rather than a `202` that fails silently on the daemon thread.
+- **One at a time per type:** a request for a type whose re-sync is already running joins it and
+  answers `202` without starting another scan.
 
 **Response `202`:**
 
