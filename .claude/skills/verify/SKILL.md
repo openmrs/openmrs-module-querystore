@@ -1,7 +1,8 @@
 ---
 name: verify
-description: Verify a claim or behavior by running the real system rather than reasoning from code. Use when the user asks "does X work?", "did that change behavior on the demo?", "is this actually fixed?", or whenever a claim about runtime state needs grounding. Trigger phrases: "verify", "test on the demo", "check this works", "prove it", "is this actually fixed".
-version: 0.1.1
+description: >-
+  Verify a claim or behavior by running the real system rather than reasoning from code. Use when the user asks "does X work?", "did that change behavior on the demo?", "is this actually fixed?", or whenever a claim about runtime state needs grounding. Trigger phrases: "verify", "test on the demo", "check this works", "prove it", "is this actually fixed".
+version: 0.1.2
 ---
 
 # Verify

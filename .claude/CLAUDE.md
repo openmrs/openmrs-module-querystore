@@ -65,7 +65,10 @@
 - Read an issue with `gh issue view <n> --json title,body,comments`, never `--comments`: off a
   terminal that prints the comments and not the body, so an issue without comments reads as empty and
   one with comments reads as its comments alone (gh 2.87.3, measured 2026-09-23).
-- Quote a separator made of `=`: `echo '====='`, or use `echo ---`. The Bash tool's zsh expands a bare
-  word that starts with `=` into a command's path, so `echo ======` fails with "===== not found", the
-  call is flagged as an error, and whatever is chained after it never runs (zsh 5.9, measured
-  2026-09-28; two wave-2 reviewers lost the calls after theirs).
+- Sessions started after 2026-11-13 17:38 run the Bash tool in bash 5
+  (`CLAUDE_CODE_SHELL=/opt/homebrew/opt/bash/bin/bash`, unlinked); the environment's Shell line says
+  which. Under bash, zsh's traps don't apply, zsh syntax (`${=var}`, `${(f)…}`) fails, `$pipestatus`
+  is empty (use `${PIPESTATUS[0]}`), and `**` recurses only after `shopt -s globstar`; `bash` typed
+  by name is still /bin/bash 3.2. Never create `~/.bashrc`: Claude Code's snapshot then adds
+  `set -o monitor` to every call, and children leave the process group a timeout kills. After
+  installing a formula that depends on bash, run `brew unlink bash` again.
