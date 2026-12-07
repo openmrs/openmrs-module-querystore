@@ -7,7 +7,12 @@ call `gh`; read files with Read and search them with Grep instead.
 The skill is `pr-review`: `SKILL.md` (version @@VERSION@@), @@SKILL_WORDS@@ words, and its companion `posting.md`, @@POSTING_WORDS@@ words. The
 standard for pruning is `skill-retro.SKILL.md`, Step 4. SKILL.md is also the system prompt of a GitHub Action that runs
 in CI with only Bash, Read, Grep, Glob and an inline-comment tool. That Action fetches SKILL.md alone, not posting.md,
-and must not run the PR's code.
+and must not run the PR's code. `ci-workflow.yml` is that Action's shared workflow as GitHub served it to this run; its
+first line says when, or that it could not be read. `ci-callers.txt` lists the repositories that call it, as GitHub's
+code search found them, each with the ref it calls the workflow at and any `skill_url` it passes; a ref other than
+`main`, or a `skill_url`, overrides the shared default for that repository. Its first line says when, or that the
+callers were not checked, and whether the search was incomplete or served fewer files than it counted. Take
+the Action's rules from these two files and from no copy elsewhere on this machine, which can be stale.
 
 **Find, with line numbers and verbatim quotes:**
 1. Contradictions: two rules that tell a reviewer to do incompatible things in the same situation.

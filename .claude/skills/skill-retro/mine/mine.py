@@ -28,8 +28,8 @@ the traps that once produced plausible wrong numbers. Run it after any edit to t
 """
 import sys
 sys.dont_write_bytecode = True
-import argparse, collections, concurrent.futures as cf, contextlib, datetime as dt, glob, io, json, os, re
-import shlex, shutil, subprocess, tempfile, time
+import argparse, collections, concurrent.futures as cf, contextlib, datetime as dt, difflib, glob, hashlib, io, json, os, re
+import shlex, shutil, subprocess, tempfile, time, urllib.parse
 
 HOME = os.path.expanduser('~')
 PROJECTS = os.path.join(HOME, '.claude', 'projects')
@@ -408,28 +408,376 @@ class NotFound(Exception):
     pass
 
 
-def gh_json(path):
+class Unprocessable(Exception):  # GitHub's 422: "No commit found for SHA" from commits/<sha>, never a transient
+    pass
+
+
+class Lasting(Exception):  # a refusal kept from an earlier run: a rerun must not fetch it again and stop on a 5xx
+    pass
+
+
+def gh_out(flags, path):
     r = None
     for attempt in range(3):  # this link drops GitHub connections; retry before calling it an error
         try:
-            r = subprocess.run(['gh', 'api', '--paginate', path], capture_output=True, text=True, timeout=120)
+            r = subprocess.run(['gh', 'api', *flags, path], capture_output=True, timeout=120)
+            r.stdout, r.stderr = (x.decode('utf-8', errors='replace') for x in (r.stdout, r.stderr))
             if r.returncode == 0:
-                break
+                return r.stdout
         except subprocess.TimeoutExpired:
             r = None
         if r is not None and 'HTTP 404' in r.stderr:
             raise NotFound(path)
+        if r is not None and 'HTTP 422' in r.stderr:
+            raise Unprocessable(f'{path}: {r.stderr.strip()[:200]}')
         time.sleep(5 * (attempt + 1))
-    if r is None or r.returncode != 0:
-        raise RuntimeError(f'gh api {path}: ' + ((r.stderr.strip()[:200]) if r else 'timed out'))
-    out = r.stdout.strip()
+    raise RuntimeError(f'gh api {path}: ' + ((r.stderr.strip()[:200]) if r else 'timed out'))
+
+
+def transient(e):
+    """Anything a rerun may clear: a server error, a rate limit (a 429, or a 403 that says so), a timeout, a dropped
+    connection ("error connecting to", "connection reset by peer", a TLS handshake), whatever gh prints for it. Only a
+    definite refusal (any other 4xx: a 403 on a file too big to serve) lasts."""
+    if not isinstance(e, RuntimeError):
+        return False
+    m = str(e)
+    return not re.search(r'HTTP 4\d\d', m) or bool(re.search(r'HTTP 429|rate limit', m, re.I))
+
+
+def gh_json(path):
+    out = gh_out(['--paginate'], path).strip()
     try:
         return json.loads(out)
     except Exception:  # --paginate concatenates JSON arrays as ][
         return json.loads('[' + out.replace('][', ',')[1:-1] + ']') if out.startswith('[') else json.loads(out)
 
 
+def gh_raw(path):
+    """A file's own text: the contents API otherwise wraps it in base64 JSON, and only below 1 MB."""
+    return gh_out(['-H', 'Accept: application/vnd.github.raw'], path)
+
+
 CARRIED = os.path.join(MINE_ROOT, 'carried.json')
+# The org-wide `@claude review` Action: SKILL.md is its system prompt. The auditor reads its rules from this file as GitHub
+# serves it; on 2026-12-06 it read a checkout here 31 commits behind and reported CI pinned to 0.17.0, unpinned since 10-02.
+CI_WORKFLOW = ('openmrs/openmrs-contrib-gha-workflows', '.github/workflows/claude-pr-review.yml')
+
+
+def caller_pins(body, workflow):
+    """The refs a caller's workflow file calls `workflow` at, and the skill_url values passed in those same jobs: a
+    skill_url another job passes to another workflow is not this one's."""
+    ln = body.split('\n')
+    ind = lambda x: len(x) - len(x.lstrip())
+    refs, pins = [], []
+    for i, x in enumerate(ln):
+        m = re.match(r'^[ \t]*(?:-[ \t]*)?uses:[ \t]*[\'"]?' + re.escape(workflow) + r'@([^\s\'"]+)', x)
+        if not m:
+            continue
+        refs.append(m.group(1))
+        a = i  # the job's own key: the nearest line above, less indented, that is a bare key
+        while a > 0 and not (ind(ln[a - 1]) < ind(x) and re.match(r'^[ \t]*[\w.-]+:[ \t]*(#.*)?$', ln[a - 1])):
+            a -= 1
+        top = ind(ln[a - 1]) if a > 0 else -1
+        b = i + 1
+        while b < len(ln) and (not ln[b].strip() or ind(ln[b]) > top):
+            b += 1
+        job = '\n'.join(ln[a:b])
+        pins += [v or w for w, v in re.findall(r'^[ \t]*skill_url:[ \t]*(?:[>|][-+]?[ \t]*\n[ \t]*(\S.*?)|(\S.*?))[ \t]*$', job, re.M)]
+        pins += [x.strip() for x in re.findall(r'\{[^}]*\bskill_url:[ \t]*([^,}]+)', job)]  # with: { skill_url: ... }
+    return refs, pins
+
+
+def ci_callers(out):
+    """The repositories GitHub's code search finds calling the shared workflow, each with any `skill_url` it passes:
+    a caller's own pin overrides the shared default for that repository. Returns the passing failures, which stop the
+    stage for a rerun as the workflow's do; a lasting one is written down, and a rerun tries again."""
+    p = os.path.join(out, 'gh', 'ci-callers.txt')
+    if os.path.exists(p) and not re.search(r'were not checked at|: could not be read \(|search was incomplete', open(p).read()):
+        return []
+    keep = os.path.exists(p)  # a note: retried, but a passing failure of the retry keeps it
+    (wrepo, wpath), now = CI_WORKFLOW, iso(dt.datetime.now(dt.timezone.utc))
+    q = f'{os.path.basename(wpath)} in:file org:{wrepo.split("/")[0]} path:.github/workflows'
+    hits, total, partial = [], 0, False
+    try:
+        for page in range(1, 11):  # code search serves 1,000 results at most, 100 a page
+            r = json.loads(gh_out([], 'search/code?' + urllib.parse.urlencode({'q': q, 'per_page': 100, 'page': page})))
+            hits += r['items']
+            total, partial = r.get('total_count') or 0, partial or bool(r.get('incomplete_results'))
+            if not r['items'] or len(hits) >= total:
+                break
+    except Exception as e:
+        if transient(e):
+            return [] if keep else [f'{wrepo}/{wpath} callers: {e}']
+        open(p, 'w').write(f'# the callers of {wrepo}/{wpath} were not checked at {now}: {e}\n')
+        return []
+    lines = [f'# callers of {wrepo}/{wpath} that code search found at {now}, with the ref each calls it at and any skill_url it'
+             ' passes (a ref other than main, or a skill_url, overrides the shared default)'
+             + ('; GitHub said the search was incomplete, so a rerun searches again' if partial else '')
+             + (f'; it counted {total} files and served {len(hits)}' if len(hits) < total else '')]
+    for repo, path in sorted({(h['repository']['full_name'], h['path']) for h in hits if h['repository']['full_name'] != wrepo}):
+        try:
+            body = gh_raw(f'repos/{repo}/contents/{urllib.parse.quote(path)}')
+            refs, pins = caller_pins(body, f'{wrepo}/{wpath}')
+            lines.append(f'{repo} {path}: ' + ('calls it @' + ', @'.join(refs) if refs else 'no uses: line naming it') + '; '
+                         + (f'skill_url {" ".join(pins)}' if pins else 'no skill_url (the shared default)'))
+        except Exception as e:
+            if transient(e):
+                return [] if keep else [f'{repo} {path}: {e}']
+            lines.append(f'{repo} {path}: could not be read ({e})')
+    open(p, 'w').write('\n'.join(lines) + '\n')
+    return []
+
+
+def lines_at(out, o, rp, sha, path):
+    """`path` as it stood at commit `sha`, one fetch per pair kept under gh/raw/ for a rerun; None where the file was
+    not there, and 'gone' where GitHub no longer serves the commit (a force-pushed fork head)."""
+    os.makedirs(os.path.join(out, 'gh', 'raw'), exist_ok=True)
+    p = os.path.join(out, 'gh', 'raw', f'{rp}__{sha[:12]}__{hashlib.sha1(path.encode()).hexdigest()[:12]}__{os.path.basename(path)[:80]}')
+    for mark, said in (('.gone', 'gone'), ('.404', None)):
+        if os.path.exists(p + mark):
+            return said
+    if os.path.exists(p + '.lasting'):
+        raise Lasting(open(p + '.lasting').read())
+    if not os.path.exists(p):
+        try:
+            text = gh_raw(f'repos/{o}/{rp}/contents/{urllib.parse.quote(path)}?ref={sha}')
+        except NotFound:
+            try:
+                gh_out([], f'repos/{o}/{rp}/commits/{sha}')  # one page: --paginate on a commit of 300+ files is unparseable
+            except (NotFound, Unprocessable):  # an unknown commit answers 422 there, a 404 under contents/
+                open(p + '.gone', 'w').close()
+                return 'gone'
+            open(p + '.404', 'w').close()
+            return None
+        except Exception as e:
+            if transient(e):
+                raise
+            open(p + '.lasting', 'w').write(str(e)[:200])
+            raise Lasting(str(e)[:200])
+        open(p, 'w').write(text)
+    return open(p).read().split('\n')
+
+
+def tail_of(hunk, n, side):
+    """The end of a diff hunk holding `n` lines of the comment's own side, the other side's lines between them kept: a
+    range of -/+ pairs cut to n hunk lines lost its first lines."""
+    mine_ = ('-', ' ') if side == 'LEFT' else ('+', ' ')
+    out_, k = [], 0
+    for x in reversed((hunk or '').split('\n')):
+        if k == n:
+            break
+        out_.append(x)
+        k += x[:1] in mine_
+    return '\n'.join(reversed(out_))
+
+
+def file_note(out, key, head, commit, path):
+    """Why `path` is not in `head`, by GitHub's compare of `head` and the item's commit (from their merge base, so a
+    rebase since `head` leaves it unable to say): (note, kind, paths), where kind is 'renamed' with the old path where
+    git called it a rename, or 'possibly' with removed files of the same name, else of the same kind, to be matched
+    for their lines (a file renamed and edited, or moved with its line changed, lists as removed plus added), and note
+    is what stands where none of them holds the code."""
+    plain = f'{path} is not in {head[:12]}, the last head we reviewed before it'
+    if not commit:
+        return plain, None, []
+    p = os.path.join(out, 'gh', f'{key[1]}__compare__{head[:12]}__{commit[:12]}.json')
+    if os.path.exists(p + '.lasting'):
+        return plain, None, []
+    if not os.path.exists(p):
+        try:
+            got = json.loads(gh_out([], f'repos/{key[0]}/{key[1]}/compare/{head}...{commit}'))
+        except Exception as e:
+            if transient(e):
+                raise
+            open(p + '.lasting', 'w').write(str(e)[:200])
+            return plain, None, []
+        json.dump({'merge_base': (got.get('merge_base_commit') or {}).get('sha'), 'files': got.get('files', [])}, open(p, 'w'))
+    data = json.load(open(p))
+    files, rebased = data['files'], bool(data.get('merge_base')) and data['merge_base'] != head
+    me = [f for f in files if f.get('filename') == path]
+    if me and me[0].get('status') == 'renamed' and me[0].get('previous_filename'):
+        return plain, 'renamed', [me[0]['previous_filename']]
+    if me and me[0].get('status') == 'added':
+        gone = [f['filename'] for f in files if f.get('status') == 'removed' and os.path.splitext(f['filename'])[1] == os.path.splitext(path)[1]]
+        same = [g for g in gone if os.path.basename(g) == os.path.basename(path)]
+        note = (f"{path} was added after {head[:12]}, the last head we reviewed before it (GitHub's compare)" if not rebased else
+                f"{plain}; the branch was rebased since, so GitHub's compare, which starts from the merge base, cannot say whether it was added after it")
+        return note, 'possibly', (same or gone)[:3]
+    return plain, None, []
+
+KEYWORDS = {'return', 'null', 'true', 'false', 'else', 'break', 'continue', 'this', 'super', 'final', 'static', 'void', 'public',
+            'private', 'protected', 'throw', 'throws', 'catch', 'finally', 'default', 'case', 'switch', 'while', 'none', 'self',
+            'undefined', 'function', 'const', 'async', 'await', 'yield', 'pass', 'begin', 'end', 'done', 'then', 'elif', 'fi',
+            'class', 'interface', 'enum', 'import', 'package', 'extends', 'implements', 'abstract', 'override', 'string', 'list'}
+generic = lambda x: not [w for w in re.findall(r'[A-Za-z_]\w{3,}', x) if w.lower() not in KEYWORDS]  # `}`, `return null;`, `*/`
+
+
+def match(head, have, want, line):
+    """The window of `have` that best matches the lines an item was raised on, and, where the line it was raised on
+    matches better somewhere outside that window, a second window there: lines an author added above an unchanged
+    line can match a lookalike elsewhere and carry the block away from it."""
+    # 1.0 only for the same line: the compare is cut at 200 characters (quadratic: 500 took minutes a head on a megabyte)
+    rat = lambda a, b: 1.0 if a == b.strip() else min(0.99, difflib.SequenceMatcher(None, a[:200], b.strip()[:200], autojunk=False).ratio())
+    near = lambda j: -abs(j + 1 - line) if isinstance(line, int) else 0  # a tie goes to the place the comment names
+    window = lambda j, k=1: '\n'.join(f'{n + 1}: {have[n][:300]}' for n in range(max(0, j - max(5, k + 1)), min(len(have), j + 6)))
+    score = [sum(rat(w, have[j - len(want) + 1 + k]) if j - len(want) + 1 + k >= 0 else 0 for k, w in enumerate(want)) / len(want)
+             for j in range(len(have))]
+    # where the line it was raised on stands unchanged, centre on it: a line or two added above it shift the block's
+    # alignment past it (0.71, centred one line off); among several copies (`return null;`), the block and the place
+    # the comment names decide
+    # a generic line (`}`, `return null;`) stands only where the distinctive lines before it do too: some copy of it is
+    # always there, and a class header with a brace scored a method added later past 0.6
+    ctx = [(k, w) for k, w in enumerate(want[:-1]) if w and not generic(w)]
+
+    def stands(j):
+        if not (want[-1] and have[j].strip() == want[-1]):
+            return False
+        if not generic(want[-1]):
+            return True
+        b = j - len(want) + 1
+        return all(b + k >= 0 and rat(w, have[b + k]) >= 0.8 for k, w in ctx) if ctx else score[j] >= 0.999
+    exact = [j for j in range(len(have)) if stands(j)]
+    i = max(exact or range(len(have)), key=lambda j: (score[j], near(j)))
+    floor = lambda x: int(x * 100) / 100  # rounded, a one-character change read 1.0
+    got = {'head': head[:12], 'best_match': floor(score[i]), 'lines': window(i, len(want)),
+           '_range': (max(0, i - max(5, len(want) + 1)), min(len(have), i + 6)),
+           'line_identical': stands(i)}
+    if want[-1]:
+        own = [rat(want[-1], x) for x in have]
+        j = max(range(len(have)), key=lambda j: (own[j], near(j)))
+        if abs(j - i) > 5 and own[j] > own[i] and own[j] >= 0.75:  # below that it is noise: #85's job flags met `.entrySet()) {` at 0.45
+            got['the_line_itself'] = {'best_match': floor(own[j]), 'lines': window(j), 'line_identical': stands(j)}
+    return got
+
+
+def match_deleted(head, have, ctx, dels, line=None):
+    """A comment on a deleted line: its place is where the unchanged lines before the deletion stand, and the deletion
+    stands at our head only if its lines follow them there. A copy of the same guard in another method is not that
+    place, and matched as a block it carried the window there."""
+    rat = lambda a, b: 1.0 if a == b.strip() else min(0.99, difflib.SequenceMatcher(None, a[:200], b.strip()[:200], autojunk=False).ratio())
+    score = [sum(rat(w, have[j - len(ctx) + 1 + k]) if j - len(ctx) + 1 + k >= 0 else 0 for k, w in enumerate(ctx)) / len(ctx)
+             for j in range(len(have))]
+    near = lambda j: -abs(j + 1 - line) if isinstance(line, int) else 0
+    j = max(range(len(have)), key=lambda j: (score[j], near(j)))
+    after = [x.strip() for x in have[j + 1:j + 3 + len(dels)]]
+    mine_ = [d for d in dels if not generic(d)]  # a deleted `}` stands somewhere in any file
+    end = j + len(dels)
+    return {'head': head[:12], 'best_match': int(score[j] * 100) / 100,
+            'lines': '\n'.join(f'{n + 1}: {have[n][:300]}' for n in range(max(0, end - max(5, len(ctx) + len(dels) + 1)), min(len(have), end + 6))),
+            'line_identical': end < len(have) and have[end].strip() == dels[-1], 'base_side': True,
+            'deleted_lines_stand': bool(mine_) and all(d in after for d in mine_)}
+
+
+def at_our_head(out, key, base, ours_rv, item_when, commit, path, hunk, side, line=None, span=1):
+    """Where an item stands against our reviews: on a head one of them reviewed; for an inline comment, the same file's
+    lines at a head we reviewed before it, one that shows what it points at where any does, else the best match; for a review body, the base branch's commits since our
+    last review before it. So
+    the judges can tell a miss from code no review of ours saw: on 2026-12-06, 4 of their 10 misses were lines a later
+    commit brought in (#85's job flags, #77's null date) or merges that broke after the base moved (#86, #57)."""
+    before = [(t, h) for t, h in ours_rv if T(t) < T(item_when)]  # a head reviewed only after it saw the item itself
+    if not before:
+        return 'no review of ours before it'
+    when, head = before[-1]
+    if not path:  # a review body can be about the merge result, which the base changes under an unchanged head (#57)
+        return {'raised_on': (commit or '?')[:12], 'our_last_head_before_it': head[:12],
+                'on_a_head_we_reviewed': bool(commit) and commit in {h for _, h in before},
+                'base_commits_between': base_moves(out, key, base, when, item_when) if base else 'base branch unknown'}
+    if commit and commit in {h for _, h in before}:
+        return 'on a head we reviewed'
+    # the line it was raised on and up to five before it, blank ones included as the file keeps them: one line alone
+    # (#85's "Boolean.FALSE)) {") matched elsewhere, and three generic ones (`}`, `}`, `return null;`) tie across methods
+    deleted = side == 'LEFT' and (hunk or '').rstrip('\n').split('\n')[-1][:1] == '-'
+    hl = [x for x in (hunk or '').split('\n') if x[:1] in ('+', '-', ' ')]
+    k_ = len(hl)
+    while deleted and k_ and hl[k_ - 1][:1] == '-':
+        k_ -= 1
+    dels = [x[1:].strip() for x in hl[k_:]][-min(40, max(6, span)):] if deleted else []
+    ctx_d = [x[1:].strip() for x in hl[:k_] if x[:1] == ' ' and x[1:].strip()][-6:] if deleted else []
+    if not [x for x in ctx_d if not generic(x)]:  # `}`, `}`, `@Override` before a deleted method place nothing
+        ctx_d = []
+    want = [x[1:].strip() for x in (hunk or '').split('\n') if x[:1] in (('-', ' ') if deleted else ('+', ' '))][-min(40, max(6, span)):]
+    if not any(want):  # stockmanagement #57's unused-import comment came with an empty hunk
+        return (f'GitHub gave no lines for it; our last review before it was of {head[:12]}' if not (hunk or '').strip()
+                else f'our last review before it was of {head[:12]}; the lines it was raised on are blank')
+    best, first, shows = None, None, False  # every head we reviewed before it, newest review first: a later review can name an older commit
+    gone_ = {d for d in dels if not generic(d)}  # a deleted `}` stands somewhere in any file
+    for h in dict.fromkeys(h for _, h in reversed(before)):
+        try:
+            have = lines_at(out, key[0], key[1], h, path)
+        except Exception as e:
+            if transient(e):  # a rerun may clear it: stop the stage rather than file a gap
+                raise
+            have = f'{path} at {h[:12]}, a head we reviewed before it, could not be read ({str(e)[:160]})'
+        if isinstance(have, list):
+            m = match_deleted(h, have, ctx_d, dels, line) if ctx_d else match(h, have, want, line)
+            m['_have'] = have
+            # a head that shows what it points at wins over one whose block only scores higher: its line unchanged, or for
+            # a deleted line, the deleted lines gone from the whole file (a guard moved elsewhere is no deletion). A line
+            # added above it since scored the head that held it 0.51, against 0.96 for an older head without it
+            s_ = (bool(gone_) and not gone_ & {x.strip() for x in have}) if deleted else m['line_identical']
+            if best is None or (s_, m['best_match']) > (shows, best['best_match']):
+                best, shows = m, s_
+        elif first is None:
+            first = (h, have)
+    if best is not None:  # on the base's side, deleted lines standing at our head mean the deletion came after it
+        have_, rng = best.pop('_have'), best.pop('_range', None)
+        if not deleted or ctx_d:
+            return best
+        gone_lines = [x[1:].strip() for x in (hunk or '').split('\n') if x[:1] == '-'][-min(40, max(6, span)):]
+        mine_ = [x for x in gone_lines if not generic(x)]  # a deleted `}` stands somewhere in any file
+        here = {x.strip() for x in have_[rng[0]:rng[1]]}  # the file's lines, not the display cut to 300 characters
+        return {**best, 'base_side': True, 'deleted_lines_stand': bool(mine_) and all(x in here for x in mine_)}
+    h, have = first
+    if have == 'gone':
+        return f'{h[:12]}, the last head we reviewed before it, is no longer served by GitHub'
+    if have is not None:
+        return have
+    note, kind, moved = file_note(out, key, h, commit, path)
+    if moved:  # git's rename is the file's old path; a removed file of the same name or kind only possibly is (a module's pom.xml)
+        found = None
+        for mv in moved:
+            try:
+                old = lines_at(out, key[0], key[1], h, mv)
+            except Exception as e:
+                if transient(e):
+                    raise
+                old = None
+            if isinstance(old, list):
+                m = match(h, old, want, None)
+                if found is None or m['best_match'] > found[0]['best_match']:
+                    found = (m, mv)
+        if found and (kind == 'renamed' or found[0]['best_match'] >= 0.6):  # an unrelated removed file of the same kind is no move
+            found[0].pop('_range', None)
+            return {**found[0], ('moved_from' if kind == 'renamed' else 'possibly_moved_from'): found[1]}
+        if kind == 'renamed':
+            return f'{path} was renamed from {moved[0]} after {h[:12]}, the last head we reviewed before it, and {moved[0]} is not there either'
+    return note
+
+
+def base_moves(out, key, base, last, end):
+    """Commits that landed on the PR's base branch between our review at `last` and `end`, kept for a rerun: a merge
+    result that broke only after the base moved is no miss of that review."""
+    p = os.path.join(out, 'gh', '__'.join(key) + f'.base-{T(last):%Y%m%dT%H%M%S}-{T(end):%Y%m%dT%H%M%S}.json')
+    if os.path.exists(p + '.404'):
+        return f'base branch {base} not found'
+    if os.path.exists(p + '.lasting'):
+        return f'the commits on base branch {base} could not be read ({open(p + ".lasting").read()})'
+    if not os.path.exists(p):
+        q = urllib.parse.urlencode({'sha': base, 'since': last, 'until': end, 'per_page': 100})
+        try:
+            cs = gh_json(f'repos/{key[0]}/{key[1]}/commits?{q}')
+        except (NotFound, Unprocessable):
+            open(p + '.404', 'w').close()
+            return f'base branch {base} not found'
+        except Exception as e:
+            if transient(e):
+                raise
+            open(p + '.lasting', 'w').write(str(e)[:160])
+            return f'the commits on base branch {base} could not be read ({str(e)[:160]})'
+        json.dump(cs, open(p, 'w'))
+    cs = sorted(json.load(open(p)), key=lambda c: c['commit']['committer']['date'])
+    return {'count': len(cs), 'first': [{'when': c['commit']['committer']['date'], 'sha': c['sha'][:10],
+                                         'subject': c['commit']['message'].split('\n')[0][:100]} for c in cs[:15]]}
 
 
 def github(meta, since, until, out):
@@ -470,13 +818,32 @@ def github(meta, since, until, out):
             unreachable.append('/'.join(key))
         except Exception as e:
             errors.append(f'{"/".join(key)}: {e}')
-    if errors:
+    wf = os.path.join(out, 'gh', 'ci-workflow.yml')
+    had = os.path.exists(wf)  # a note: its cause may be gone, but a passing failure of the retry keeps it
+    if not had or ' as GitHub served it at ' not in open(wf).readline():  # the auditor's copy of the Action's rules
+        (wrepo, wpath), now = CI_WORKFLOW, iso(dt.datetime.now(dt.timezone.utc))
+        try:  # fetched before the file is opened: a failure must leave no file, or the rerun skips the fetch
+            text = f'# {wrepo}/{wpath} as GitHub served it at {now}\n' + gh_raw(f'repos/{wrepo}/contents/{wpath}')
+        except NotFound:
+            text = f'# {wrepo}/{wpath} answered 404 at {now}, so the Action\'s workflow could not be read\n'
+        except Exception as e:
+            text = None if transient(e) else f'# {wrepo}/{wpath} could not be read at {now}: {str(e)[:200]}\n'
+            if text is None and not had:
+                errors.append(f'{wrepo}/{wpath}: {e}')
+        if text is not None:
+            open(wf, 'w').write(text)
+
+    errors += ci_callers(out)
+
+    def incomplete():
         open(os.path.join(out, 'github.md'), 'w').write('# GitHub outcomes\n\nIncomplete; rerun to fetch:\n' + ''.join(f'- {e}\n' for e in errors))
         return login, 0, errors
+    if errors:
+        return incomplete()
     bot = lambda u: (u or {}).get('type') == 'Bot' or (u or {}).get('login', '').endswith('[bot]')
     after = lambda a, b: bool(a) and T(a) > T(b)
     inside = lambda a, lo: after(a, lo) and not after(a, iso(until))  # each comment is judged in one window only
-    still_open = {}
+    still_open, not_seen = {}, 0
     dist, longs, react, closed, batches = collections.Counter(), [], collections.Counter(), [], []
     for key, ts0 in first.items():
         gp = os.path.join(out, 'gh', '__'.join(key) + '.json')
@@ -504,23 +871,54 @@ def github(meta, since, until, out):
             still_open['/'.join(key)] = ts0
         if pr.get('state') == 'closed' and not pr.get('merged_at') and ours:
             closed.append('/'.join(key) + ' — ' + ' | '.join(f"{x['user']['login']}: {x['body'][:160]}" for x in d['issue_comments'][-2:]).replace('\n', ' '))
+        shown = {rv['id']: rv['submitted_at'] for rv in d['reviews'] if rv.get('id') is not None and rv.get('submitted_at')}
+        # a review's comments are dated when drafted and seen when it is submitted; none is seen before it was made
+        seen_at = lambda c: max([c['created_at']] + ([shown[c['pull_request_review_id']]] if c.get('pull_request_review_id') in shown else []), key=T)
         theirs = []
         for c in cm:
-            if c.get('in_reply_to_id') or bot(c['user']) or c['user']['login'] in (login, pr['user']['login']) or not inside(c['created_at'], lo):
+            if c.get('in_reply_to_id') or bot(c['user']) or c['user']['login'] in (login, pr['user']['login']) or not inside(seen_at(c), lo):
                 continue
-            theirs.append({'who': c['user']['login'], 'when': c['created_at'], 'where': f"{c['path']}:{c.get('line') or c.get('original_line')}",
-                           'body': c['body'][:1500], 'thread': [{'who': x['user']['login'], 'body': x['body'][:600]} for x in kids.get(c['id'], [])]})
+            end_ = c.get('line') or c.get('original_line'); start_ = c.get('start_line') or c.get('original_start_line')
+            cross = bool(c.get('start_side')) and c.get('start_side') != c.get('side')  # the two panes number lines apart
+            span = (end_ - start_ + 1) if isinstance(start_, int) and isinstance(end_, int) and end_ >= start_ and not cross else 1
+            theirs.append({'who': c['user']['login'], 'when': seen_at(c),
+                           'where': (f"{c['path']}:{start_}-{end_}" if span > 1 else
+                                     f"{c['path']}:{c.get('start_side', '')[:1]}{start_}-{c.get('side', '')[:1]}{end_}" if cross else f"{c['path']}:{end_}"),
+                           'on_commit': (c.get('original_commit_id') or '')[:12],
+                           'raised_on_lines': tail_of(c.get('diff_hunk'), min(40, max(6, span)), c.get('side')),
+                           'body': c['body'][:1500], 'thread': [{'who': x['user']['login'], 'body': x['body'][:600]} for x in kids.get(c['id'], [])],
+                           '_src': (c.get('original_commit_id'), c.get('path'), c.get('diff_hunk'), c.get('side'),
+                                    c.get('original_line') or c.get('line'), span)})
         for rv in d['reviews']:
             if rv.get('state') == 'CHANGES_REQUESTED' and not bot(rv['user']) and rv['user']['login'] != login and inside(rv.get('submitted_at'), lo):
-                theirs.append({'who': rv['user']['login'], 'when': rv['submitted_at'], 'where': 'review body', 'body': (rv.get('body') or '')[:1500], 'thread': []})
+                theirs.append({'who': rv['user']['login'], 'when': rv['submitted_at'], 'where': 'review body', 'on_commit': (rv.get('commit_id') or '')[:12],
+                               'body': (rv.get('body') or '')[:1500], 'thread': [], '_src': (rv.get('commit_id'), None, None, None, None, 1)})
+        by_review = collections.defaultdict(list)
+        for c in cm:
+            by_review[c.get('pull_request_review_id')].append(c)
+        reply_only = lambda rv: (rv.get('id') is not None and rv.get('state') == 'COMMENTED' and not (rv.get('body') or '').strip()
+                                 and bool(by_review.get(rv.get('id'))) and all(c.get('in_reply_to_id') for c in by_review[rv.get('id')]))
+        ours_rv = sorted(((rv['submitted_at'], rv['commit_id']) for rv in d['reviews'] if (rv.get('user') or {}).get('login') == login
+                          and rv.get('submitted_at') and rv.get('commit_id') and not reply_only(rv)), key=lambda r: r[0])
+        try:
+            for it in theirs:
+                it['code_at_our_last_head'] = at_our_head(out, key, (pr.get('base') or {}).get('ref'), ours_rv, it['when'], *it.pop('_src'))
+        except Exception as e:  # a passing fetch failure, or anything unforeseen: rerun, rather than file a gap
+            errors.append(f'{"/".join(key)}: {e}')
+            continue
+        not_seen += sum(not (c == 'on a head we reviewed' or isinstance(c, dict) and c.get('on_a_head_we_reviewed'))
+                        for c in (it['code_at_our_last_head'] for it in theirs))
         if theirs:
-            posted = [{'when': c['created_at'], 'where': c.get('path', 'conversation') + (f":{c.get('line')}" if c.get('line') else ''),
+            posted = [{'when': seen_at(c), 'where': c.get('path', 'conversation') + (f":{c.get('line')}" if c.get('line') else ''),
                        'reply': bool(c.get('in_reply_to_id')), 'body': c['body'][:1200]} for c in cm + d['issue_comments'] if c['user']['login'] == login]
             posted += [{'when': rv.get('submitted_at'), 'where': 'review body', 'reply': False, 'body': rv['body'][:1200]}
                        for rv in d['reviews'] if rv['user']['login'] == login and (rv.get('body') or '').strip()]
             batches.append({'pr': f'https://github.com/{"/".join(key[:2])}/pull/{key[2]}', 'title': pr.get('title'), 'author': pr['user']['login'],
                             'our_first_review_session': ts0, 'merged': bool(pr.get('merged_at')), 'state': pr.get('state'),
+                            'our_reviews': [{'when': t, 'head': h[:12]} for t, h in ours_rv],
                             'our_posted_comments': sorted(posted, key=lambda x: x['when'] or ''), 'their_comments_after_our_first_review': theirs})
+    if errors:
+        return incomplete()
     json.dump(still_open, open(os.path.join(out, 'carried-next.json'), 'w'), indent=1)
     os.makedirs(os.path.join(out, 'outcomes'), exist_ok=True)
     for k in range(0, len(batches), 18):
@@ -531,6 +929,7 @@ def github(meta, since, until, out):
              f'- Reactions on our comments in the window: {dict(react)}.',
              f"- PRs with other reviewers' later comments, for the judges: {len(batches)}. The judges see top-level inline comments and "
              "changes-requested reviews only; a point raised in a commented review's body or the conversation is not judged.",
+             f'- Of their items, raised on a head none of our earlier reviews covered: {not_seen}; each says where it stands for the judges.',
              '', '## Threads of four or more messages'] + ['- ' + x for x in longs] + ['', '## Closed unmerged after our comments'] + ['- ' + x for x in closed] + \
             ['', '## Unreachable (404), skipped'] + ['- ' + x for x in unreachable]
     open(os.path.join(out, 'github.md'), 'w').write('\n'.join(lines) + '\n')
@@ -750,7 +1149,12 @@ def agents(out, args, n_chunks, sessions_n, window, login, n_mem, since, until, 
     for m in sorted(glob.glob(os.path.join(out, 'memories', 'memories-*.txt'))):
         d = stage(os.path.join(out, 'aux', os.path.basename(m)[:-4]), {**common, 'memories.txt': m, 'recipes.md': recipes})
         jobs.append((d, fill('memories.md', VERSION=version, N_FILES=open(m).read().count('\n##### FILE '), MEM_SCOPE=mem_scope)))
-    d = stage(os.path.join(out, 'aux', 'audit'), {**common, 'skill-retro.SKILL.md': os.path.join(SKILLS, 'skill-retro', 'SKILL.md')})
+    wf = os.path.join(out, 'gh', 'ci-workflow.yml')  # the github stage fetched it; a copy on this machine can be stale
+    wf = wf if os.path.exists(wf) else f'# {"/".join(CI_WORKFLOW)} was not fetched: this run skipped the GitHub stage\n'
+    cc = os.path.join(out, 'gh', 'ci-callers.txt')
+    cc = cc if os.path.exists(cc) else '# the callers were not checked: this run skipped the GitHub stage\n'
+    d = stage(os.path.join(out, 'aux', 'audit'), {**common, 'skill-retro.SKILL.md': os.path.join(SKILLS, 'skill-retro', 'SKILL.md'),
+                                                  'ci-workflow.yml': wf, 'ci-callers.txt': cc})
     words = lambda p: len(open(p).read().split())
     jobs.append((d, fill('audit.md', VERSION=version, SKILL_WORDS=words(common['SKILL.md']), POSTING_WORDS=words(common['posting.md']))))
     go(jobs)
@@ -1070,10 +1474,18 @@ def self_test():
     json.dump({'pulls/9999': pr, 'pulls/9999/reviews': [], 'pulls/9999/comments': cm, 'issues/9999/comments': []}, open(os.path.join(tmp, 'gh.json'), 'w'))
     open(os.path.join(fake, 'gh'), 'w').write('#!' + sys.executable + '\nimport sys,json\na=sys.argv[1:]\n'
         'import os\nif a[:2]==["api","user"]: print("" if os.environ.get("FAKE_GH_NO_LOGIN") else "tester"); sys.exit(0)\n'
-        'p=a[-1].split("?")[0]; d=json.load(open(' + repr(os.path.join(tmp, 'gh.json')) + '))\n'
-        'k=[x for x in d if p.endswith(x)]\n'
+        'open(' + repr(os.path.join(tmp, 'gh-calls.log')) + ', "a").write(json.dumps(a) + "\\n")\n'
+        'f=a[-1]; p=f.split("?")[0]; d=json.load(open(' + repr(os.path.join(tmp, 'gh.json')) + '))\n'
+        'k=[x for x in d if f.endswith(x)] or [x for x in d if p.endswith(x)]\n'
+        'import re\n'
+        'if not k and re.search(r"/commits/[0-9a-f]{40}$", p): sys.stderr.write("gh: No commit found for SHA: x (HTTP 422)"); sys.exit(1)\n'
         'if not k: sys.stderr.write("gh: Not Found (HTTP 404)"); sys.exit(1)\n'
-        'print(json.dumps(d[max(k,key=len)]))\n')
+        'v=d[max(k,key=len)]\n'
+        'if v=="__502__": sys.stderr.write("gh: Server Error (HTTP 502)"); sys.exit(1)\n'
+        'if v=="__422__": sys.stderr.write("gh: Unprocessable (HTTP 422)"); sys.exit(1)\n'
+        'if v=="__403__": sys.stderr.write("gh: Forbidden (HTTP 403)"); sys.exit(1)\n'
+        'if isinstance(v,dict) and "latin1" in v: sys.stdout.buffer.write(v["latin1"].encode("latin-1")); sys.exit(0)\n'
+        'sys.stdout.write(v) if "-H" in a and isinstance(v,str) else print(json.dumps(v))\n')
     os.chmod(os.path.join(fake, 'gh'), 0o755); old = os.environ['PATH']; os.environ['PATH'] = fake + os.pathsep + old
     try:
         gout = os.path.join(tmp, 'ghrun'); os.makedirs(gout)
@@ -1112,6 +1524,659 @@ def self_test():
         os.environ['PATH'] = old
     nxt = json.load(open(os.path.join(gdir, 'carried-next.json')))
     check('github: a PR closed after the window\'s end is carried, one closed inside it is not', ('openmrs/openmrs-core/7777' in nxt, 'openmrs/openmrs-core/7778' in nxt), (True, False))
+    os.remove(CARRIED)
+    # trap: 4 of the 2026-12-06 judges' 10 misses were code no review of ours saw, a later commit's lines or a merge the
+    # base broke; each item now says where it stands against our reviews. And the auditor read CI from a stale checkout.
+    A_, B_, D_, E_, F_, H_, J_, K_ = 'a' * 40, 'b' * 40, 'd' * 40, 'e' * 40, 'f' * 40, '1' * 40, '2' * 40, '9' * 40
+    mk = lambda i, when, commit, path, hunk, body: {'id': i, 'user': {'login': 'maint'}, 'created_at': at(when), 'path': path, 'line': 2,
+                                                    'original_commit_id': commit, 'diff_hunk': hunk, 'side': 'RIGHT', 'body': body}
+    gd = json.load(open(os.path.join(tmp, 'gh.json')))
+    gd.update({'pulls/9998': {**pr, 'base': {'ref': 'master'}},
+               'pulls/9998/reviews': [{'user': {'login': 'tester'}, 'state': 'COMMENTED', 'submitted_at': at(150), 'commit_id': A_, 'body': ''},
+                                      {'user': {'login': 'maint'}, 'state': 'CHANGES_REQUESTED', 'submitted_at': at(260), 'commit_id': D_, 'body': 'needs a rebase'},
+                                      {'user': {'login': 'maint'}, 'state': 'CHANGES_REQUESTED', 'submitted_at': at(270), 'commit_id': A_, 'body': 'same head body'},
+                                      {'user': {'login': 'tester'}, 'state': 'COMMENTED', 'submitted_at': at(300), 'commit_id': E_, 'body': ''},
+                                      {'id': 777, 'user': {'login': 'tester'}, 'state': 'COMMENTED', 'submitted_at': at(400), 'commit_id': F_, 'body': ''},
+                                      {'id': 779, 'user': {'login': 'tester'}, 'state': 'COMMENTED', 'submitted_at': at(500), 'commit_id': H_, 'body': 'z'},
+                                      {'id': 778, 'user': {'login': 'tester'}, 'state': 'COMMENTED', 'submitted_at': at(600), 'commit_id': J_, 'body': ''},
+                                      {'user': {'login': 'maint'}, 'state': 'CHANGES_REQUESTED', 'submitted_at': at(320), 'commit_id': A_, 'body': 'earlier head body'},
+                                      {'id': 780, 'user': {'login': 'tester'}, 'state': 'COMMENTED', 'submitted_at': at(700), 'commit_id': K_, 'body': ''}],
+               'pulls/9998/comments': [mk(11, 120, B_, 'A.java', '@@ -1 +1,2 @@\n+int x = compute(y);', 'early'),
+                                       mk(12, 200, A_, 'A.java', '@@ -1 +1,2 @@\n+int x = compute(y);', 'on our head'),
+                                       mk(13, 210, B_, 'A.java', '@@ -1,2 +1,3 @@\n class A {\n+  int x = compute(y);', 'later line'),
+                                       mk(14, 220, B_, 'B.java', '@@ -0,0 +1 @@\n+new file', 'new file'),
+                                       mk(15, 250, E_, 'A.java', '@@ -1,2 +1,3 @@\n class A {\n+  int x = compute(y);', 'reviewed only after'),
+                                       mk(16, 230, B_, 'C.java', '@@ -1,3 +1,4 @@\n protected void run() {\n+  if (!check(KEY,\n+      FALSE)) {', 'three lines'),
+                                       {'id': 17, 'user': {'login': 'tester'}, 'created_at': at(400), 'path': 'A.java', 'in_reply_to_id': 12,
+                                        'pull_request_review_id': 777, 'body': 'a reply of ours'},
+                                       mk(18, 450, F_, 'A.java', '@@ -1,2 +1,3 @@\n class A {\n+  int x = compute(y);', 'after a reply'),
+                                       mk(19, 240, B_, 'D.java', '@@ -1,2 +1,3 @@\n class D {\n+  String s = "x";', 'latin'),
+                                       mk(20, 245, B_, 'A.java', '', 'no hunk'),
+                                       mk(21, 550, B_, 'Z.java', '@@ -1,2 +1,3 @@\n class Z {\n+  int z = 1;', 'gone head'),
+                                       {'id': 22, 'user': {'login': 'tester'}, 'created_at': at(600), 'path': 'A.java', 'pull_request_review_id': 778, 'body': 'new of ours'},
+                                       {'id': 23, 'user': {'login': 'tester'}, 'created_at': at(600), 'path': 'A.java', 'in_reply_to_id': 12,
+                                        'pull_request_review_id': 778, 'body': 'reply of ours'},
+                                       mk(24, 650, J_, 'A.java', '@@ -1,2 +1,3 @@\n class A {\n+  int x = compute(y);', 'after a mixed review'),
+                                       mk(25, 248, B_, 'G.java', '@@ -18,3 +18,3 @@\n line 18\n line 19\n+target = compute(q);', 'centre'),
+                                       mk(26, 249, B_, 'K.java', '@@ -1,4 +1,5 @@\n class K {\n   int a = 1;\n \n+  int b = 2;', 'blank in block'),
+                                       mk(27, 251, B_, 'L.js', '@@ -1 +1 @@\n+var a=1;', 'long line'),
+                                       {**mk(28, 252, B_, 'A.java', '@@ -1,3 +1,2 @@\n class A {\n-  int x = compute(z);', 'left side'), 'side': 'LEFT'},
+                                       {**mk(40, 262, B_, 'A.java', '@@ -1,2 +1,2 @@\n class A {\n   int x = compute(z);', 'left context'), 'side': 'LEFT'},
+                                       {**mk(29, 253, B_, 'M.java', '@@ -41,6 +41,7 @@\n   if (s == null) {\n     if (s.isEmpty()) {\n'
+                                             '       cache.clear();\n     }\n   }\n+  return null;', 'generic tail'), 'original_line': 9},
+                                       {**mk(30, 254, B_, 'N.java', '@@ -41,6 +41,7 @@\n   if (s == null) {\n     if (s.isEmpty()) {\n'
+                                             '       log();\n     }\n   }\n+  return null;', 'pure tie'), 'original_line': 47},
+                                       {**mk(35, 257, B_, 'X.java', '@@ -1,11 +1,11 @@\n class X {\n   void f(String s) {\n     String t = s.trim();\n'
+                                             + ''.join(f'     int v{n} = {n};\n' for n in range(4, 11)) + '+    use(t);', 'nine lines'),
+                                        'line': 11, 'start_line': 3, 'original_line': 11, 'original_start_line': 3},
+                                       mk(36, 258, B_, 'src/neu/Y.java', '@@ -1,2 +1,3 @@\n class Y {\n+  int n() { return n.intValue(); }', 'moved'),
+                                       mk(37, 259, B_, 'src/new/W.java', '@@ -1,2 +1,3 @@\n class W {\n+  int w = 1;', 'renamed'),
+                                       {**mk(42, 264, B_, 'Q.java', '@@ -30,2 +30,6 @@\n   public void save(Order o) {\n+    if (o == null) {\n'
+                                             '+      log.debug("saving");\n+      return;\n+    }\n+    repo.save(o, Boolean.TRUE);', 'lookalike changed'), 'original_line': 35},
+                                       mk(46, 750, K_, 'A.java', '@@ -1,2 +1,3 @@\n class A {\n+  int x = compute(y);', 'after an empty review'),
+                                       mk(48, 269, 'c0' * 20, 'NEWR.java', '@@ -0,0 +1,2 @@\n+class R {\n+  int fresh = 1;', 'rebased new'),
+                                       mk(49, 270, B_, 'src/new/Renamed.java', '@@ -1,3 +1,3 @@\n class Renamed {\n   int count = 0;\n+  int total = sum(values, true);', 'renamed edited'),
+                                       {**mk(50, 271, B_, 'CP.java', '@@ -8,5 +8,2 @@\n   public void delete(Item i) {\n-    if (!Context.hasPrivilege(MANAGE)) {\n'
+                                             '-      throw new Denied();\n-    }', 'copied guard'), 'side': 'LEFT'},
+                                       mk(43, 265, B_, 'GN.java', '@@ -1,4 +1,7 @@\n class G {\n+  String risky(Date d) {\n+    return DateFormatUtils.format(d, "y");\n+  }', 'generic end'),
+                                       {**mk(52, 273, B_, 'LC.java', '@@ -9,5 +9,2 @@\n   }\n \n-  void legacyCleanup() {\n-    purgeEverything();\n-  }',
+                                             'generic context'), 'side': 'LEFT'},
+                                       {**mk(53, 274, B_, 'LL.java', '@@ -1,3 +1,2 @@\n class L2 {\n-  String s = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx";', 'long deleted'), 'side': 'LEFT'},
+                                       {**mk(54, 275, B_, 'TB.java', '@@ -28,5 +28,2 @@\n   public void purge(Item i) {\n-    if (!Context.hasPrivilege(MANAGE)) {\n'
+                                             '-      throw new Denied();\n-    }', 'twin methods'), 'side': 'LEFT', 'original_line': 31, 'line': 31},
+                                       {**mk(51, 272, B_, 'HD.java', '@@ -1,2 +0,0 @@\n-  int ystart = 2;\n-  int x = compute(z);', 'deleted at the top'), 'side': 'LEFT'},
+                                       {**mk(47, 268, B_, 'HD.java', '@@ -1,4 +1,2 @@\n class H {\n-  int ystart = 2;\n-  int x = compute(z);', 'half deleted'), 'side': 'LEFT'},
+                                       {**mk(44, 266, B_, 'GD.java', '@@ -1,4 +1,1 @@\n class A {\n-  if (!allowed()) {\n-    throw new Denied();\n-  }', 'guard deleted'), 'side': 'LEFT'},
+                                       {**mk(45, 267, B_, 'PR.java', '@@ -1,8 +1,8 @@\n' + ''.join(f'-  int a{n} = {n};\n+  int b{n} = {n};\n' for n in range(1, 9)).rstrip('\n'),
+                                             'pairs'), 'line': 8, 'start_line': 1, 'original_line': 8, 'original_start_line': 1},
+                                       {**mk(55, 276, B_, 'X.java', '@@ -1,11 +1,11 @@\n class X {\n   void f(String s) {\n     String t = s.trim();\n'
+                                             + ''.join(f'     int v{n} = {n};\n' for n in range(4, 11)) + '+    use(t);', 'both panes'),
+                                        'line': 11, 'start_line': 3, 'original_line': 11, 'original_start_line': 3, 'start_side': 'LEFT'},
+                                       mk(41, 263, B_, 'IN.java', '@@ -44,5 +44,7 @@\n   void save(Item item) {\n     check(item);\n     log(item);\n'
+                                          '+    audit(item);\n+    audit2(item);\n     return repo.save(item, Boolean.FALSE);', 'inserted above'),
+                                       mk(38, 260, B_, 'OC.java', '@@ -1,6 +1,6 @@\n class O {\n   void f() {\n     int a = 1;\n     int b = 2;\n     int c = 3;\n'
+                                          '+    if (!Boolean.parseBoolean(someVeryLongConfigurationPropertyNameThatGoesOnAndOnForAWhile)) {', 'one char'),
+                                       mk(39, 261, B_, 'api/pom.xml', '@@ -1,2 +1,3 @@\n <project>\n+  <artifactId>api</artifactId>', 'pom'),
+                                       mk(34, 256, B_, 'C2.java', '@@ -1,3 +1,4 @@\n protected void run() {\n+  if (!check(KEY,\n+      FALSE)) {', 'weak second'),
+                                       {**mk(32, 255, B_, 'Q.java', '@@ -30,2 +30,6 @@\n   public void save(Order o) {\n+    if (o == null) {\n'
+                                             '+      log.debug("saving");\n+      return;\n+    }\n     repo.save(o, Boolean.FALSE);', 'lookalike'), 'original_line': 35}],
+               'issues/9998/comments': [], f'contents/A.java?ref={A_}': 'class A {\n  int x = compute(z);\n}\n',
+               f'contents/D.java?ref={A_}': {'latin1': 'class D {\n  String s = "\u00e9";\n}\n'},
+               f'contents/G.java?ref={A_}': ''.join('target = compute(r);\n' if n == 20 else f'line {n}\n' for n in range(1, 31)),
+               f'commits/{A_}': {'sha': A_}, f'commits/{E_}': {'sha': E_},
+               f'contents/K.java?ref={A_}': 'class K {\n  int a = 1;\n\n  int b = 2;\n}\n',
+               f'contents/L.js?ref={A_}': 'var a=1;' + 'x' * 5000 + '\n',
+               f'contents/M.java?ref={A_}': ''.join(['void one() {\n  if (s == null) {\n    if (s.isEmpty()) {\n      log();\n    }\n  }\n  return null;\n}\n']
+                                                    + [f'int pad{n};\n' for n in range(9, 41)]
+                                                    + ['void risky() {\n  if (s == null) {\n    if (s.isEmpty()) {\n      cache.clear();\n    }\n  }\n  return null;\n}\n']),
+               f'contents/Q.java?ref={A_}': ''.join(['class Q {\n  public void load(Order o) {\n    if (o == null) {\n      log.debug("loading");\n'
+                                                     '      return;\n    }\n    repo.load(o);\n  }\n'] + [f'  int pad{n};\n' for n in range(9, 30)]
+                                                    + ['  public void save(Order o) {\n    repo.save(o, Boolean.FALSE);\n  }\n}\n']),
+               f'compare/{A_}...{B_}': {'files': [{'filename': 'B.java', 'status': 'added'}, {'filename': 'src/neu/Y.java', 'status': 'added'},
+                                                  {'filename': 'src/old/Y.java', 'status': 'removed'},
+                                                  {'filename': 'src/new/W.java', 'status': 'renamed', 'previous_filename': 'src/was/W.java'},
+                                                  {'filename': 'api/pom.xml', 'status': 'added'}, {'filename': 'legacy/pom.xml', 'status': 'removed'},
+                                                  {'filename': 'src/new/Renamed.java', 'status': 'added'}, {'filename': 'src/old/Original.java', 'status': 'removed'}]},
+               f"compare/{A_}...{'c0' * 20}": {'merge_base_commit': {'sha': 'c1' * 20}, 'files': [{'filename': 'NEWR.java', 'status': 'added'}]},
+               f'contents/src/old/Original.java?ref={A_}': 'class Original {\n  int count = 0;\n  int total = sum(values, false);\n}\n',
+               f'contents/CP.java?ref={A_}': 'class C {\n  public void save(Item i) {\n    if (!Context.hasPrivilege(MANAGE)) {\n      throw new Denied();\n    }\n'
+                                             '    repo.save(i);\n  }\n  public void delete(Item i) {\n    repo.delete(i);\n  }\n}\n',
+               f'contents/LC.java?ref={A_}': 'class L {\n  void a() {\n    if (x) {\n      y();\n    }\n  }\n  void b() {\n    z();\n  }\n\n'
+                                             '  void legacyCleanup() {\n    purgeEverything();\n  }\n}\n',
+               f'contents/LL.java?ref={A_}': 'class L2 {\n  String s = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx";\n}\n',
+               f'contents/TB.java?ref={A_}': 'class T {\n  public void purge(Item i) {\n    if (!Context.hasPrivilege(MANAGE)) {\n      throw new Denied();\n    }\n'
+                                             '    a();\n  }\n' + ''.join(f'  int pad{n};\n' for n in range(8, 28)) + '  public void purge(Item i) {\n    b();\n  }\n}\n',
+               f'contents/HD.java?ref={A_}': 'class H {\n  int other = 1;\n  int x = compute(z);\n}\n',
+               f'contents/GN.java?ref={A_}': 'class G {\n  void a() {\n    x();\n  }\n}\n',
+               f'contents/GD.java?ref={A_}': 'class A {\n  int x = compute(z);\n}\n',
+               f'contents/PR.java?ref={A_}': ''.join(f'  int a{n} = {n};\n' for n in range(1, 9)),
+               f'contents/IN.java?ref={A_}': ''.join(f'  int f{n} = {n};\n' for n in range(1, 45))
+                                             + '  void save(Item item) {\n    check(item);\n    log(item);\n    return repo.save(item, Boolean.FALSE);\n  }\n'
+                                             + ''.join(f'  int g{n} = {n};\n' for n in range(50, 90)),
+               f'contents/OC.java?ref={A_}': 'class O {\n  void f() {\n    int a = 1;\n    int b = 2;\n    int c = 3;\n'
+                                             '    if (Boolean.parseBoolean(someVeryLongConfigurationPropertyNameThatGoesOnAndOnForAWhile)) {\n      go();\n    }\n  }\n}\n',
+               f'contents/legacy/pom.xml?ref={A_}': '<project>\n  <artifactId>legacy</artifactId>\n</project>\n',
+               f'contents/X.java?ref={A_}': 'class X {\n  void f(String s) {\n    String t = s.trim();\n' + ''.join(f'    int v{n} = {n};\n' for n in range(4, 11))
+                                            + '    use(t);\n  }\n}\n',
+               f'contents/src/old/Y.java?ref={A_}': 'class Y {\n  int n() { return n.intValue(); }\n}\n',
+               f'contents/src/was/W.java?ref={A_}': 'class W {\n  int w = 1;\n}\n',
+               f'contents/C2.java?ref={A_}': 'protected void run() {\n  if (!helper(KEY,\n      value)) {\n    stop();\n  }\n}\n'
+                                             + ''.join(f'int pad{n};\n' for n in range(7, 30)) + '  x = FALSE;\n',
+               f'contents/N.java?ref={A_}': ''.join(['void one() {\n  if (s == null) {\n    if (s.isEmpty()) {\n      log();\n    }\n  }\n  return null;\n}\n']
+                                                    + [f'int pad{n};\n' for n in range(9, 41)]
+                                                    + ['void two() {\n  if (s == null) {\n    if (s.isEmpty()) {\n      log();\n    }\n  }\n  return null;\n}\n']),
+               'repos/openmrs/openmrs-module-r1/contents/.github/workflows/claude-pr-review.yml':
+                   'on:\n  workflow_call:\n    inputs:\n      skill_url:\n        description: "override"\njobs:\n  r:\n'
+                   '    uses: openmrs/openmrs-contrib-gha-workflows/.github/workflows/claude-pr-review.yml@main\n',
+               'repos/openmrs/openmrs-module-r2/contents/.github/workflows/claude-pr-review.yml':
+                   '    uses: openmrs/openmrs-contrib-gha-workflows/.github/workflows/claude-pr-review.yml@main\n    with:\n      skill_url: >-\n'
+                   '        https://x/old/SKILL.md\n',
+               'repos/openmrs/openmrs-module-c1/contents/.github/workflows/claude-pr-review.yml':
+                   'jobs:\n  review:\n    uses: openmrs/openmrs-contrib-gha-workflows/.github/workflows/claude-pr-review.yml@main\n'
+                   '  other:\n    uses: openmrs/other/.github/workflows/x.yml@main\n    with:\n      skill_url: https://example.invalid/OTHER.md\n',
+               'repos/openmrs/openmrs-module-f1/contents/.github/workflows/claude-pr-review.yml':
+                   'jobs:\n  review:  # the review job\n    uses: openmrs/openmrs-contrib-gha-workflows/.github/workflows/claude-pr-review.yml@main\n'
+                   '    with: { skill_url: https://x/flow/SKILL.md, model: m }\n  other:\n    uses: openmrs/other/.github/workflows/x.yml@main\n'
+                   '    with:\n      skill_url: https://example.invalid/OTHER2.md\n',
+               'repos/openmrs/openmrs-module-q/contents/.github/workflows/claude-pr-review.yml':
+                   "    uses: 'openmrs/openmrs-contrib-gha-workflows/.github/workflows/claude-pr-review.yml@ba283b89'\n",
+               'search/code': {'items': [{'repository': {'full_name': r}, 'path': f} for r, f in (
+                   ('openmrs/openmrs-core', '.github/workflows/claude-pr-review.yml'), ('openmrs/openmrs-contrib-cluster', '.github/workflows/claude-pr-review.yaml'),
+                   ('openmrs/openmrs-contrib-gha-workflows', '.github/workflows/claude-pr-review.yml'),
+                   ('openmrs/openmrs-module-q', '.github/workflows/claude-pr-review.yml'), ('openmrs/openmrs-module-r1', '.github/workflows/claude-pr-review.yml'),
+                   ('openmrs/openmrs-module-r2', '.github/workflows/claude-pr-review.yml'), ('openmrs/openmrs-module-c1', '.github/workflows/claude-pr-review.yml'),
+                   ('openmrs/openmrs-module-f1', '.github/workflows/claude-pr-review.yml'))]},
+               'repos/openmrs/openmrs-core/contents/.github/workflows/claude-pr-review.yml':
+                   'jobs:\n  r:\n    uses: openmrs/openmrs-contrib-gha-workflows/.github/workflows/claude-pr-review.yml@main\n',
+               'repos/openmrs/openmrs-contrib-cluster/contents/.github/workflows/claude-pr-review.yaml':
+                   '    uses: openmrs/openmrs-contrib-gha-workflows/.github/workflows/claude-pr-review.yml@ba283b89\n    with:\n'
+                   '      skill_url: ${{ vars.SKILL_URL }}\n',
+               f'contents/C.java?ref={A_}': 'protected void run() {\n  if (!helper(KEY,\n      value)) {\n    stop();\n  }\n}\n'
+                                            'void other() {\n  x = FALSE;\n}\n',
+               'repos/openmrs/openmrs-core/commits': [{'sha': 'c' * 40, 'commit': {'committer': {'date': at(240)}, 'message': 'Merge #71\n\nbody'}}],
+               'repos/openmrs/openmrs-contrib-gha-workflows/contents/.github/workflows/claude-pr-review.yml': 'name: claude-pr-review\n'})
+    json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
+    E2, A2, F2 = '3' * 40, '4' * 40, '5' * 40
+    gd.update({'pulls/9993': {**pr, 'base': {'ref': 'master'}}, 'issues/9993/comments': [],
+               'pulls/9993/reviews': [{'id': 1, 'user': {'login': 'tester'}, 'state': 'COMMENTED', 'submitted_at': at(100), 'commit_id': E2, 'body': 'x'},
+                                      {'id': 2, 'user': {'login': 'tester'}, 'state': 'COMMENTED', 'submitted_at': at(200), 'commit_id': A2, 'body': 'y'},
+                                      {'id': 99, 'user': {'login': 'maint'}, 'state': 'COMMENTED', 'submitted_at': at(250), 'commit_id': A2, 'body': ''},
+                                      {'id': 98, 'user': {'login': 'maint'}, 'state': 'COMMENTED', 'submitted_at': at(298), 'commit_id': A2, 'body': ''}],
+               'pulls/9993/comments': [{**mk(59, -10, A2, 'T.java', '@@ -1,2 +1,3 @@\n class T {\n+  riskyCall(x);', 'drafted before, seen after'),
+                                        'pull_request_review_id': 99},
+                                       {**mk(60, 150, A2, 'T.java', '@@ -1,2 +1,3 @@\n class T {\n+  riskyCall(x);', 'ours, drafted early'),
+                                        'user': {'login': 'tester'}, 'pull_request_review_id': 2},
+                                       {**mk(61, 300, A2, 'T.java', '@@ -1,2 +1,3 @@\n class T {\n+  riskyCall(x);', 'made after its review'),
+                                        'pull_request_review_id': 98},
+                                       mk(33, 300, F2, 'R.java', '@@ -1,2 +1,3 @@\n class R {\n+  int risky = 1;', 'older head later'),
+                                       mk(56, 301, F2, 'S.java', '@@ -1,5 +1,5 @@\n class S {\n   void take(Loc loc, int qty) {\n     check(loc);\n'
+                                          '     count(qty);\n-    stockService.reserve(loc, qty);\n+    stockService.reserve(loc, qty, Boolean.FALSE);', 'held by the newer head'),
+                                       {**mk(57, 302, F2, 'U.java', '@@ -1,6 +1,3 @@\n class U {\n   void purge(Item i) {\n-    if (!allowed(i)) {\n'
+                                             '-      throw new Denied();\n-    }', 'deletion seen at an older head'), 'side': 'LEFT'},
+                                       {**mk(58, 303, F2, 'W.java', '@@ -1,6 +1,3 @@\n class W {\n   void purge(Item i) {\n-    if (!allowed(i)) {\n'
+                                             '-      throw new Denied();\n-    }', 'guard moved, not deleted'), 'side': 'LEFT'}],
+               f'contents/R.java?ref={E2}': 'class R {\n  int risky = 1;\n}\n', f'contents/R.java?ref={A2}': 'class R {\n}\n',
+               f'contents/T.java?ref={E2}': 'class T {\n}\n', f'contents/T.java?ref={A2}': 'class T {\n  riskyCall(x);\n}\n',
+               f'contents/S.java?ref={E2}': 'class S {\n  void take(Loc loc, int qty) {\n    check(loc);\n    count(qty);\n'
+                                            '    stockService.reserve(loc, qty);\n    done();\n  }\n}\n',
+               f'contents/S.java?ref={A2}': 'class S {\n  void take(Loc loc, int qty) {\n    check(loc);\n    count(qty);\n'
+                                            '    log.debug("reserving");\n    stockService.reserve(loc, qty, Boolean.FALSE);\n    done();\n  }\n}\n',
+               f'contents/U.java?ref={E2}': 'class U {\n  void purge(Item i) {\n    repo.purge(i);\n  }\n}\n',
+               f'contents/W.java?ref={E2}': 'class W {\n  void purge(Item i) {\n    check(i);\n    repo.purge(i);\n    log(i);\n    audit(i);\n  }\n'
+                                            '  void check(Item i) {\n    if (!allowed(i)) {\n      throw new Denied();\n    }\n  }\n}\n',
+               f'contents/W.java?ref={A2}': 'class W {\n  void purge(Item i) {\n    if (!allowed(i)) {\n      throw new Denied();\n'
+                                            '    }\n    repo.purge(i);\n  }\n}\n',
+               f'contents/U.java?ref={A2}': 'class U {\n  void purge(Item i) {\n    if (!allowed(i)) {\n      throw new Denied();\n'
+                                            '    }\n    repo.purge(i);\n  }\n}\n'})
+    json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
+    X2, Y2, Z2 = '6' * 40, '7' * 40, '8' * 40
+    gd.update({'pulls/9992': {**pr, 'base': {'ref': 'master'}}, 'issues/9992/comments': [], 'pulls/9992/comments': [],
+               'pulls/9992/reviews': [{'id': 1, 'user': {'login': 'tester'}, 'state': 'COMMENTED', 'submitted_at': at(200), 'commit_id': X2, 'body': 'x'},
+                                      {'id': 2, 'user': {'login': 'tester'}, 'state': 'COMMENTED', 'submitted_at': at(100), 'commit_id': Y2, 'body': 'y'},
+                                      {'id': 3, 'user': {'login': 'maint'}, 'state': 'CHANGES_REQUESTED', 'submitted_at': at(300), 'commit_id': Z2, 'body': 'order'}]})
+    json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
+    json.dump({'openmrs/openmrs-core/9998': at(0), 'openmrs/openmrs-core/9993': at(0), 'openmrs/openmrs-core/9992': at(0)}, open(CARRIED, 'w'))
+    gdir = os.path.join(tmp, 'ghrun-heads'); os.makedirs(gdir)
+    open(os.path.join(tmp, 'gh-calls.log'), 'w').close()
+    os.environ['PATH'] = fake + os.pathsep + old
+    try:
+        github(meta, since, until, gdir)
+    except Exception as e:  # reported by the checks below, not as a crash that skips the rest
+        print('github raised', repr(e))
+    finally:
+        os.environ['PATH'] = old
+    bp = os.path.join(gdir, 'outcomes', 'batch-01.json')
+    b98 = ([b for b in json.load(open(bp)) if b['pr'].endswith('/9998')] if os.path.exists(bp) else [{}])[0] or {'our_reviews': None}
+    got = {i['body']: i.get('code_at_our_last_head') for i in b98.get('their_comments_after_our_first_review', [])}
+    lat, reb, aft, same, three = (got.get(x) for x in ('later line', 'needs a rebase', 'reviewed only after', 'same head body', 'three lines'))
+    lat1 = got.get('latin')
+    blk, lng, ear = got.get('blank in block'), got.get('long line'), got.get('earlier head body')
+    gen, tie = got.get('generic tail'), got.get('pure tie')
+    look = got.get('lookalike')
+    b93 = ([b for b in json.load(open(bp)) if b['pr'].endswith('/9993')] if os.path.exists(bp) else [{}])[0] or {}
+    by93 = {i['body']: i.get('code_at_our_last_head') for i in b93.get('their_comments_after_our_first_review', [])}
+    older = [by93.get('older head later')]
+    dr = [i for i in b93.get('their_comments_after_our_first_review', []) if i['body'] == 'drafted before, seen after']
+    check('github: a comment GitHub made after the time its review was submitted is dated when it was made (311 real ones, up to 2 s)',
+          [i['when'] for i in b93.get('their_comments_after_our_first_review', []) if i['body'] == 'made after its review'], [at(300)])
+    po = [x['when'] for x in b93.get('our_posted_comments', []) if x['body'] == 'ours, drafted early']
+    check('github: a comment is dated when its review was submitted, not when drafted, theirs and ours, so a review of ours in '
+          'between counts as before it',
+          ([(i['when'], i.get('code_at_our_last_head')) for i in dr], po), ([(at(250), 'on a head we reviewed')], [at(200)]))
+    nh, ds, mg = by93.get('held by the newer head'), by93.get('deletion seen at an older head'), by93.get('guard moved, not deleted')
+    check('github: a head where the line stands unchanged wins over an older one whose block scores higher; a head where the '
+          'deletion was already made wins over one where its lines still stand, and a guard moved elsewhere is no deletion',
+          ((nh.get('head'), nh.get('line_identical')) if isinstance(nh, dict) else nh,
+           (ds.get('head'), ds.get('deleted_lines_stand')) if isinstance(ds, dict) else ds,
+           (mg.get('head'), mg.get('deleted_lines_stand')) if isinstance(mg, dict) else mg),
+          ((A2[:12], True), (E2[:12], False), (A2[:12], True)))
+    check('github: a line under added lines is shown where it stands, beside a lookalike the block matched; a later review of an older '
+          'commit does not hide the head that held the line',
+          (look.get('line_identical') if isinstance(look, dict) else look,
+           '31:     repo.save(o, Boolean.FALSE);' in (look.get('lines', '').split('\n') if isinstance(look, dict) else []),
+           [(o.get('head'), o.get('best_match')) if isinstance(o, dict) else o for o in older]),
+          (True, True, [(E2[:12], 1.0)]))
+    nine, mv, rn = got.get('nine lines'), got.get('moved'), got.get('renamed')
+    wh = {i['body']: (i['where'], i.get('raised_on_lines', '')) for i in b98.get('their_comments_after_our_first_review', [])}
+    check('github: a range from one pane of the diff to the other names both sides and is read from its last line',
+          (wh.get('both panes', ('', ''))[0], len(wh.get('both panes', ('', ''))[1].split('\n'))), ('X.java:L3-R11', 6))
+    la = '  String q = "' + 'SELECT a.b, c.d FROM t ' * 12 + 'WHERE x = 1";'
+    lm = match('f' * 40, ['class Q {', la.replace('x = 1', 'x = 2'), '}'], ['class Q {', la.strip()], 2)
+    ld = match_deleted('f' * 40, ['class Q {', la.replace('x = 1', 'x = 2'), '  int x = 1;', '}'], ['class Q {', la.strip()], ['int x = 1;'])
+    check('github: lines alike in their first 200 characters and not after read below 1.0, and not as identical, deleted ones too',
+          (lm['best_match'] < 1.0, lm['line_identical'], ld['best_match'] < 1.0), (True, False, True))
+    b92 = ([b for b in json.load(open(bp)) if b['pr'].endswith('/9992')] if os.path.exists(bp) else [{}])[0] or {}
+    order = [i.get('code_at_our_last_head') for i in b92.get('their_comments_after_our_first_review', [])]
+    check('github: a long comment carries its whole range, and its first line reaches the judges; a moved or renamed file is matched at its old '
+          'path; reviews out of order still give the latest as the last head',
+          (wh.get('nine lines', ('', ''))[0], 's.trim()' in wh.get('nine lines', ('', ''))[1],
+           isinstance(nine, dict) and '3:     String t = s.trim();' in nine['lines'].split('\n'),
+           (mv.get('possibly_moved_from'), mv.get('best_match')) if isinstance(mv, dict) else mv, (rn.get('moved_from'), rn.get('best_match')) if isinstance(rn, dict) else rn,
+           [o.get('our_last_head_before_it') if isinstance(o, dict) else o for o in order]),
+          ('X.java:3-11', True, True, ('src/old/Y.java', 1.0), ('src/was/W.java', 1.0), [X2[:12]]))
+    check('transient: a server error, a 429, a timeout or a rate-limit 403 may clear; a plain 403 will not',
+          [transient(RuntimeError(x)) for x in ('gh: Server Error (HTTP 502)', 'gh: too many (HTTP 429)', 'gh api x: timed out',
+                                                'gh: API rate limit exceeded for user (HTTP 403)', 'gh: Forbidden (HTTP 403)',
+                                                'error connecting to api.github.com', 'read tcp: connection reset by peer', 'gh: Gone (HTTP 410)')],
+          [True, True, True, True, False, True, True, False])
+    lc = got.get('lookalike changed')
+    check('github: a changed line that matches strongly outside the block\'s window gets a second window there',
+          ((lc.get('the_line_itself') or {}).get('lines', '').split('\n')[5:6] if isinstance(lc, dict) else lc),
+          ['31:     repo.save(o, Boolean.FALSE);'])
+    check('github: an empty review with no comments is a review of its head, not a thread reply', got.get('after an empty review'), 'on a head we reviewed')
+    rb, re_, cpg = got.get('rebased new'), got.get('renamed edited'), got.get('copied guard')
+    check('github: after a rebase the compare cannot call a file new; a file renamed and edited is offered at its old path; a deleted guard '
+          'with a copy in another method does not stand',
+          (isinstance(rb, str) and 'rebased since' in rb, (re_.get('possibly_moved_from') if isinstance(re_, dict) else re_),
+           (cpg.get('deleted_lines_stand') if isinstance(cpg, dict) else cpg)),
+          (True, 'src/old/Original.java', False))
+    tw = got.get('twin methods')
+    check('github: between two identical places before a deletion, the line the comment names decides', (tw.get('deleted_lines_stand') if isinstance(tw, dict) else tw), False)
+    gc, ld = got.get('generic context'), got.get('long deleted')
+    check('github: a deletion after generic lines (`}`, a blank) is placed by its own lines; a deleted line over 300 characters is read whole',
+          tuple((x.get('deleted_lines_stand') if isinstance(x, dict) else x) for x in (gc, ld)), (True, True))
+    top = got.get('deleted at the top')
+    check('github: a deletion with no unchanged line before it is matched as a block, and does not stand where an earlier line never did',
+          ((top.get('line_identical'), top.get('deleted_lines_stand'), top.get('base_side')) if isinstance(top, dict) else top), (True, False, True))
+    half = got.get('half deleted')
+    check('github: a deletion whose last line stands at our head but an earlier one never did does not stand as a whole',
+          ((half.get('line_identical'), half.get('deleted_lines_stand')) if isinstance(half, dict) else half), (True, False))
+    gen2, gd2 = got.get('generic end'), got.get('guard deleted')
+    pairs = [i.get('raised_on_lines', '') for i in b98.get('their_comments_after_our_first_review', []) if i['body'] == 'pairs']
+    calls2 = [json.loads(x) for x in open(os.path.join(tmp, 'gh-calls.log'))]
+    check('github: a generic last line whose code our head lacks is not read as unchanged; a deleted guard our head never had does not stand; '
+          'a range of -/+ pairs keeps its first line; a commit is checked on one page',
+          ((gen2.get('line_identical') if isinstance(gen2, dict) else gen2), (gd2.get('deleted_lines_stand') if isinstance(gd2, dict) else gd2),
+           [x.split('\n')[0] for x in pairs],
+           [c for c in calls2 if re.search(r'/commits/[0-9a-f]{40}$', c[-1]) and '--paginate' in c]),
+          (False, False, ['+  int b1 = 1;'], []))
+    ins = got.get('inserted above')
+    check('github: a line with lines added above it since our head is centred on and read as unchanged',
+          ((ins.get('line_identical'), '48:     return repo.save(item, Boolean.FALSE);' in ins['lines'].split('\n')) if isinstance(ins, dict) else ins),
+          (True, True))
+    one, pom = got.get('one char'), got.get('pom')
+    check('github: a one-character change is not identical and scores under 1.0; a removed file of the same name without the line is no move; '
+          'each review body queries its own window',
+          ((one.get('line_identical'), one.get('best_match') < 1.0) if isinstance(one, dict) else one,
+           (pom.get('possibly_moved_from'), pom.get('line_identical')) == ('legacy/pom.xml', False) if isinstance(pom, dict) else pom,
+           {'sha': ['master'], 'since': [at(300)], 'until': [at(320)], 'per_page': ['100']} in
+           [urllib.parse.parse_qs(urllib.parse.urlsplit(json.loads(x)[-1]).query) for x in open(os.path.join(tmp, 'gh-calls.log'))
+            if json.loads(x)[-1].startswith('repos/openmrs/openmrs-core/commits?')]),
+          ((False, True), True, True))
+    weak = got.get('weak second')
+    check('github: a line that matches only weakly elsewhere gets no second window', isinstance(weak, dict) and 'the_line_itself' not in weak, True)
+    check('github: a generic ending matches the method its earlier lines name, and a tie goes to the line the comment names',
+          (isinstance(gen, dict) and '44:       cache.clear();' in gen['lines'].split('\n') and '4:       log();' not in gen['lines'].split('\n'),
+           isinstance(tie, dict) and '47:   return null;' in tie['lines'].split('\n') and '7:   return null;' not in tie['lines'].split('\n')),
+          (True, True))
+    check('github: a blank line among the matched ones keeps identical code at 1.0; a megabyte line reaches the judges cut; a review body on an '
+          'earlier head we reviewed counts as on one; a LEFT comment is on the base\'s side, not a deleted line',
+          ((blk or {}).get('best_match') if isinstance(blk, dict) else blk,
+           max(len(x) for x in lng['lines'].split('\n')) <= 310 if isinstance(lng, dict) else lng,
+           ((ear.get('on_a_head_we_reviewed'), ear.get('our_last_head_before_it')) if isinstance(ear, dict) else ear),
+           got.get('left side'), (got.get('left context') or {}).get('base_side', 'none') if isinstance(got.get('left context'), dict) else got.get('left context')),
+          (1.0, True, (True, E_[:12]), {'head': A_[:12], 'best_match': 1.0, 'lines': '1: class A {\n2:   int x = compute(z);\n3: }\n4: ',
+                                         'line_identical': True, 'base_side': True, 'deleted_lines_stand': True}, 'none'))
+    calls_ = [json.loads(x)[-1] for x in open(os.path.join(tmp, 'gh-calls.log'))]
+    base_q = [urllib.parse.parse_qs(urllib.parse.urlsplit(c).query) for c in calls_ if c.startswith('repos/openmrs/openmrs-core/commits?')]
+    raw = {i['body']: i.get('raised_on_lines') for i in b98.get('their_comments_after_our_first_review', [])}
+    cen = got.get('centre')
+    check('github: the base query names the branch and the window from our last review before the item; the workflow is read on its default branch',
+          ({'sha': ['master'], 'since': [at(150)], 'until': [at(260)], 'per_page': ['100']} in base_q,
+           'repos/openmrs/openmrs-contrib-gha-workflows/contents/.github/workflows/claude-pr-review.yml' in calls_),
+          (True, True))
+    check('github: a head GitHub no longer serves is said so; a review mixing a new comment with a reply is a review; the lines are centred on the match; '
+          'the item carries the lines it was raised on',
+          (got.get('gone head'), got.get('after a mixed review'),
+           isinstance(cen, dict) and all(f'{n}: line {n}' in cen['lines'] for n in (15, 25)) and not any(f'{n}: line {n}' in cen['lines'] for n in (14, 26)),
+           (raw.get('later line') or '').split('\n')[-1]),
+          (f'{H_[:12]}, the last head we reviewed before it, is no longer served by GitHub', 'on a head we reviewed', True, '+  int x = compute(y);'))
+    check('github: the callers of the shared workflow are listed with any skill_url each passes, the shared repository left out',
+          open(os.path.join(gdir, 'gh', 'ci-callers.txt')).read().split('\n')[1:] if os.path.exists(os.path.join(gdir, 'gh', 'ci-callers.txt')) else None,
+          ['openmrs/openmrs-contrib-cluster .github/workflows/claude-pr-review.yaml: calls it @ba283b89; skill_url ${{ vars.SKILL_URL }}',
+           'openmrs/openmrs-core .github/workflows/claude-pr-review.yml: calls it @main; no skill_url (the shared default)',
+           'openmrs/openmrs-module-c1 .github/workflows/claude-pr-review.yml: calls it @main; no skill_url (the shared default)',
+           'openmrs/openmrs-module-f1 .github/workflows/claude-pr-review.yml: calls it @main; skill_url https://x/flow/SKILL.md',
+           'openmrs/openmrs-module-q .github/workflows/claude-pr-review.yml: calls it @ba283b89; no skill_url (the shared default)',
+           'openmrs/openmrs-module-r1 .github/workflows/claude-pr-review.yml: calls it @main; no skill_url (the shared default)',
+           'openmrs/openmrs-module-r2 .github/workflows/claude-pr-review.yml: calls it @main; skill_url https://x/old/SKILL.md', ''])
+    check('github: a thread reply of ours reviews no head, and a file that is not UTF-8 is read, not a fetch error',
+          ((got.get('after a reply') or {}).get('head') if isinstance(got.get('after a reply'), dict) else got.get('after a reply'),
+           isinstance(lat1, dict) and '2:   String s = "\ufffd";' in lat1['lines'], got.get('no hunk')),
+          (A_[:12], True, f'GitHub gave no lines for it; our last review before it was of {A_[:12]}'))
+    check('github: a head reviewed only after the item is not one we reviewed; a review body on our head still gets the base\'s commits; '
+          'three lines find the code one line alone did not',
+          (aft.get('head') if isinstance(aft, dict) else aft, (same.get('on_a_head_we_reviewed'), (same.get('base_commits_between') or {}).get('count')) if isinstance(same, dict) else same,
+           isinstance(three, dict) and '1: protected void run() {' in three['lines'] and '2:   if (!helper(KEY,' in three['lines']),
+          (A_[:12], (True, 1), True))
+    check('github: each item says where it stands against our reviews: none before it, a head we reviewed, our head\'s lines, a file not there, the base moving',
+          (got.get('early'), got.get('on our head'), lat.get('head') if isinstance(lat, dict) else lat,
+           isinstance(lat, dict) and '2:   int x = compute(z);' in lat['lines'] and lat['best_match'] >= 0.8, got.get('new file'),
+           [c['subject'] for c in (reb.get('base_commits_between') or {}).get('first', [])] if isinstance(reb, dict) else reb, b98['our_reviews']),
+          ('no review of ours before it', 'on a head we reviewed', A_[:12], True, f"B.java was added after {A_[:12]}, the last head we reviewed before it (GitHub's compare)",
+           ['Merge #71'], [{'when': at(150), 'head': A_[:12]}, {'when': at(300), 'head': E_[:12]}, {'when': at(500), 'head': H_[:12]},
+                           {'when': at(600), 'head': J_[:12]}, {'when': at(700), 'head': K_[:12]}]))
+    check('github: the CI workflow is fetched for the auditor, and the summary counts items on heads we did not review',
+          (open(os.path.join(gdir, 'gh', 'ci-workflow.yml')).read().split('\n', 1)[1] if os.path.exists(os.path.join(gdir, 'gh', 'ci-workflow.yml')) else None,
+           os.path.exists(os.path.join(gdir, 'github.md')) and '- Of their items, raised on a head none of our earlier reviews covered: 44;' in open(os.path.join(gdir, 'github.md')).read()),
+          ('name: claude-pr-review\n', True))
+    # trap: a head's file that cannot be read was a stage error on every rerun (a lasting 403); it is a note the judges see
+    gd[f'contents/A.java?ref={A_}'] = '__403__'; json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
+    gdir = os.path.join(tmp, 'ghrun-heads-403'); os.makedirs(gdir)
+    os.environ['PATH'] = fake + os.pathsep + old; real_sleep, time.sleep = time.sleep, lambda s: None
+    try:
+        _, nb, errs = github(meta, since, until, gdir)
+    except Exception as e:
+        nb, errs = None, [repr(e)]
+    finally:
+        os.environ['PATH'] = old; time.sleep = real_sleep
+    b5 = os.path.join(gdir, 'outcomes', 'batch-01.json')
+    note = [i.get('code_at_our_last_head') for b in (json.load(open(b5)) if os.path.exists(b5) else []) if b['pr'].endswith('/9998')
+            for i in b['their_comments_after_our_first_review'] if i['body'] == 'later line']
+    check('github: a head\'s file refused for good (403) is a note in the item, and the stage goes on',
+          (errs, [isinstance(n, str) and n.startswith(f'A.java at {A_[:12]}, a head we reviewed before it, could not be read') and 'HTTP 403' in n for n in note]),
+          ([], [True]))
+    gd[f'contents/A.java?ref={A_}'] = '__502__'; json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
+    gdir = os.path.join(tmp, 'ghrun-heads-502'); os.makedirs(gdir)
+    os.environ['PATH'] = fake + os.pathsep + old; real_sleep, time.sleep = time.sleep, lambda s: None
+    try:
+        _, nb, errs = github(meta, since, until, gdir)
+    except Exception as e:
+        nb, errs = None, [repr(e)]
+    finally:
+        os.environ['PATH'] = old; time.sleep = real_sleep
+    check('github: a passing failure (502) of a head\'s file stops the stage for a rerun, with no batches written',
+          (nb, any('HTTP 502' in e for e in errs), os.path.exists(os.path.join(gdir, 'outcomes'))), (0, True, False))
+    gd[f'contents/A.java?ref={A_}'] = 'class A {\n  int x = compute(z);\n}\n'; json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
+    # trap: a base branch deleted since is a note; the stage must not stop on every rerun
+    gd.update({'pulls/9997': {**pr, 'base': {'ref': 'gone'}},
+               'pulls/9997/reviews': [{'id': 1, 'user': {'login': 'tester'}, 'state': 'COMMENTED', 'submitted_at': at(150), 'commit_id': A_, 'body': 'x'},
+                                      {'id': 3, 'user': {'login': 'tester'}, 'state': 'COMMENTED', 'submitted_at': at(180), 'commit_id': A_, 'body': 'y'},
+                                      {'id': 2, 'user': {'login': 'maint'}, 'state': 'CHANGES_REQUESTED', 'submitted_at': at(200), 'commit_id': A_, 'body': 'gone base'}],
+               'pulls/9997/comments': [], 'issues/9997/comments': []})
+    json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
+    flip = [f'contents/S.java?ref={A2}', f'contents/S.java?ref={E2}', f'compare/{A_}...{B_}', 'repos/openmrs/openmrs-core/commits']
+    kept = {k: gd[k] for k in flip}; gdir = os.path.join(tmp, 'ghrun-lasting'); os.makedirs(gdir); lruns = []
+    os.environ['PATH'] = fake + os.pathsep + old; real_sleep, time.sleep = time.sleep, lambda s: None
+    try:
+        for answer in ('__403__', '__502__'):
+            gd.update({k: answer for k in flip}); json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
+            try:
+                errs_ = github(meta, since, until, gdir)[2]
+            except Exception as e:
+                errs_ = [repr(e)]
+            bp_ = os.path.join(gdir, 'outcomes', 'batch-01.json')
+            st = sorted(json.dumps(i.get('code_at_our_last_head'), sort_keys=True) for b in (json.load(open(bp_)) if os.path.exists(bp_) else [])
+                        for i in b['their_comments_after_our_first_review'])
+            lruns.append((errs_, st))
+    finally:
+        os.environ['PATH'] = old; time.sleep = real_sleep
+        gd.update(kept); json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
+    check('github: a lasting refusal of a head\'s file, a compare or a base list is kept, so a rerun meeting a passing failure '
+          'of the same fetch goes on with the same standings',
+          ([r[0] for r in lruns], len(lruns) == 2 and bool(lruns[0][1]) and lruns[0][1] == lruns[1][1],
+           any('could not be read' in x for x in (lruns[0][1] if lruns else []))), ([[], []], True, True))
+    json.dump({'openmrs/openmrs-module-x/9997': at(0)}, open(CARRIED, 'w'))
+    gdir = os.path.join(tmp, 'ghrun-gone'); os.makedirs(gdir); open(os.path.join(tmp, 'gh-calls.log'), 'w').close()
+    os.environ['PATH'] = fake + os.pathsep + old
+    try:
+        _, nb, errs = github(meta, since, until, gdir)
+    except Exception as e:
+        nb, errs = None, [repr(e)]
+    finally:
+        os.environ['PATH'] = old
+    gp = os.path.join(gdir, 'outcomes', 'batch-01.json')
+    gone = [i.get('code_at_our_last_head') for b in (json.load(open(gp)) if os.path.exists(gp) else []) if b['pr'].endswith('/9997')
+            for i in b['their_comments_after_our_first_review']]
+    gq = [urllib.parse.parse_qs(urllib.parse.urlsplit(json.loads(x)[-1]).query) for x in open(os.path.join(tmp, 'gh-calls.log'))
+          if json.loads(x)[-1].startswith('repos/openmrs/openmrs-module-x/commits?')]
+    gd.update({'pulls/9996': {**pr, 'base': {'ref': 'gone2'}}, 'pulls/9996/comments': [], 'issues/9996/comments': [],
+               'pulls/9996/reviews': [{'id': 1, 'user': {'login': 'tester'}, 'state': 'COMMENTED', 'submitted_at': at(150), 'commit_id': A_, 'body': 'x'},
+                                      {'id': 2, 'user': {'login': 'maint'}, 'state': 'CHANGES_REQUESTED', 'submitted_at': at(200), 'commit_id': A_, 'body': 'gone base 422'}],
+               'repos/openmrs/openmrs-module-y/commits': '__422__'})
+    json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
+    json.dump({'openmrs/openmrs-module-y/9996': at(0)}, open(CARRIED, 'w'))
+    g422 = os.path.join(tmp, 'ghrun-gone422'); os.makedirs(g422)
+    os.environ['PATH'] = fake + os.pathsep + old
+    try:
+        _, _, errs422 = github(meta, since, until, g422)
+    except Exception as e:
+        errs422 = [repr(e)]
+    finally:
+        os.environ['PATH'] = old
+    gp4 = os.path.join(g422, 'outcomes', 'batch-01.json')
+    gone422 = [i.get('code_at_our_last_head') for b in (json.load(open(gp4)) if os.path.exists(gp4) else []) if b['pr'].endswith('/9996')
+               for i in b['their_comments_after_our_first_review']]
+    gd.update({'pulls/9995': {**pr, 'base': {'ref': 'main'}}, 'pulls/9995/comments': [], 'issues/9995/comments': [],
+               'pulls/9995/reviews': [{'id': 1, 'user': {'login': 'tester'}, 'state': 'COMMENTED', 'submitted_at': at(150), 'commit_id': A_, 'body': 'x'},
+                                      {'id': 2, 'user': {'login': 'maint'}, 'state': 'CHANGES_REQUESTED', 'submitted_at': at(200), 'commit_id': A_, 'body': 'base 502'}],
+               'repos/openmrs/openmrs-module-z/commits': '__403__'})
+    json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
+    json.dump({'openmrs/openmrs-module-z/9995': at(0)}, open(CARRIED, 'w'))
+    g502 = os.path.join(tmp, 'ghrun-base502'); os.makedirs(g502)
+    os.environ['PATH'] = fake + os.pathsep + old; real_sleep, time.sleep = time.sleep, lambda s: None
+    try:
+        _, _, errs502 = github(meta, since, until, g502)
+    except Exception as e:
+        errs502 = [repr(e)]
+    finally:
+        os.environ['PATH'] = old; time.sleep = real_sleep
+    gp5 = os.path.join(g502, 'outcomes', 'batch-01.json')
+    b502 = [i.get('code_at_our_last_head') for b in (json.load(open(gp5)) if os.path.exists(gp5) else []) if b['pr'].endswith('/9995')
+            for i in b['their_comments_after_our_first_review']]
+    check('github: a base list refused for good (403) is a note, and the stage goes on',
+          (errs502, [(g.get('base_commits_between') or '')[:44] if isinstance(g, dict) else g for g in b502]),
+          ([], ['the commits on base branch main could not be']))
+    gd['repos/openmrs/openmrs-module-z/commits'] = '__502__'; json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
+    g502b = os.path.join(tmp, 'ghrun-base502b'); os.makedirs(g502b)
+    os.environ['PATH'] = fake + os.pathsep + old; real_sleep, time.sleep = time.sleep, lambda s: None
+    try:
+        _, nb502, errs502b = github(meta, since, until, g502b)
+    except Exception as e:
+        nb502, errs502b = None, [repr(e)]
+    finally:
+        os.environ['PATH'] = old; time.sleep = real_sleep
+    check('github: a passing failure (502) of a base list stops the stage for a rerun', (nb502, any('HTTP 502' in e for e in errs502b)), (0, True))
+    # trap: anything else at_our_head raises stops the stage for a rerun, never a batch with the item's standing missing
+    gd.update({'pulls/9994': {**pr, 'base': {'ref': 'main'}}, 'issues/9994/comments': [],
+               'pulls/9994/reviews': [{'id': 1, 'user': {'login': 'tester'}, 'state': 'COMMENTED', 'submitted_at': 'not a time', 'commit_id': A_, 'body': 'x'}],
+               'pulls/9994/comments': [mk(31, 200, B_, 'A.java', '@@ -1 +1,2 @@\n+int x = compute(y);', 'odd review time')]})
+    json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
+    json.dump({'openmrs/openmrs-module-w/9994': at(0)}, open(CARRIED, 'w'))
+    godd = os.path.join(tmp, 'ghrun-odd'); os.makedirs(godd)
+    os.environ['PATH'] = fake + os.pathsep + old
+    try:
+        _, nodd, errsodd = github(meta, since, until, godd)
+    except Exception as e:
+        nodd, errsodd = None, [repr(e)]
+    finally:
+        os.environ['PATH'] = old
+    check('github: an error the stage did not foresee stops it for a rerun, with no batches written',
+          (nodd, [e.split(':')[0] for e in errsodd], os.path.exists(os.path.join(godd, 'outcomes'))), (0, ['openmrs/openmrs-module-w/9994'], False))
+    json.dump({'openmrs/openmrs-module-y/9996': at(0)}, open(CARRIED, 'w'))
+    check('github: a base branch answering 422 is read as not found too', (errs422, [(g or {}).get('base_commits_between') if isinstance(g, dict) else g for g in gone422]),
+          ([], ['base branch gone2 not found']))
+    json.dump({'openmrs/openmrs-module-x/9997': at(0)}, open(CARRIED, 'w'))
+    check('github: a base branch deleted since is a note, not a fetch error, and its window starts at our last review before the item',
+          (errs, [(g or {}).get('base_commits_between') if isinstance(g, dict) else g for g in gone], [q.get('since') for q in gq]),
+          ([], ['base branch gone not found'], [[at(180)]]))
+    # trap: a failed workflow fetch left an empty file, and the rerun skipped the fetch and gave the auditor nothing
+    wkey = 'repos/openmrs/openmrs-contrib-gha-workflows/contents/.github/workflows/claude-pr-review.yml'
+    gd[wkey] = '__502__'; json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
+    gdir = os.path.join(tmp, 'ghrun-wf502'); os.makedirs(gdir); runs = []
+    os.environ['PATH'] = fake + os.pathsep + old; real_sleep, time.sleep = time.sleep, lambda s: None
+    try:
+        for _ in range(2):
+            try:
+                runs.append((github(meta, since, until, gdir)[2], os.path.exists(os.path.join(gdir, 'gh', 'ci-workflow.yml'))))
+            except Exception as e:
+                runs.append(([repr(e)], None))
+    finally:
+        os.environ['PATH'] = old; time.sleep = real_sleep
+    check('github: a failed workflow fetch leaves no file, so the rerun fetches it again and fails again',
+          [(any('claude-pr-review.yml' in e and 'HTTP 502' in e for e in errs), left) for errs, left in runs], [(True, False), (True, False)])
+    gd[wkey] = '__403__'; json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
+    gdir = os.path.join(tmp, 'ghrun-wf403'); os.makedirs(gdir)
+    os.environ['PATH'] = fake + os.pathsep + old
+    try:
+        ew = github(meta, since, until, gdir)[2]
+    except Exception as e:
+        ew = [repr(e)]
+    finally:
+        os.environ['PATH'] = old
+    wfp = os.path.join(gdir, 'gh', 'ci-workflow.yml')
+    check('github: a lasting failure (403) of the workflow is written down for the auditor, and the stage goes on',
+          (ew, open(wfp).read().split(' could not be read')[0][-20:] if os.path.exists(wfp) else None), ([], 'claude-pr-review.yml'))
+    gd[wkey] = '__502__'; json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
+    os.environ['PATH'] = fake + os.pathsep + old; real_sleep, time.sleep = time.sleep, lambda s: None
+    try:
+        rk = github(meta, since, until, gdir)[2]
+    except Exception as e:
+        rk = [repr(e)]
+    finally:
+        os.environ['PATH'] = old; time.sleep = real_sleep
+    check('github: a rerun whose retry of the workflow note meets a passing failure keeps the note and goes on',
+          (rk, ' could not be read at ' in open(wfp).readline() if os.path.exists(wfp) else None), ([], True))
+    gd[wkey] = 'name: claude-pr-review\n'; json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
+    os.environ['PATH'] = fake + os.pathsep + old
+    try:
+        rr = github(meta, since, until, gdir)[2]
+    except Exception as e:
+        rr = [repr(e)]
+    finally:
+        os.environ['PATH'] = old
+    check('github: a rerun fetches again a workflow it wrote down as unreadable, since the cause may be gone',
+          (rr, open(wfp).readline().split(' as GitHub served it')[0][-20:] if os.path.exists(wfp) else None), ([], 'claude-pr-review.yml'))
+    # trap: a failed caller search was written down and never fetched again
+    good = gd['search/code']; gd['search/code'] = '__502__'; json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
+    gdir = os.path.join(tmp, 'ghrun-callers'); os.makedirs(gdir); seen = []; cerrs = []
+    os.environ['PATH'] = fake + os.pathsep + old; real_sleep, time.sleep = time.sleep, lambda s: None
+    try:
+        for fix in (False, True):
+            if fix:
+                gd['search/code'] = good; json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
+            try:
+                cerrs.append(github(meta, since, until, gdir)[2])
+            except Exception as e:
+                seen.append(repr(e)); continue
+            cp = os.path.join(gdir, 'gh', 'ci-callers.txt')
+            seen.append(open(cp).read().split('\n')[0][:40] if os.path.exists(cp) else None)
+    finally:
+        os.environ['PATH'] = old; time.sleep = real_sleep
+    check('github: a passing failure (502) of the caller search stops the stage, and the rerun fetches it',
+          (seen, [any('callers' in e and 'HTTP 502' in e for e in x) for x in cerrs]), ([None, '# callers of openmrs/openmrs-contrib-gha'], [True, False]))
+    gd['search/code'] = '__403__'; json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
+    gdir = os.path.join(tmp, 'ghrun-callers403'); os.makedirs(gdir)
+    os.environ['PATH'] = fake + os.pathsep + old
+    try:
+        e403 = github(meta, since, until, gdir)[2]
+    except Exception as e:
+        e403 = [repr(e)]
+    finally:
+        os.environ['PATH'] = old
+    cp = os.path.join(gdir, 'gh', 'ci-callers.txt')
+    check('github: a lasting failure (403) of the caller search is written down, and the stage goes on',
+          (e403, open(cp).read()[:42] if os.path.exists(cp) else None), ([], '# the callers of openmrs/openmrs-contrib-g'))
+    gd['search/code'] = '__502__'; json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
+    os.environ['PATH'] = fake + os.pathsep + old; real_sleep, time.sleep = time.sleep, lambda s: None
+    try:
+        ck_ = github(meta, since, until, gdir)[2]
+    except Exception as e:
+        ck_ = [repr(e)]
+    finally:
+        os.environ['PATH'] = old; time.sleep = real_sleep
+    check('github: a rerun whose retry of the callers note meets a passing failure keeps the note and goes on',
+          (ck_, open(cp).read()[:42] if os.path.exists(cp) else None), ([], '# the callers of openmrs/openmrs-contrib-g'))
+    ckey = 'repos/openmrs/openmrs-core/contents/.github/workflows/claude-pr-review.yml'; ckeep = gd[ckey]
+    gd['search/code'] = good; gd[ckey] = '__502__'; json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
+    os.environ['PATH'] = fake + os.pathsep + old; real_sleep, time.sleep = time.sleep, lambda s: None
+    try:
+        cf_ = github(meta, since, until, gdir)[2]
+    except Exception as e:
+        cf_ = [repr(e)]
+    finally:
+        os.environ['PATH'] = old; time.sleep = real_sleep
+    check('github: a rerun whose retry of the callers note meets a passing failure of one caller\'s file keeps the note',
+          (cf_, open(cp).read()[:42] if os.path.exists(cp) else None), ([], '# the callers of openmrs/openmrs-contrib-g'))
+    gd[ckey] = ckeep; gd['search/code'] = good; json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
+    os.environ['PATH'] = fake + os.pathsep + old
+    try:
+        r403 = github(meta, since, until, gdir)[2]
+    except Exception as e:
+        r403 = [repr(e)]
+    finally:
+        os.environ['PATH'] = old
+    check('github: a rerun searches again for callers it wrote down as not checked',
+          (r403, open(cp).readline()[:13] if os.path.exists(cp) else None), ([], '# callers of '))
+    # an incomplete search is said so and searched again on a rerun; a second page is read
+    one = {'repository': {'full_name': 'openmrs/openmrs-core'}, 'path': '.github/workflows/claude-pr-review.yml'}
+    two = {'repository': {'full_name': 'openmrs/openmrs-module-q'}, 'path': '.github/workflows/claude-pr-review.yml'}
+    gd['search/code'] = {'total_count': 1, 'incomplete_results': True, 'items': [one]}; json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
+    gdir = os.path.join(tmp, 'ghrun-callers-partial'); os.makedirs(gdir); cp = os.path.join(gdir, 'gh', 'ci-callers.txt'); heads_ = []
+    os.environ['PATH'] = fake + os.pathsep + old
+    try:
+        for fix in (False, True):
+            if fix:
+                q2 = urllib.parse.urlencode({'q': 'claude-pr-review.yml in:file org:openmrs path:.github/workflows', 'per_page': 100, 'page': 2})
+                gd['search/code'] = {'total_count': 2, 'items': [one]}; gd['search/code?' + q2] = {'total_count': 2, 'items': [two]}
+                json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
+            try:
+                github(meta, since, until, gdir)
+            except Exception as e:
+                heads_.append(repr(e)); continue
+            t_ = open(cp).read() if os.path.exists(cp) else ''
+            heads_.append(('search was incomplete' in t_.split('\n')[0], len([x for x in t_.split('\n')[1:] if x])))
+    finally:
+        os.environ['PATH'] = old
+    check('github: an incomplete caller search is said so and searched again on a rerun, which reads the second page',
+          heads_, [(True, 1), (False, 2)])
+    gd['search/code'] = {'total_count': 3, 'items': [one]}; gd['search/code?' + q2] = {'total_count': 3, 'items': []}
+    json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
+    gdir = os.path.join(tmp, 'ghrun-callers-short'); os.makedirs(gdir); cp = os.path.join(gdir, 'gh', 'ci-callers.txt')
+    os.environ['PATH'] = fake + os.pathsep + old
+    try:
+        github(meta, since, until, gdir)
+    except Exception as e:
+        print('callers-short:', repr(e))
+    finally:
+        os.environ['PATH'] = old
+    check('github: a caller search that serves fewer files than it counted says so',
+          open(cp).readline().rstrip('\n').endswith('; it counted 3 files and served 1') if os.path.exists(cp) else None, True)
+    gd['search/code'] = good; gd.pop('search/code?' + q2, None); json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
+    ck = 'repos/openmrs/openmrs-core/contents/.github/workflows/claude-pr-review.yml'; keep = gd[ck]; gd[ck] = '__502__'
+    json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
+    gdir = os.path.join(tmp, 'ghrun-caller502'); os.makedirs(gdir)
+    os.environ['PATH'] = fake + os.pathsep + old; real_sleep, time.sleep = time.sleep, lambda s: None
+    try:
+        e502 = github(meta, since, until, gdir)[2]
+    except Exception as e:
+        e502 = [repr(e)]
+    finally:
+        os.environ['PATH'] = old; time.sleep = real_sleep
+    check('github: a passing failure (502) of one caller\'s workflow file stops the stage, with no list written',
+          (any('openmrs/openmrs-core .github/workflows' in e and 'HTTP 502' in e for e in e502), os.path.exists(os.path.join(gdir, 'gh', 'ci-callers.txt'))),
+          (True, False))
+    gd[ck] = keep; json.dump(gd, open(os.path.join(tmp, 'gh.json'), 'w'))
     os.remove(CARRIED)
     # trap: without gh the run must stop with a message, not a traceback
     os.environ['PATH'] = os.path.join(tmp, 'no-such-bin')
@@ -1231,7 +2296,13 @@ def self_test():
             os.environ['PATH'] = old
         return buf.getvalue()
     shutil.rmtree(MINE_ROOT); os.makedirs(MINE_ROOT); open(WATERMARK, 'w').write(iso(since) + '\n')
+    rd0 = lambda p: open(p).read() if p and os.path.exists(p) else ''
     said = drive('--no-github')
+    run1 = re.search(r'output (\S+)', said)
+    wf1 = os.path.join(run1.group(1), 'aux', 'audit', 'ci-workflow.yml') if run1 else ''
+    check('without the github stage the auditor is told the CI workflow and its callers were not fetched',
+          (rd0(wf1).endswith('was not fetched: this run skipped the GitHub stage\n'), rd0(wf1.replace('ci-workflow.yml', 'ci-callers.txt')).startswith('# the callers were not checked')),
+          (True, True))
     check('--no-github keeps the watermark and carries nothing', (open(WATERMARK).read().strip(), os.path.exists(CARRIED), 'watermark unchanged: --no-github' in said), (iso(since), False, True))
     D1, D2 = (os.path.join(sorted(glob.glob(os.path.join(MINE_ROOT, '20*')))[0], 'final', x) for x in ('skill-text', 'machinery'))
     rd = lambda p: open(p).read() if os.path.exists(p) else ''
@@ -1243,6 +2314,11 @@ def self_test():
     check('the skill-text merger gets every change to the skill', '+Run the refuter first.' in rd(os.path.join(D1, 'pr-review-history-full.txt')), True)
     check('run records: only those written inside the window', sorted(os.listdir(os.path.join(D1, 'runrecords'))) if os.path.isdir(os.path.join(D1, 'runrecords')) else None, ['2026-01-01-pr-review-inside.md'])
     said = drive()
+    run2 = re.search(r'output (\S+)', said)
+    check('with the github stage the auditor gets the workflow GitHub served and its callers',
+          ('name: claude-pr-review' in rd0(os.path.join(run2.group(1), 'aux', 'audit', 'ci-workflow.yml') if run2 else ''),
+           'calls it @ba283b89; skill_url ${{ vars.SKILL_URL }}' in rd0(os.path.join(run2.group(1), 'aux', 'audit', 'ci-callers.txt') if run2 else '')),
+          (True, True))
     check('a complete run with outcomes moves the watermark and carries its open PRs',
           (open(WATERMARK).read().strip() != iso(since), 'openmrs/openmrs-core/9999' in (json.load(open(CARRIED)) if os.path.exists(CARRIED) else {})), (True, True))
     said = drive()

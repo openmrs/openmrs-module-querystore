@@ -15,7 +15,8 @@ Read, Grep, Glob and an inline-comment tool, no subagents, no user, and it must 
 - `catalog-*.md`: merged lessons, refuter tallies and reader conflicts. Readers read the @@SESSIONS@@ review
   sessions of @@WINDOW@@; each catalog covers a date range.
 - `auditor.md`: internal defects in the current text, with proposed edits.
-- `outcomes-*.md`: what other reviewers raised after the owner's reviews, judged against what the owner had posted.
+- `outcomes-*.md`: what other reviewers raised after the owner's reviews, judged against what the owner had posted. An
+  AFTER-OUR-REVIEW item is code no review of the owner's saw, not a miss.
 - `github.md`: thread lengths, reactions, and PRs closed unmerged after the owner's comments.
 - `parked.txt`: parked lessons with their REOPEN ON. `killed.md`: proposals killed or declined earlier, with reasons. A
   shape they rejected comes back only with new evidence, which you name.

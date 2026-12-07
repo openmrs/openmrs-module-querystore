@@ -9585,3 +9585,393 @@ lesson (:8036-8039), which C3 now carries, and the sibling entry above. "Seen, t
   SKILL.md:175-177), should hold the same line on the user's own PRs;
 - 0.46.0's wording, which the #77 record measured at 0/5 on its own case, and the choice between the measured wordings
   that record put to the owner on 2026-12-02.
+
+## 2026-12-07 (owner-directed pass: the recipes and memories that contradicted pr-review, and the mining script's two measurement defects) — 2 applied to `mine.py`, with three of its briefs; sixteen refutation rounds; no run record counted; linter 18 files, 0 findings; **skill-retro 0.10.2**
+
+**Evidence read.**
+- Before the edit, `origin/main` was fetched (75d07c78). The live skill-retro `SKILL.md`, `mine.py` and its briefs
+  matched it.
+- No run record is newer than `LAST` (2026-12-06), so **`LAST` stays**.
+- The defects are what the 2026-12-06 pass's checks found (its "Checks made on the run's claims"): 4 of the judges' 10
+  MISS-DEFECT items were code no review of the owner's saw, and the auditor read the Action's workflow from a checkout
+  31 commits behind its origin.
+
+**The owner's direction** (session 8d8948c7). Asked "so what next?", the session proposed: "1. **Correct the recipes
+and memories that contradict the skill.**", "2. **Fix the mining script's two measurement defects.**" and "3. **Then let
+0.48.0 run, and mine again in 2–3 weeks.**" The owner wrote: *"Ok, go ahead with step 1 then step 2"*.
+
+**Step 1, local files.** They stay out of the repo; they are recorded here because the owner decided them from the
+2026-12-06 machinery list. Each correction was checked first against pr-review 0.48.0 and the file's own context.
+- `~/.claude/pr-review-recipes.md`:
+  - The Maven line's "The `~/.m2` guard hook refuses an `install` without it" is replaced: no hook or setting names
+    `repo.local`.
+  - The Docker line's "no memory records a fix" is replaced with the four fixes the memories record.
+  - The cleanup line's "the harness refuses `rm -rf "${V:?}"`" now states both observations: refused with V built from
+    `"$S/$d"` (2026-11-10), and run with V set to a literal path (2026-12-06, bypass-permissions mode).
+- Memories applied as the list proposed:
+  - M1: the refuter time box, from 90 minutes to Step 3's 25, stopped at 30.
+  - M2: a refuter on a `--post` round when two of Step 3's conditions hold.
+  - M3: Jira read through REST first and the MCP after a 404, with the 2026-12-06 reads.
+  - M5: the body empty by default, the needs-action line in the report to the user, and no `note (no action
+    needed):` label.
+  - M7: held items re-checked at the new head, in both memories.
+  - M8: pruning every SNAPSHOT needs mavenrepo.openmrs.org, which timed out on 2026-11-30.
+  - M10: Step 2 corrected to Step 3.
+  - M11: a scope line limiting both writeup-style memories to issue reviews.
+- M9, applied differently:
+  - Each of its 5 memories gets a note pointing at Step 3's scratch repository and data directory, in place of the
+    list's rewrite of their commands. That rewrite's `clean package` would break queue's mutation probe, whose
+    integration tests resolve the api from a local repository.
+  - `-q` is dropped from two querystore probe commands, since it hides the test count Step 3's positive control reads.
+  - Backups of the 17 files: `~/.claude/pr-review-mining/2026-12-06/check/step1-backup/`.
+- Not applied, still the owner's: M4, and M6 (below).
+
+**APPLIED · skill-retro 0.10.2: `mine.py` and three of its briefs.** Corroboration: owner-directed. Each change is also
+the script handing its agents inputs the facts contradict.
+1. **The outcome judges see whether the owner's reviews saw the code each item points at.**
+   - Each item gets `on_commit` and `code_at_our_last_head`: "no review of ours before it"; for an inline comment, "on
+     a head we reviewed" or the same file's lines at a head the owner reviewed before it (a later review can name an
+     older commit); for a review body, the last such head, `on_a_head_we_reviewed`, and the commits on the base branch
+     dated between the two.
+   - Of those heads, one that shows what the item points at wins: the line it was raised on unchanged, or the deleted
+     lines gone from the whole file, so a guard moved elsewhere is no deletion. Failing that, the best match. Round 14
+     found the best block alone choosing wrong: a line added above the commented line at the newer head scored it
+     0.51, against 0.96 for an older head without the line. On the real window, none of the 16 items with lines on
+     PRs the owner reviewed at more than one head changes.
+   - Where the line an item was raised on matches strongly (0.75 or more) outside that window, a second window shows
+     it there (`the_line_itself`): lines added above an unchanged line can carry the match to a lookalike. Below that
+     floor it was noise; three real items got windows on unrelated lines at 0.45 to 0.59.
+   - A file missing at that head is looked up in GitHub's compare of the two commits:
+     - one git calls renamed is matched at its old path (`moved_from`);
+     - a removed file of the same name, or failing that of the same kind, whose code matches (0.6 or more) is offered
+       as `possibly_moved_from`, for the judges to compare, since a module's `pom.xml` shares a name with another's;
+     - otherwise the file was added after it, which shows code came later, unless the branch was rebased since. The
+       compare starts from the merge base, and the note then says it cannot tell.
+   - A comment on a range carries the whole range (up to 40 lines) in `where`, `raised_on_lines` and the match, and the
+     window covers it: a nine-line comment whose defect was its first line had shown the judges only its last six.
+     12 of the real window's 39 items are range comments. One with its ends in the two panes, which number lines
+     apart, is given as a one-line comment is, its `where` naming both (`L1244-R1247`): 1 of the 410 range comments in
+     the window's PRs.
+   - Each inline item also carries `raised_on_lines`, the end of the diff it was raised on, so a judge sets the two
+     sides beside each other. `best_match`, rounded down, is only a guide: a method added later can match an older one
+     at 0.81, and rounded, a one-character change read 1.0. `line_identical` says whether the line it was raised on
+     stands unchanged at the centre; on the real window, 18 of 28 items with lines do.
+   - A comment on a deleted line is placed by the unchanged lines before the deletion, or by its own lines where those
+     are generic (GitHub's usual `}`, `}` and a blank before a deleted method), a tie going to the line the comment
+     names. It gets that head's lines with `base_side` and `deleted_lines_stand`. That flag is true only if the deleted
+     lines, generic ones aside, still follow those lines there, which means the deletion came after it. Matched as a
+     block, a copy of the same guard in another method had carried the window there. A left-pane comment on an unchanged
+     line is read as any other.
+   - `raised_on_lines` is cut by counting the comment's own side's lines, so a range of -/+ pairs keeps its start.
+   - Lines are compared on their first 200 characters, and read 1.0 only when they are the same line: a minified line
+     made matching quadratic (37 seconds for one 48,000-character line), and round 13 timed minutes an item on a
+     megabyte of long lines. On 600 lines of 262 characters, 40 wanted, the cap took 33.1 seconds at 500 and 20.8 at
+     200; a megabyte of long lines still costs minutes a head, in time, not in the standing.
+   - A head GitHub no longer serves is said so, and is not read as a file that was not there. GitHub answers an
+     unknown commit with 422 at `commits/<sha>`, and 404 under `contents/`.
+   - `outcomes.md` adds AFTER-OUR-REVIEW for code no review of the owner's saw, and `skill-text.md` tells the merger it
+     is no miss. For a comment on a deleted line, the brief says what it points at is the deletion, so its lines
+     missing mean that review saw it.
+   - A head's file or a base list refused for good (a 4xx other than a rate limit: a 403 on a file too big to serve)
+     becomes a note in the item, so it cannot block the stage on every rerun. The refusal is kept, as a compare's is, so
+     a rerun neither fetches it again nor stops on a passing failure of that fetch where the first run had finished
+     (round 15: a resume after a 403 then stopped on a 502). Anything else stops the stage for a rerun:
+     a server error, a rate limit, a timeout, a dropped connection ("error connecting to", "connection reset by peer"),
+     or anything it did not foresee.
+   - Each comment, theirs and ours, is dated when its review was submitted, and never before GitHub made it: GitHub
+     dates a review's comments when they were drafted and shows them only at submission. Round 15 found a comment
+     drafted before one of the owner's reviews and submitted after it judged against the older head. Of 2,083 real
+     review comments, 223 were drafted more than a minute before their review was submitted, and 311 were made up to
+     2 s after the time GitHub gives their review. On the real window, 19 of the 39 items and 3 of the owner's 159
+     comments take a later time, and no standing changes.
+   - Only a file's lines can show that code came later. The brief says so for its notes: a file not there may have
+     been renamed, a line the PR deletes shows no head, and "no review of ours before it" is judged against what was
+     posted.
+   - A thread reply of the owner's, which GitHub files as a COMMENTED review of the head at that moment, counts as no
+     review; an empty review with no comments still counts. Two reviews in one second keep GitHub's order.
+   - Two revisions after the first real-data dry run:
+     - A head counts only when reviewed before the item, and a review body always gets the base's commits. #86's head
+       was reviewed only after the maintainer's review, and #57's head never changed while the base moved under it.
+     - The match uses the last six lines an item was raised on, blank ones included, as the file keeps them, and a
+       tie goes to the place nearest the line the comment names. Where the line it was raised on stands unchanged in
+       the file, the window centres on it, the block choosing among copies: a line or two added above it since had
+       shifted the block's alignment past it (0.71, centred one line off), on the kind of line 1,152 of 1,227 real
+       comments are on. A generic line (`}`, `return null;`, no word of four letters beyond keywords) stands only
+       where the distinctive lines before it match too: some copy of it is always there, and 151 of 1,006 real
+       comments end on one. One line alone centred #85's job flags on an
+       unrelated loop, at 0.45. Dropping blank lines scored identical code 0.67 (#78's test, #85's `PropertiesUtil`
+       comments); it now scores 1.0. Three generic lines (`}`, `}`, `return null;`) tied across methods.
+2. **The auditor gets the Action's workflow as GitHub serves it** (`ci-workflow.yml`, fetched in the GitHub stage, or a
+   note that it was not), and `audit.md` takes the Action's rules from it and from no copy on this machine. The fetch
+   completes before the file is written, so a failed one leaves nothing for a rerun to skip, and a lasting failure is
+   written down for the auditor rather than stopping every rerun, which fetches it again and keeps the note where
+   that retry meets a passing failure.
+   - It also gets `ci-callers.txt`: the repositories code search finds calling the shared workflow, each with any
+     `skill_url` it passes (on its own line, or folded onto the next), and the ref it calls the workflow at, quoted or
+     not. A passing failure of the search or of a caller's file stops the stage, as the workflow's does; a lasting one
+     is written down, and a rerun tries again, keeping the note where that retry meets a passing failure. Every page of
+     the search is read; one GitHub calls incomplete, or that serves fewer files than it counted, is said so in the
+     file's first line, and an incomplete one is searched again on a rerun. A `skill_url` counts only inside the job
+     that calls the shared workflow, whose key may carry a comment, and is read in a one-line `with: { skill_url: … }`
+     too. A ref other than `main`, or a `skill_url`, overrides the shared default for that repository.
+   - On the real window, 17 callers were found, each calling it `@main` with no `skill_url`. The live
+     `openmrs-contrib-cluster` workflow calls the shared one `@main` with no `skill_url`, though a stale local checkout
+     of it pins one.
+3. **What gh prints is decoded with replacement characters**, so a file that is not UTF-8 is read rather than stopping
+   the stage on every rerun. A base branch deleted since becomes a note rather than a fetch error.
+- **Tests:** the self-test runs 111 checks, all ok. The fake `gh` logs every call, so checks read the queries it was
+  given, and it answers an unknown commit with 422 as GitHub does. Controls: each of 101 mutations, put into a copy,
+  turns a named check red with the rest still running. The 15th to 24th are the five round 2 found passing and five
+  for the code added after it; then two for round 3, seven for round 4, five for round 5, seven for round 6, eight
+  for round 7, five for round 8, four for round 9, six for round 10, six for round 11, four for round 12, seven
+  for round 13, nine for round 14 and thirteen for round 15 (the
+  rerun of a failed caller search, round 3's, and the same-name move round 4's, went with the code they tested):
+  - every item reads as reviewed;
+  - a head reviewed after the item counts;
+  - a review body on the owner's head reads as reviewed;
+  - one line matched alone;
+  - no workflow fetch;
+  - the workflow file opened before its fetch;
+  - fetch errors swallowed;
+  - strict UTF-8 decoding;
+  - thread replies counted as reviews;
+  - a deleted base stopping the stage;
+  - the auditor not given the workflow;
+  - the file read at the comment's commit;
+  - no base commits;
+  - the old wording for a comment GitHub gave no hunk for;
+  - base since and until swapped;
+  - the base sha dropped;
+  - the base window starting at the owner's first review;
+  - reply-only decided with `any`;
+  - the window off centre;
+  - the workflow read at a pinned ref;
+  - no `raised_on_lines`;
+  - an unreachable head read as a missing file;
+  - caller pins not read;
+  - the auditor not given the callers;
+  - GitHub's 422 not read as an unreachable head;
+  - blank lines dropped from the matched block;
+  - long lines kept whole;
+  - a review body counted as on a reviewed head only when it is the last one;
+  - a LEFT comment called a deleted line;
+  - caller refs not read;
+  - `skill_url` cut at a space;
+  - a base answering 422 stopping the stage;
+  - no tie-break by the comment's line;
+  - three lines in the matched block instead of six;
+  - a quoted `uses:` not read;
+  - a head's file that cannot be read raising, and a base list likewise;
+  - the stage's catch-all swallowed;
+  - no second window for the line itself, and one shown for a weak match;
+  - only the last head matched;
+  - `skill_url` read across lines;
+  - a passing (5xx) failure turned into a note, and a lasting (403) one raised, for a head's file and a base list;
+  - no compare for a file missing at the head;
+  - a range cut to its last six lines, in the match and in `raised_on_lines`, the window not widened to it, and
+    `where` without it;
+  - a move git did not call a rename not followed, and a rename not matched at its old path;
+  - rate limits not read as passing;
+  - the owner's reviews not sorted;
+  - dropped connections read as lasting;
+  - scores rounded rather than rounded down, and `line_identical` always true;
+  - a same-named removed file taken as a move without the line;
+  - a base-side comment given a bare note;
+  - no anchor on the line where it stands unchanged;
+  - a left-pane comment on an unchanged line read as a deletion;
+  - a passing failure of the caller search, or of one caller's file, written down rather than stopping the stage;
+  - a generic last line standing without its context, and deleted lines read by the centre line;
+  - `raised_on_lines` cut by hunk lines;
+  - a commit checked with --paginate;
+  - a lasting workflow failure stopping the stage;
+  - an empty review read as a reply;
+  - a rebase not detected;
+  - a possible move offered without a matching old file, or called confirmed;
+  - deleted lines matched as a block, or their place not checked;
+  - a deletion with no unchanged line before it losing `base_side`;
+  - generic context before a deletion kept as its place, and no tie-break between identical places;
+  - a deleted line checked against the cut display;
+  - a `skill_url` read over the whole caller file;
+  - a range across the panes read as one pane;
+  - a job key with a comment taken for no key, and a one-line `with:` not read;
+  - lines alike up to the cut read 1.0, in the match and before a deletion;
+  - a workflow note, and a callers note, kept on a rerun;
+  - a head chosen by its block alone, the line not preferred, and a deletion already made not preferred;
+  - a deletion judged by its place alone, and a deleted `}` counted as one;
+  - an incomplete caller search not said, or not searched again, one page of it read, and a short one not said;
+  - their comments, or ours, dated by their draft, the window filtered by it, and a comment dated before it was made;
+  - a lasting refusal of a head's file, a compare or a base list not kept, or kept and not read;
+  - a workflow note's retry, or a callers note's (its search or a caller's file), stopping on a passing failure.
+  The 200-character cap is a speed bound no check times.
+- **Real data:** a dry run of the 2026-12-06 window with the GitHub stage on and no agents gave the field for each case
+  checked by hand:
+  - The 6 real misses read as present:
+    - core #6801, best match 1.0;
+    - #85's notification-role read, 0.91, centred on the same line;
+    - core #6605, 1.0;
+    - #86's `config.xml` default, on a head the owner reviewed.
+  - The 4 that were not misses show what changed:
+    - #85's job flags centre on the lines where `parseJobEnabled` wraps the read;
+    - #77's line centres on the `DateUtil` call it replaced;
+    - #86's review body lists #71's merge;
+    - #57's lists 15 base commits, #86's among them.
+  - The watermark stayed at 2026-12-06T17:44:18Z.
+- **Pruned:** nothing. `mine.py` and its briefs carry no word budget, and `SKILL.md` changes only its version.
+
+**Refutation.**
+Sixteen blind rounds (`~/.claude/blind-runs/2026-12-07-minefix2-r1` to `-r16`, $22.00 in all), each given the patch
+as it then stood, the facts measured here and skill-retro's SKILL.md, not the argument for the patch. Rounds 1 to 15
+each found a case; round 16 found none.
+- **Round 1** (`minefix2-r1`, 3.9 min, $1.04) broke the patch in five places. All five were fixed as APPLIED says,
+  each with a check its mutation turns red:
+  - A failed workflow fetch left an empty file, and the rerun skipped the fetch.
+  - A file that is not UTF-8 stopped the stage on every rerun.
+  - The owner's thread replies counted as reviews: 2 items on webservices.rest #758, outside the window.
+  - A renamed file, or a line the PR deletes, could read as code that came later.
+  - A deleted base branch would stop the stage, and the brief left "no review of ours before it" unexplained.
+- **Round 2** (`minefix2-r2`, 8.5 min, $1.96) gave no item a wrong standing outright, and found five things that
+  weakened the patch. Each was fixed as APPLIED says:
+  - A caller can pass its own `skill_url`, which the auditor was not shown. The pin it cited is in a stale local
+    checkout, and the live workflow passes none.
+  - Five mutations passed the self-test: the base query's dates and branch, the window starting at the first review,
+    reply-only decided with `any`, the window off centre, and the workflow read at a pinned ref.
+  - `best_match` alone cannot tell old code from new, and the judges had no diff of the item's own.
+  - Base commits are dated by commit, not landing. The brief now says an empty list proves nothing.
+  - A head GitHub no longer serves read as a file that was not there.
+- **Round 3** (`minefix2-r3`, 7.9 min, $1.08) broke it once more. A head GitHub no longer serves made the stage stop
+  on every rerun, because `commits/<sha>` answers 422, not 404, and the self-test's fake had answered 404. It also
+  found that a failed caller search was never fetched again. Both were fixed as APPLIED says, with the fake now
+  answering 422.
+- **Round 4** (`minefix2-r4`, 6.8 min, $1.47) broke it once more, and found four smaller gaps. All were fixed as
+  APPLIED says:
+  - The break: a blank line among an item's last three lines misaligned identical code to 0.67, a shape in up to 362
+    of 1,227 real comments.
+  - A caller pinning the shared workflow by its ref was read as the default, and a `skill_url` expression was cut.
+  - A megabyte line went whole into the batch.
+  - A review body on an earlier head the owner reviewed read as unseen.
+  - A LEFT comment on an unchanged line was called deleted.
+  - It also could not tell whether a deleted base answers 422, so a 422 there is now read as not found too.
+- **Round 5** (`minefix2-r5`, 5.8 min, $1.66) broke it once more: three generic trailing lines tied across two methods
+  and showed the wrong one, up to 22 of 1,225 real comments. It also found a quoted `uses:` hiding a pinned caller, and
+  a lasting error on one head's file stopping the whole stage on every rerun, which the patch had made possible. All
+  were fixed as APPLIED says.
+- **Round 6** (`minefix2-r6`, 4.8 min, $1.40) broke it once more: lines added above an unchanged line matched a
+  lookalike elsewhere, and the commented line fell outside the window. It also found:
+  - a later review of an older commit hiding the head that held the line;
+  - `skill_url:` with no value on its line reading the next line;
+  - a passing network failure filed as a note, never retried;
+  - a file added after the review being indistinguishable from a renamed one.
+  All were fixed as APPLIED says.
+- **Round 7** (`minefix2-r7`, 6.2 min, $1.51) broke it in three places: a comment on seven or more lines whose
+  defect sat above its last six; a file moved to another path that the compare lists as removed and added, read as
+  added after the review; and a rate-limit 403 or 429 filed as a lasting note. It also found the reviews' sort
+  untested. All were fixed as APPLIED says.
+- **Round 8** (`minefix2-r8`, 10.4 min, $2.03) broke it once more: a dropped GitHub connection matched none of the
+  passing patterns and became a lasting note. It also found:
+  - a one-character change scoring 1.0 once rounded;
+  - a deletion made after the review getting no lines;
+  - an unrelated removed `pom.xml` taken for a move;
+  - matching quadratic in line length;
+  - a second review body's window untested.
+  All were fixed as APPLIED says.
+- **Round 9** (`minefix2-r9`, 8.1 min, $1.61) broke it once more, on a common case: a line or two added above an
+  unchanged commented line shifted the block's alignment, reading `line_identical: false` at 0.71 for code the owner
+  reviewed. It also found a passing caller-search failure written down and never fetched again, and a left-pane
+  comment on an unchanged line marked as a later deletion. All were fixed as APPLIED says. Left open, as the brief now
+  states: a branch merged into the base later can carry commit dates inside the window.
+- **Round 10** (`minefix2-r10`, 5.2 min, $1.26) broke it once more: a generic last line (`}`, `return null;`) read as
+  unchanged for code our head lacked, since some copy of it always stands, and a deleted `}` made a deletion the owner
+  reviewed read as a later one. It also found a range of -/+ pairs losing its start in `raised_on_lines`. By reasoning
+  it found an unparseable paginated commit check, a lasting workflow failure blocking every rerun, and an empty review
+  read as a reply. All were fixed as APPLIED says.
+- **Round 11** (`minefix2-r11`, 5.3 min, $1.20) broke it twice, on shapes the real window does not hold. A renamed
+  file read as added after the review: after a rebase, when renamed to a new name with edits, or when moved with
+  its line changed by one token. A deleted guard with a copy in another method read as a later deletion. Both were
+  fixed as APPLIED says.
+- **Round 12** (`minefix2-r12`, 7.2 min, $0.99) broke it in three places: a deletion after generic context lines
+  was placed on the file's first `}`, a deleted line over 300 characters was checked against the cut display, and a
+  `skill_url` another job passes to another workflow was credited to the shared one. All were fixed as APPLIED says.
+- **Round 13** (`minefix2-r13`, 15.8 min, $1.03) found no item given the wrong standing. It timed minutes an item on
+  a file over a megabyte with long lines, and reasoned four more cases:
+  - a range from the left pane to the right given a span from two files' line numbers (`X:5-300`, its
+    `raised_on_lines` padded to 40);
+  - a job key with a comment after it, which widened a caller's job to the whole `jobs:` block;
+  - a one-line `with: { skill_url: … }` not read;
+  - a lasting note kept on a rerun after its cause was fixed.
+  All were fixed as APPLIED says; the speed is bounded, not solved.
+- **Round 14** (`minefix2-r14`, 8.0 min, $1.27) broke it once more. With several heads reviewed, the head whose block
+  scored highest won, so a line added above the commented line at the newer head (0.51) lost to an older head without
+  the line (0.96), and a real miss read as code the owner never saw. It also found:
+  - a partial caller search saved as the whole list;
+  - the brief inviting a deleted line's absence to be read as a later change.
+  All were fixed as APPLIED says.
+- **Round 15** (`minefix2-r15`, 6.7 min, $1.33) broke it once more: a comment drafted before a review of the owner's
+  and submitted after it was dated by its draft, so it was judged against the older head and code the owner approved
+  read as unseen (no item in the real window was hit). It also ran a resume after a 403 on a head's file meeting a 502
+  on the same fetch, which stopped a stage the first run had finished. Both were fixed as APPLIED says, and the
+  notes the GitHub stage retries (round 13's fix) had the same flaw, also fixed.
+- **Round 16** (`minefix2-r16`, 6.2 min, $1.16) found nothing that breaks the patch. It timed one head at 80.1 s for
+  a 40-line comment on a 2.35 MB file (12.2 s for 6 lines): a cost, with the right standing. It reasoned five
+  low-impact cases, none turning a miss into AFTER-OUR-REVIEW, all left as they are:
+  - a comment drafted before the 2026-12-06 watermark and submitted after it, on a carried PR, is judged again in the
+    next window, once, at this change of dating;
+  - a newest head GitHub no longer serves hides an older head's "added after" note, a note the brief has judged
+    "unclear" anyway;
+  - a range whose `start_line` is null while `line` is set would mix two numberings: 0 of the 651 real range
+    comments;
+  - the cache names leave out the owner, which only same-named forks sharing a commit could collide on, and those
+    hold the same content;
+  - the owner's reviews sort as strings, which holds for GitHub's `Z` times.
+
+**Running parked counts:** unchanged from the 2026-12-06 section.
+
+**Still the owner's:** (the 2026-12-06 list restated, without its `mine.py` item, which this pass settles, and with the
+machinery item narrowed to what step 1 left)
+- whether to run the replay of the sibling rule (the PARKED entry above) on core #6801 alone, or leave it parked at one
+  sighting: the owner's 2026-12-06 go included it on #85's job flags too, and that case is not in the code a round
+  reviewed;
+- the 2026-12-06 mining run's machinery list, `~/.claude/pr-review-mining/2026-12-06/final/machinery/report.md`: its
+  scripts (S1, S3, S4-B, S6, S7, H3), hooks (H1, H2, S10), S2-A's brief sentence, S2-B's cap (whose reopen condition
+  the load records do not meet) and its recipe additions; of its memory corrections, M4 (whether the PR in the
+  memory it links belongs on the private list) and M6 (the owner's 2026-07-20 direction to bring a PR's title,
+  description, comments and linked issues back in line without asking, against pr-review SKILL:202's "any other
+  write needs its own ask"); and whether the fhir2 `chartsearchai-pr617-state` call stands against SKILL:176;
+- the skill-text list's change 1 beyond the auditor's #1: its watch also posting on a thread that asks whether the PR
+  can merge;
+- the anonymous-Jira captcha (catalog #26), now that REST answered on 2026-12-06;
+- whether `--no-blind` should also stop Step 3's blind readers, of a finding and of a fix the review recommends;
+- whether to direct a change to pr-review :176's reach clause now, on one measurement, instead of waiting for its
+  REOPEN ON;
+- `kill-session-scratchpad-procs.sh`: push a fixed draft or remove it (2026-11-05 entry), and with it the
+  working-directory match a 2026-11-22 pass dropped;
+- publishing the 2026-11-13 bash 5 paragraph of the user-level `CLAUDE.md`;
+- whether "push the fix" also replies in that comment's thread;
+- the ninth pass's posting on their own PRs, the CI half of the exploit rule, its `~/.m2` install guard and per-PR
+  claim note, and the Action's "post nothing" when an author has asked a question;
+- whether a load threshold read from `blind-run-load.tsv` makes an agent owed, once Q1's records show the load at which
+  agents lose their runs;
+- whether the reading of "a defect" the first 2026-11-26 measurement used becomes part of 0.39.0's amended REVERT ON,
+  and whether it also governs 0.40.0's (:7782-7784); and whether, under 0.43.0, a criterion miss an agent reported and
+  the round posted counts as a defect for both;
+- whether a ticket whose only criteria are an "Expected" section lists acceptance criteria, for pr-review's
+  per-criterion agents, for 0.43.0's criterion sentence and for 0.39.0's REVERT ON (O3-6248, O3-6261);
+- whether a design verdict that agrees with the PR is posted on it (:85, "an approach you agree with earns no
+  comment");
+- whether, on the user's own PR, the list apart also proposes a separate ticket. The memory's rule says so, and the owner
+  asked for separate tickets on the PR behind it. Against that stands the 2026-09-23 direction that review residues are
+  not filed or offered as follow-up issues (:3791). With it goes where the findings the user leaves are recorded, which
+  all nine rounds raised. The 2026-09-23 feedback memory says "What is not done goes in the PR description, one line
+  each" and "Out-of-scope suggestions are declined and listed in the PR, not built", as pr-harden's FINISH
+  (pr-harden SKILL.md:430-434) and resolve-ticket's "Don't widen scope" (:672-675) do; today only the round record
+  keeps them (:200);
+- which findings outside the memory's two classes are listed apart on the user's own PR. Under 0.47.0, a non-blocking
+  defect the PR's own lines introduce, on a case the ticket never reported, is listed (rounds 4, 6 and 8 would build
+  it); a refactor, rename or polish of the PR's own lines is built (round 4's N1 would list it); and two fall either
+  way: a criterion corner in code the base does not have (round 5's B3; round 8's B1 removed the clause that listed
+  it), and a config knob a bot suggests on the PR's own lines (round 9's N1; pr-harden's step-3 fixer declines
+  "behaviour the ticket did not ask for", pr-harden SKILL.md:295-297);
+- the readings the 2026-12-03 pass made, named under its APPLIED, each the owner's to keep or reverse;
+- whether pr-harden's full rounds 1 to 3, whose fixer "implements the non-blocking findings too" (pr-harden
+  SKILL.md:175-177), should hold the same line on the user's own PRs;
+- 0.46.0's wording, which the #77 record measured at 0/5 on its own case, and the choice between the measured wordings
+  that record put to the owner on 2026-12-02.
