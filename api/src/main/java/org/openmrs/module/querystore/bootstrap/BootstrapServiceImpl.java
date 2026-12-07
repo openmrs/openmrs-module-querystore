@@ -9,6 +9,7 @@
  */
 package org.openmrs.module.querystore.bootstrap;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -25,6 +26,7 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.openmrs.api.context.Context;
 import org.openmrs.api.impl.BaseOpenmrsService;
+import org.openmrs.module.querystore.SafeLog;
 import org.openmrs.module.querystore.api.QueryStoreService;
 import org.openmrs.module.querystore.backend.BackendStore;
 import org.openmrs.module.querystore.backend.BackendStoreSelector;
@@ -74,6 +76,10 @@ public class BootstrapServiceImpl extends BaseOpenmrsService implements Bootstra
 
 	private BootstrapProgressDao progressDao;
 
+	// The per-patient completeness marker (isPatientProjected). Null leaves only the global bootstrap
+	// to say a patient's chart is complete.
+	private PatientProjectionDao patientProjectionDao;
+
 	private QueryStoreService queryStoreService;
 
 	private EmbeddingProvider embeddingProvider;
@@ -93,6 +99,10 @@ public class BootstrapServiceImpl extends BaseOpenmrsService implements Bootstra
 
 	public void setProgressDao(BootstrapProgressDao progressDao) {
 		this.progressDao = progressDao;
+	}
+
+	public void setPatientProjectionDao(PatientProjectionDao patientProjectionDao) {
+		this.patientProjectionDao = patientProjectionDao;
 	}
 
 	public void setQueryStoreService(QueryStoreService queryStoreService) {
@@ -143,7 +153,7 @@ public class BootstrapServiceImpl extends BaseOpenmrsService implements Bootstra
 				throw e;
 			}
 			catch (RuntimeException e) {
-				log.warn("Bootstrap of " + resourceType + " failed; continuing with remaining types", e);
+				SafeLog.warn(BootstrapServiceImpl.class, "Bootstrap of " + resourceType + " failed; continuing with remaining types", e);
 			}
 		}
 	}
@@ -168,8 +178,13 @@ public class BootstrapServiceImpl extends BaseOpenmrsService implements Bootstra
 
 	@Override
 	public void ensureIndexed(String patientUuid) {
+		projectIfNotIndexed(patientUuid);
+	}
+
+	@Override
+	public boolean projectIfNotIndexed(String patientUuid) {
 		if (patientUuid == null || patientUuid.isEmpty()) {
-			return;
+			return false;
 		}
 		Object lock = patientLocks.computeIfAbsent(patientUuid, k -> new Object());
 		synchronized (lock) {
@@ -184,18 +199,70 @@ public class BootstrapServiceImpl extends BaseOpenmrsService implements Bootstra
 			// invariant 2), so the cost of this guard is negligible compared to even one
 			// re-projection avoided.
 			// A patient whose last projection left records out is still cold even though it has
-			// documents, so a waiter that queued behind a failed touch projects it again too.
+			// documents, so a waiter that queued behind a failed touch projects it again too. So is one
+			// whose chart is not known complete: sync writes a never-projected patient's new record
+			// alone, and nothing else projects the rest while the global bootstrap has not run.
 			if (!incompletePatients.contains(patientUuid) && backendSelector != null
-			        && backendSelector.getStore().existsByPatient(patientUuid)) {
-				return;
+			        && backendSelector.getStore().existsByPatient(patientUuid) && isPatientProjected(patientUuid)) {
+				return false;
 			}
-			reportProjection(patientUuid, projectAllTypesForPatient(patientUuid), "Cold-touch projection");
+			Map<String, ResourceTypeProvider> providers = discoverProviders();
+			reportProjection(patientUuid, projectAllTypesForPatient(patientUuid, providers), "Cold-touch projection");
+			recordProjected(patientUuid, allResourceTypes(providers));
+			return true;
 		}
 	}
 
 	@Override
 	public boolean isPatientProjectionIncomplete(String patientUuid) {
 		return patientUuid != null && incompletePatients.contains(patientUuid);
+	}
+
+	@Override
+	public boolean isPatientProjected(String patientUuid) {
+		if (patientUuid == null || patientUuid.isEmpty()) {
+			return false;
+		}
+		List<String> types = getResourceTypeNames();
+		if (patientProjectionDao != null) {
+			PatientProjectionDao.Projection recorded = patientProjectionDao.find(patientUuid);
+			// Another backend's projection says nothing about this one's documents, and one that
+			// predates a type registered since left that type's records out.
+			if (recorded != null && Objects.equals(recorded.getBackend(), currentBackendName())
+			        && recorded.getResourceTypes().containsAll(types)) {
+				return true;
+			}
+		}
+		return BootstrapStatusReport.from(getStatus(), types, currentBackendName()).isProjected();
+	}
+
+	@Override
+	public void forgetPatientProjection(String patientUuid) {
+		if (patientProjectionDao != null && patientUuid != null && !patientUuid.isEmpty()) {
+			patientProjectionDao.delete(patientUuid);
+		}
+	}
+
+	/**
+	 * Records that a projection of this patient completed over {@code types}, once it has left the
+	 * patient documents: a uuid that is no live patient's projects nothing and gets no row. A failed
+	 * write is logged, not thrown, since the chart is complete either way; the patient then reads as
+	 * not known complete, and the next projection (which skips records stored at their version)
+	 * records it.
+	 */
+	private void recordProjected(String patientUuid, List<String> types) {
+		if (patientProjectionDao == null || backendSelector == null
+		        || !backendSelector.getStore().existsByPatient(patientUuid)) {
+			return;
+		}
+		try {
+			patientProjectionDao.save(patientUuid,
+			    new PatientProjectionDao.Projection(currentBackendName(), types, Instant.now()));
+		}
+		catch (RuntimeException e) {
+			SafeLog.warn(BootstrapServiceImpl.class,
+			    "Could not record a completed per-patient projection; the patient will be projected again", e);
+		}
 	}
 
 	/** Records whether a per-patient projection completed and reports one that did not. Reported
@@ -225,9 +292,13 @@ public class BootstrapServiceImpl extends BaseOpenmrsService implements Bootstra
 			// empty. Same per-patient lock as ensureIndexed, so a concurrent cold-touch projection
 			// can't interleave with the delete. queryStoreService is called unconditionally (as
 			// elsewhere in this class): a null here is a wiring fault that must fail loudly, not
-			// silently skip the delete and leave stale docs alongside the re-projected ones.
+			// silently skip the delete and leave stale docs alongside the re-projected ones. The
+			// completeness record goes first: a re-projection that dies partway leaves none behind.
+			forgetPatientProjection(patientUuid);
 			queryStoreService.bulkDeleteByPatient(patientUuid);
-			reportProjection(patientUuid, projectAllTypesForPatient(patientUuid), "Re-projection");
+			Map<String, ResourceTypeProvider> providers = discoverProviders();
+			reportProjection(patientUuid, projectAllTypesForPatient(patientUuid, providers), "Re-projection");
+			recordProjected(patientUuid, allResourceTypes(providers));
 		}
 	}
 
@@ -237,8 +308,7 @@ public class BootstrapServiceImpl extends BaseOpenmrsService implements Bootstra
 	 *
 	 *  @return what was not projected, as "N type(s) failed, M record(s) not projected", or
 	 *          {@code null} when every type ran and every record was written */
-	private String projectAllTypesForPatient(String patientUuid) {
-		Map<String, ResourceTypeProvider> providers = discoverProviders();
+	private String projectAllTypesForPatient(String patientUuid, Map<String, ResourceTypeProvider> providers) {
 		int failedTypes = 0;
 		int failedRecords = 0;
 		for (String resourceType : allResourceTypes(providers)) {
@@ -256,8 +326,9 @@ public class BootstrapServiceImpl extends BaseOpenmrsService implements Bootstra
 				}
 			}
 			catch (RuntimeException e) {
-				log.warn("Per-patient projection of " + resourceType + " for patient " + patientUuid
-				        + " failed; continuing with remaining types", e);
+				SafeLog.warn(BootstrapServiceImpl.class, "Per-patient projection of " + resourceType
+				        + " failed; continuing with remaining types (patient uuid at DEBUG)", e);
+				log.debug("Per-patient projection of " + resourceType + " failed for patient " + patientUuid);
 				failedTypes++;
 			}
 		}
@@ -317,7 +388,7 @@ public class BootstrapServiceImpl extends BaseOpenmrsService implements Bootstra
 			return counter.getAsLong();
 		}
 		catch (RuntimeException e) {
-			log.warn(operation + " failed for resource type '" + resourceType
+			SafeLog.warn(BootstrapServiceImpl.class, operation + " failed for resource type '" + resourceType
 			        + "'; reporting its drift as unknown", e);
 			return -1L;
 		}
@@ -495,9 +566,8 @@ public class BootstrapServiceImpl extends BaseOpenmrsService implements Bootstra
 				accepted.put(name, p);
 			}
 			catch (RuntimeException e) {
-				log.warn("Skipping malformed ResourceTypeProvider bean " + p.getClass().getName()
-				        + (name != null ? " (resource type '" + name + "')" : "")
-				        + " — " + e.getMessage());
+				SafeLog.warn(BootstrapServiceImpl.class, "Skipping malformed ResourceTypeProvider bean "
+				        + p.getClass().getName() + (name != null ? " (resource type '" + name + "')" : ""), e);
 			}
 		}
 		return accepted;

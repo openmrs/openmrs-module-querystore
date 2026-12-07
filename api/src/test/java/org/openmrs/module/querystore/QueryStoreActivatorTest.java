@@ -9,6 +9,7 @@
  */
 package org.openmrs.module.querystore;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.eq;
@@ -24,6 +25,7 @@ import org.openmrs.module.querystore.api.impl.QueryStoreServiceImpl;
 import org.openmrs.module.querystore.backend.BackendStore;
 import org.openmrs.module.querystore.backend.BackendStoreSelector;
 import org.openmrs.module.querystore.bootstrap.BootstrapLauncher;
+import org.openmrs.module.querystore.bootstrap.PatientProjectionDao;
 import org.openmrs.module.querystore.embedding.OnnxEmbeddingProvider;
 import org.openmrs.module.querystore.sync.AfterCommitDispatcher;
 import org.openmrs.module.querystore.model.QueryDocument;
@@ -224,6 +226,40 @@ public class QueryStoreActivatorTest {
 	}
 
 	@Test
+	public void configureLimits_appliesTheGlobalProperties_andKeepsDefaultsForBadValues() {
+		when(admin.getGlobalProperty(QueryStoreConstants.GP_PROJECTION_MAX_CONCURRENT)).thenReturn(" 2 ");
+		when(admin.getGlobalProperty(QueryStoreConstants.GP_PROJECTION_SYNC_WAIT_SECONDS)).thenReturn("-5");
+		when(admin.getGlobalProperty(QueryStoreConstants.GP_QUERY_CANDIDATE_POOL)).thenReturn("lots");
+		BootstrapLauncher launcher = mock(BootstrapLauncher.class);
+		QueryStoreServiceImpl service = mock(QueryStoreServiceImpl.class);
+
+		try (LogCapture log = LogCapture.of(QueryStoreActivator.class)) {
+			new QueryStoreActivator().configureLimits(admin, launcher, service);
+
+			assertEquals("both rejected values are logged", 2, log.at("WARN").size());
+		}
+
+		verify(launcher).setMaxConcurrentProjections(2);
+		verify(service).setSyncProjectionWaitMillis(1000L * QueryStoreServiceImpl.DEFAULT_SYNC_PROJECTION_WAIT_SECONDS);
+		verify(service).setCandidatePool(QueryStoreServiceImpl.DEFAULT_CANDIDATE_POOL);
+	}
+
+	@Test
+	public void configureLimits_rejectsValuesOutsideTheirRange() {
+		when(admin.getGlobalProperty(QueryStoreConstants.GP_PROJECTION_MAX_CONCURRENT)).thenReturn("1000");
+		when(admin.getGlobalProperty(QueryStoreConstants.GP_PROJECTION_SYNC_WAIT_SECONDS)).thenReturn("2147483");
+		when(admin.getGlobalProperty(QueryStoreConstants.GP_QUERY_CANDIDATE_POOL)).thenReturn("0");
+		BootstrapLauncher launcher = mock(BootstrapLauncher.class);
+		QueryStoreServiceImpl service = mock(QueryStoreServiceImpl.class);
+
+		new QueryStoreActivator().configureLimits(admin, launcher, service);
+
+		verify(launcher).setMaxConcurrentProjections(BootstrapLauncher.DEFAULT_MAX_CONCURRENT_PROJECTIONS);
+		verify(service).setSyncProjectionWaitMillis(1000L * QueryStoreServiceImpl.DEFAULT_SYNC_PROJECTION_WAIT_SECONDS);
+		verify(service).setCandidatePool(QueryStoreServiceImpl.DEFAULT_CANDIDATE_POOL);
+	}
+
+	@Test
 	public void stopped_closesTheOnnxEmbeddingProvider() {
 		// Server shutdown stops each module without closing the Spring context, so the bean's
 		// destroy-method never runs then; stopped() is the hook that does. Without this close every
@@ -251,5 +287,29 @@ public class QueryStoreActivatorTest {
 		};
 		// Must not throw.
 		failingLookup.stopped();
+	}
+
+	@Test
+	public void started_forgetsTheProjectionRecordsOfEveryOtherBackend() {
+		// A store switched away from and back to missed the writes in between, so the records it wrote
+		// before must not make its patients read complete.
+		PatientProjectionDao projections = mock(PatientProjectionDao.class);
+		BackendStoreSelector selector = mock(BackendStoreSelector.class);
+		when(selector.currentBackendName()).thenReturn("lucene");
+
+		activator.forgetOtherBackendsProjections(projections, selector);
+
+		verify(projections).deleteOtherBackends("lucene");
+	}
+
+	@Test
+	public void started_startsEvenWhenTheOtherBackendsRecordsCannotBeForgotten() {
+		PatientProjectionDao projections = mock(PatientProjectionDao.class);
+		when(projections.deleteOtherBackends(org.mockito.ArgumentMatchers.anyString()))
+		        .thenThrow(new IllegalStateException("database unavailable"));
+		BackendStoreSelector selector = mock(BackendStoreSelector.class);
+		when(selector.currentBackendName()).thenReturn("lucene");
+
+		activator.forgetOtherBackendsProjections(projections, selector);
 	}
 }

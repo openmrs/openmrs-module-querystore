@@ -18,6 +18,7 @@ import org.apache.commons.lang3.SystemUtils;
 import org.openmrs.util.OpenmrsUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.openmrs.module.querystore.SafeLog;
 
 /**
  * Resolves a configured model-file path against the OpenMRS application data directory, with
@@ -108,8 +109,7 @@ final class ModelFileResolver {
 			log.warn("Interrupted removing macOS quarantine attribute from {}", path);
 		}
 		catch (IOException e) {
-			log.warn("Failed to remove macOS quarantine attribute from {}: {}",
-					path, e.getMessage());
+			SafeLog.warn(ModelFileResolver.class, "Failed to remove macOS quarantine attribute from " + path, e);
 		}
 	}
 }

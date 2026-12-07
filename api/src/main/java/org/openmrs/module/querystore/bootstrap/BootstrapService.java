@@ -72,13 +72,27 @@ public interface BootstrapService extends OpenmrsService {
 	 * attempted; if any record was left out the method then throws {@link IncompleteProjectionException}
 	 * naming how many types and records failed. Whatever did project stays indexed. Such a patient
 	 * stays cold (see {@link #isPatientProjectionIncomplete}): a later call projects it again even
-	 * though it has documents.
+	 * though it has documents. So does a patient with documents whose chart is not known complete
+	 * ({@link #isPatientProjected}): sync writes a never-projected patient's new record alone.
 	 *
 	 * <p>Persists no progress row — the per-patient cursor lives only for the call. A bootstrapper
 	 * that declares no per-patient story (the {@link TypeBootstrapper#fetchPageForPatient} default
 	 * throws) is skipped at debug-log level instead of failing the whole call.
 	 */
 	void ensureIndexed(String patientUuid);
+
+	/**
+	 * {@link #ensureIndexed}, reporting whether it projected: {@code false} when the patient already
+	 * had a complete chart, so nothing ran. A projection that ran is a full one, which a caller can
+	 * take as clearing an earlier failure; a skipped one is not.
+	 *
+	 * <p>A {@code default} so test doubles keep compiling; it cannot tell a skip from a projection
+	 * and reports {@code true}. The production implementation overrides it.
+	 */
+	default boolean projectIfNotIndexed(String patientUuid) {
+		ensureIndexed(patientUuid);
+		return true;
+	}
 
 	/**
 	 * Whether the last per-patient projection of {@code patientUuid} ({@link #ensureIndexed} or
@@ -89,10 +103,33 @@ public interface BootstrapService extends OpenmrsService {
 	boolean isPatientProjectionIncomplete(String patientUuid);
 
 	/**
+	 * Whether {@code patientUuid}'s chart in the configured backend is known complete: a per-patient
+	 * projection of it ({@link #ensureIndexed}, {@link #reindexPatient}) completed over every resource
+	 * type registered now, or every type's bootstrap has ({@link BootstrapStatusReport#isProjected()}).
+	 * The first is recorded in the database, so it holds across a restart and on every node. Sync
+	 * writes records one at a time, so a never-projected patient it has written to has documents
+	 * without being complete.
+	 *
+	 * <p>A {@code default} so test doubles keep compiling: it reports {@code true}, leaving the
+	 * backend's existence probe to decide, as before this method. The production implementation
+	 * overrides it.
+	 */
+	default boolean isPatientProjected(String patientUuid) {
+		return true;
+	}
+
+	/**
+	 * Forgets that {@code patientUuid}'s chart was complete: its documents were deleted, so until a
+	 * projection completes again it is not. A {@code default} no-op so test doubles keep compiling.
+	 */
+	default void forgetPatientProjection(String patientUuid) {
+	}
+
+	/**
 	 * Forces a full re-projection of one patient: deletes the patient's existing read-store
 	 * documents, then re-projects every registered resource type from core — the same per-type
 	 * projection {@link #ensureIndexed(String)} uses, but <em>unconditional</em>. Unlike
-	 * {@code ensureIndexed} (which short-circuits when the patient already has any document), this
+	 * {@code ensureIndexed} (which short-circuits when the patient's chart is complete), this
 	 * repairs a <em>partially</em>-indexed patient — e.g. one whose recent records were added by a
 	 * SQL dump that bypassed the live indexing path and which the lazy cold-touch path can
 	 * therefore never refresh.
