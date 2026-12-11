@@ -15,7 +15,11 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.junit.After;
@@ -195,6 +199,44 @@ public class AfterCommitDispatcherTest {
 		assertEquals(1, executor.submitted.size());
 		// Must not throw — wrap()'s outer catch must absorb the rethrow from runWithDaemonContext.
 		executor.submitted.get(0).run();
+	}
+
+	@Test
+	public void dispatchPrepared_sameOrderingKey_preservesCommitOrderAcrossPool() throws InterruptedException {
+		SyncExecutor realExecutor = new SyncExecutor(2);
+		realExecutor.start();
+		try {
+			AfterCommitDispatcher realDispatcher = new AfterCommitDispatcher(realExecutor);
+			List<String> executed = Collections.synchronizedList(new ArrayList<String>());
+			CountDownLatch firstStarted = new CountDownLatch(1);
+			CountDownLatch releaseFirst = new CountDownLatch(1);
+			CountDownLatch secondDone = new CountDownLatch(1);
+
+			realDispatcher.dispatchPrepared("drug_order:o-1", () -> () -> {
+				firstStarted.countDown();
+				try {
+					releaseFirst.await(2, TimeUnit.SECONDS);
+				}
+				catch (InterruptedException e) {
+					Thread.currentThread().interrupt();
+				}
+				executed.add("index");
+			});
+			assertTrue(firstStarted.await(2, TimeUnit.SECONDS));
+
+			realDispatcher.dispatchPrepared("drug_order:o-1", () -> () -> {
+				executed.add("delete");
+				secondDone.countDown();
+			});
+
+			assertEquals(Collections.emptyList(), executed);
+			releaseFirst.countDown();
+			assertTrue(secondDone.await(2, TimeUnit.SECONDS));
+			assertEquals(Arrays.asList("index", "delete"), executed);
+		}
+		finally {
+			realExecutor.stop();
+		}
 	}
 
 	private static final class RecordingExecutor extends SyncExecutor {

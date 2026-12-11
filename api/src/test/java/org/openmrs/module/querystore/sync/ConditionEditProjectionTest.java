@@ -52,7 +52,7 @@ public class ConditionEditProjectionTest extends BaseModuleContextSensitiveTest 
 		List<Runnable> afterCommit = new ArrayList<>();
 		AfterCommitDispatcher deferred = new AfterCommitDispatcher(new SyncExecutor()) {
 			@Override
-			public void dispatchPrepared(java.util.function.Supplier<Runnable> prepare) {
+			public void dispatchPrepared(String orderingKey, java.util.function.Supplier<Runnable> prepare) {
 				afterCommit.add(() -> prepare.get().run());
 			}
 		};

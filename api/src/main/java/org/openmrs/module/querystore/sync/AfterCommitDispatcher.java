@@ -59,16 +59,24 @@ public class AfterCommitDispatcher {
 	}
 
 	public void dispatch(Runnable task) {
+		dispatch(null, task);
+	}
+
+	/**
+	 * Submits {@code task} to {@link SyncExecutor} under {@code orderingKey} after the active
+	 * transaction commits, preserving FIFO execution order among tasks sharing that key.
+	 */
+	public void dispatch(String orderingKey, Runnable task) {
 		Runnable guarded = wrap(task);
 		if (TransactionSynchronizationManager.isSynchronizationActive()) {
 			TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
 				@Override
 				public void afterCommit() {
-					executor.submit(guarded);
+					submitToExecutor(orderingKey, guarded);
 				}
 			});
 		} else {
-			executor.submit(guarded);
+			submitToExecutor(orderingKey, guarded);
 		}
 	}
 
@@ -80,21 +88,37 @@ public class AfterCommitDispatcher {
 	 * prepare} runs at once.
 	 */
 	public void dispatchPrepared(Supplier<Runnable> prepare) {
+		dispatchPrepared(null, prepare);
+	}
+
+	/**
+	 * Keyed variant of {@link #dispatchPrepared(Supplier)} whose prepared task runs sequentially
+	 * with other tasks sharing {@code orderingKey}.
+	 */
+	public void dispatchPrepared(String orderingKey, Supplier<Runnable> prepare) {
 		if (TransactionSynchronizationManager.isSynchronizationActive()) {
 			TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
 				@Override
 				public void afterCommit() {
 					Runnable task = prepared(prepare);
 					if (task != null) {
-						executor.submit(wrap(task));
+						submitToExecutor(orderingKey, wrap(task));
 					}
 				}
 			});
 		} else {
 			Runnable task = prepared(prepare);
 			if (task != null) {
-				dispatch(task);
+				dispatch(orderingKey, task);
 			}
+		}
+	}
+
+	private void submitToExecutor(String orderingKey, Runnable guarded) {
+		if (orderingKey == null) {
+			executor.submit(guarded);
+		} else {
+			executor.submit(orderingKey, guarded);
 		}
 	}
 

@@ -11,6 +11,7 @@ package org.openmrs.module.querystore.sync;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -42,13 +43,18 @@ public class SyncExecutor {
 
 	private final int poolSize;
 
-	private ExecutorService executor;
+	private final AtomicInteger nextLane = new AtomicInteger(0);
+
+	private ExecutorService[] lanes;
 
 	public SyncExecutor() {
 		this(2);
 	}
 
 	SyncExecutor(int poolSize) {
+		if (poolSize < 1) {
+			throw new IllegalArgumentException("poolSize must be at least 1: " + poolSize);
+		}
 		this.poolSize = poolSize;
 	}
 
@@ -63,7 +69,13 @@ public class SyncExecutor {
 				return t;
 			}
 		};
-		executor = Executors.newFixedThreadPool(poolSize, factory);
+		// One single-thread lane per worker so tasks carrying the same orderingKey run strictly
+		// in submission order (preventing a fast delete from overtaking a slow embed+upsert for
+		// the same resource_uuid — issue #67) while unrelated keys still run concurrently.
+		lanes = new ExecutorService[poolSize];
+		for (int i = 0; i < poolSize; i++) {
+			lanes[i] = Executors.newSingleThreadExecutor(factory);
+		}
 	}
 
 	/**
@@ -77,29 +89,64 @@ public class SyncExecutor {
 	 * sync-shutdown coordination (ADR Decision 12 open).
 	 */
 	public void stop() {
-		if (executor == null) {
+		if (lanes == null) {
 			return;
 		}
-		executor.shutdown();
+		for (ExecutorService lane : lanes) {
+			lane.shutdown();
+		}
+		long deadlineNanos = System.nanoTime() + TimeUnit.SECONDS.toNanos(SHUTDOWN_TIMEOUT_SECONDS);
 		try {
-			if (!executor.awaitTermination(SHUTDOWN_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
-				log.warn("SyncExecutor did not drain within " + SHUTDOWN_TIMEOUT_SECONDS
-				        + "s; outstanding tasks are dropped and any in-flight daemon thread will"
-				        + " continue against potentially-closing writers (see stop() javadoc)");
-				executor.shutdownNow();
+			for (ExecutorService lane : lanes) {
+				long remainingNanos = deadlineNanos - System.nanoTime();
+				if (remainingNanos <= 0 || !lane.awaitTermination(remainingNanos, TimeUnit.NANOSECONDS)) {
+					log.warn("SyncExecutor did not drain within " + SHUTDOWN_TIMEOUT_SECONDS
+					        + "s; outstanding tasks are dropped and any in-flight daemon thread will"
+					        + " continue against potentially-closing writers (see stop() javadoc)");
+					for (ExecutorService remaining : lanes) {
+						remaining.shutdownNow();
+					}
+					return;
+				}
 			}
 		}
 		catch (InterruptedException ie) {
 			Thread.currentThread().interrupt();
-			executor.shutdownNow();
+			for (ExecutorService lane : lanes) {
+				lane.shutdownNow();
+			}
 		}
 	}
 
 	public void submit(Runnable task) {
-		if (executor.isShutdown()) {
+		submitToLane(null, task);
+	}
+
+	/**
+	 * Submits {@code task} onto the lane determined by {@code orderingKey}. Tasks sharing a non-null
+	 * {@code orderingKey} are guaranteed to execute sequentially in submission order.
+	 */
+	public void submit(String orderingKey, Runnable task) {
+		if (orderingKey == null) {
+			submit(task);
+			return;
+		}
+		submitToLane(orderingKey, task);
+	}
+
+	private void submitToLane(String orderingKey, Runnable task) {
+		if (lanes == null || lanes[0].isShutdown()) {
 			log.warn("SyncExecutor is shut down; dropping projection task");
 			return;
 		}
-		executor.submit(task);
+		int index = orderingKey != null
+		        ? (orderingKey.hashCode() & Integer.MAX_VALUE) % lanes.length
+		        : (nextLane.getAndIncrement() & Integer.MAX_VALUE) % lanes.length;
+		try {
+			lanes[index].submit(task);
+		}
+		catch (RejectedExecutionException e) {
+			log.warn("SyncExecutor is shut down; dropping projection task");
+		}
 	}
 }
