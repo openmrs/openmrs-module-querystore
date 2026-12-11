@@ -14,20 +14,29 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Date;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.openmrs.CodedOrFreeText;
 import org.openmrs.Condition;
 import org.openmrs.Encounter;
 import org.openmrs.EncounterType;
+import org.openmrs.Obs;
 import org.openmrs.Patient;
+import org.openmrs.module.querystore.api.impl.QueryStoreServiceImpl;
+import org.openmrs.module.querystore.backend.lucene.LuceneBackendStore;
+import org.openmrs.module.querystore.embedding.EmbeddingProvider;
 import org.openmrs.module.querystore.sync.SyncTestSupport.ImmediateDispatcher;
 import org.openmrs.module.querystore.sync.SyncTestSupport.RecordingService;
 import org.openmrs.module.querystore.sync.SyncTestSupport.ZeroEmbedder;
 import org.openmrs.module.querystore.model.QueryDocument;
 import org.openmrs.module.querystore.serialization.ConditionRecordSerializer;
 import org.openmrs.module.querystore.serialization.EncounterRecordSerializer;
+import org.openmrs.module.querystore.serialization.ObsRecordSerializer;
 import org.openmrs.module.querystore.serialization.PatientRecordSerializer;
 import org.openmrs.module.querystore.util.DateFormatUtil;
 
@@ -37,6 +46,9 @@ import org.openmrs.module.querystore.util.DateFormatUtil;
  * the event-trigger plumbing (which {@code CoreServiceEventListenerTest} covers).
  */
 public class RecordProjectorTest {
+
+	@Rule
+	public TemporaryFolder tempFolder = new TemporaryFolder();
 
 	private RecordingService service;
 
@@ -107,7 +119,7 @@ public class RecordProjectorTest {
 		java.util.List<Runnable> pending = new java.util.ArrayList<>();
 		AfterCommitDispatcher afterCommit = new AfterCommitDispatcher(new SyncExecutor()) {
 			@Override
-			public void dispatchPrepared(java.util.function.Supplier<Runnable> prepare) {
+			public void dispatchPrepared(String orderingKey, java.util.function.Supplier<Runnable> prepare) {
 				pending.add(() -> prepare.get().run());
 			}
 		};
@@ -206,7 +218,7 @@ public class RecordProjectorTest {
 		java.util.List<java.util.function.Supplier<Runnable>> afterCommit = new java.util.ArrayList<>();
 		AfterCommitDispatcher twoPhase = new AfterCommitDispatcher(new SyncExecutor()) {
 			@Override
-			public void dispatchPrepared(java.util.function.Supplier<Runnable> prepare) {
+			public void dispatchPrepared(String orderingKey, java.util.function.Supplier<Runnable> prepare) {
 				afterCommit.add(prepare);
 			}
 		};
@@ -223,10 +235,120 @@ public class RecordProjectorTest {
 		assertEquals(committed.toInstant(), service.indexed.get(0).getLastModified());
 	}
 
+	@Test
+	public void project_createThenVoidInQuickSuccession_doesNotResurrectVoidedDocInLucene() throws Exception {
+		// Regression test for issue #67: a slow embed+upsert from create must finish before a
+		// subsequent void/delete for the same record executes, so the voided document does not
+		// survive in the read store.
+		SyncExecutor executor = new SyncExecutor(2);
+		executor.start();
+		try (LuceneBackendStore store = new LuceneBackendStore(tempFolder.newFolder("lucene").toPath())) {
+			QueryStoreServiceImpl qs = new QueryStoreServiceImpl();
+			qs.setBackend(store);
+			CountDownLatch embedEntered = new CountDownLatch(1);
+			CountDownLatch releaseEmbed = new CountDownLatch(1);
+			RecordIndexer slowIndexer = new RecordIndexer(qs, blockingEmbedder(embedEntered, releaseEmbed));
+			AfterCommitDispatcher realDispatcher = new AfterCommitDispatcher(executor);
+
+			Encounter created = encounter("enc-race", false);
+			created.setDateCreated(new Date());
+			RecordProjector.project(new EncounterRecordSerializer(), created, false, slowIndexer, realDispatcher);
+			assertTrue("create projection entered slow embedder", embedEntered.await(2, TimeUnit.SECONDS));
+
+			Encounter voided = encounter("enc-race", true);
+			voided.setDateCreated(created.getDateCreated());
+			RecordProjector.project(new EncounterRecordSerializer(), voided, false, slowIndexer, realDispatcher);
+
+			releaseEmbed.countDown();
+			executor.stop();
+
+			assertEquals("voided record must not remain indexed after async pipeline drains",
+			    0L, store.countByType("encounter"));
+			assertTrue("voided record must not appear in patient chart",
+			    store.findAllByPatient("patient-uuid").isEmpty());
+		}
+		finally {
+			executor.stop();
+		}
+	}
+
+	@Test
+	public void project_obsGroupSaveFollowedByMemberVoid_keepsMemberDeleted() throws Exception {
+		// Multi-node trees (Obs groups) must dispatch each member under its own orderingKey so a
+		// subsequent void of an individual member still serializes behind the group's index write.
+		SyncExecutor executor = new SyncExecutor(2);
+		executor.start();
+		try (LuceneBackendStore store = new LuceneBackendStore(tempFolder.newFolder("lucene-obs").toPath())) {
+			QueryStoreServiceImpl qs = new QueryStoreServiceImpl();
+			qs.setBackend(store);
+			CountDownLatch embedEntered = new CountDownLatch(1);
+			CountDownLatch releaseEmbed = new CountDownLatch(1);
+			RecordIndexer slowIndexer = new RecordIndexer(qs, blockingEmbedder(embedEntered, releaseEmbed));
+			AfterCommitDispatcher realDispatcher = new AfterCommitDispatcher(executor);
+
+			Obs group = new Obs();
+			group.setUuid("obs-group");
+			Patient patient = new Patient();
+			patient.setUuid("patient-uuid");
+			group.setPerson(patient);
+			group.setObsDatetime(new Date());
+			group.setDateCreated(new Date());
+
+			Obs member = new Obs();
+			member.setUuid("obs-member");
+			member.setPerson(patient);
+			member.setObsDatetime(new Date());
+			member.setDateCreated(group.getDateCreated());
+			member.setValueText("120/80");
+			org.openmrs.Concept concept = new org.openmrs.Concept();
+			concept.setUuid("concept-bp");
+			org.openmrs.ConceptName name = new org.openmrs.ConceptName("Blood pressure", java.util.Locale.ENGLISH);
+			name.setLocalePreferred(true);
+			concept.addName(name);
+			member.setConcept(concept);
+			group.addGroupMember(member);
+
+			RecordProjector.project(new ObsRecordSerializer(), group, false, slowIndexer, realDispatcher);
+			assertTrue("group member entered slow embedder", embedEntered.await(2, TimeUnit.SECONDS));
+
+			member.setVoided(true);
+			RecordProjector.project(new ObsRecordSerializer(), member, false, slowIndexer, realDispatcher);
+
+			releaseEmbed.countDown();
+			executor.stop();
+
+			assertEquals("voided group member must not remain indexed", 0L, store.countByType("obs"));
+		}
+		finally {
+			executor.stop();
+		}
+	}
+
+	private static EmbeddingProvider blockingEmbedder(CountDownLatch entered, CountDownLatch release) {
+		return new EmbeddingProvider() {
+			@Override
+			public int getDimensions() {
+				return 8;
+			}
+
+			@Override
+			public float[] embed(String text) {
+				entered.countDown();
+				try {
+					release.await(2, TimeUnit.SECONDS);
+				}
+				catch (InterruptedException e) {
+					Thread.currentThread().interrupt();
+				}
+				return new float[8];
+			}
+		};
+	}
+
 	private static AfterCommitDispatcher deferred(java.util.List<Runnable> pending) {
 		return new AfterCommitDispatcher(new SyncExecutor()) {
 			@Override
-			public void dispatchPrepared(java.util.function.Supplier<Runnable> prepare) {
+			public void dispatchPrepared(String orderingKey, java.util.function.Supplier<Runnable> prepare) {
 				pending.add(() -> prepare.get().run());
 			}
 		};
