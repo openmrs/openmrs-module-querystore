@@ -1,0 +1,7 @@
+# pr-review round 1 of openmrs-esm-stock-management-app #847, head dbc53679846738540d6327df43526f62c9fa95d0
+
+- **PR:** https://github.com/openmrs/openmrs-esm-stock-management-app/pull/847, round 1, head dbc5367.
+- **What was missed:** ibacher (21:12 UTC, before this round posted anything) asked for a `role` on the banner's `ActionableNotification`, which defaults to `alertdialog` (Carbon `Notification.js`: `role = "alertdialog"`). It is not a dialog, so `status` fits an informational banner.
+- **Seen and set aside, not unnoticed.** The round read Carbon's default (`role = "alertdialog"`) and set the point aside as "repo convention", because `ActionableNotification` appears in four other files (metrics card, receiving, issuing and inventory cards). It never read how those four set `role`. All four pass `role="alert"` explicitly, so the convention is to override the default, and the PR's banner is the only one that doesn't.
+- **Rule that should have caught it:** Step 3's convention bullet ("only the project's own history settles it ... search for prior instances"). The search counted the component's uses instead of reading the attribute at issue in each one. A precedent check has to compare the property under question (here `role`), not the component name. A grep showing the component is used elsewhere is a lead, not a settled convention.
+- **Session:** 34dd9106-40e7-4a55-bcad-735d48c67d2f.

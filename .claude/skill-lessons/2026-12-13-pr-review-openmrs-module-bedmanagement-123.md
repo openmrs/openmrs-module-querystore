@@ -1,0 +1,8 @@
+# openmrs-module-bedmanagement #123 round 1 (head 1d1a7362): a comment anchored on a line GitHub's diff does not show, so the post 422'd
+- PR https://github.com/openmrs/openmrs-module-bedmanagement/pull/123. Round 1, this session (39ab7a55-109d-46e4-8d06-18a76a355c16, chartsearchai folder), 2026-12-13. Posted after the fix: https://github.com/openmrs/openmrs-module-bedmanagement/pull/123#pullrequestreview-6317088664
+- What went wrong: the payload's first create failed with 422 "Line could not be resolved", and nothing was posted. Comment B was anchored at VisitSaveBedReleaseAdviceTest.java:211, a test the PR carried over unchanged.
+  - The round had treated all three files as added ("A" from git) and checked anchors only against `git show pr-123:<path>`.
+  - GitHub's rename detection shows both test files as RENAMED, from VisitWithBedPatientAssignmentSaveHandler(Unit)Test.java. So only their hunks resolve, and line 211 sits outside every hunk.
+  - Fix: re-anchored at line 149, the PR's own not-stored test, and reworded the two referents that the move made wrong. That is a last-minute edit to text that had already passed its refuter.
+- Seen and set aside, or never noticed: never noticed. The anchor check read file contents, not the diff GitHub serves.
+- Rule that should have caught it: none. posting.md's anchoring bullet says to take numbers from `git show <ref>:<path> | cat -n`, which is right for an added file and wrong for a renamed one. The check that catches it is mapping each anchor onto `gh api repos/<o>/<r>/pulls/<n>/files --paginate` patch hunks (RIGHT side: added or context lines) before the create. It costs one call. It also shows, while composing, that a test the comment talks about came over unchanged.

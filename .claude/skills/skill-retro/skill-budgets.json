@@ -68,9 +68,9 @@
       "why": "the paragraph on a --work session's environment no longer says nothing else is touched: while the launcher's carry is on, the session starts without CLAUDE_CODE_RETRY_WATCHDOG and its cap and with CLAUDE_PIPELINE_CARRY=work, which pausing.md explains, and while it is off without a CLAUDE_PIPELINE_CARRY it inherited, since the marker says the launcher carries the session"
     },
     "verify": {
-      "from": 658,
-      "to": 692,
-      "why": "The chartsearchai/querystore gate named two /tmp scripts that exist nowhere; it now gives querystore's runnable RetrievalQualityEvalTest with the model-directory flag it skips without, the integration profile its siblings need, and that a skip is not a run, and keeps reading the answers on a prompt change (2026-11-20 retro, four refutation rounds)."
+      "from": 692,
+      "to": 693,
+      "why": "cb67a37f (verify 0.1.2, 2026-12-08) made the description a folded block so the frontmatter parses, and did not raise the budget: the `>-` marker it added counts as a word, and the description's words are unchanged (2026-12-13 retro, the linter's one finding)."
     }
   },
   "words": {
@@ -90,7 +90,7 @@
     "ticket-pool": 5111,
     "ticket-pool/by-hand.md": 1889,
     "ticket-pool/pausing.md": 1755,
-    "verify": 692,
+    "verify": 693,
     "verify-frontend-change": 1844
   }
 }
