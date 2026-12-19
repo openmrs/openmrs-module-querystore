@@ -1,0 +1,9 @@
+# openmrs-core #6794 round 5: 5->10 changeset on existing installs set aside, maintainer rejected it
+- Same PR, round 5, head 0a0b7ab238. ibacher r4965489790: "It is acceptable to change the default on a new install, not to modify values on existing installations."
+- Seen and set aside: round 5 noted the changeset turns a site-chosen 5 (Liberia EMR via Initializer) into 10, called it convention on the log.layout and identifierRegex precedents, and told the user it was release-note material. Nothing was posted.
+- Rule that should have caught it: Step 4's question form for an observed side effect ("this changes X, intended?") and the trade-off rule (a fix that takes away what people had). A precedent in the tree shows what was once accepted, not what the current maintainer accepts for existing data. Ask on the PR.
+- Knock-on found in round 6: with the changeset removed, new installs get 5 from liquibase-core-data-2.8.x.xml, so the PR's new default reaches no install (posted as a blocker, r4970059230).
+
+# openmrs-core #6794 round 1: asked for a lockout end-time API, maintainer later rejected the public API
+- Same PR, round 1 (2026-11-02, head 7c8d61f8d7): my r4442251095 asked "Could core expose when a lock ends...", which the author answered with public `UserService.getAccountLockoutEndTime`. ibacher r4965478772 (12-17): "It's not clear to me why we need this as public API at all?"; the author removed it in 8474a7602a.
+- A round's posted ask was reversed by a maintainer. No rule caught it. The ask was a question, as Step 2 wants, but it invited new public API on a maintenance line for module consumers no maintainer had weighed in on. Candidate rule: before suggesting new public API on a 2.x maintenance branch, ask the maintainer whether it is wanted rather than asking the author to add it.

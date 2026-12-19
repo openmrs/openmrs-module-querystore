@@ -10319,3 +10319,178 @@ machinery item narrowed to what step 1 left)
   limit before refutation or a push. This pass applied nothing, so 0.49.0 is still free;
 - whether to direct any of item 4's parked texts despite its measured cost, since round 4's three misses can recur under 0.48.0. The drift sentence carries the link: rounds carrying it posted the link in 18 of 21, beside the export recipe round 5 set aside, posted in 20 of 21, and M3's code-PR check failed. The example clause carries the example: 7 of 9 agent runs raised it with kP and 2 of 3 with kQ, against a README-PR cost in M22 and M23. The insertion clause carries both splits: the first in 3 of 3 agent runs with kS against 0 of 5 without it, at 1.17 fewer core findings a run on #65 in M28, whose controls came from wave 8. kV, the documentation agent, carries the example and the first split into rounds (3 of 3 each, V3), with no measured cost on openmrs-core #6533 (V2) and an open one on #65 (its entry). If the owner directs one of these texts, the pick is kV: it carried two of the misses into rounds run as round 4 ran, its #6533 sessions started per-criterion agents no less often (10 of 12 against 6 of 9), and its #65 cost depends on which tally reads wave 12 and did not recur in wave 14.
 - whether to fund the measurements that could still settle round 4's misses in every mode. Only the cost of new runs makes this the owner's: proposing-fixes.md asks for an untried shape to be tested rather than put to the owner, which is why rounds 10 and 11 removed such items. The owner approved finishing this pass at about $25, at 14:06 UTC, after waves 11 to 13 and half of wave 14 had run. Two shapes would run with `--no-blind`, under pr-harden and in CI: items 1 to 3 together, which carried the link in 3 of 3 `--no-blind` rounds (kA) against 0 of 3 for the current text run beside them, 0 of 3 for the list alone and 0 of 3 for the dimension alone, which posted the export recipe round 5 set aside in one of those three, and whose cost on #65 and on openmrs-core #6533 was never measured; and the mechanical list *Scope*'s REOPEN ON names, never built. Each would be measured as its REOPEN ON says, at waves 11 to 14's costs per run (*Their cost*).
+
+## 2026-12-19 (window: four files, six records since `LAST` 2026-12-13) — 1 proposed and parked by the gate, its prune killed; 0 applied; 1 parked count advanced; 5 observations parked; one refutation round; linter 18 files, 0 findings; **no skill file changed**
+
+**Evidence read.**
+- Before the read, `origin/main` was fetched (ff0977ad). Every file the repo holds under `.claude/` matched its live
+  copy, and nothing pushed was missing from the live store. Live only, as earlier sections name:
+  `kill-session-scratchpad-procs.sh` with its log (still the owner's), `skills/synced/`, `skills/.trash/`, the
+  pipeline's run state, and `__pycache__` files, which `.gitignore` excludes. `confidential/` was read for `PRS` and
+  file names only.
+- Since `LAST` (2026-12-13): four record files, all hand-written `pr-review` defect notes, holding six records. Five are
+  counted:
+  - openmrs-core #6862 round 3 (`2026-12-17-pr-review-openmrs-core-6862.md`);
+  - openmrs-core #6939 round 1, a near miss (`2026-12-17-pr-review-openmrs-core-6939.md`);
+  - openmrs-core #6794, round 5's changeset and round 1's public-API ask (`2026-12-18-pr-review-openmrs-core-6794.md`);
+  - bedmanagement #123, round 1's posted fix (`2026-12-18-pr-review-openmrs-module-bedmanagement-123.md`).
+- The sixth named a PR `PRS` lists. It moved under `confidential/` before this commit, as Step 6 asks, and is not
+  counted. The repo never held a copy.
+- Read beside them: the changesets behind #6794's round-5 set-aside, in openmrs-core; the GitHub role of each person
+  who raised a missed item (`author_association`); the times of #6794's round-5 review and of the maintainer's review
+  after it; and the commit that added the convention bullet (ba283b89, pr-review 0.17.0).
+- `bin/owed` read its default checkout, whose `origin/main` stopped at 23e1cb2d, one commit before ff0977ad, and so
+  listed `skills/skill-retro/skill-budgets.json`, which ff0977ad changed, as differing. Run with
+  `--repo ~/Projects/openmrs/querystore` after a fetch, it lists only the hook above.
+
+**Measured: what #6794's precedents were.** Round 5 set the PR's changeset aside as convention, on "the log.layout and
+identifierRegex precedents". Each of the three changesets rewrites a value only where it still holds the old default:
+- the PR's TRUNK-6845-2026-10-30, at the head round 5 reviewed (0a0b7ab238), by a `MARK_RAN` precondition on
+  `property_value = '5'`;
+- TRUNK-6549-2026-06-07 (log.layout), by a `MARK_RAN` precondition on the old layout. It is in
+  `liquibase-update-to-latest-2.9.x.xml` on 2.9.x, the file the PR edits, as well as in master's 3.0.x file;
+- 201010051745 (patient.identifierRegex, `liquibase-update-to-latest-2.0.x.xml`), by a `where` on the old regex.
+
+So round 5's search matched the property at issue, where #847's counted the component's uses. Each changeset also
+rewrites a site that chose the old default itself, as the record says one site did for the PR's setting through
+Initializer. ibacher (`author_association` MEMBER) refused the PR's: "It is acceptable to change the default on a new
+install, not to modify values on existing installations."
+
+**Who raised each item** (`gh api`, `author_association`):
+- #6862: kansalshivam, NONE;
+- #6794, both items: ibacher, MEMBER;
+- #847 and #6827, read for P1: ibacher and wikumChamith, MEMBER.
+
+**Parked by the gate: P1 (Edit A), "precedent does not settle an effect on sites or users"**, proposed as pr-review
+0.49.0. It appended to Step 3's convention bullet: "Prior instances do not settle an effect the change has on sites or
+on the people using the product, such as a value it rewrites on existing installs: ask about that rather than set it
+aside on precedent. On openmrs-core #6794 a maintainer refused a changeset shaped like two the tree had merged."
+- **Blocking, settled by its citations: the bar is not met.**
+  - #847's record draws another lesson: "A precedent check has to compare the property under question (here `role`),
+    not the component name". Read that way, its four prior uses backed the finding. The 2026-12-13 section had also
+    counted it, under the set-aside class (:9987, :10251).
+  - #6827's lesson became P1b (:6131) and, in substance, 0.29.0's "Read each added line" (:6453). Edit A does not
+    reach an inert attribute.
+  - That leaves #6794's round 5, with no cost of two rounds shown.
+- **Left open, and so parked rather than argued:**
+  - "An effect ... on sites" may bring back, as a question, the class the bullet was written for: registrationapp #156's
+    SNAPSHOT (ba283b89).
+  - The bullet would say both "Prior instances kill the finding" and "Prior instances do not settle an effect". #6794's
+    own item is both a convention claim and an effect.
+- **Checked after the round, its one item needing access:** round 5 posted its review at 2026-12-17T12:54:09Z on
+  0a0b7ab238, and ibacher's CHANGES_REQUESTED review of that head came at 16:37:34Z. So round 5 could not have seen it,
+  and the record says round 5 noted the effect itself.
+- **REOPEN ON:** a second run record where an effect a change has on existing installs, or on the people using the
+  product, was set aside on precedent. The cost question above goes with it.
+
+**Killed: Edit B**, which would have made the "Read each added line" bullet's "…; copies of it on master settle what the
+project accepts, not whether the line does anything" read "…, however many copies master holds".
+- Its premise was that #6794's changesets contradict the half it deleted. They do not: that clause's "it" is a line that
+  does nothing, and #6794's precedents are changesets that rewrite values (the refuter's point 7).
+- It would also have undone the wording the P1b gate gave for a reopen (:6139-6140) without answering why that gate
+  wrote it.
+
+**Parked, observed, not yet actionable** (first sightings):
+- **A verified defect set aside for want of a safe fix, after one fix shape was refuted:** 1 (#6862 round 2). A
+  reviewer outside the organisation raised it. Round 3 measured the cap that reviewer named, which honours a lowered
+  maximum and still refuses under clock skew. Its reason also counts in the set-aside class below. **REOPEN ON:** a
+  second record.
+- **An answer drafted from a linked outside thread that a maintainer answered mid-review:** 1 (#6939 round 1, a Talk
+  thread), a near miss. It was caught by a re-read at posting time that no rule asks for, since posting.md's re-fetch
+  names the PR's comments and reviews. **REOPEN ON:** a second record, or one where the post went out.
+- **A round's ask that a maintainer then reversed:** 1 (#6794 round 1). It asked whether core could expose when a lock
+  ends; the author answered with public API on a maintenance line, which ibacher questioned and the author removed.
+  Related and not counted with it: #79 round 1's question, answered with a test the maintainer took back out
+  (:8873-8874). **REOPEN ON:** a second record.
+- **A posted fix whose own "only when" was never run false with the privilege withheld:** 1 (bedmanagement #123 round
+  1's v3). Inside a caller's transaction that catches a refused release, v3 stores the visit's stop with the bed still
+  held, and its two fix refuters did not try that either. Step 3's privilege bullet names the probe, so the round
+  skipped a rule, and the fix refuter's brief does not carry it. **REOPEN ON:** a second record.
+- **P1 (Edit A)**, above: 1.
+
+**Running parked counts:**
+- A set-aside reason or reach claim broader than its probe: 6 sightings in 4 PRs → 7 in 5, with #6862. Round 2's
+  reason, a check-time bound refuted under clock skew, stood for every fix shape, and the cap a later reviewer named
+  holds under skew (round 3). It still meets the bar, and its REOPEN ON (:10257) is unmet.
+- "Seen, then set aside" as outside the ticket: run records stay 4.
+  - #6862's item was raised by kansalshivam (`author_association` NONE), not a maintainer.
+  - #6794's changeset was raised by a maintainer, as a refusal in a CHANGES_REQUESTED review. The class counts a
+    non-blocking defect (:6043-6044, :8726-8727).
+- The others are unchanged from the 2026-12-13 section.
+
+**Refutation.**
+- **Round 1** (`retro1219-r1`, `bin/blind-run`, $1.04, 2.6 minutes): park. It found Edit A's #6794 sentence true against
+  the three changesets, no rejected shape re-proposed, no broken cross-reference, and no misfire in CI. Its blocking
+  objections are under P1 and Edit B.
+  - The Stop hook read its heading "Unchecked claims" as open items; its amendment says it had checked each of the three.
+  - Its one item needing access was run here (P1's entry), and so was its note that the log.layout precedent sits in
+    master's 3.0.x file (*Measured*).
+- No second round: nothing was applied, and both blocking objections were taken as written.
+
+**Step 6, before the commit.**
+- **Equal, live against pushed (`origin/main` ff0977ad, fetched again for this check):** the 37 skill files,
+  `skill-budgets.json` among them, the 11 pushed hook files, the 5 bin and 5 pipeline files, `CLAUDE.md`,
+  `proposing-fixes.md`, and the store's 2107 pushed files. Live skill against live hook: both gates. `gate-test.sh`,
+  which `*gate*.sh` also matches, is each skill's test of its gate and has no hook copy.
+- **Live only:** `kill-session-scratchpad-procs.sh` and its `.log` (still the owner's), and the four record files
+  above, which this commit mirrors, #6794's without the record that moved.
+- **Named nowhere in this commit:** a key or PR `confidential/PRS` lists (Step 6's spellings over the message and the
+  staged diff, a planted line found first).
+
+**Still the owner's:** (the 2026-12-13 list restated, with one item added last)
+- whether to run the replay of the sibling rule (the PARKED entry above) on core #6801 alone, or leave it parked at one
+  sighting: the owner's 2026-12-06 go included it on #85's job flags too, and that case is not in the code a round
+  reviewed;
+- the 2026-12-06 mining run's machinery list, `~/.claude/pr-review-mining/2026-12-06/final/machinery/report.md`: its
+  scripts (S1, S3, S4-B, S6, S7, H3), hooks (H1, H2, S10), S2-A's brief sentence, S2-B's cap (whose reopen condition
+  the load records do not meet) and its recipe additions; of its memory corrections, M4 (whether the PR in the
+  memory it links belongs on the private list) and M6 (the owner's 2026-07-20 direction to bring a PR's title,
+  description, comments and linked issues back in line without asking, against pr-review SKILL:202's "any other
+  write needs its own ask"); and whether the fhir2 `chartsearchai-pr617-state` call stands against SKILL:176;
+- the skill-text list's change 1 beyond the auditor's #1: its watch also posting on a thread that asks whether the PR
+  can merge;
+- the anonymous-Jira captcha (catalog #26), now that REST answered on 2026-12-06;
+- whether `--no-blind` should also stop Step 3's blind readers, of a finding and of a fix the review recommends;
+- whether to direct a change to pr-review :176's reach clause now, on one measurement, instead of waiting for its
+  REOPEN ON;
+- `kill-session-scratchpad-procs.sh`: push a fixed draft or remove it (2026-11-05 entry), and with it the
+  working-directory match a 2026-11-22 pass dropped;
+- whether "push the fix" also replies in that comment's thread;
+- the ninth pass's posting on their own PRs, the CI half of the exploit rule, its `~/.m2` install guard and per-PR
+  claim note, and the Action's "post nothing" when an author has asked a question;
+- whether a load threshold read from `blind-run-load.tsv` makes an agent owed, once Q1's records show the load at which
+  agents lose their runs;
+- whether the reading of "a defect" the first 2026-11-26 measurement used becomes part of 0.39.0's amended REVERT ON,
+  and whether it also governs 0.40.0's (:7782-7784); and whether, under 0.43.0, a criterion miss an agent reported and
+  the round posted counts as a defect for both;
+- whether a ticket whose only criteria are an "Expected" section lists acceptance criteria, for pr-review's
+  per-criterion agents, for 0.43.0's criterion sentence and for 0.39.0's REVERT ON (O3-6248, O3-6261);
+- whether a design verdict that agrees with the PR is posted on it (:85, "an approach you agree with earns no
+  comment");
+- whether, on the user's own PR, the list apart also proposes a separate ticket. The memory's rule says so, and the owner
+  asked for separate tickets on the PR behind it. Against that stands the 2026-09-23 direction that review residues are
+  not filed or offered as follow-up issues (:3791). With it goes where the findings the user leaves are recorded, which
+  all nine rounds raised. The 2026-09-23 feedback memory says "What is not done goes in the PR description, one line
+  each" and "Out-of-scope suggestions are declined and listed in the PR, not built", as pr-harden's FINISH
+  (pr-harden SKILL.md:430-434) and resolve-ticket's "Don't widen scope" (:672-675) do; today only the round record
+  keeps them (:200);
+- which findings outside the memory's two classes are listed apart on the user's own PR. Under 0.47.0, a non-blocking
+  defect the PR's own lines introduce, on a case the ticket never reported, is listed (rounds 4, 6 and 8 would build
+  it); a refactor, rename or polish of the PR's own lines is built (round 4's N1 would list it); and two fall either
+  way: a criterion corner in code the base does not have (round 5's B3; round 8's B1 removed the clause that listed
+  it), and a config knob a bot suggests on the PR's own lines (round 9's N1; pr-harden's step-3 fixer declines
+  "behaviour the ticket did not ask for", pr-harden SKILL.md:295-297);
+- the readings the 2026-12-03 pass made, named under its APPLIED, each the owner's to keep or reverse;
+- whether pr-harden's full rounds 1 to 3, whose fixer "implements the non-blocking findings too" (pr-harden
+  SKILL.md:175-177), should hold the same line on the user's own PRs;
+- 0.46.0's wording, which the #77 record measured at 0/5 on its own case, and the choice between the measured wordings
+  that record put to the owner on 2026-12-02;
+- whether to resume the unfinished 2026-12-09 owner-directed pass, whose direction was "then make the review post those
+  items as questions" (session 5bd607ba). It measured its arms and was proposed as 0.49.0, then stopped at a usage
+  limit before refutation or a push. This pass applied nothing, so 0.49.0 is still free;
+- whether to direct any of item 4's parked texts despite its measured cost, since round 4's three misses can recur under 0.48.0. The drift sentence carries the link: rounds carrying it posted the link in 18 of 21, beside the export recipe round 5 set aside, posted in 20 of 21, and M3's code-PR check failed. The example clause carries the example: 7 of 9 agent runs raised it with kP and 2 of 3 with kQ, against a README-PR cost in M22 and M23. The insertion clause carries both splits: the first in 3 of 3 agent runs with kS against 0 of 5 without it, at 1.17 fewer core findings a run on #65 in M28, whose controls came from wave 8. kV, the documentation agent, carries the example and the first split into rounds (3 of 3 each, V3), with no measured cost on openmrs-core #6533 (V2) and an open one on #65 (its entry). If the owner directs one of these texts, the pick is kV: it carried two of the misses into rounds run as round 4 ran, its #6533 sessions started per-criterion agents no less often (10 of 12 against 6 of 9), and its #65 cost depends on which tally reads wave 12 and did not recur in wave 14.
+- whether to fund the measurements that could still settle round 4's misses in every mode. Only the cost of new runs makes this the owner's: proposing-fixes.md asks for an untried shape to be tested rather than put to the owner, which is why rounds 10 and 11 removed such items. The owner approved finishing this pass at about $25, at 14:06 UTC, after waves 11 to 13 and half of wave 14 had run. Two shapes would run with `--no-blind`, under pr-harden and in CI: items 1 to 3 together, which carried the link in 3 of 3 `--no-blind` rounds (kA) against 0 of 3 for the current text run beside them, 0 of 3 for the list alone and 0 of 3 for the dimension alone, which posted the export recipe round 5 set aside in one of those three, and whose cost on #65 and on openmrs-core #6533 was never measured; and the mechanical list *Scope*'s REOPEN ON names, never built. Each would be measured as its REOPEN ON says, at waves 11 to 14's costs per run (*Their cost*).
+- whether to direct a change for the set-aside class, which now holds 7 sightings in 5 PRs, or to fund the measurement
+  its REOPEN ON names (:10257): a mechanism, such as the posting gate listing each set-aside reason with the check that
+  clears it, replayed on the rounds behind those sightings. Only the cost of new runs makes the second the owner's, as
+  in the item above; waves 11 to 14 paid $1.22 to $3.56 a replayed round (:10076).
