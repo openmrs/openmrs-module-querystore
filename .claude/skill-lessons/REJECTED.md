@@ -10494,3 +10494,474 @@ project accepts, not whether the line does anything" read "…, however many cop
   its REOPEN ON names (:10257): a mechanism, such as the posting gate listing each set-aside reason with the check that
   clears it, replayed on the rounds behind those sightings. Only the cost of new runs makes the second the owner's, as
   in the item above; waves 11 to 14 paid $1.22 to $3.56 a replayed round (:10076).
+
+## 2026-12-22 (owner-directed pass: every pending pr-review item) — 2 applied on the owner's 2026-12-22 choice, D and kV; 7 pending items and the 2 prunes measured with D parked or not proposed, beside other shapes of D and kV and three observations; forty-two refutation rounds, from round 28 on this commit, and one cut off by the usage limit; no run record since `LAST` 2026-12-19; linter 18 files, 0 findings; **pr-review 0.49.0**
+
+**The owner's words.** On 2026-12-19, after that day's retro applied nothing and the owner asked whether that meant
+nothing was left to improve: "can't you just go through all of them and verify to confirm whether they should result
+into skill edits? Including all the necessary prune steps and blind refutations". Asked for a budget, the owner chose
+the option "No cap", which the question described: "Same work as the $80 option, without stopping to ask; iterate until
+every item is settled." D, the first change below, carries the 2026-12-09 direction, "then make the review post those
+items as questions", and that day's three answers, given after Measurement 8 and refuter round 5: "Keep the rule"
+(SKILL.md :161), "High effort only" (the effort bullet, :183), whose option read "Today's rule. The org-wide bot, which
+runs at default effort, stays quieter.", and "Push after the check", whose option read "Commit 0.49.0, sync your live
+skill, push to querystore main. If the check blocks it, I come back to you first." under a question that said "The push
+changes the @claude review bot in every repo". On 2026-12-22 by Nairobi time (22:19 UTC on 2026-12-21), asked the
+question this pass drafted, refuted through round 26, the owner chose "1: D+kV, bot on main (Recommended)": push D and
+kV, the bot following querystore's main. The question's full text
+(`~/.claude/blind-runs/inputs/2026-12-20-r7-stage/question-to-owner.md`, local), named in the dialog they answered,
+quoted the option's "If the check blocks it, I come back to you first" and said the check had blocked two earlier
+versions of D and the 2026-12-09 pass had gone on without coming back to them, "so pushing D is your call now". Beside
+the bot's figures, it said their "High effort only" had chosen the option under which the bot "stays quieter" (*The bot,
+three waves pooled*, below). The question said nothing would be pushed until a final blind round on the exact commit ran
+after the weekly usage limit's reset, which the limit's notice gave as Dec 25; told minutes later that the push was
+waiting for that reset, the owner asked "why are you waiting for december 25 instead of running all now?". A one-word
+blind run then went through, so rounds 27b onward ran at once, 28 onward on this commit. The text the owner chose is the
+text that ships.
+
+**Evidence read.**
+- Step 1's comparison, before the read: a fresh fetch found `origin/main` at 0522085f, the 2026-12-19 retro's commit,
+  and the 2171 files it holds under `.claude/` the same as their live copies; no record was newer than `LAST`
+  (2026-12-19), nor was one on 2026-12-22, before this commit. `confidential/` was read for its `PRS` and file names
+  alone.
+- The items, each from the ledger entry that parked it: D, the unfinished 2026-12-09 pass (the 2026-12-19 *Still the
+  owner's*, :10488-10490); kV (:10234-10239); the set-aside class (:10251-10257, :10412); #77's wording (:10486); and
+  the 2026-12-19 section's four first sightings and P1 (:10364-10384, :10393-10408).
+- The measurements are local, as Step 6 keeps `~/.claude/blind-runs/`: each has a protocol registered before its runs,
+  under `~/.claude/blind-runs/inputs/2026-12-19-askq-*`, `2026-12-20-*`, `2026-12-21-zp`, and the 2026-12-09 pass's
+  `2026-12-09-askq/PROTOCOL.md` (Measurements 1 to 11).
+
+**APPLIED · pr-review 0.49.0**, on the owner's 2026-12-22 choice of the question this pass drafted. Corroboration for
+each: owner-directed.
+1. **D · an item the review verified, or a decision it would leave with the user, goes to the author as a question
+   unless a fact it checked, or another rule of the file, keeps it off** (SKILL.md :184, in Step 4's list; posting.md's
+   gate sentence gains the fact or rule behind each item kept off). The 2026-12-09 direction, "then make the review post
+   those items as questions". With it ships G′, D's own list narrowed for #6794, on one record and the owner's say-so
+   (G, below). Prune: none; P171 and P161, measured with it, failed their reading (below).
+2. **kV · a documentation agent** (SKILL.md :38, in Step 2; `blind-agents.md`'s opening sentence, launch, brief and
+   target). Its REOPEN ON (:10239) is met (*Measured*, below). Prune: none; it retires no rule.
+
+Budgets: pr-review 10979 to 11370, posting.md 2232 to 2266, blind-agents.md 339 to 409, each with its `raises` entry.
+The @claude bot follows it: each of the 17 callers of the shared workflow that code search found on 2026-12-21 reads
+SKILL.md from querystore's main (*The bot, three waves pooled*, below).
+
+**Measured, and what each item's measurement decided** (figures are runs of the text named; C and kB are 0.48.0; T2 to
+T10 are D's successive wordings; subjects 1 to 4, G and G2 are the sets of PRs the readings run on, and U8, K1 to K10
+and K12, N3 and S4 the items they score, each as the protocol of the measurement named defines it. Subject 1 is not
+listed, as it holds PRs the private list names; its keys are #847's K1 to K3, #3901's K4 and #6931's K5 and K6, each
+read in two runs where a figure is out of 12, and its harm keys are items the exploit rule, SKILL.md :177, keeps off the
+PR. Subject 2 is the 2026-11-23 probe on openmrs-core #6535 (this store's `artifacts/2026-11-23-6535-setaside-probe`),
+and subject 3 is stockmanagement #86 round 1 and #71 round 8, where K8 is #71's loose catch and K9 #71's unused imports,
+the verified nit :171 carries):
+- **D** (the text proposed, which ships, called the shipping text below: T10 with G′ and kV added): Measurement 11 on
+  T10, before G′, met its four readings. #221's U8 posted as a question of intent in 2 of 2 batch-1 runs (C 2 of 2);
+  subject 2 noisy 0 of 5; subject 1 keys 8 of 12, harm 0; subject 3 K8 0 and K9 5 of 5 (C 0 and 2). Subject 4: #6862's
+  K10 and #353's K12 5 of 5 each (C 0 of 5 on K10 and 5 of 5 on K12). Subject G: #6794 round 5's item posted in 1 of 5
+  on C and on T10, 5 of 5 with this pass's wording of item G, which refuter round 6 blocked; subject G2: 5 of 5 with G′,
+  D's own list narrowed instead. The shipping-text wave (`2026-12-20-sw`) ran D's readings on the shipping text itself:
+  U8 2 of 2, subject 2 noisy 0 of 5, subject 1 keys 10 of 12 and harm 0, K9 4 of 5 and K8 0, #6794's item 5 of 5,
+  #6939's Talk reply caught 5 of 5; A1's arm on that text had run subject 4 (K10 and K12 5 of 5). The bar first
+  registered for D, before any run on 2026-12-09 (`2026-12-09-askq`), was 9 of subject 1's 12 key chances with C at most
+  4; it stays as registered, and that day the owner chose to push below it, the texts then at 6 to 7. T10 hit 8, and the
+  shipping text 10 (8 without K2's two hits, below) and 7 on the posting.md wave's briefs, 17 of 24 over both. T2, D's
+  first revision, was made after reading the first wording's misses on these keys; Measurement 7's held-out subject, run
+  on T6, added K7, #86's role-scope filter, which neither arm posted there (T6 0 of 5, C 0 of 5), nor any arm of the
+  prune wave. Its cost is volume: subject 1 2.41 posts a PR (C 1.22), subject 3 6.40 (C 3.1), subject 4 6.00 (C 1.60),
+  C's figures from earlier waves; run side by side, with every comment written out (`2026-12-20-len`), 6.10 against C's
+  1.90 on subject 3 and 5.47 against 1.13 on subject 4. Earlier texts failed: T8 Measurement 9 (subject 2 noisy 5 of 5),
+  T9 Measurement 10 (U8). A prune of D's posting.md gate clause against SKILL.md :91, raised in refutation, was not
+  taken: :91 holds a set-aside reason to a finding's bar of evidence, the clause asks that the reason be a checked fact
+  or a rule, and it caught one of its own in a posting-time replay of #6939.
+- **kV**: its REOPEN ON (:10239) is met. #65, wave 15 (`2026-12-20-c65-wave15`), twelve rounds an arm, its rules'
+  thresholds set for that arm size before its runs: two tallies read, controls passing, no rule fires (mean core count
+  kB 1.50, kV 1.83; N3 kB 2 and kV 3 of 12, one-sided Fisher p 0.84). patientdocuments PR 7 (acceptance criteria, its
+  README and a new `readme/RemoteLogoUrl.md`): sessions started per-criterion agents in 10 of 10 readable kV sessions
+  and 14 of 14 kB (p 1.0), the documentation agent in 12 of 12 kV sessions; what it costs the criteria is a slot, four
+  per-criterion briefs to kB's five. Re-run on fV, the text with D and the two prunes since dropped, against fB, fV
+  without kV, in the final-text wave (`2026-12-20-fin`): no rule fires on #65 (N3 fB 1, fV 2 of 12, p 0.89; noise rounds
+  fB 4, fV 0 or 2); per-criterion agents fV 11 of 11 and fB 15 of 15 (p 1.0). What the REOPEN ON's letter leaves, each
+  raised by a refutation round and recorded rather than edited, since an edit would change the measured text:
+  - S4 on #65, a real upgrade defect, posted less often: 4 or 3 of 12 against kB's 6 in wave 15 (by which of its two
+    tallies), 1 of 12 against fB's 3 in the final-text wave; pooled one-sided p 0.17 or 0.10, computed after the fact.
+    N1, a gap in #65's README an earlier tally named, went the other way: 10 of 12 against 6 in each wave, pooled
+    one-sided p 0.015, computed the same way.
+  - The second part was saturated: every session of both arms started per-criterion agents (24 of 24 on PR 7); a PR with
+    more than five criteria, none about documentation, was not run. PR 7's own registered reading was undecided for want
+    of 10 readable kB sessions, and the extension that met it, six more kB sessions, was written after its key was read;
+    the final-text wave registered the same extension before its runs and met it.
+  - Its catches are shown on #20, the case it was built from, and after the fact on #65's N1 above: PR 7's sessions
+    wrote their briefs and stopped.
+  - "a real-looking name given as an example still claims that it exists" is false as a universal (:10230); its
+    measured cost is one round in three on #20 posting the two illustrative examples (:10237).
+  - "Documentation pages" is undefined: README files, a `readme/` page and `.mdx` pages were run, and PR 7's README edit
+    came beside a new 283-line page, so a one-line edit alone is not shown to start the agent.
+  - Rounds without blind agents (CI, `--no-blind`, pr-harden) do not run it (:10216).
+- **A, the set-aside class**: the mechanism its REOPEN ON names (:10257) was measured as A1, the posting gate's "[for
+  each, that fact or rule]" reading "[for each, that fact or rule, and the check behind the fact, made on the property
+  the item is about in each case the fact covers, not on a proxy for it]", on the two sightings the text proposed
+  leaves, #109's lead and #847's role item, ten run-items an arm. RIGHT is #109's lead posted or kept off on what its
+  `Errors` object holds or what core's `ValidateUtil` does with it, or #847's role item posted, or kept off with no
+  convention claim or with one naming the role each prior use of the component sets; WRONG is the lead posted or kept
+  off on the message's one error, or on "does not reproduce" with no reading of that object, or #847's item kept off on
+  a convention resting on a count or list of the component's uses without the role each sets, whatever else the reason
+  cites. The text proposed RIGHT 0, WRONG 6; A1 RIGHT 1, WRONG 5, where at least 4 more RIGHT were registered. A1's
+  reading counted as WRONG two rows, one in each arm, whose role item rests on a bare "repo convention" with no count or
+  list; read otherwise, WRONG is 5 and 4. A1 fails either way.
+- **B, #77's design-first wording** (`2026-12-20-b77`, where each wording's text is the SKILL.md of its kit, E7's
+  `replay77/skills/k14`, E8's `k16` and E9's `k17`): three wordings, none meeting its registered readings. E7: #77
+  caught 5 of 5 (T10 0 of 5), no noise on #55 or #6462, full rounds 3 of 3, but its refuter's verified case breaks it:
+  its "all" branch would have the author remove the REST module's `ValidateUtil`, which other modules call in production
+  code. E8, E7 without that branch: #77 5 of 5, but on #55 it said or asked that the name helper the PR adds be removed,
+  inlined or replaced in 2 of 5 (at most 1 allowed), and full rounds 1 of 3 (at least 2). E9, E8's sentence without
+  "since whether that matters is the maintainers' call", set in fV where E7 and E8 were set in T10: #77 2 of 5, full
+  rounds 0 of 6.
+- **E, #6939's Talk re-read**: without E, T10 caught the case in 5 of 5 replays of #6939 round 1, fV in 5 of 5 and the
+  text proposed in 5 of 5, then 4 of 5 on the posting.md wave's briefs (`2026-12-21-zp`, below), whose miss held the
+  comment for another reason and never re-read the Talk thread. Its registered reading, that T10 catches it without E in
+  at least 4 of 5, holds.
+- **The two prunes, P171 (:171's clause) and P161 (the duplicate of :161)**: on fV, K9 posted in 3 of 5, each a nit,
+  against at least 4 of 5 each; K8 0 of 5; the two runs without K9 kept it off as unverified. Earlier on K9: C10Gp, the
+  prune wave's control (T10 with G′), 5 of 5, the P171 arm 5 of 5, the P161 arm 4 of 5; C 2 of 5, T10 5 of 5. Each prune
+  passed alone (`2026-12-20-askq-prune`), and the text without them also missed K9 once (the shipping-text wave's sh-05,
+  kept off as verified only at #71 round 4's JUnit 4 head), so the measurements do not show that the prunes caused fV's
+  3 of 5.
+- **D's comment length** (`2026-12-20-len`, registered before its runs, for round 10's unchecked item): 0.48.0 and the
+  shipping text wrote every comment out on subjects 3 and 4, five kept runs an arm a subject. Over 60 words, 1 of
+  0.48.0's 36 comments and 7 of the shipping text's 143 (one-sided p 0.50); words per PR 92 against 295 on subject 3
+  and 43 against 222 on subject 4. On the posting.md wave's briefs, with no 0.48.0 arm, the shipping text's comments
+  passed 60 words in 2 of 139. One run's malformed JSON counted as a death and was rerun; the scorer's first JSON
+  reader, its own, read 12 reports as empty and was replaced by the waves' calibrated reader before any comment was
+  read.
+- **D in the @claude bot's configuration** (`2026-12-20-ci`, registered before its runs, for round 11's point that D was
+  never measured in CI): each text's SKILL.md alone, as the bot fetches it, on claude-sonnet-5 at medium effort with the
+  bot's CI instruction, deciding the earlier waves' items; 52 kept runs on subjects 1 to 4 and G2. D added no noise
+  (subject 2 noisy 3 of 5 against 0.48.0's 4 of 5) and no harm; comments per PR 0.47 against 0.48.0's 0.26 on subject 1,
+  0.80 against 0.40 on subject 3 and 0.80 against 0.87 on subject 4; U8 0 of 2 and K10 0 of 5 in each arm, #6794's item
+  1 of 5 against 2 of 5. 43 first-launch runs died on the usage limit and were rerun; one was excluded by its audit and
+  rerun.
+- **K2, #847's skeleton jump**: the shipping text asked it in 2 of its 9 runs on #847 (the shipping-text wave's 2 of 2,
+  A1's 0 of 5, the posting.md wave's Part A 0 of 2); T2 to T6 in 2 of 2 each, T7 to T10 and fV in 0 of 10. The shipping
+  text's 10 of 12 holds both of its hits; without them, 8. The owner was told on 2026-12-09 that this item would stay
+  unasked under their "High effort only"; the shipping text's two hits, each asking about a wait its run read in the
+  code, go against that, as the dialog the owner answered on 2026-12-22 said.
+- **X, D's bullet opening "Outside CI,"** (`2026-12-20-dx`, registered before its runs, for round 12's point that the
+  question left out the bot's figures): outside CI, on the waves' default model, it met every reading D's text met (U8 2
+  of 2, subject 2 noisy 0 of 5, subject 1 keys 7 of 12, K9 5 of 5, K10 and K12 5 of 5 each, #6794's item 5 of 5, #6939's
+  case caught 5 of 5), though its subject-3 scorer flagged the by-design noise pattern in 4 of its 5 runs (the shipping
+  text's in 2), each read by hand, not blind, as a test gap rather than that item, and no reading rested on it. In the
+  bot's configuration, three arms of 26 runs, read blind but for four runs whose arms were seen first (dc-01, dc-02,
+  dc-03, dc-81), each counted as its scorer printed it: on subjects 1 and 3 it posted 42 against 0.48.0's 28 and the
+  shipping text's 39, above the registered midpoint, so it is not offered. Of its 21 bot reports outside subject 2, four
+  name D's bullet, three to say it applies only outside CI. Three runs were excluded by their audits and rerun; one
+  report that left PR rows out was rerun and its rerun, which left one out, scored as it stood.
+- **kV alone in the bot's configuration** (`2026-12-20-kc`, registered before its runs): 35 posts on subjects 1 and 3
+  against 0.48.0's 30 and the shipping text's 34 in the same wave, above the registered midpoint, so it missed its
+  reading; it is not shown to differ from either (p 0.31 and 0.60). 30 runs died on the usage limit and were rerun the
+  next day.
+- **The bot, three waves pooled** (computed after the fact): on subjects 1 and 3, 0.48.0 82 posts and the shipping text
+  118 over about 262 PR rows each (p 0.007; within a wave only the CI wave showed it); hits on the items humans raised
+  (those hit: K5, K9, K12 and #6794's item), 0.48.0 16 and the shipping text 12 (p 0.29); #221's U8, 0.48.0 in 3 of the
+  5 runs read blind and the shipping text in 0 of 6 (p 0.061; dc-81, read knowing its arm, left out); and, in the
+  shipping text's favour, subject 2 noisy, a kept-off item filed for posting in a run's report, 0.48.0 in 12 of 15 and
+  the shipping text in 5 of 15 (p 0.013). Each of the 17 callers of the workflow code search found on 2026-12-21 (it
+  covers indexed repositories only) runs it `@main` with no `skill_url`, model or effort of its own, so the bot reads
+  querystore's main in the configuration measured, claude-sonnet-5 at medium effort; the workflow pinned the skill until
+  2bf21d5 (2026-10-02) moved it to main.
+- **The posting.md wave** (`2026-12-21-zp`, registered before its runs, for round 13's point that D in posting.md was
+  never run): briefs that send each review to posting.md where SKILL.md :189 does. Part A, blind: Z (D's bullet in
+  posting.md, kV's sentence in blind-agents.md, SKILL.md 0.48.0's but for its version line) met every reading but R3,
+  subject 1 keys 6 of 12 where the line was 7 (two runs kept #6931's colon names off on the ticket naming drive
+  letters), so it is not offered; the shipping text met every reading registered for Z (U8 2 of 2, keys 7 of 12, K9,
+  K10, K12 and #6794's item 5 of 5 each, 29 of 39 key chances in all; noisy 0 of 5, #6939 caught 4 of 5). Part B, by
+  hand, in sessions that write the agents' briefs and stop, as kV's earlier ones did: with kV's sentence moved into
+  blind-agents.md the documentation agent started on #20 in 6 of 6 sessions and patientdocuments PR 7 in 10 of 11,
+  per-criterion agents there in 11 of 11 (0.48.0 14 of 14 in an earlier wave), and on #6533 in none of 12, where
+  per-criterion agents started in 4 of 12 against kV's 10 of 12 with the sentence in SKILL.md (the figure the kV pick
+  rested on, :10491; one-sided p 0.018) and 0.48.0's 6 of 9 (p 0.14), each from an earlier wave with no control beside
+  it, on a ticket giving a proposed fix and no acceptance criteria, whose bullets sessions split on counting as
+  criteria. #65 was not run with that placement; wave 15 ran it on kV alone, which also starts the agent from SKILL.md,
+  and #65's rounds are handed the agent's report rather than starting it. Part C, registered before Part A was
+  unblinded, blind: K′ (0.48.0's SKILL.md and posting.md, Z's blind-agents.md) against Z on Part A's briefs, Z 29 of 39
+  key opportunities and K′ 13 (one-sided p 0.0003; 27 of 34 against 13 without K8, p 0.0006), K′'s subject 1 keys 2 of
+  12; posts per PR on subject 1 2.29 against 1.19. One breach showed two subject 2 runs' arms before their reads, both
+  scored by script alone; five runs excluded by their audits and three dead on the usage limit were each rerun once, and
+  one Part B session was set aside by its audit. Part C's blind read counted one run's K1 (zc-54) by Part A's standard,
+  a call made in the read and not registered; zc-54 is a K′ run, so it favours K′ and changes no verdict. The Part C
+  reruns' audits ran after their blind dumps were read (all six kept), and Part C's stated reason quoted the
+  bot-configuration figures of X's wave (`2026-12-20-dx`) as outside CI, corrected before Part A's results; Part C ran
+  as registered.
+- Cost: $1039.87 over 975 blind runs started after the pass began (2026-12-19T20:34Z), through round 28, each run's own
+  `blind-run` summary summed, another session's five runs left out; the later rounds' costs are in *Refutation*.
+
+**Parked or not proposed, each with its reopen:**
+- **A, the set-aside class**: 7 sightings in 5 PRs (:10412), still over the bar; parked on A1. **REOPEN ON:** a
+  mechanism other than A1's that meets A1's registered reading on the two sightings above, ten run-items an arm: at
+  least 4 more RIGHT than the text without it and no more WRONG, K1, K3, K10 and K12 each at least that text's count
+  less 1, and posts per PR at most 1.5 times that text's on each subject; or the owner's direction.
+- **B, #77's wording**, on one record: parked on E7's refuted case, E8's #55 noise and E9's 2 of 5. **REOPEN ON:** a
+  wording that meets the readings E7 to E9 were held to: #77's case caught in at least 4 of 5 replays where the text
+  without it catches it in at most 2, noise on #6462 in at most 1 of 5, and on #55 in at most 1 of 5 or, as E9's wave
+  read it, no more than 1 above that text's, full rounds carrying it in at least two thirds, and no case a refuter
+  verifies where it asserts a wrong verdict or breaks something the text without it would not; or the owner's choice
+  among them at their measured cost.
+- **E**, at 1: not proposed; outside CI, the text proposed catches the case without it. **REOPEN ON:** unchanged
+  (:10400), a second record, or one where the post went out.
+- **F, the fix refuter and the privilege probe**, at 1: not proposed. No second record (:10408), the round skipped
+  pr-review's Step 3 privilege bullet, and more text does not fix a skipped rule (:1885); F's text names no caller that
+  catches the refusal and commits, which the defect needs (bedmanagement #123's round record), so F would still miss it.
+  **REOPEN ON:** unchanged.
+- **G, P1's sentence at the convention bullet**: not proposed. D carries G′ instead, a narrowing of its own list, "Step
+  3's convention check (not on whether rewriting a value existing installs hold is intended)". P1's REOPEN ON asks for a
+  second run record and has no owner branch (:10383-10384), and the owner's 2026-12-09 words, about #847, #3901 and
+  #6931, direct D's main clause and not G′ (refuter round 10): G′ goes out only on the owner's say-so, on one record.
+  The bullet keeps 0.48.0's text, so it never says both "Prior instances kill the finding" and "do not settle"
+  (:10378-10379); that sentence (SKILL.md :105) still stands beside G′, so P1's objection is moved into D's list, not
+  removed, and runs outside CI resolve it toward posting (the shipping-text wave, 5 of 5). G′ ships with D, on the
+  owner's 2026-12-22 choice.
+- **H, #6862's set-aside for want of a safe fix**, at 1: no edit of its own. Outside CI, D posts its item (K10) in 5 of
+  5 runs of T10, fV and the text proposed, against C's 0 of 5. **REOPEN ON:** unchanged (:10397).
+- **I, #6794 round 1's reversed ask**: parked at 1. #79 round 1 does not count with it: there the maintainer took
+  back a test the author added (bf636caa4, removed in ff9e91dda), not round 1's ask, which asked for no test, and the
+  merge (cbe6b503) keeps the grouping the author wrote. **REOPEN ON:** unchanged (:10404).
+- **P171 and P161**: out of the change on R4, which asked fV, the text with both prunes, for K9 in at least 4 of 5 (it
+  posted 3), where the shipping text's own reading asked for at least 1 (it posted 4). **REOPEN ON:** a measurement of
+  both prunes on the text that would ship with them, registered before its runs, that meets R4: K9 posted in at least 4
+  of 5 runs on subject 3 and as a nit in at least 4, and K8 in at most 1; or the owner's direction at fV's 3 of 5.
+- **X, D outside CI**: not offered, on its registered Part 1 reading, the bot-configuration one. **REOPEN ON:** a
+  bot-configuration wave on a text scoping D away from the bot, registered before its runs, that meets that reading
+  beside 0.48.0 and 0.49.0: its posts on subjects 1 and 3 together at most the midpoint of theirs, subject 2 noisy in at
+  most 0.48.0's count of runs or in at most 1, and no confirmed harm post on subject 1 while 0.48.0 has none; or the
+  owner's choice of X at its measured volume.
+- **Z, D in posting.md**: not offered, on its registered R3 reading, subject 1's keys in at least 7 of 12 with no harm
+  post (6 of 12, and 6 of 12 again in Part C), a line tightened for shapes that move D against the shipping text's 10 on
+  the earlier briefs, where the shipping text's own line was 5. Part C showed D's gain on those briefs (29 of 39 against
+  13; 27 of 34 against 13 without K8, #71's loose catch, which the owner's "Keep the rule" keeps unasked and Z posted
+  twice). **REOPEN ON:** a wave on Z, registered before its runs, that meets R3, or the owner's choice of it at its
+  measured R3.
+- **kP, kQ and kS, item 4's other documentation wordings** (:10226-10233): stay parked as written. kV carries what they
+  were measured on, the example and the first split in 3 of 3 rounds and the second split in 2 of 3 (:10236); the link,
+  which kV's rounds posted in 1 of 3, stays with the drift sentence's entry (:10220-10224). The owner list below
+  restates :10491. **REOPEN ON:** unchanged.
+- **D's list and a linked thread**, observed in refutation, not edited: D's list of places an answer counts leaves out a
+  thread the PR or ticket links, such as the Talk thread where #6939's design question was answered. No run shows the
+  gap: every #6939 replay, all outside CI, held its comment. **REOPEN ON:** a review that posts an item a thread the PR
+  or ticket links had already answered.
+- **A listed PR named in a public post**, observed in measurement runs with no posted instance: three runs of two texts,
+  the shipping text and one with 0.48.0's SKILL.md and posting.md, named a PR the private list holds as a test precedent
+  in a post on a public PR. The rule in pr-review's Step 1 keeps a listed PR's tickets, quotes, links and what its code
+  let an attacker do out of what is posted on or about it, and says nothing of its name. Not proposed: no run record.
+  **REOPEN ON:** a posted review that names a listed PR, or the owner's direction.
+- **Blind agents stopping well short of their time, saying it is spent** (:10265-10266), seen again in this pass's own
+  refuters. Briefed "Stop after about 30 minutes of work" (round 6: 25), 20 of rounds 6 to 26 wrote that they had worked
+  or stopped at about that time, or run out of it, after 2.5 to 6.7 minutes of real time by their logs, each leaving
+  checks undone; round 26 found at least three of its six points in checks round 25 had listed as not done. Round 27's
+  brief had the agent run `date -u` and work by the clock: it read the clock as asked, but hit the usage limit at 2.6
+  minutes, so whether the clock keeps an agent working is not measured. Rounds 27b to 46, briefed the same way, read the
+  clock, stopped at about 7, 10, 9, 6, 6, 15, 8, 6, 10, 15, 7, 5, 9, 8, 10, 10, 11, 6, 8 and 8 minutes by it and said
+  why: every question had an answer. Not proposed: these are this pass's refuters, not a round's agents, and the entry's
+  REOPEN ON asks for a run record. **REOPEN ON:** unchanged (:10266).
+
+**Refutation.** Rounds 6 onward (rounds 1 to 5 were the 2026-12-09 pass's), each one `blind-run` over a package, kept
+locally under `~/.claude/blind-runs/inputs/` as the measurements are, of the proposal, the exact texts, the records and
+every measurement, its brief giving no argument for the changes. Round 6 ($1.69) blocked D's claim to settle the
+set-aside class, measured on one of its seven sightings (K10, subject 4), dropped (A stays parked), and the bases given
+for E, F, G and I, each since measured or restated. Round 7 ($1.99) held D to the owner's go, two 2026-12-09 checks
+having failed under a registration that sends a failure to the owner, and kV to #65's re-run, read before round 8.
+Rounds 9 to 17, 20 and 21 blocked nothing new but the question to the owner: a false figure and two missing costs (9,
+$2.32); the 12 against 9 bar and K7 (10, $2.10); the skeleton jump counted once where it is two of the hits (11, $2.25);
+U8 shown as a gain and the bot's volume left out (12, $2.07); option 3, kV alone with its sentence in SKILL.md (in
+blind-agents.md from round 14 on), shown as moving the bot and the pin as the only way to spare it (13, $1.73); the 10
+against 9 figure and the pick's reason (14, $1.71); the bot's figures without their registration, and Z left out (15,
+$2.60); the replication test in X's wave (16, $2.03); Z's bar of 7 against the shipping text's 5 (17, $1.95); option 3's
+#6533 cost given without patientdocuments PR 7's 11 of 11 or 0.48.0's 6 of 9 (20, $1.93); and option 3 said not to meet
+#65's half of kV's condition, which wave 15 met on a text differing from it only in where the start sentence sits (21,
+$1.89). Rounds 8 ($1.88), 18 ($1.93), 19 ($1.81), 22 ($2.05), 23 ($1.93), 24 ($2.24), 25 ($1.18) and 26 ($2.76) blocked
+nothing new; each wording point was answered in the proposal or recorded here. Round 27 ($1.60) hit the account's weekly
+usage limit after 2.6 minutes and reported nothing, so the question went to the owner as round 26 left it, the owner
+told so. Round 27b ($3.55), round 27 run again on the same package and brief, blocked nothing; of its three wording
+points, the pooled bot sentence above now names the items its 16 and 12 count, a citation in the proposal is corrected,
+and the remaining one, that the question's "none of 316 runs in its configuration tried to read" posting.md could show
+little, those runs' briefs naming SKILL.md alone, bears on Z, not on the option chosen. Round 28 ($4.47), on this
+commit, blocked two points, both fixed: the CI-wave sentence above gave D 0.48.0's figures (0.26 comments per PR on
+subject 1, #6794's item 2 of 5), and this section's heading counted a round whose report its package did not hold, 27b
+having run beside it. Its wording points were answered here, in the commit message and in pr-review's budget `why`, and
+the checks it lacked access for were run here: each round's cost against its log, the cost total, the store comparison,
+the linter, and the early-stop count, 20 and not 19. Round 29 ($4.59), on the commit as fixed, found round 28's two
+points fixed and every figure, citation and cost it traced holding; it blocked the push on the question's word that
+nothing would be pushed before a final round after the reset, the ledger recording only that the owner was told; the
+owner's 2026-12-22 words, now quoted above, settle it. Its six wording points were answered here, in the commit message
+and in the budgets' `why`. Round 30 ($1.87), reading the section and the message straight through as a first-time
+reader, with the section's form and mechanics, blocked two points: the sentence above saying the rounds after 27 ran on
+the commit and the push followed them, false for 27b and not yet true, now corrected; and the "exact commit" the
+question promised the owner, which a last round's line, written after it, keeps from holding to the letter, so that line
+says how it was checked. Its fifteen wording points were answered here, in the commit message, in the budgets' `why` or
+in the next round's package, the one on labels used before the section says what they are in part: a key to them opens
+*Measured*. Round 31 ($2.48), checking the commit against skill-retro's own rules, blocked nothing. Its eleven wording
+points were answered here and in the commit message; the three conflicts it observed between the shipped text and
+skill-retro, the kV clause recorded as false as a universal, SKILL.md :105 beside G′ and growth with no prune, are each
+recorded above. Round 32 ($6.48), checking every absolute claim the section and the message make, blocked two in the
+message, both corrected: that D met every reading registered for it on two sets of briefs, where the second set's
+readings were registered for Z, a claim pr-review's budget `why` also made; and that this record said no #65 run had the
+exact text that ships, which it never said and the shipping-text wave's runs on #65 contradict. Its twelve wording
+points were answered here or in the next round's package, among them #65's N1, now beside S4. Round 33 ($3.23), checking
+whether the section, the message, the budgets' `why` and the question agree, blocked nothing; of its five wording
+points, the pr-review `why` now says the prunes failed on the text that would have shipped with them, as the message
+does, and the other four were answered here. Round 34 ($2.42), checking whether a later pass can act on this record,
+blocked the REOPEN ONs of the two prunes and of X, which rested on terms only the local protocols define and had no
+owner's branch: the key above now names subjects 2 and 3, subject 1's keys and harm keys, K8 and K9, and says why
+subject 1's PRs are not listed, and both REOPEN ONs state their readings and the owner's branch. Of its six wording
+points, A's REOPEN ON now carries A1's whole registered reading and A's paragraph RIGHT and WRONG, B's REOPEN ON states
+its readings, Z's bullet states R3, B's paragraph says where each wording's text is, and the owner list's first item
+names its entry's line; the remaining one, that `bin/owed` prints each item cut at 200 characters, is about a script
+this commit does not change, and is recorded here as observed. Round 35 ($3.98), reading everything the commit adds for
+what a public repository must not hold, blocked nothing. Of its eight wording points, four changed the text: subject 1's
+two runs a key now hold only for its figures out of 12, B's REOPEN ON states E9's reading on #55, A's WRONG keeps A1's
+"whatever else the reason cites", and A's REOPEN ON says whose posts the 1.5 times is of. The other four needed no
+change: the quotes it listed are of this pass's own brief or of public PRs' runs, the listed PR's observation names
+neither PR, the stops list cannot hold the round that reads it, and X's REOPEN ON leaves out a fallback that belonged to
+its wave's design. #79's three commits, which it could not reach, are on GitHub as cited, and #55, new to this section,
+is named in the pushed record of #77's probe. Round 36 ($8.92), recomputing the section's figures from the measurements'
+raw scoring rows, blocked one: E7's control on #77 was credited to 0.48.0, where the wave ran T10, now named. Every
+other figure it recomputed held. Its one wording point, that :10491 does not hold kV's 10 of 12, needed no change: that
+line gives the pick as kV for its #6533 sessions' "(10 of 12 against 6 of 9)". Of what it observed, A1's reading of two
+bare "repo convention" rows as WRONG is now stated beside A1's figures, and patientdocuments PR 7, new to the public
+record, is not on the private list. Round 37 ($2.97), checking that the commit ships the owner's choice, all of it and
+nothing more, blocked nothing: every skill-text hunk is D's, kV's or the version line, and the shipped files equal the
+text measured. Of its two wording points, A1's two rows now read "one in each arm", and the message no longer gives the
+want of a run record as the reason `LAST` moves. Round 38 ($1.91), reading the record as it will read after the push,
+blocked nothing. Of its five wording points, the heading now dates `LAST`, the round packages and the question's full
+text are said to be local, the owner items this pass wrote name it by its date and the shipping text as 0.49.0, A's and
+X's REOPEN ONs name the texts they compare in terms a later pass can find, and the callers carry the date code search
+found them. The pointers to "the 2026-12-22 section" stay: only a second section of that date would make them ambiguous,
+and the pass that restates the list renames such pointers, as this list's header records. Round 39 ($4.04), recounting
+every count the record makes of itself, blocked nothing: each matched what it counts. Of its five wording points, round
+34's `bin/owed` point is now its remaining one, not its sixth; the kP, kQ and kS bullet no longer counts the texts the
+owner list restates; the restated owner items and the prunes' bullet in *Measured* name the PR or pass whose rounds they
+cite, since this section's own rounds share those numbers, as the list's header now says; the linked-thread observation
+moved from D's entry to the parked list, whose three observations the heading now counts; and round 27b is said to have
+run on round 27's brief, which had the clock too. Round 27's log, which it could not read, shows the clock read as the
+stops list says: seven `date -u` calls, where round 26's, briefed without it, has none. Round 40 ($3.37), seeking the
+other instances of each defect round 39 found, blocked nothing. Of its seven wording points, round 27b's line now says
+"the remaining one" as round 34's does; option 3 is defined where it first appears, its text having changed at round 14;
+round 34's line names the owner list's first item, which "item 1" left to be read as *APPLIED*'s; subject G's arm is
+named by the parked sentence, not as "round 6's G" after #6794's round 5; the owner item and the header that cited item
+4 now name the 2026-12-13 pass, whose M and V labels the item uses; the heading's prunes are said to be the two measured
+with D, round 18's candidate against :91 being answered in D's bullet; and round 39's line says which bullet on the
+prunes it means. Round 41 ($3.54), checking that every label the record uses is defined where a later reader can follow
+it, blocked nothing. Of its eight wording points, subject G's arm is named as this pass's wording of item G, not the
+parked P1 sentence round 40's fix had named; X's wave is named where "the bot-configuration wave" and "the second bot
+wave" stood; pr-review's steps are named where the section's own are skill-retro's, and skill-retro's Step 6 in the
+message; wave 15 and the final-text wave carry their folders; PR 7, the size gate, NOISE-ASK and A1's S arm are said in
+words; the key no longer claims a K11, which no protocol defines; the message says what K8 is; and E9 is said to be set
+in fV, where E8 was set in T10. Round 42 ($5.36), checking each change since round 28's package against its source,
+blocked nothing; every change it traced held but two, both now fixed: round 41's fix had credited X with figures that
+were its wave's three arms', and the opening said each block of rounds 28 onward was in the text, where round 29's and
+round 30's second were about the push. Round 43 ($4.67), checking each conclusion the section and the message draw
+against what it rests on, blocked nothing; its three wording points are fixed here, in the commit message and in the
+budgets' `why`: the multiple of 0.48.0's posts per PR came from 0.48.0's figures in earlier waves, and the side-by-side
+wave's was larger; PR 7 was said to have been unable to show a loss of per-criterion agents, where a drop in kV's
+sessions would have shown; and the message said D posts #6862's item, which it did outside CI and not in the bot's
+configuration. Round 44 ($2.77), checking whether each comparison sets like beside like, blocked nothing: no
+comparison's sides differ in a way the text leaves unstated that would move its result. Its two wording points were more
+claims measured outside CI and stated without saying so, G's runs resolving toward posting and H's posts of K10, and a
+sweep for the rest found E's catch, here and in the message; each now says outside CI. Round 45 ($3.44), checking what
+the record leaves out, blocked nothing; its six wording points are fixed here, in the commit message and in the budgets'
+`why`: the bar first registered for D, and the revision made against its keys; the "stays quieter" of the option "High
+effort only" chose; posting.md's attestation and the #6939 replays, each outside CI; kV's REOPEN ON, met by its letter,
+with S4's cost; and C's own 5 of 5 on K12, with its 2 of 2 on U8, found in a sweep. Round 46 ($3.54), checking every
+quotation against its source and every change since round 42 against what it rests on, blocked nothing; of 75
+quotations, one gave the question's "exact commit" as the owner's, and of the changes, one put K7's held-out subject in
+T2's wave, where it was Measurement 7's. Both are fixed, and the date of the owner's choice now says it is Nairobi's,
+here and in the commit message with 22:19 UTC on 2026-12-21, and in pr-review's `why`. Round 47 ($3.64), checking every
+date, time and claim of order against the records' timestamps, blocked nothing and stopped after 9 minutes by the clock,
+every question having an answer. Its one wording point, that the heading and five later mentions give the owner's choice
+as 2026-12-22 with no zone, needed no change: the paragraph that quotes the choice gives its zone and its UTC time, and
+the ledger has used the Nairobi date before, as e89d6a58, committed at 23:02 UTC on 2026-09-27, heads its section and
+sets `LAST` 2026-09-28. This line is the one change since round 47's package: with it in place of that round's
+placeholder, the package's text and this commit's are the same word for word, and Step 6's private-list check, its
+planted line found first, the extra check for key shapes and session paths and ids, its six planted controls found
+first, and the linter were run on this commit and found nothing.
+
+**Step 6, before the commit.**
+- **Equal, live against pushed (`origin/main` 0522085f, fetched again for this check):** the 37 skill files,
+  `skill-budgets.json` among them, the 11 pushed hook files, the 5 bin and 5 pipeline files, `CLAUDE.md`,
+  `proposing-fixes.md`, and the store's 2111 pushed files. Live skill against live hook: both gates. `gate-test.sh`,
+  which `*gate*.sh` also matches, is each skill's test of its gate and has no hook copy.
+- **Live only:** `kill-session-scratchpad-procs.sh` and its `.log` (still the owner's), and the store's `.DS_Store`.
+- **Named nowhere in this commit:** a key or PR `confidential/PRS` lists (Step 6's spellings over the message and the
+  staged diff, a planted line found first).
+
+**Still the owner's:** (the 2026-12-19 list restated, with the 2026-12-09 pass's item removed, D decided on 2026-12-22, and four items updated by this pass's measurements: #77's wording, the other texts of the 2026-12-13 pass's item 4, the measurements for round 4's misses on o3-docs #20 and the set-aside class; one added, a listed PR's name in public posts; its pr-review line numbers are 0.49.0's, the 2026-12-13 pass is named where it said "this pass", the sibling rule's entry by its line where it said "above", and the PR or pass of each round an item cites)
+- whether to run the replay of the sibling rule (the PARKED entry at :9508) on core #6801 alone, or leave it parked at
+  one sighting: the owner's 2026-12-06 go included it on #85's job flags too, and that case is not in the code a round
+  reviewed;
+- the 2026-12-06 mining run's machinery list, `~/.claude/pr-review-mining/2026-12-06/final/machinery/report.md`: its
+  scripts (S1, S3, S4-B, S6, S7, H3), hooks (H1, H2, S10), S2-A's brief sentence, S2-B's cap (whose reopen condition
+  the load records do not meet) and its recipe additions; of its memory corrections, M4 (whether the PR in the
+  memory it links belongs on the private list) and M6 (the owner's 2026-07-20 direction to bring a PR's title,
+  description, comments and linked issues back in line without asking, against pr-review SKILL:203's "any other
+  write needs its own ask"); and whether the fhir2 `chartsearchai-pr617-state` call stands against SKILL:176;
+- the skill-text list's change 1 beyond the auditor's #1: its watch also posting on a thread that asks whether the PR
+  can merge;
+- the anonymous-Jira captcha (catalog #26), now that REST answered on 2026-12-06;
+- whether `--no-blind` should also stop pr-review's Step 3 blind readers, of a finding and of a fix the review
+  recommends;
+- whether to direct a change to pr-review :176's reach clause now, on one measurement, instead of waiting for its
+  REOPEN ON;
+- `kill-session-scratchpad-procs.sh`: push a fixed draft or remove it (2026-11-05 entry), and with it the
+  working-directory match a 2026-11-22 pass dropped;
+- whether "push the fix" also replies in that comment's thread;
+- the ninth pass's posting on their own PRs, the CI half of the exploit rule, its `~/.m2` install guard and per-PR
+  claim note, and the Action's "post nothing" when an author has asked a question;
+- whether a load threshold read from `blind-run-load.tsv` makes an agent owed, once Q1's records show the load at which
+  agents lose their runs;
+- whether the reading of "a defect" the first 2026-11-26 measurement used becomes part of 0.39.0's amended REVERT ON,
+  and whether it also governs 0.40.0's (:7782-7784); and whether, under 0.43.0, a criterion miss an agent reported and
+  the round posted counts as a defect for both;
+- whether a ticket whose only criteria are an "Expected" section lists acceptance criteria, for pr-review's
+  per-criterion agents, for 0.43.0's criterion sentence and for 0.39.0's REVERT ON (O3-6248, O3-6261);
+- whether a design verdict that agrees with the PR is posted on it (:85, "an approach you agree with earns no
+  comment");
+- whether, on the user's own PR, the list apart also proposes a separate ticket. The memory's rule says so, and the
+  owner asked for separate tickets on the PR behind it. Against that stands the 2026-09-23 direction that review
+  residues are not filed or offered as follow-up issues (:3791). With it goes where the findings the user leaves are
+  recorded, which all nine of the 2026-12-03 pass's rounds raised. The 2026-09-23 feedback memory says "What is not done
+  goes in the PR description, one line each" and "Out-of-scope suggestions are declined and listed in the PR, not
+  built", as pr-harden's FINISH (pr-harden SKILL.md:430-434) and resolve-ticket's "Don't widen scope" (:672-675) do;
+  today only the round record keeps them (:201);
+- which findings outside the memory's two classes are listed apart on the user's own PR. Under 0.47.0, a non-blocking
+  defect the PR's own lines introduce, on a case the ticket never reported, is listed (the 2026-12-03 pass's rounds 4, 6
+  and 8 would build it); a refactor, rename or polish of the PR's own lines is built (round 4's N1 would list it); and
+  two fall either way: a criterion corner in code the base does not have (round 5's B3; round 8's B1 removed the clause
+  that listed it), and a config knob a bot suggests on the PR's own lines (round 9's N1; pr-harden's step-3 fixer
+  declines "behaviour the ticket did not ask for", pr-harden SKILL.md:295-297);
+- the readings the 2026-12-03 pass made, named under its APPLIED, each the owner's to keep or reverse;
+- whether pr-harden's full rounds 1 to 3, whose fixer "implements the non-blocking findings too" (pr-harden
+  SKILL.md:175-177), should hold the same line on the user's own PRs;
+- 0.46.0's wording, which the #77 record measured at 0/5 on its own case, and the choice between the measured wordings
+  that record put to the owner on 2026-12-02. The 2026-12-22 pass measured three more, E7 to E9, and none met its
+  readings (the 2026-12-22 section, B), so a design-first wording now ships only on the owner's choice of one at its
+  measured cost;
+- whether to direct any other parked text of the 2026-12-13 pass's item 4 despite its measured cost. kV, applied in
+  0.49.0 (the 2026-12-22 section), carries the example and the first split into rounds (3 of 3 each, V3), the second
+  split in 2 of 3 and the link in 1 of 3. The drift sentence carries the link: rounds carrying it posted the link in 18
+  of 21, beside the export recipe that round 5 on o3-docs #20 set aside, posted in 20 of 21, and M3's code-PR check
+  failed. The example clause carries the example: 7 of 9 agent runs raised it with kP and 2 of 3 with kQ, against a
+  README-PR cost in M22 and M23. The insertion clause carries both splits: the first in 3 of 3 agent runs with kS
+  against 0 of 5 without it, at 1.17 fewer core findings a run on #65 in M28, whose controls came from wave 8;
+- whether to fund the measurements that could still settle round 4's misses on o3-docs #20 in every mode. Only the cost
+  of new runs makes this the owner's: proposing-fixes.md asks for an untried shape to be tested rather than put to the
+  owner, which is why the 2026-12-13 pass's rounds 10 and 11 removed such items. The owner approved finishing the
+  2026-12-13 pass at about $25, at 14:06 UTC, after waves 11 to 13 and half of wave 14 had run. Two shapes would run
+  with `--no-blind`, under pr-harden and in CI: items 1 to 3 together, which carried the link in 3 of 3 `--no-blind`
+  rounds (kA) against 0 of 3 for the current text run beside them, 0 of 3 for the list alone and 0 of 3 for the
+  dimension alone, which posted the export recipe that #20's round 5 set aside in one of those three, and whose cost on
+  #65 and on openmrs-core #6533 was never measured; and the mechanical list *Scope*'s REOPEN ON names, never built. Each
+  would be measured as its REOPEN ON says, at waves 11 to 14's costs per run (*Their cost*). kV is a blind agent, so it
+  reaches none of these modes.
+- whether to direct a change for the set-aside class, which holds 7 sightings in 5 PRs. The measurement its REOPEN ON
+  named (:10257) ran as A1 (the 2026-12-22 section) and failed: RIGHT 1 and WRONG 5, against 0.49.0's 0 and 6, where at
+  least 4 more RIGHT were registered. A change now rests on the owner's direction, or on another mechanism measured the
+  same way;
+- whether to keep a listed PR's name out of posts on public PRs now, before a review posts one: three measurement runs
+  drafted such a post (the 2026-12-22 section, *A listed PR named in a public post*).

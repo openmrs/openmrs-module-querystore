@@ -33,19 +33,19 @@
       "why": "Step 1 pre-flights the usage limit beside the verifier: a claude.ai usage limit ends the turn with StopFailure hooks rather than Stop, so no gate sees it, while under CLAUDE_CODE_RETRY_WATCHDOG a request at the limit waits for the reset inside the turn (both measured against a stub, artifacts/2026-10-21-retry-watchdog-limit); so a run in a session pool-run does not carry itself, neither CLAUDE_PIPELINE_SESSION nor CLAUDE_PIPELINE_CARRY set, prints the variable and the running binary's version through CLAUDE_CODE_EXECPATH and, unless the variable is 1, true, yes or on in any case and the version reads 2.1.301 (Claude Code) or later, compared number by number, says so at once and carries on, giving the remedy for later sessions as Claude Code 2.1.301 or later started through a literal shell alias with a five-hour usage-limit wait cap, or for a pool-run --work session whose carry is off the same two variables before that command, never ~/.claude/settings.json's env, which the driver and a carried --work refuse to start under, and never a mid-run relaunch; and Step 7's await example records one await per agent, under its own name, so a name listed twice means what pr-harden's State takes it to"
     },
     "pr-review": {
-      "from": 10868,
-      "to": 10980,
-      "why": "On the user's own PR, Step 5's paragraph on addressing review comments now says, before any code changes, whether the ticket needs each review comment or finding, and lists apart, with its evidence, those whose code or behavior the base already has or whose case the ticket never reported, until the user picks. Owner-directed 2026-12-03: it carries into pr-review the rule an openmrs-core project memory gained on 2026-12-02 from a private PR whose review rounds built every finding into it, several under 'fix all', and 43% of whose production lines served its ticket. These parts are this pass's readings, not the owner's words: the exceptions for findings that only shrink what the PR itself adds or fix a blocking defect the PR's own lines introduce; a blanket ask counting as a pick only once the user has seen the list, and a named one counting; and the description standing in for a missing ticket. No replay measured. No rule retired (+112 words)."
+      "from": 10979,
+      "to": 11370,
+      "why": "Owner-directed: on 2026-12-09 the owner asked that the review post as questions the items it saw and kept off (\"then make the review post those items as questions\") and chose to push after the check; on 2026-12-19 they directed this pass to verify every pending item, and on 2026-12-22 by Nairobi time, shown the bot's figures, chose to push it with the bot following main. Step 4's list gains D's bullet: an item the review verified, or a decision it would leave with the user, goes to the author as a question unless a fact it checked, or another rule of the file, keeps it off. Step 2 gains kV's sentence, which starts a documentation agent where the PR adds or edits documentation pages, counted among the six, its REOPEN ON met (the 2026-12-22 section). Outside CI the shipping text met every reading registered for D on one set of briefs, at two to nearly five times 0.48.0's posts per PR, and on those briefs, which hold the cases D's first revision was made against, met the bar first set for it, 9 of 12 key chances, with 10, 8 without two hits on an item the owner was told would stay unasked; in the @claude bot's configuration the readings registered before its runs found no added noise or harm, though it posted more there (pooling three waves after the fact: on subjects 1 and 3, 118 posts to 0.48.0's 82; 12 hits to 16 on the items humans raised, those hit being K5, K9, K12 and #6794's item; and #221's U8 in 0 of 6 runs to 3 of the 5 read blind). The two prunes measured with it, P171 and P161, failed their reading on the text that would have shipped with them, so no rule is retired (+391 words)."
     },
     "pr-review/posting.md": {
-      "from": 2226,
-      "to": 2232,
-      "why": "posting.md's gate stops contradicting SKILL.md: its formatter line takes SKILL.md's condition that the reviewer could run the formatter, its body line the extra-hunk exception SKILL.md already makes, and its post-last rule the exception for blockers Step 1's watch posts on an approval, while two clauses that repeated other bullets go (owner-directed 2026-12-06, the mining run's auditor, edits 1, 3, 4 and 14)."
+      "from": 2232,
+      "to": 2266,
+      "why": "The gate's sentence a review signs before posting gains, for each item it weighed and kept off, the fact it checked or the rule of SKILL.md that keeps the item off, so D's bullet (owner-directed 2026-12-09) is attested when a review outside CI posts (+34 words)."
     },
     "pr-review/blind-agents.md": {
-      "from": 332,
-      "to": 339,
-      "why": "Its opening sentence, that Step 2 starts the whole-PR agent every round outside CI, adds \"unless the user turned them off\", which pr-review 0.42.0's `--no-blind` would otherwise make false (owner-directed 2026-11-26)."
+      "from": 339,
+      "to": 409,
+      "why": "kV's documentation agent: the opening sentence starts it where the PR adds or edits documentation pages, its launch takes `--deadline 1800` with a 25-minute brief, and its one target checks each name, value and example a page gives and reads each edit to an existing page where it lands. Its REOPEN ON was met by its letter in the pass the owner directed on 2026-12-19: on #65 in wave 15, on kV alone, and in the final-text wave, on D's text with the two prunes since dropped; and on patientdocuments PR 7, where every session of both arms started per-criterion agents. REJECTED.md's 2026-12-22 section records what the letter leaves, among it S4 on #65, a real upgrade defect, which runs with kV posted less often than runs without it (+70 words)."
     },
     "ticket-pool": {
       "from": 5084,
@@ -81,9 +81,9 @@
     "pr-harden/fixer.md": 1264,
     "pr-harden/reviewer.md": 542,
     "pr-harden/verifier.md": 1736,
-    "pr-review": 10979,
-    "pr-review/posting.md": 2232,
-    "pr-review/blind-agents.md": 339,
+    "pr-review": 11370,
+    "pr-review/posting.md": 2266,
+    "pr-review/blind-agents.md": 409,
     "resolve-ticket": 8028,
     "resolve-ticket/refuter.md": 601,
     "skill-retro": 3162,
