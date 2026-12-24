@@ -93,5 +93,11 @@ public final class SyncTestSupport {
 			count++;
 			task.run();
 		}
+
+		@Override
+		public void dispatchAfterCommit(String orderingKey, Runnable task) {
+			count++;
+			task.run();
+		}
 	}
 }

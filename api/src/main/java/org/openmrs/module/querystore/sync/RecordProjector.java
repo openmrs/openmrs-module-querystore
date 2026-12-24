@@ -9,7 +9,6 @@
  */
 package org.openmrs.module.querystore.sync;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.commons.logging.Log;
@@ -119,31 +118,19 @@ public final class RecordProjector {
 			// carry a change a later transaction made and rolled back, so it reads no entity.
 			QueryDocument committedDoc = null;
 			String voidedUuid = null;
-			List<QueryDocument> replacements = null;
 			if (capturedDoc != null) {
 				committedDoc = committedDocument(serializer, node, capturedDoc);
 				if (committedDoc == null && Boolean.TRUE.equals(node.getVoided())) {
 					// The save voided the node its event carried: its document goes (Decision 10) and
 					// whatever the save wrote in its place is indexed, which no event of its own announces.
+					// Dispatch each replacement under its own orderingKey right after commit so a rapid
+					// subsequent void on the replacement still queues behind this index on its own lane.
 					voidedUuid = node.getUuid();
-					replacements = new ArrayList<>();
-					try {
-						for (T replacement : serializer.replacementsOf(node)) {
-							QueryDocument replacementDoc = serializer.serialize(replacement);
-							if (replacementDoc != null) {
-								replacements.add(replacementDoc);
-							}
-						}
-					}
-					catch (RuntimeException e) {
-						log.warn("Skipping the replacement of " + resourceType + "/" + node.getUuid()
-						        + " due to failure", e);
-					}
+					dispatchReplacements(serializer, resourceType, node, indexer, dispatcher);
 				}
 			}
 			final QueryDocument finalDoc = committedDoc;
 			final String finalVoidedUuid = voidedUuid;
-			final List<QueryDocument> finalReplacements = replacements;
 			return () -> {
 				// Per-entity failure isolation: a single poison document (e.g., embedder throws on a
 				// pathological text) must not skip its sibling members. The dispatcher's outer guard
@@ -154,11 +141,6 @@ public final class RecordProjector {
 				if (finalVoidedUuid != null) {
 					deleteSafely(resourceType, finalVoidedUuid, indexer);
 				}
-				if (finalReplacements != null) {
-					for (QueryDocument replacement : finalReplacements) {
-						indexSafely(resourceType, replacement, indexer);
-					}
-				}
 				if (capturedDeleteUuid != null) {
 					deleteSafely(resourceType, capturedDeleteUuid, indexer);
 				}
@@ -168,6 +150,24 @@ public final class RecordProjector {
 			};
 		});
 		return true;
+	}
+
+	private static <T extends BaseOpenmrsData> void dispatchReplacements(ClinicalRecordSerializer<T> serializer,
+	        String resourceType, T node, RecordIndexer indexer, AfterCommitDispatcher dispatcher) {
+		try {
+			for (T replacement : serializer.replacementsOf(node)) {
+				QueryDocument replacementDoc = serializer.serialize(replacement);
+				if (replacementDoc != null) {
+					String replacementKey = orderingKey(resourceType, replacement.getUuid());
+					dispatcher.dispatchAfterCommit(replacementKey,
+					    () -> indexSafely(resourceType, replacementDoc, indexer));
+				}
+			}
+		}
+		catch (RuntimeException e) {
+			log.warn("Skipping the replacement of " + resourceType + "/" + node.getUuid()
+			        + " due to failure", e);
+		}
 	}
 
 	private static String orderingKey(String resourceType, String uuid) {

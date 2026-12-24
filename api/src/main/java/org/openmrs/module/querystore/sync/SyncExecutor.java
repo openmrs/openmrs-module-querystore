@@ -98,6 +98,9 @@ public class SyncExecutor {
 		long deadlineNanos = System.nanoTime() + TimeUnit.SECONDS.toNanos(SHUTDOWN_TIMEOUT_SECONDS);
 		try {
 			for (ExecutorService lane : lanes) {
+				if (lane.isTerminated()) {
+					continue;
+				}
 				long remainingNanos = deadlineNanos - System.nanoTime();
 				if (remainingNanos <= 0 || !lane.awaitTermination(remainingNanos, TimeUnit.NANOSECONDS)) {
 					log.warn("SyncExecutor did not drain within " + SHUTDOWN_TIMEOUT_SECONDS

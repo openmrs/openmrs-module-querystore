@@ -13,7 +13,9 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import java.util.Collections;
 import java.util.Date;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
@@ -39,6 +41,8 @@ import org.openmrs.module.querystore.serialization.EncounterRecordSerializer;
 import org.openmrs.module.querystore.serialization.ObsRecordSerializer;
 import org.openmrs.module.querystore.serialization.PatientRecordSerializer;
 import org.openmrs.module.querystore.util.DateFormatUtil;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * Direct tests of the projection the events consumer drives (ADR Decision 12). Locks its behaviour
@@ -320,6 +324,78 @@ public class RecordProjectorTest {
 			assertEquals("voided group member must not remain indexed", 0L, store.countByType("obs"));
 		}
 		finally {
+			executor.stop();
+		}
+	}
+
+	@Test
+	public void project_conditionEditReplacementThenImmediateVoid_keepsReplacementDeletedInLucene() throws Exception {
+		// Editing a Condition voids the original and saves a replacement under a new UUID. The
+		// replacement must be dispatched after commit under its own orderingKey so a rapid void of
+		// the replacement queues behind its index on the replacement's lane instead of overtaking it
+		// from another lane while the original lane embeds.
+		SyncExecutor executor = new SyncExecutor(2);
+		executor.start();
+		try (LuceneBackendStore store = new LuceneBackendStore(tempFolder.newFolder("lucene-cond").toPath())) {
+			QueryStoreServiceImpl qs = new QueryStoreServiceImpl();
+			qs.setBackend(store);
+			CountDownLatch embedEntered = new CountDownLatch(1);
+			CountDownLatch releaseEmbed = new CountDownLatch(1);
+			RecordIndexer slowIndexer = new RecordIndexer(qs, blockingEmbedder(embedEntered, releaseEmbed));
+			AfterCommitDispatcher realDispatcher = new AfterCommitDispatcher(executor);
+
+			Patient patient = new Patient();
+			patient.setUuid("patient-uuid");
+			CodedOrFreeText name = new CodedOrFreeText();
+			name.setNonCoded("Hypertension");
+
+			Condition original = new Condition();
+			original.setUuid("cond-1");
+			original.setPatient(patient);
+			original.setCondition(name);
+			original.setDateCreated(new Date());
+
+			Condition replacement = new Condition();
+			replacement.setUuid("cond-2");
+			replacement.setPatient(patient);
+			replacement.setCondition(name);
+			replacement.setDateCreated(new Date());
+
+			ConditionRecordSerializer serializer = new ConditionRecordSerializer() {
+				@Override
+				public List<Condition> replacementsOf(Condition voided) {
+					return Collections.singletonList(replacement);
+				}
+			};
+
+			TransactionSynchronizationManager.initSynchronization();
+			try {
+				RecordProjector.project(serializer, original, false, slowIndexer, realDispatcher);
+				original.setVoided(true);
+				for (TransactionSynchronization s : TransactionSynchronizationManager.getSynchronizations()) {
+					s.afterCommit();
+				}
+			}
+			finally {
+				TransactionSynchronizationManager.clearSynchronization();
+			}
+
+			assertTrue("replacement entered slow embedder", embedEntered.await(2, TimeUnit.SECONDS));
+
+			replacement.setVoided(true);
+			RecordProjector.project(serializer, replacement, false, slowIndexer, realDispatcher);
+
+			releaseEmbed.countDown();
+			executor.stop();
+
+			assertEquals("voided replacement must not remain indexed", 0L, store.countByType("condition"));
+			assertTrue("voided replacement must not appear in patient chart",
+			    store.findAllByPatient("patient-uuid").isEmpty());
+		}
+		finally {
+			if (TransactionSynchronizationManager.isSynchronizationActive()) {
+				TransactionSynchronizationManager.clearSynchronization();
+			}
 			executor.stop();
 		}
 	}

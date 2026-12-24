@@ -239,6 +239,42 @@ public class AfterCommitDispatcherTest {
 		}
 	}
 
+	@Test
+	public void dispatchAfterCommit_insideAfterCommitCallback_submitsWhileSynchronizationStillActive()
+	        throws InterruptedException {
+		SyncExecutor realExecutor = new SyncExecutor(2);
+		realExecutor.start();
+		try {
+			AfterCommitDispatcher realDispatcher = new AfterCommitDispatcher(realExecutor);
+			TransactionSynchronizationManager.initSynchronization();
+			CountDownLatch bothDone = new CountDownLatch(2);
+			List<String> executed = Collections.synchronizedList(new ArrayList<String>());
+
+			realDispatcher.dispatchPrepared("condition:cond-1", () -> {
+				realDispatcher.dispatchAfterCommit("condition:cond-2", () -> {
+					executed.add("replacement");
+					bothDone.countDown();
+				});
+				return () -> {
+					executed.add("voided");
+					bothDone.countDown();
+				};
+			});
+
+			assertTrue("synchronization remains active during afterCommit callbacks",
+			    TransactionSynchronizationManager.isSynchronizationActive());
+			for (TransactionSynchronization s : TransactionSynchronizationManager.getSynchronizations()) {
+				s.afterCommit();
+			}
+
+			assertTrue("both tasks submitted during afterCommit executed", bothDone.await(2, TimeUnit.SECONDS));
+			assertEquals(2, executed.size());
+		}
+		finally {
+			realExecutor.stop();
+		}
+	}
+
 	private static final class RecordingExecutor extends SyncExecutor {
 		final List<Runnable> submitted = new ArrayList<>();
 

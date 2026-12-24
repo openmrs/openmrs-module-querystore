@@ -55,6 +55,11 @@ public class ConditionEditProjectionTest extends BaseModuleContextSensitiveTest 
 			public void dispatchPrepared(String orderingKey, java.util.function.Supplier<Runnable> prepare) {
 				afterCommit.add(() -> prepare.get().run());
 			}
+
+			@Override
+			public void dispatchAfterCommit(String orderingKey, Runnable task) {
+				task.run();
+			}
 		};
 		condition.setClinicalStatus(ConditionClinicalStatus.INACTIVE);
 		// The save event publishes before the save runs, with the edited instance.

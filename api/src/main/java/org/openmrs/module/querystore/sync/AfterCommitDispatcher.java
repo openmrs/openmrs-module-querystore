@@ -67,8 +67,8 @@ public class AfterCommitDispatcher {
 	 * transaction commits, preserving FIFO execution order among tasks sharing that key.
 	 */
 	public void dispatch(String orderingKey, Runnable task) {
-		Runnable guarded = wrap(task);
 		if (TransactionSynchronizationManager.isSynchronizationActive()) {
+			Runnable guarded = wrap(task);
 			TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
 				@Override
 				public void afterCommit() {
@@ -76,8 +76,18 @@ public class AfterCommitDispatcher {
 				}
 			});
 		} else {
-			submitToExecutor(orderingKey, guarded);
+			dispatchAfterCommit(orderingKey, task);
 		}
+	}
+
+	/**
+	 * Submits {@code task} directly to {@link SyncExecutor} under {@code orderingKey} without
+	 * registering a transaction synchronization. Use only when the caller is already executing
+	 * after commit (for example, from inside a {@link #dispatchPrepared} callback, while Spring's
+	 * synchronization is still active until cleanup).
+	 */
+	public void dispatchAfterCommit(String orderingKey, Runnable task) {
+		submitToExecutor(orderingKey, wrap(task));
 	}
 
 	/**
@@ -102,7 +112,7 @@ public class AfterCommitDispatcher {
 				public void afterCommit() {
 					Runnable task = prepared(prepare);
 					if (task != null) {
-						submitToExecutor(orderingKey, wrap(task));
+						dispatchAfterCommit(orderingKey, task);
 					}
 				}
 			});
