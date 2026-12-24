@@ -1,0 +1,741 @@
+#!/usr/bin/env python3
+"""Make a scratch Maven repository for a review build: a copy-on-write clone of ~/.m2/repository with every local
+install taken out, so the build writes nothing to the shared repository and resolves nothing this machine built.
+
+Usage: scratch-m2 DEST [--from REPO]      scratch-m2 --self-test
+
+Then build with -Dmaven.repo.local=DEST -Dmaven.repo.local.tail= (and -o when mavenrepo.openmrs.org is down). The empty
+tail matters wherever MAVEN_ARGS, MAVEN_OPTS or .mvn/maven.config name one, as blind-run does for its agents: Maven
+reads a tail too, and an offline build needing a snapshot the prune had taken out passed through one (2026-12-22).
+What was downloaded stays, snapshots and failed-download markers included, except in a directory a local install also
+wrote to: so the clone does not resolve what a fresh machine would for those: online, -U fetches snapshots again and
+retries failed downloads. A release or snapshot version that was downloaded and later installed over is taken out with
+its directory, since its bytes may be the local build's: an offline build that needs it then fails (online, a snapshot
+is fetched again). A link in the clone is removed: it points outside the clone, so a build would write through it, and
+a local install behind it would stay.
+
+The clone is made at DEST.partial and renamed to DEST only once pruned and checked, so a run that fails or is stopped
+never leaves an unpruned DEST: a failure or an interrupt removes DEST.partial, and one a SIGKILL or a SIGTERM left is
+refused by the next run, named. A folder or file in the clone that it cannot read or remove fails the run, said, since
+an install it cannot read would be kept unseen. DEST.partial is made before the copy, as a claim on the name: a second
+run on the same DEST is refused there, and does not copy into the first one's (two at once put a second copy inside
+DEST, 2026-12-22). DEST is refused inside REPO as the file system sees it, through a link or in another letter case on a
+disk that ignores case.
+
+Why (2026-12-22, from that day's mining of 74 pr-review sessions): pr-review's Step 3 asks for such a repository, and
+sessions built it by hand; one lost 27 minutes when its prune also took a released parent POM and the reactor's own
+freshly installed one. The rule is the recipe recorded on 2026-12-01: delete a version directory that holds
+maven-metadata-local.xml beside a .pom, and any directory whose _remote.repositories has an entry with an empty repository
+id (`>=`); at artifact and group level delete only the maven-metadata-local.xml file. Deleting every directory that holds
+that file also removed the group-level org/openmrs/maven/plugins (its plugin-prefix metadata), and the offline build then
+died on maven-openmrs-plugin.
+"""
+import argparse
+import atexit
+import contextlib
+import hashlib
+import os
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+import tempfile
+
+LOCAL = "maven-metadata-local.xml"
+EMPTY_ID = re.compile(r">=\s*$")
+REPO_ID = re.compile(r">([^=\s]+)=\s*$")
+SHOWN = 20  # names printed of each kind
+
+
+def remote_lines(path):
+    """The entries of a directory's _remote.repositories, or None when it has none. OSError when it cannot be read: read
+    as none, an install's entry in a file it could not read was no install, and its folder was kept (2026-12-23)."""
+    try:
+        with open(os.path.join(path, "_remote.repositories"), errors="replace") as f:
+            return [line for line in f if not line.startswith("#")]
+    except FileNotFoundError:
+        return None
+
+
+def unlisted(error):
+    """os.walk's onerror: a folder the walk cannot list fails the run. Passed over, as os.walk does by default, it was
+    a folder with nothing in it, to the prune and to its check alike, and an install inside it was kept (2026-12-23)."""
+    raise error
+
+
+def say(msg):
+    """A line out. A reader that has gone (a closed pipe) does not change what the run did: a last line that could not
+    be written, DEST made, ended the run in exit 120, Python's code for an output it cannot flush at exit
+    (2026-12-23)."""
+    try:
+        print(msg, flush=True)
+    except BrokenPipeError:
+        with contextlib.suppress(OSError, ValueError):  # so the flush at exit does not fail the exit code either
+            os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+    except (OSError, ValueError):
+        pass
+
+
+def discard(partial):
+    """Remove DEST.partial whatever it holds, making it writable first: a read-only folder in it stopped the removal,
+    which left it (2026-12-23). Says so when it is still there."""
+    if os.path.islink(partial):
+        with contextlib.suppress(OSError):
+            os.unlink(partial)
+    else:
+        with contextlib.suppress(OSError):  # no chmod on the PATH: the removal goes as far as it can, said below
+            subprocess.run(["chmod", "-R", "u+rwX", partial], capture_output=True)
+        shutil.rmtree(partial, ignore_errors=True)
+    if os.path.lexists(partial):
+        with contextlib.suppress(OSError, ValueError):
+            print(f"scratch-m2: {partial} could not be removed; remove it by hand", file=sys.stderr, flush=True)
+
+
+def installed_here(names, path):
+    """A directory a local install made: a version directory holding maven-metadata-local.xml beside a .pom, or one
+    whose _remote.repositories has an entry with an empty repository id."""
+    if LOCAL in names and any(n.endswith(".pom") for n in names):
+        return True
+    if "_remote.repositories" in names:
+        return any(EMPTY_ID.search(line) for line in remote_lines(path) or [])
+    return False
+
+
+def downloaded(path, names):
+    """A version directory that a repository also served: installed over, its bytes may not be the download's."""
+    if "_remote.repositories" not in names:
+        return False
+    return any(REPO_ID.search(line) for line in remote_lines(path) or [])
+
+
+def remove_links(root):
+    """Remove every link under `root`, never what it points to; return their paths relative to `root`."""
+    gone = []
+    for path, subdirs, names in os.walk(root, topdown=True, onerror=unlisted):
+        for n in list(subdirs) + names:
+            p = os.path.join(path, n)
+            if os.path.islink(p):
+                os.unlink(p)
+                gone.append(os.path.relpath(p, root))
+                if n in subdirs:
+                    subdirs.remove(n)
+    return sorted(gone)
+
+
+def prune(root):
+    """Prune `root` in place; return (directories deleted, marker files deleted, downloaded releases among them,
+    downloaded snapshot versions among them)."""
+    dirs = files = 0
+    releases, snapshots = [], []
+    for path, subdirs, names in os.walk(root, topdown=True, onerror=unlisted):
+        if installed_here(names, path):
+            if downloaded(path, names):
+                (snapshots if path.endswith("-SNAPSHOT") else releases).append(os.path.relpath(path, root))
+            shutil.rmtree(path)
+            dirs += 1
+            subdirs[:] = []
+            continue
+        if LOCAL in names:
+            os.remove(os.path.join(path, LOCAL))
+            files += 1
+    return dirs, files, sorted(releases), sorted(snapshots)
+
+
+def leftovers(root):
+    """Paths that still show a local install, which must be none."""
+    found = []
+    for path, _, names in os.walk(root, onerror=unlisted):
+        if LOCAL in names or installed_here(names, path):
+            found.append(path)
+    return found
+
+
+def clone(src, dest):
+    """A copy-on-write clone of what `src` holds into the directory `dest`, which is there already, where the file
+    system has one (APFS: cp -c), else a plain copy."""
+    if sys.platform == "darwin":
+        cmd = ["cp", "-cR", os.path.join(src, "."), dest]
+    else:
+        cmd = ["cp", "-R", "--reflink=auto", os.path.join(src, "."), dest]
+    p = subprocess.run(cmd, capture_output=True, text=True)
+    if p.returncode:
+        sys.exit(f"scratch-m2: {' '.join(cmd)} failed: {p.stderr.strip()}")
+
+
+def named(kind, paths):
+    shown = ", ".join(paths[:SHOWN]) + (f", and {len(paths) - SHOWN} more" if len(paths) > SHOWN else "")
+    return f"scratch-m2: {len(paths)} {kind}: {shown}"
+
+
+def within(path, top):
+    """Whether `path`, which need not exist, is `top` or inside it as the file system sees them: through a link, or in
+    another letter case on a disk that ignores case (a path compared as text got past both)."""
+    while True:
+        with contextlib.suppress(OSError):
+            if os.path.samefile(path, top):
+                return True
+        parent = os.path.dirname(path)
+        if parent == path:
+            return False
+        path = parent
+
+
+def make(dest, src):
+    if os.path.lexists(dest):
+        sys.exit(f"scratch-m2: {dest} exists; give a path that does not")
+    partial = dest + ".partial"
+    if not os.path.isdir(src):
+        sys.exit(f"scratch-m2: no repository at {src}")
+    if within(dest, src):
+        sys.exit(f"scratch-m2: {dest} is inside {src}; give a path outside it")
+    try:  # the claim: a run that passed the check above with this one finds the name taken here
+        os.mkdir(partial)
+    except FileExistsError:
+        sys.exit(f"scratch-m2: {partial} exists, left by a run that did not finish, or one still running: remove it "
+                 f"once none runs, then run again")
+    except OSError as e:
+        sys.exit(f"scratch-m2: cannot make {partial}: {e}")
+    try:
+        clone(src, partial)
+        links = remove_links(partial)
+        dirs, files, releases, snapshots = prune(partial)
+        left = leftovers(partial)
+        if left:
+            sys.exit(f"scratch-m2: {len(left)} local installs remain, e.g. {os.path.relpath(left[0], partial)}; "
+                     f"nothing was kept")
+        if os.path.lexists(dest):
+            sys.exit(f"scratch-m2: {dest} appeared while the copy was made; nothing was kept")
+        os.rename(partial, dest)
+    except BaseException as e:  # a failure or an interrupt: no unpruned copy is left behind, under either name
+        discard(partial)
+        if isinstance(e, OSError):  # one it cannot read or remove, or cp not run: said, not a traceback (2026-12-23)
+            sys.exit(f"scratch-m2: {e}; nothing was kept")
+        raise
+    say(f"scratch-m2: {dest} is {src} less {dirs} locally installed directories and {files} local metadata files; "
+        f"build with {shlex.quote('-Dmaven.repo.local=' + dest)} -Dmaven.repo.local.tail= (online, add -U to fetch "
+        f"snapshots again and retry failed downloads)")
+    if releases:
+        say(named("downloaded releases were installed over and went too; an offline build needing one fails", releases))
+    if snapshots:
+        say(named("downloaded snapshot versions were installed over and went too; an offline build needing one fails, "
+                  "and online it is fetched again", snapshots))
+    if links:
+        say(named("links were removed, not what they point to", links))
+
+
+def self_test():
+    t = tempfile.mkdtemp()
+    checks, shown = [], ()
+    try:
+        shown = run_checks(t, checks)
+    except Exception as e:  # a case that raised: the checks before it are reported, and the stop as one that fails;
+        import traceback  # a traceback alone hid them all, so a mutant that broke a case read as no check (2026-12-23)
+        traceback.print_exc()
+        checks.append((f"the self-test ran to its end; it stopped after {len(checks)} checks at {type(e).__name__}: "
+                       f"{e}", False))
+    finally:
+        shutil.rmtree(t, ignore_errors=True)
+    failed = [n for n, ok in checks if not ok]
+    for n in failed:
+        print("FAIL", n)
+    print(f"{len(checks) - len(failed)} of {len(checks)} checks pass")
+    if failed and shown:
+        print(*shown)
+    return 1 if failed else 0
+
+
+def tree(root):
+    """{path: (is a link, sha256 of the content, or the link's target)} of every file and link under `root`."""
+    found = {}
+    for path, subdirs, names in os.walk(root):
+        for n in names + [d for d in subdirs if os.path.islink(os.path.join(path, d))]:
+            p = os.path.join(path, n)
+            rel = os.path.relpath(p, root)
+            if os.path.islink(p):
+                found[rel] = (True, os.readlink(p))
+            else:
+                with open(p, "rb") as f:
+                    found[rel] = (False, hashlib.sha256(f.read()).hexdigest())
+    return found
+
+
+def load_copy(me, t, name):
+    """The script as a module, loaded from a copy in the scratch folder with no bytecode written: loading the script
+    itself left a __pycache__ folder beside it."""
+    import importlib.util
+    copy = os.path.join(t, name + ".py")
+    shutil.copyfile(me, copy)
+    sys.dont_write_bytecode = True
+    spec = importlib.util.spec_from_file_location(name, copy)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def beside(me):
+    """{path: modification time} of every __pycache__ entry in the script's own folder."""
+    found = {}
+    for path, _, names in os.walk(os.path.join(os.path.dirname(me), "__pycache__")):
+        for n in names:
+            with contextlib.suppress(OSError):
+                found[os.path.join(path, n)] = os.stat(os.path.join(path, n)).st_mtime_ns
+    return found
+
+
+def block(path):
+    """The disk offset at which a file's data starts (macOS's F_LOG2PHYS), or None."""
+    import fcntl
+    import struct
+    try:
+        fd = os.open(path, os.O_RDONLY)
+    except OSError:
+        return None
+    try:
+        return struct.unpack("=Iqq", fcntl.fcntl(fd, 49, b"\0" * 20))[2]  # struct log2phys, packed to 4 bytes
+    except OSError:
+        return None
+    finally:
+        os.close(fd)
+
+
+def run_checks(t, results):
+    src = os.path.join(t, "repo")
+    outside = os.path.join(t, "elsewhere")
+    beside_before = beside(os.path.abspath(__file__))
+
+    def put(rel, text="", root=src):
+        path = os.path.join(root, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as f:
+            f.write(text)
+
+    # downloaded release: kept
+    put("org/a/lib/1.0/lib-1.0.pom", "<project/>")
+    put("org/a/lib/1.0/lib-1.0.jar", "jar")
+    put("org/a/lib/1.0/_remote.repositories", "#NOTE\nlib-1.0.jar>central=\nlib-1.0.pom>central=\n")
+    put("org/a/lib/maven-metadata-central.xml", "<metadata/>")
+    # installed snapshot of the same artifact: its version directory goes, the artifact's local metadata file goes
+    put("org/a/lib/1.1-SNAPSHOT/lib-1.1-SNAPSHOT.pom", "<project/>")
+    put("org/a/lib/1.1-SNAPSHOT/maven-metadata-local.xml", "<metadata/>")
+    put("org/a/lib/maven-metadata-local.xml", "<metadata/>")
+    # an installed release with no version-level marker, only the empty repository id: goes
+    put("org/a/tool/2.0/tool-2.0.pom", "<project/>")
+    put("org/a/tool/2.0/_remote.repositories", "tool-2.0.pom>=\ntool-2.0.jar>=\n")
+    put("org/a/tool/maven-metadata-local.xml", "<metadata/>")
+    # a release downloaded, then installed over: goes, and is named
+    put("org/a/both/3.0/both-3.0.pom", "<project/>")
+    put("org/a/both/3.0/_remote.repositories", "both-3.0.pom>openmrs-repo=\nboth-3.0.jar>=\n")
+    # a downloaded snapshot: stays
+    put("org/a/snap/4.0-SNAPSHOT/snap-4.0-20261201.010101-1.pom", "<project/>")
+    put("org/a/snap/4.0-SNAPSHOT/_remote.repositories", "snap-4.0-20261201.010101-1.pom>openmrs-repo=\n")
+    # group-level plugin-prefix metadata beside downloaded plugins: only the file goes
+    put("org/openmrs/maven/plugins/maven-metadata-local.xml", "<metadata/>")
+    put("org/openmrs/maven/plugins/maven-openmrs-plugin/1.0.1/maven-openmrs-plugin-1.0.1.pom", "<project/>")
+    put("org/openmrs/maven/plugins/maven-openmrs-plugin/1.0.1/_remote.repositories",
+        "maven-openmrs-plugin-1.0.1.pom>openmrs-repo=\n")
+    # a group that is a link to a folder outside, holding an install: the link goes, never the folder
+    put("org/x/ext/5.0/ext-5.0.pom", "<project/>", root=outside)
+    put("org/x/ext/5.0/maven-metadata-local.xml", "<metadata/>", root=outside)
+    os.makedirs(os.path.join(src, "org", "x"))
+    os.symlink(os.path.join(outside, "org", "x", "ext"), os.path.join(src, "org", "x", "ext"))
+    before, before_outside = tree(src), tree(outside)
+    me = os.path.abspath(__file__)
+    dest = os.path.join(t, "scratch")
+    out = subprocess.run([sys.executable, me, dest, "--from", src], capture_output=True, text=True)
+    have = lambda rel: os.path.lexists(os.path.join(dest, rel))
+    expected = {
+        "org/a/lib/1.0/lib-1.0.pom", "org/a/lib/1.0/lib-1.0.jar", "org/a/lib/1.0/_remote.repositories",
+        "org/a/lib/maven-metadata-central.xml",
+        "org/a/snap/4.0-SNAPSHOT/snap-4.0-20261201.010101-1.pom", "org/a/snap/4.0-SNAPSHOT/_remote.repositories",
+        "org/openmrs/maven/plugins/maven-openmrs-plugin/1.0.1/maven-openmrs-plugin-1.0.1.pom",
+        "org/openmrs/maven/plugins/maven-openmrs-plugin/1.0.1/_remote.repositories",
+    }
+    checks = [
+        ("it ran", out.returncode == 0),
+        ("the source repository is untouched, every file's bytes and every link", tree(src) == before),
+        ("what a link pointed to is untouched", tree(outside) == before_outside),
+        ("the copy holds exactly what was downloaded, and nothing installed",
+         os.path.isdir(dest) and not os.path.islink(dest) and set(tree(dest)) == expected),
+        ("an artifact-level local metadata file goes, the artifact stays",
+         not have("org/a/lib/maven-metadata-local.xml") and have("org/a/lib/1.0/lib-1.0.jar")),
+        ("group-level plugin metadata goes and the plugins stay",
+         not have("org/openmrs/maven/plugins/maven-metadata-local.xml")
+         and have("org/openmrs/maven/plugins/maven-openmrs-plugin/1.0.1/maven-openmrs-plugin-1.0.1.pom")),
+        ("it reports what it took", "3 locally installed directories and 3 local metadata files" in out.stdout),
+        ("the build line empties the tail and says -U refreshes online",
+         f"-Dmaven.repo.local={dest} -Dmaven.repo.local.tail= " in out.stdout and "add -U" in out.stdout),
+        ("a release downloaded and then installed over is named",
+         "1 downloaded releases were installed over" in out.stdout and "org/a/both/3.0" in out.stdout),
+        ("a link is removed and named", not have("org/x/ext") and "1 links were removed" in out.stdout
+         and "org/x/ext" in out.stdout),
+    ]
+    results.extend(checks)  # the caller's list from here on, so that a case that raises reports those before it
+    checks = results
+    jar = os.path.join(dest, "org/a/lib/1.0/lib-1.0.jar")
+    if os.path.exists(jar):
+        with open(jar, "a") as f:
+            f.write("written by a build")
+    checks.append(("a write into the copy does not reach the source (a copy, not hard links)", tree(src) == before))
+    again = subprocess.run([sys.executable, me, dest, "--from", src], capture_output=True, text=True)
+    checks.append(("an existing DEST is refused", again.returncode != 0 and "exists" in again.stderr))
+    link = os.path.join(t, "repo-link")
+    os.symlink(src, link)
+    via = os.path.join(t, "via-link")
+    out2 = subprocess.run([sys.executable, me, via, "--from", link], capture_output=True, text=True)
+    checks.append(("a REPO given as a link: the copy is a directory, pruned, and the source is untouched",
+                   out2.returncode == 0 and os.path.isdir(via) and not os.path.islink(via) and tree(src) == before
+                   and not os.path.lexists(os.path.join(via, "org/a/tool/2.0"))))
+    inner = os.path.join(src, "scratch-inside")
+    out3 = subprocess.run([sys.executable, me, inner, "--from", src], capture_output=True, text=True)
+    checks.append(("a DEST inside REPO is refused, and nothing is written there",
+                   out3.returncode != 0 and "give a path outside it" in out3.stderr and not os.path.lexists(inner)
+                   and tree(src) == before))
+    loose = os.path.join(t, "loose")
+    shutil.copytree(src, loose, symlinks=True)
+    mod = load_copy(me, t, "scratch_m2_guard")  # the guard, with the prune that would satisfy it taken away
+    mod.prune = lambda root: (0, 0, [], [])
+    mod.clone = lambda s, d: shutil.copytree(s, d, symlinks=True, dirs_exist_ok=True)
+    try:
+        mod.make(os.path.join(t, "unpruned"), loose)
+        guarded = False
+    except SystemExit as e:
+        guarded = "local installs remain" in str(e)
+    checks.append(("a prune that leaves an install behind stops the run", guarded))
+    checks.append(("and keeps nothing, under DEST or DEST.partial",
+                   guarded and not os.path.lexists(os.path.join(t, "unpruned"))
+                   and not os.path.lexists(os.path.join(t, "unpruned.partial"))))
+
+    def stop_in_prune(root):
+        raise KeyboardInterrupt
+    mod = load_copy(me, t, "scratch_m2_stopped")
+    mod.prune = stop_in_prune
+    try:
+        mod.make(os.path.join(t, "stopped"), src)
+        stopped = False
+    except KeyboardInterrupt:
+        stopped = True
+    checks.append(("a run interrupted before the prune ends leaves no unpruned copy, under DEST or DEST.partial",
+                   stopped and not os.path.lexists(os.path.join(t, "stopped"))
+                   and not os.path.lexists(os.path.join(t, "stopped.partial")) and tree(src) == before))
+    racer = os.path.join(t, "raced")
+    mod = load_copy(me, t, "scratch_m2_raced")
+
+    def clone_then_race(s, d):  # another run makes DEST while this one copies
+        shutil.copytree(s, d, symlinks=True, dirs_exist_ok=True)
+        os.makedirs(os.path.join(racer, "theirs"))
+    mod.clone = clone_then_race
+    try:
+        mod.make(racer, src)
+        raced = ""
+    except (SystemExit, OSError) as e:  # a rename onto their DEST fails by name, not as a crash of the self-test
+        raced = str(e)
+    checks.append(("a DEST that appears while the copy is made is left as it is, and the copy is not kept",
+                   "appeared" in raced and os.listdir(racer) == ["theirs"]
+                   and not os.path.lexists(racer + ".partial")))
+    os.makedirs(os.path.join(t, "left.partial"))
+    out5 = subprocess.run([sys.executable, me, os.path.join(t, "left"), "--from", src], capture_output=True, text=True)
+    checks.append(("a DEST.partial a stopped run left is refused, named, and kept",
+                   out5.returncode != 0 and "left.partial exists" in out5.stderr
+                   and not os.path.lexists(os.path.join(t, "left")) and os.listdir(os.path.join(t, "left.partial")) == []))
+
+    # a second repository: a snapshot version and a release, each downloaded and then installed over
+    src2 = os.path.join(t, "repo2")
+    put("org/b/snap/2.0-SNAPSHOT/snap-2.0-20261201.010101-1.jar", "downloaded", root=src2)
+    put("org/b/snap/2.0-SNAPSHOT/snap-2.0-SNAPSHOT.jar", "built here", root=src2)
+    put("org/b/snap/2.0-SNAPSHOT/snap-2.0-SNAPSHOT.pom", "<project/>", root=src2)
+    put("org/b/snap/2.0-SNAPSHOT/maven-metadata-local.xml", "<metadata/>", root=src2)
+    put("org/b/snap/2.0-SNAPSHOT/_remote.repositories",
+        "snap-2.0-20261201.010101-1.jar>openmrs-repo=\nsnap-2.0-SNAPSHOT.jar>=\n", root=src2)
+    put("org/b/rel/1.0/rel-1.0.pom", "<project/>", root=src2)
+    put("org/b/rel/1.0/_remote.repositories", "rel-1.0.pom>openmrs-repo=\nrel-1.0.jar>=\n", root=src2)
+    kept = os.path.join(src2, "org/b/keep/1.0/keep-1.0.jar")
+    put("org/b/keep/1.0/keep-1.0.jar", "k" * 70000, root=src2)
+    put("org/b/keep/1.0/_remote.repositories", "keep-1.0.jar>central=\n", root=src2)
+    with open(kept, "rb+") as f:  # on the disk, so a clone of it shares its blocks
+        os.fsync(f.fileno())
+    dest2 = os.path.join(t, "scratch two")
+    out4 = subprocess.run([sys.executable, me, dest2, "--from", src2], capture_output=True, text=True)
+    lines = {line.split(":")[1].split(" were ")[0].strip(): line for line in out4.stdout.splitlines() if " were " in line}
+    snaps, rels = lines.get("1 downloaded snapshot versions", ""), lines.get("1 downloaded releases", "")
+    checks.append(("a snapshot version downloaded and then installed over goes and is named, as a snapshot; a release "
+                   "as a release", out4.returncode == 0 and "org/b/snap/2.0-SNAPSHOT" in snaps
+                   and "org/b/rel/1.0" in rels and "org/b/snap" not in rels
+                   and not os.path.lexists(os.path.join(dest2, "org/b/snap/2.0-SNAPSHOT"))))
+    build = out4.stdout.split("build with ", 1)[-1].split(" (online", 1)[0]
+    with contextlib.suppress(ValueError):
+        build = shlex.split(build)
+    checks.append(("the build line quotes a DEST with a space, so a shell gives Maven the path whole",
+                   isinstance(build, list) and f"-Dmaven.repo.local={dest2}" in build))
+    if sys.platform == "darwin":  # where F_LOG2PHYS says which disk block a file's data starts at
+        checks.append(("the copy is a clone: its files share the source's blocks on the disk",
+                       out4.returncode == 0 and block(kept) is not None
+                       and block(kept) == block(os.path.join(dest2, "org/b/keep/1.0/keep-1.0.jar"))))
+    else:
+        print("not run off macOS: the copy is a clone")
+    src3 = os.path.join(t, "repo3")
+    put("org/c/lib/1.0/lib-1.0.jar", "jar", root=src3)
+    os.chmod(os.path.join(src3, "org/c/lib/1.0/lib-1.0.jar"), 0)
+    dest3 = os.path.join(t, "scratch3")
+    out6 = subprocess.run([sys.executable, me, dest3, "--from", src3], capture_output=True, text=True)
+    os.chmod(os.path.join(src3, "org/c/lib/1.0/lib-1.0.jar"), 0o644)
+    checks.append(("a copy that fails stops the run, says why, and leaves nothing under DEST or DEST.partial",
+                   out6.returncode != 0 and "failed" in out6.stderr and not os.path.lexists(dest3)
+                   and not os.path.lexists(dest3 + ".partial")))
+    home = os.path.join(t, "home")
+    put(".m2/repository/org/d/lib/1.0/lib-1.0.jar", "jar", root=home)
+    put(".m2/repository/org/d/lib/1.0/_remote.repositories", "lib-1.0.jar>central=\n", root=home)
+    dest4 = os.path.join(t, "scratch4")
+    out7 = subprocess.run([sys.executable, me, dest4], capture_output=True, text=True, env=dict(os.environ, HOME=home))
+    checks.append(("REPO is ~/.m2/repository unless --from names another",
+                   out7.returncode == 0 and os.path.exists(os.path.join(dest4, "org/d/lib/1.0/lib-1.0.jar"))))
+    nowhere = os.path.join(t, "no-such-folder")
+    out10 = subprocess.run([sys.executable, me, os.path.join(nowhere, "scratch"), "--from", src], capture_output=True,
+                           text=True)
+    checks.append(("a DEST whose folder does not exist: exit 1, says it cannot make DEST.partial and why, no "
+                   "traceback, nothing made",
+                   out10.returncode == 1 and f"cannot make {nowhere}/scratch.partial: " in out10.stderr
+                   and "No such file" in out10.stderr and "Traceback" not in out10.stderr
+                   and not os.path.lexists(nowhere)))
+    folded = os.path.join(t, "REPO")
+    if os.path.exists(folded):  # a disk that ignores letter case, as macOS's does by default
+        out8 = subprocess.run([sys.executable, me, os.path.join(folded, "inner"), "--from", src], capture_output=True,
+                              text=True)
+        checks.append(("a DEST inside REPO named in another letter case is refused, and nothing is written there",
+                       out8.returncode != 0 and "give a path outside it" in out8.stderr and tree(src) == before))
+    else:
+        print("not run on a disk that keeps letter case: a DEST inside REPO named in another case")
+    # Two runs on one DEST: each passed the checks before either copied, and cp -R into a DEST.partial the other had
+    # made put a second copy inside it, which the other then renamed to DEST (5 of 6 races, 2026-12-22). Here both pass
+    # the checks together; the second copies once the first has, and the first goes on once the second has copied (or
+    # ended), as that race ran them.
+    import io
+    import threading
+    mod = load_copy(me, t, "scratch_m2_twice")
+    gate, lock = threading.Barrier(2, timeout=30), threading.Lock()
+    first_done, went, ended, first = threading.Event(), threading.Event(), threading.Event(), []
+    real_within, real_clone, real_links = mod.within, mod.clone, mod.remove_links
+
+    def within_together(path, top):
+        gate.wait()
+        return real_within(path, top)
+
+    def clone_in_turn(s, d):
+        with lock:
+            leads = not first
+            if leads:
+                first.append(threading.current_thread())
+        if leads:
+            try:
+                real_clone(s, d)
+            finally:
+                first_done.set()
+            return
+        first_done.wait(30)
+        try:
+            real_clone(s, d)
+        finally:
+            went.set()
+        ended.wait(30)
+
+    def links_once_the_other_copied(root):
+        if first and threading.current_thread() is first[0]:
+            went.wait(30)
+        return real_links(root)
+    mod.within, mod.clone, mod.remove_links = within_together, clone_in_turn, links_once_the_other_copied
+    twice, outcomes = os.path.join(t, "twice"), []
+
+    def one_run():
+        try:
+            mod.make(twice, src)
+            outcomes.append("made")
+        except SystemExit as e:
+            outcomes.append(f"refused: {e}")
+        except BaseException as e:  # a crash of a run fails the check, not the self-test
+            outcomes.append(f"crashed: {e!r}")
+        finally:
+            went.set()
+            if first and threading.current_thread() is first[0]:
+                ended.set()
+    with contextlib.redirect_stdout(io.StringIO()):
+        runs = [threading.Thread(target=one_run) for _ in range(2)]
+        for r in runs:
+            r.start()
+        for r in runs:
+            r.join(120)
+    made = [o for o in outcomes if o == "made"]
+    refused = [o for o in outcomes if o.startswith("refused") and "twice.partial exists" in o]
+    checks.append(("two runs on one DEST at once: one makes it, the other is refused, and DEST holds one copy, not a "
+                   "second inside it", len(made) == 1 and len(refused) == 1
+                   and os.path.isdir(twice) and set(tree(twice)) == expected
+                   and not os.path.lexists(twice + ".partial") and tree(src) == before))
+    # A prune that leaves an install only its _remote.repositories shows: the final check stops the run too
+    only_ids = os.path.join(t, "only-ids")
+    put("org/f/tool/2.0/tool-2.0.pom", "<project/>", root=only_ids)
+    put("org/f/tool/2.0/_remote.repositories", "tool-2.0.pom>=\n", root=only_ids)
+    mod = load_copy(me, t, "scratch_m2_ids")
+    mod.prune = lambda root: (0, 0, [], [])
+    try:
+        mod.make(os.path.join(t, "ids-unpruned"), only_ids)
+        guarded = False
+    except SystemExit as e:
+        guarded = "local installs remain" in str(e)
+    checks.append(("a prune that leaves an install only an empty repository id shows stops the run, keeping nothing",
+                   guarded and not os.path.lexists(os.path.join(t, "ids-unpruned"))
+                   and not os.path.lexists(os.path.join(t, "ids-unpruned.partial"))))
+    # _remote.repositories read as Maven writes it, with bytes that are not UTF-8, and comment lines; links to files
+    src5, targets = os.path.join(t, "repo5"), os.path.join(t, "targets")
+    put("org/e/lib/1.0/lib-1.0.jar", "jar", root=src5)
+    with open(os.path.join(src5, "org/e/lib/1.0/_remote.repositories"), "wb") as f:
+        f.write(b"#NOTE: written on a machine whose locale was not UTF-8: caf\xe9\nlib-1.0.jar>central=\n")
+    put("org/e/noted/1.0/noted-1.0.jar", "jar", root=src5)
+    put("org/e/noted/1.0/_remote.repositories", "#a comment that ends as an install's entry does>=\n"
+        "noted-1.0.jar>central=\n", root=src5)
+    os.makedirs(os.path.join(src5, "org/e/links"))
+    for i in range(25):
+        put(f"f{i:02d}.jar", f"target {i}", root=targets)
+        os.symlink(os.path.join(targets, f"f{i:02d}.jar"), os.path.join(src5, f"org/e/links/l{i:02d}.jar"))
+    before5, before_targets = tree(src5), tree(targets)
+    dest5 = os.path.join(t, "scratch5")
+    out9 = subprocess.run([sys.executable, me, dest5, "--from", src5], capture_output=True, text=True)
+    checks.append(("a _remote.repositories holding bytes that are not UTF-8 is read: its download is kept",
+                   out9.returncode == 0 and os.path.exists(os.path.join(dest5, "org/e/lib/1.0/lib-1.0.jar"))))
+    checks.append(("a comment line in _remote.repositories is not an entry: one that ends as an install's does leaves "
+                   "the download kept", out9.returncode == 0
+                   and os.path.exists(os.path.join(dest5, "org/e/noted/1.0/noted-1.0.jar"))))
+    links_line = next((line for line in out9.stdout.splitlines() if "links were removed" in line), "")
+    checks.append(("a link to a file is removed and named, and the file it points to is untouched",
+                   out9.returncode == 0 and links_line.startswith("scratch-m2: 25 links were removed")
+                   and not os.path.lexists(os.path.join(dest5, "org/e/links/l00.jar"))
+                   and os.path.isdir(os.path.join(dest5, "org/e/links"))
+                   and not os.listdir(os.path.join(dest5, "org/e/links"))
+                   and tree(targets) == before_targets and tree(src5) == before5))
+    shown = links_line.split(": ", 2)[-1].split(", ")
+    checks.append(("20 names of a kind are printed, and the rest counted", len(shown) == 21
+                   and shown[-1] == "and 5 more" and shown[0] == "org/e/links/l00.jar"
+                   and shown[19] == "org/e/links/l19.jar"))
+    # A cp that copies, then leaves one path of the clone with the mode FAKE_CP_MODE: what the clone holds when its
+    # source was readable to another account alone, or kept read-only
+    fakecp = os.path.join(t, "fake-cp")
+    os.makedirs(fakecp)
+    with open(os.path.join(fakecp, "cp"), "w") as f:
+        f.write('#!/bin/sh\n/bin/cp "$@" || exit $?\nfor last; do :; done\n'
+                'chmod "$FAKE_CP_MODE" "$last/$FAKE_CP_PATH"\n')
+    os.chmod(os.path.join(fakecp, "cp"), 0o755)
+
+    def cut_off(name, files, path, mode):
+        """scratch-m2 on a repository of `files`, its clone holding `path` with `mode`: (the run, DEST)."""
+        repo = os.path.join(t, name + "-repo")
+        for rel, text in files.items():
+            put(rel, text, root=repo)
+        dest_ = os.path.join(t, name)
+        run_ = subprocess.run([sys.executable, me, dest_, "--from", repo], capture_output=True, text=True,
+                              env=dict(os.environ, PATH=fakecp + os.pathsep + os.environ["PATH"], FAKE_CP_PATH=path,
+                                       FAKE_CP_MODE=mode))
+        return run_, dest_
+
+    install = {"org/h/lib/1.0/lib-1.0.pom": "<project/>", "org/h/lib/1.0/maven-metadata-local.xml": "<metadata/>",
+               "org/h/kept/2.0/kept-2.0.pom": "<project/>",
+               "org/h/kept/2.0/_remote.repositories": "kept-2.0.pom>central=\n"}
+    for name, path, mode, what in (("hidden-dir", "org/h", "000", "a folder in the clone it cannot list"),
+                                   ("hidden-file", "org/h/kept/2.0/_remote.repositories", "000",
+                                    "a _remote.repositories in the clone it cannot read"),
+                                   ("stuck-dir", "org/h/lib/1.0", "555",
+                                    "an install's folder in the clone it cannot empty (read-only)")):
+        files = dict(install)
+        if name == "hidden-file":  # what the file it cannot read holds: an install's empty repository id
+            files["org/h/kept/2.0/_remote.repositories"] = "kept-2.0.pom>=\n"
+        run_, dest_ = cut_off(name, files, path, mode)
+        checks.append((f"{what}: the run fails, saying why, no traceback, nothing kept under DEST or DEST.partial",
+                       run_.returncode == 1 and "nothing was kept" in run_.stderr and "Traceback" not in run_.stderr
+                       and not os.path.lexists(dest_) and not os.path.lexists(dest_ + ".partial")))
+    gone_reader = os.path.join(t, "no-reader")
+    p = subprocess.Popen([sys.executable, me, gone_reader, "--from", src], stdout=subprocess.PIPE,
+                         stderr=subprocess.PIPE, text=True)
+    p.stdout.close()  # its reader gone before the last line is written
+    try:
+        p.wait(timeout=120)
+        rc = p.returncode
+    except subprocess.TimeoutExpired:
+        p.kill()
+        p.wait()
+        rc = "timed out"
+    err = p.stderr.read()
+    p.stderr.close()
+    checks.append(("a stdout whose reader has gone: DEST is made all the same, exit 0, no traceback",
+                   rc == 0 and os.path.isdir(gone_reader) and not os.path.lexists(gone_reader + ".partial")
+                   and "Traceback" not in err))
+    bare_path, no_cp = os.path.join(t, "bare-path"), os.path.join(t, "no-cp")
+    os.makedirs(bare_path)
+    p = subprocess.run([sys.executable, me, no_cp, "--from", src], capture_output=True, text=True, timeout=120,
+                       env=dict(os.environ, PATH=bare_path))
+    checks.append(("no cp or chmod on the PATH: the run fails, saying so, no traceback, nothing kept under DEST or "
+                   "DEST.partial",
+                   p.returncode == 1 and "'cp'" in p.stderr and "nothing was kept" in p.stderr
+                   and "Traceback" not in p.stderr and not os.path.lexists(no_cp)
+                   and not os.path.lexists(no_cp + ".partial")))
+    def unread(stream, *args):  # its read end closed before the command starts, so each write to it fails
+        r, w = os.pipe()
+        os.close(r)
+        try:
+            return subprocess.run([sys.executable, me, *args], timeout=60, text=True,
+                                  stdout=w if stream == "stdout" else subprocess.PIPE,
+                                  stderr=w if stream == "stderr" else subprocess.PIPE)
+        finally:
+            os.close(w)
+    p = unread("stdout", "--help")
+    checks.append(("--help to a stdout no one reads (its pipe closed): exit 0, not Python's 120 for an output it "
+                   "cannot flush, and nothing said on stderr", p.returncode == 0 and not p.stderr))
+    inside = os.path.join(src, "inside")
+    p = unread("stderr", inside, "--from", src)
+    checks.append(("a refusal to a stderr no one reads (DEST inside REPO): exit 1, as with a reader, not Python's "
+                   "120, nothing made", p.returncode == 1 and not os.path.lexists(inside)
+                   and not os.path.lexists(inside + ".partial")))
+    marked_repo = os.path.join(t, "marked-repo")
+    put("org/f/lib/1.0/lib-1.0.pom", "<project/>", root=marked_repo)
+    put("org/f/lib/1.0/_remote.repositories", "lib-1.0.pom>central=\n", root=marked_repo)
+    put("org/f/lib/1.0/lib-1.0.jar.lastUpdated", "http\\://repo/.error=\n", root=marked_repo)
+    marked = os.path.join(t, "marked")
+    out10 = subprocess.run([sys.executable, me, marked, "--from", marked_repo], capture_output=True, text=True)
+    checks.append(("a failed-download marker in a downloaded version stays",
+                   out10.returncode == 0
+                   and os.path.exists(os.path.join(marked, "org/f/lib/1.0/lib-1.0.jar.lastUpdated"))))
+    into = os.path.join(t, "into-repo")
+    os.symlink(src, into)
+    out11 = subprocess.run([sys.executable, me, os.path.join(into, "scratch-x"), "--from", src], capture_output=True,
+                           text=True)
+    checks.append(("a DEST inside REPO named through a link to REPO is refused, and nothing is written there",
+                   out11.returncode != 0 and "give a path outside it" in out11.stderr
+                   and not os.path.lexists(os.path.join(src, "scratch-x")) and tree(src) == before))
+    h = subprocess.run([sys.executable, me, "--help"], capture_output=True, text=True)
+    checks.append(("--help prints the whole header as written, its last sentence included",
+                   h.returncode == 0 and __doc__.strip() in h.stdout))
+    checks.append(("the self-test writes nothing beside the script (no __pycache__)", beside(me) == beside_before))
+    return out.stdout, out.stderr
+
+
+def flush_or_drop():
+    """At exit: stdout and stderr flushed, and one whose reader has gone (a closed pipe) pointed at /dev/null, so that
+    what it still holds is dropped and the exit code is not Python's 120 for an output it cannot flush: a refusal, or
+    --help, with no one reading exited 120 (2026-12-23)."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.flush()
+        except (OSError, ValueError, AttributeError):  # no reader, a closed stream, or none at all
+            with contextlib.suppress(OSError, ValueError, AttributeError):
+                os.dup2(os.open(os.devnull, os.O_WRONLY), stream.fileno())
+
+
+def main():
+    atexit.register(flush_or_drop)
+    if sys.argv[1:] == ["--self-test"]:
+        sys.exit(self_test())
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("dest")
+    ap.add_argument("--from", dest="src", default=os.path.expanduser("~/.m2/repository"))
+    a = ap.parse_args()
+    make(os.path.abspath(a.dest), os.path.abspath(a.src))
+
+
+if __name__ == "__main__":
+    main()

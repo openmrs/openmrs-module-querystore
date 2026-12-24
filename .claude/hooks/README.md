@@ -17,8 +17,8 @@ gate running old logic, which is why `skill-retro` Step 6 requires `cmp` across 
   after a proposal listed two items it could have checked and did not. It checks that a reason is GIVEN, never that it
   is true. It blocks once per stop (`stop_hook_active` allows) and allows on any read failure, because a Stop hook that
   fails closed traps every session. The gate's own name, and a label already giving the reason for its one item, are
-  not open-item labels. Of its 57 blocks from 2026-11-02, when it was added, to 2026-11-20, 25 were on replies that
-  listed no open item of their own; those two rules pass 2. Wording rules for the rest (quoted mentions,
+  not open-item labels. Of its 57 blocks from 2026-11-02, when it was added, to 2026-11-20 14:40 UTC, 25 were on replies
+  that listed no open item of their own; those two rules pass 2. Wording rules for the rest (quoted mentions,
   review-checklist categories, numbered lesson titles) each let a real list written the same way through, so they
   still block. No skill-side copy.
 - `gh-run-wait-guard.py` — PreToolUse(Bash). Refuses a loop that waits on a GitHub Actions run id `gh run list` looked
@@ -50,10 +50,62 @@ gate running old logic, which is why `skill-retro` Step 6 requires `cmp` across 
 - `git-restore-backup.sh` — PreToolUse(Bash). Copies modified tracked files aside before a
   `git checkout -- <path>` / `git restore <path>` runs. Vendored here 2026-08-27; it had existed only on
   one machine, which is what `21b0e7e` fixed for two skills. It has no skill-side copy.
+- `review-guards.py` — PreToolUse(Bash), in a session whose transcript shows pr-review launched in it, and in a
+  subagent whose own transcript does, and no other.
+  Refuses an OpenMRS server started with no data directory of its own, which logs to `~/.OpenMRS/openmrs.log` and rolls
+  it: on 2026-12-12 a review's copy of a standalone did, and the user's `openmrs.1.log` was lost. It reads a standalone
+  as the standalone's own code does: the runtime properties named after its WAR, taken from the folder the command
+  runs in, else from where `<WAR>_RUNTIME_PROPERTIES_FILE` points, else from `<user.home>/.OpenMRS/`, and read as
+  `java.util.Properties` reads them. A standalone counts unless their `vm_arguments`, or a `JAVA_TOOL_OPTIONS`,
+  `JDK_JAVA_OPTIONS` or `_JAVA_OPTIONS` the command passes on, names the directory or `user.home`, since a `-D` on the
+  launcher does not reach the server JVM it starts; so does its server class started by `java` itself, unless its JVM
+  options or those variables name one; either counts, whatever they give, where it would read the user's own
+  `~/.OpenMRS` file; and a Maven `jetty`, `cargo` or Tomcat plugin goal that starts a server in an OpenMRS project,
+  unless that run's arguments, the `MAVEN_OPTS`, `MAVEN_ARGS` or Java option variables it gets, or its nearest `.mvn/`
+  name the directory or `user.home` (a `maven.config` line opening with `#` is a comment there; `MAVEN_ARGS` only where
+  that Maven reads it: `mvn`, or an `mvnw` pinning Maven 3.9 or later); a blank directory names none, as core reads
+  it, while any `user.home` names its `.OpenMRS`. And refuses an install or deploy phase, a goal of Maven's
+  install or deploy plugin (`install-file` and `deploy-file` included) or the OpenMRS SDK's `build`, whose run names no
+  `maven.repo.local` or `user.home` in those places nor takes, with its first `-s` or `-gs`, a settings file whose
+  `localRepository` is neither commented out nor blank (one it cannot read, missing or written by the same command,
+  names none), which puts a PR head's SNAPSHOT where later builds resolve it. Another plugin's goal of such a name
+  (`openmrs-sdk:deploy`) is none,
+  and an install or deploy phase that sets `maven.install.skip` true passes. A Maven run with a goal that is wholly a
+  command's substituted output is let through: that output may name the repository or the data directory. It reads a
+  script a shell runs as commands, as a heredoc earlier in the command wrote it or else from disk, and a word as written
+  where the shell would expand it further (`${NAME:-x}`, braces, globs, `$'...'` and `$"..."` strings, process
+  substitution, arithmetic); its header lists what it does not see. Servers that Tomcat's scripts, Docker or the OpenMRS
+  SDK start are not covered, though reviews start all three, nor is a `jetty:run-forked` one. Test runs are left alone.
+  So are servers outside a review, with the measurement in its header. Read the header before widening it.
+  No skill-side copy.
+- `review-anchor-check.py` — PreToolUse(Bash). Before a `gh api …/pulls/<n>/reviews` post whose `--input` it can read (a
+  file, a heredoc that wrote it, or stdin from either), checks each inline comment's path and lines against the PR's
+  diff hunks from `gh api …/files`, and refuses a post with an anchor outside them, naming each: GitHub refuses the
+  whole review for one ("Line could not be resolved", HTTP 422), as it did on 2026-12-13 for a renamed file's lines. The
+  hunks are those of the PR's current head: a payload's `commit_id` is not read. The files request resolves
+  `{owner}/{repo}` as the post does, with any `GH_REPO` the command gives the post. A post to a host other than the one
+  the files request goes to (by its address, `--hostname` or a `GH_HOST` it sets) is not checked, and when GitHub's list
+  stops at its cap of 3,000 files, a comment on a file missing from it is not refused. A file with no patch (binary, too
+  large, or renamed with no change) is not checked, and neither is a payload the command writes before the post in a way
+  the hook cannot read, the rules for which are in its header: of the 647 review posts in this machine's session
+  transcripts on 2026-12-23, blind runs' aside, that left 103 unchecked, 98 of them after a `python3` run, the way
+  `posting.md` has a payload built. Calibrated 2026-12-22 on 17 public PRs: the 88 comments GitHub had accepted on their
+  current heads, on files with a patch, pass (76 more, on files GitHub gives no patch for, were not checked), and each
+  shifted (88) or cross-hunk (43) anchor made from them is refused, as is the one old-path anchor the sample allowed.
+  Lets the post through when `gh` fails or takes longer than `REVIEW_ANCHOR_CHECK_TIMEOUT` (30 s by default, shared by
+  the command's posts). No skill-side copy.
+- `round-record-after-compact.py` — SessionStart, matcher `compact`. After a compaction, prints back the last entry of
+  the pr-review round record (`~/.claude/pr-review-rounds/`) the session appended to last with `>>`, so the session
+  resumes from the record (an append a comment or a heredoc's body only quotes is none, a heredoc's word opening with
+  a letter, _, a quote or a backslash, and one a quoted string holds counts); an entry over 8,000 characters is printed
+  as its first 2,000 and its newest part, from a dated `#` or `##` line in its last 6,000. Silent when the session
+  appended to none. No skill-side copy.
 
 Registration lives in the user's own `~/.claude/settings.json` (`Stop` for the two gates and the unchecked-items gate,
-`PreToolUse` matcher `Bash` for the rm-shape guard, the backup and the run-wait guard, matcher `Agent` for the model
-guard) and is not vendored — it is user configuration, not pipeline code.
+`PreToolUse` matcher `Bash` for the rm-shape guard, the backup, the run-wait guard, the review guards and the anchor
+check, whose `gh` call needs a registration timeout above its own 30 s, matcher `Agent` for the model guard, and
+`SessionStart` matcher `compact` for the round-record hook) and is not vendored — it is user configuration, not
+pipeline code.
 
 Tests: `bash .claude/skills/harden/gate-test.sh .claude/hooks/harden-cycle-gate.sh` and the pr-harden
 equivalent (either path form works; the harness resolves it and exits 2 on a hook it cannot find).
@@ -61,7 +113,11 @@ equivalent (either path form works; the harness resolves it and exits 2 on a hoo
 measured to prompt and real commands lifted from pool-run transcripts, and dropping any one of the
 guard's rules reddens it. `python3 .claude/hooks/unchecked-items-gate-test.py`
 and `python3 .claude/hooks/gh-run-wait-guard-test.py` drive their hooks the same way, with measured cases in both
-directions; dropping any one rule of either reddens its test.
+directions; dropping any one rule of either reddens its test. `review-guards-test.py`,
+`review-anchor-check-test.py`, which puts a stand-in `gh` on the path, and `round-record-after-compact-test.py`
+drive theirs the same way. The guards' test also fails unless each refusal gives its tool's usage as that tool's header
+does, read from the `bin/` beside this folder; and run with no argument, the first two check that the command-reading
+text the two hooks share is the same in both.
 
 `git-restore-backup.sh` has no tests, and that is a gap rather than a property of the script. It looks
 like a fail-open `cp`, but it decides which commands are destructive, and review measured that decision

@@ -1,0 +1,2118 @@
+#!/usr/bin/env python3
+"""Run one mutant: change one piece of a source file, build, run the named test under a time limit, and put the file
+back byte for byte, unless a signal it does not catch ends it (it catches TERM, INT and HUP; nothing catches SIGKILL)
+or the write fails: the original's copy then stays in the worktree's git directory (below).
+
+Usage: mutate-one FILE --old TEXT --new TEXT --test TEST [--module DIR] [--timeout SECS] [--repeat N]
+                  [--no-baseline] [-- MVN_ARG ...]
+       mutate-one --self-test
+
+Everything after `--` is passed to each mvn, such as `-Dmaven.repo.local=DIR -Dmaven.repo.local.tail=`: the empty
+tail too, or a tail MAVEN_ARGS names (blind-run gives its agents ~/.m2/repository as one) serves what DIR lacks, and a
+build that should fail for it passes. Give a TEXT that starts with - as --old=TEXT (argparse reads a separate one as an
+option). TEXT is matched as the bytes the command line gave, so one that is not UTF-8 works too.
+
+TEXT must occur exactly once in FILE, overlapping occurrences counted (an anchor that no longer matches fails loudly),
+and --new must differ from it. TEST is surefire's -Dtest. DIR is the module to build, with -am, relative to the worktree
+(default: the module holding FILE). A DIR that is not FILE's module must build it, as one that depends on it does: after
+each build, FILE's module's target/ must be new, or the result is `error` (`survived` was printed for a mutant that was
+never compiled), and when the baseline's build did not remake it, no mutant runs. The build is `mvn -o clean package`:
+`clean`, so no class from an earlier build survives, and `package`, since `test` stops with MDEP-98 in a module that
+unpacks a sibling's jar, as an omod does. That clean, and the one after the run, delete target/ in DIR and in every
+module DIR depends on (-am): a WAR or jar kept there is gone. Each mvn also gets the skip properties of the formatters
+OpenMRS repositories bind into a build (SKIPS), so they do not rewrite tracked files (openmrs-core runs spotless:apply
+when CI is unset), and any other tracked file that changes during the run is named.
+Each result is its own word: `killed` (the test failed on the mutant; failures and errors count even when the build
+passed, as with -Dmaven.test.failure.ignore=true), `survived` (it passed), `timeout` (it ran past --timeout, default
+900 s; never counted as either), `no-compile` (the mutant does not build), `error` (the build failed some other way, or
+no test ran: a test skipped by an assumption did not run). The counts are surefire's summary lines (`Tests run:`
+without `Time elapsed`), not its line per test class, which counts a test that failed and then passed on a rerun
+(rerunFailingTestsCount) as failed: such a run is `survived`, with the flakes said beside it. Failed tests are looked
+for before a compiler's error, so a failing test that prints COMPILATION ERROR is `killed`. --repeat runs the mutant's
+test N times, for tests that depend on order or time, and prints each result, stopping after one that is no-compile or
+error. Unless --no-baseline, the test first runs on the unchanged file: a test that does not pass there makes the
+mutant's result meaningless, and the mutant is not run. After the run the original bytes are written back, the sha256 is
+checked against the original, and `mvn -o -q clean`, under --timeout too, takes the mutant's classes off the disk, since
+a constant javac inlined into another class stays there otherwise, and a restore within the second the build compiled
+leaves the mutant's own class looking newer than its source. A signal (TERM, INT or HUP, unless the caller ignores it,
+as nohup does) stops the build's process group before that clean runs, so no two mvn overlap in the worktree; one that
+comes during the clean waits for it, and does not write the file again. One mutate-one at a time per worktree, and none
+while an mvn runs in it, by its working directory, by the project directory Maven was started for, or by the pom.xml or
+folder its -f or --file names (from any folder, through mvn or either kind of mvnw), nor when the process list cannot be
+read to tell. The original's copy is kept in the worktree's git directory until the run ends (one it then cannot remove
+is said, and the next run removes it); a run killed before then leaves it there, and the next run refuses to start until
+the file it was taken from holds its bytes again. An edit made to FILE before the original's bytes are written back is
+lost: they are written over it, and the sha256 then matches; one made during the clean after the run is kept.
+
+Exit 0 when the mutant ran: read its result, since timeout, no-compile and error are not verdicts. 1 when the file could
+not be restored (its copy is kept, and named). 2 when nothing ran. 3 when the file was restored but the clean failed or
+timed out, or another tracked file changed or git could not say whether one did, whatever else happened. 128+N when
+signal N stopped the run.
+
+From the Bash tool, run it with run_in_background and a `timeout` above the bound its start line prints: (N + 2) ×
+(--timeout + 10) s, N being --repeat, one run fewer with --no-baseline (2730 s at the defaults), since the baseline,
+each mutant build and the clean each have --timeout, and 10 s to stop. The tool stops a background command at 10 minutes
+unless its timeout says longer, and at 2 hours at most (Claude Code 2.1.354): above 7200 s, lower --timeout or --repeat.
+
+Why (2026-12-22, from that day's mining of 74 pr-review sessions): one session lost about 35 minutes to a looping mutant
+run with no time limit.
+"""
+import argparse
+import atexit
+import contextlib
+import fcntl
+import hashlib
+import json
+import locale
+import os
+import re
+import resource
+import shutil
+import signal
+import stat
+import subprocess
+import sys
+import tempfile
+import time
+
+# The skip properties of the source-rewriting goals OpenMRS repositories bind into a build: spotless:apply,
+# formatter:format (net.revelc), impsort:sort and license:format (com.mycila), read from each plugin's descriptor.
+SKIPS = ["-Dspotless.apply.skip=true", "-Dformatter.skip=true", "-Dimpsort.skip=true", "-Dlicense.skip=true"]
+TESTS = re.compile(r"Tests run: (\d+), Failures: (\d+), Errors: (\d+), Skipped: (\d+)(?:, Flakes: (\d+))?")
+# The first one every category can be set to reads the process list, since ps sets them all: macOS's bare UTF-8 sets
+# LC_CTYPE alone, and in it ps still prints an é as M-CM-) (2026-12-23)
+UTF8_LOCALES = ("C.UTF-8", "en_US.UTF-8")
+BOUND = 7200  # seconds: the longest timeout the Bash tool gives a background command (Claude Code 2.1.354)
+TIMEOUT_ADVICE = " ".join(re.search(r"From the Bash tool, run it.*?lower --timeout or --repeat\.", __doc__,
+                                    re.S).group(0).split())
+
+
+class Stopped(BaseException):
+    """A signal to mutate-one, raised where the run looks for one, never inside the handler."""
+
+    def __init__(self, signum):
+        super().__init__(signum)
+        self.signum = signum
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def say(msg, err=False):
+    """A line out. A reader that has gone (a closed pipe) must not stop the run before the file is restored."""
+    stream = sys.stderr if err else sys.stdout
+    try:
+        print(msg, file=stream, flush=True)
+    except BrokenPipeError:
+        with contextlib.suppress(OSError, ValueError):  # so the exit flush does not fail the run's exit code either
+            os.dup2(os.open(os.devnull, os.O_WRONLY), stream.fileno())
+    except (OSError, ValueError):
+        pass
+
+
+def occurrences(data, needle):
+    """How often `needle` occurs in `data`, overlapping ones counted: `aba` occurs twice in `ababa`."""
+    n, i = 0, data.find(needle)
+    while i >= 0:
+        n += 1
+        i = data.find(needle, i + 1)
+    return n
+
+
+def inside(path, top):
+    return path == top or path.startswith(top + os.sep)
+
+
+def within(path, top):
+    """Whether `path`, which need not exist, is `top` or inside it as the file system sees them: in another letter case
+    on a disk that ignores case, a build's -f naming the worktree was not inside it as text (2026-12-23)."""
+    while True:
+        with contextlib.suppress(OSError):
+            if os.path.samefile(path, top):
+                return True
+        parent = os.path.dirname(path)
+        if parent == path:
+            return False
+        path = parent
+
+
+def toplevel(directory):
+    """(the worktree, its git directory), or (None, None) outside any. RuntimeError when git cannot run: one not on the
+    PATH ended the run in a traceback and exit 1, the code for a file not restored (2026-12-23)."""
+    try:
+        p = subprocess.run(["git", "-C", directory, "rev-parse", "--show-toplevel", "--absolute-git-dir"],
+                           capture_output=True, text=True)
+    except OSError as ex:
+        raise RuntimeError(f"git did not run: {ex}") from None
+    if p.returncode:
+        return None, None
+    top, gitdir = p.stdout.split("\n")[:2]
+    return top, gitdir
+
+
+def module_of(path, top):
+    d = os.path.dirname(path)
+    while inside(d, top) and d != top:
+        if os.path.exists(os.path.join(d, "pom.xml")):
+            return os.path.relpath(d, top)
+        d = os.path.dirname(d)
+    return "."
+
+
+def longest(rest, cwd):
+    """The longest run of the words in `rest` that names a file or a folder, read against `cwd` when relative (ps joins
+    a command line's arguments with spaces, so a path with a space in it spans words); None when none does."""
+    words = rest.split(" ")
+    for n in range(len(words), 0, -1):
+        run_ = " ".join(words[:n])
+        p = run_ if os.path.isabs(run_) else os.path.join(cwd, run_) if cwd else ""
+        if p and os.path.exists(p):
+            return p
+    return None
+
+
+def utf8_env():
+    """The environment with LC_ALL the first of UTF8_LOCALES every category can be set to, or None when none can be."""
+    old = locale.setlocale(locale.LC_ALL)
+    for name in UTF8_LOCALES:
+        try:
+            locale.setlocale(locale.LC_ALL, name)
+        except locale.Error:
+            continue
+        locale.setlocale(locale.LC_ALL, old)
+        return dict(os.environ, LC_ALL=name)
+    return None
+
+
+def listed(cmd, **kw):
+    """One run of a command that reads the process list. RuntimeError when it cannot start: lsof is in /usr/sbin, which
+    a PATH can leave out, and its missing file ended the run in a traceback and exit 1 (2026-12-23)."""
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, **kw)
+    except OSError as ex:
+        raise RuntimeError(f"{cmd[0]} did not run: {ex}") from None
+
+
+def mvn_running_in(top):
+    """Maven builds whose working directory, the project directory Maven was started for, or the pom.xml or folder its
+    -f or --file names, is inside `top`: the mvn script passes the project directory as
+    -Dmaven.multiModuleProjectDirectory, and finds it from `-f X` and `--file X` but not from `-fX`, `--file=X`,
+    `-file X` or `-file=X`, which Maven reads too; an older mvnw passes the folder it was started in whatever -f says
+    (2026-12-23). Raises RuntimeError when the process list cannot be read, and when a build runs and no UTF-8 locale is
+    installed to read its folders in."""
+    # In a UTF-8 locale pgrep stops at the first command line that is not UTF-8 and finds nothing (exit 3, "illegal byte
+    # sequence"), so one such process anywhere blinded this check (2026-12-22): in the C locale it reads bytes
+    # An mvnw that uses maven-wrapper.jar runs Maven in its own java, whose command line names the wrapper's main class
+    # and no plexus-classworlds, so a build appointments' or bahmni-core's mvnw started went unseen (2026-12-22)
+    p = listed(["pgrep", "-f", "plexus-classworlds|MavenWrapperMain"], env=dict(os.environ, LC_ALL="C"))
+    if p.returncode not in (0, 1):  # 1: none matched
+        raise RuntimeError(f"pgrep exited {p.returncode}: {p.stderr.strip()}")
+    pids = p.stdout.split()
+    # In the C locale, or with none set, lsof prints a byte of a name outside ASCII as \xNN and ps as M-x, so a build
+    # in a worktree whose path held one went unseen (2026-12-23): both read in a UTF-8 locale
+    utf8 = utf8_env() if pids else None
+    if pids and utf8 is None:
+        raise RuntimeError(f"no UTF-8 locale is installed ({', '.join(UTF8_LOCALES)} were looked for) to read the "
+                           f"folders of the builds running in")
+    found = []
+    for pid in pids:
+        q = listed(["lsof", "-a", "-p", pid, "-d", "cwd", "-Fn"], errors="surrogateescape", env=utf8)
+        # lsof prints a name as it is, and splitlines() would end a line at a U+2028 in it (2026-12-22)
+        cwd = next((line[1:] for line in q.stdout.split("\n") if line.startswith("n")), "")
+        # ps prints a command line's bytes as they are, and one that was not UTF-8 raised here (2026-12-22)
+        c = listed(["ps", "-ww", "-o", "command=", "-p", pid], errors="surrogateescape", env=utf8).stdout
+        # ps joins the arguments with spaces, so the directory is the longest run of words after the key that names
+        # one (a path with a space was cut at it, 2026-12-22)
+        m = re.search(r"-Dmaven\.multiModuleProjectDirectory=(.*)", c)
+        words = m.group(1).split(" ") if m else []
+        runs = (" ".join(words[:n]) for n in range(len(words), 0, -1))
+        project = next((os.path.realpath(r) for r in runs if os.path.isabs(r) and os.path.isdir(r)), "")
+        # Each -f X, -fX, --file X, --file=X, -file X and -file=X: the pom.xml, or the folder, it names, read against
+        # the build's folder
+        given = [g for m in re.finditer(r"(?:^| )(?:--?file[ =]|-f[ =]?)(?=(.*))", c)
+                 if (g := longest(m.group(1), cwd))]
+        poms = [os.path.realpath(g if os.path.isdir(g) else os.path.dirname(g)) for g in given]
+        if any(x and within(x, top) for x in (cwd, project, *poms)):
+            found.append(pid)
+    return found
+
+
+AS_INDEXED = ("as the index has it",)  # the state of a tracked file git diff does not list
+
+
+def file_state(path):
+    """What a file holds now, so that a change shows: ("bytes", their sha256), ("link", its target), ("gone",), or, when
+    it cannot be read, "unreadable" with what lstat says of it. A file that went and one that could not be read were
+    both None, so a tracked file the build deleted, None before too as one unchanged, went unnamed (2026-12-23)."""
+    try:
+        st = os.lstat(path)
+    except (FileNotFoundError, NotADirectoryError):
+        return ("gone",)
+    except OSError as ex:
+        return ("unreadable", ex.strerror)
+    try:
+        if stat.S_ISLNK(st.st_mode):
+            return ("link", os.readlink(path))
+        with open(path, "rb") as f:
+            return ("bytes", sha(f.read()))
+    except OSError:
+        return ("unreadable", st.st_mode, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+
+
+def tracked_changes(top):
+    """{path: its file_state} of each tracked file that differs from the index. RuntimeError when git cannot list them:
+    its empty answer was read as a list of none."""
+    try:
+        p = subprocess.run(["git", "-C", top, "diff", "--name-only", "-z"], capture_output=True)
+    except OSError as ex:
+        raise RuntimeError(f"git did not run: {ex}") from None
+    if p.returncode:
+        raise RuntimeError(f"git diff exited {p.returncode}: {p.stderr.decode(errors='replace').strip()}")
+    return {rel: file_state(os.path.join(top, rel))
+            for rel in (raw.decode("utf-8", "surrogateescape") for raw in p.stdout.split(b"\0") if raw)}
+
+
+def ident(path):
+    """(inode, modification time) of a path, None when it is not there: a target/ made anew has another."""
+    try:
+        st = os.stat(path)
+    except OSError:
+        return None
+    return st.st_ino, st.st_mtime_ns
+
+
+def stop(proc):
+    """SIGTERM to the build's process group; SIGKILL after 10 s, and again for whatever it left. macOS answers EPERM
+    rather than ESRCH for a group whose only member is a zombie."""
+    with contextlib.suppress(ProcessLookupError, PermissionError):
+        os.killpg(proc.pid, signal.SIGTERM)
+    try:
+        proc.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        with contextlib.suppress(ProcessLookupError, PermissionError):
+            os.killpg(proc.pid, signal.SIGKILL)
+        proc.wait()
+    with contextlib.suppress(ProcessLookupError, PermissionError):
+        os.killpg(proc.pid, signal.SIGKILL)
+
+
+def run_mvn(cmd, top, timeout, state=None):
+    """(exit code, "timeout", or None when it did not start; its output, or why that cannot be read back) of one mvn
+    in a process group of its own, stopped at `timeout`. With `state`, a signal recorded there stops it and raises
+    Stopped."""
+    if state is not None and state["signal"]:
+        raise Stopped(state["signal"])
+    try:
+        log = tempfile.TemporaryFile("w+", errors="replace")
+    except OSError as ex:  # a full disk, or no temporary directory to write in
+        return None, f"could not make a file for {cmd[0]}'s output: {ex}"
+    with log:
+        try:
+            proc = subprocess.Popen(cmd, cwd=top, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+                                    start_new_session=True)
+        except OSError as ex:
+            return None, f"could not start {cmd[0]}: {ex}"
+        if state is not None:
+            state["proc"] = proc
+        end = time.monotonic() + timeout
+        try:
+            while True:
+                try:
+                    rc = proc.wait(timeout=max(0, min(1, end - time.monotonic())))
+                    break
+                except subprocess.TimeoutExpired:
+                    if state is not None and state["signal"]:
+                        break
+                    if time.monotonic() >= end:
+                        stop(proc)
+                        rc = "timeout"
+                        break
+            if state is not None and state["signal"]:
+                stop(proc)
+                raise Stopped(state["signal"])
+        finally:
+            if state is not None:
+                state["proc"] = None
+        try:
+            log.seek(0)
+            return rc, log.read()
+        except OSError as ex:  # a disk that fails under it: a traceback and exit 1, the file restored (2026-12-23)
+            return rc, f"mutate-one: could not read {cmd[0]}'s output back ({ex}), so what it did cannot be told"
+
+
+def verdict(rc, out):
+    """The result of a finished build, and a note to say beside it. The counts are surefire's summary lines, one per
+    module, or its per-class lines when no summary came: a class's line counts a test that failed and then passed on a
+    rerun as failed (measured on surefire 3.5.5, 2026-12-22)."""
+    lines = [line for line in out.splitlines() if TESTS.search(line)]
+    counts = [tuple(int(n or 0) for n in TESTS.search(line).groups())
+              for line in ([x for x in lines if "Time elapsed" not in x] or lines)]
+    ran = sum(c[0] - c[3] for c in counts)  # surefire counts a test an assumption skipped as run
+    failed = sum(c[1] + c[2] for c in counts)
+    flakes = sum(c[4] for c in counts)
+    note = f"{flakes} flaky: failed, then passed on a rerun" if flakes else ""
+    if rc == 0:
+        if failed:
+            return "killed", note
+        return ("error", "no test ran") if ran <= 0 else ("survived", note)
+    if failed or re.search(r"There (are|were) test failures", out):  # before the compiler's words, which a test may print
+        return "killed", note
+    if re.search(r"COMPILATION ERROR|Compilation failure", out):
+        return "no-compile", ""
+    return "error", ""
+
+
+def build(top, module, test, timeout, extra, state, watch=None):
+    """One `mvn -o clean package` of `module` with -am under `timeout`: (result, a note to say beside it, the output's
+    last lines, and whether `watch` was made anew: None when nothing was watched). `watch` is the target/ of FILE's
+    module when `module` is another: a build that did not make it anew did not compile the mutant, so neither a pass
+    nor a failure is about it."""
+    cmd = ["mvn", "-o", "-B", "clean", "package", "-pl", module, "-am", f"-Dtest={test}",
+           "-Dsurefire.failIfNoSpecifiedTests=false", *SKIPS, *extra]
+    before = ident(watch) if watch else None
+    rc, out = run_mvn(cmd, top, timeout, state)
+    if rc is None:  # mvn did not start, or its output had nowhere to go: the reason is the note
+        return "error", out, out, None
+    if rc == "timeout":
+        return "timeout", "", out[-2000:], None
+    result, note = verdict(rc, out)
+    built = None
+    if watch:
+        after = ident(watch)
+        built = after is not None and after != before
+        if not built and result in ("killed", "survived"):
+            return "error", (f"{watch} was not made anew: the build of {module} may not build FILE's module, or it does "
+                             f"and this check cannot see it (FILE's module writes its build somewhere other than "
+                             f"target/, or FILE is the pom.xml of a parent)"), out[-2000:], built
+    return result, note, out[-2000:], built
+
+
+def write(path, data):
+    with open(path, "wb") as f:
+        f.write(data)
+
+
+def run(path, old, new, test, module, timeout, repeat, baseline, extra):
+    if not old:
+        say("mutate-one: --old is empty; nothing changed", err=True)
+        return 2
+    if old == new:
+        say("mutate-one: --new is the same as --old, so the mutant would be the original; nothing changed", err=True)
+        return 2
+    if shutil.which("mvn") is None:
+        say("mutate-one: no mvn on the PATH; nothing changed", err=True)
+        return 2
+    path = os.path.abspath(path)
+    try:
+        top, gitdir = toplevel(os.path.realpath(os.path.dirname(path)))
+    except RuntimeError as ex:
+        say(f"mutate-one: cannot run git ({ex}); nothing changed", err=True)
+        return 2
+    if top is None:
+        say(f"mutate-one: {path} is not in a git worktree; nothing changed", err=True)
+        return 2
+    path = os.path.realpath(path)  # git gives the worktree's real path: /tmp is /private/tmp on macOS
+    if not inside(path, top):
+        say(f"mutate-one: {path} is outside the worktree {top}; nothing changed", err=True)
+        return 2
+    own = module_of(path, top)
+    module = module or own
+    # A module that is not FILE's must build it: each build's result counts only if FILE's module's target/ is new.
+    watch = None if os.path.normpath(module) == own else os.path.join(top, own, "target")
+    old_bytes, new_bytes = os.fsencode(old), os.fsencode(new)  # the command line's own bytes, UTF-8 or not
+    # Each OSError before the copy is written is said, with exit 2: nothing has changed. A lock file that could not be
+    # opened ended in a traceback and exit 1, the code for a file not restored (2026-12-23)
+    try:
+        lock = open(os.path.join(gitdir, "mutate-one.lock"), "w")
+    except OSError as ex:
+        say(f"mutate-one: cannot open the lock in {gitdir} ({ex}); nothing changed", err=True)
+        return 2
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        say(f"mutate-one: another mutate-one holds {top}; nothing changed", err=True)
+        return 2
+    except OSError as ex:
+        say(f"mutate-one: cannot take the lock in {gitdir} ({ex}); nothing changed", err=True)
+        return 2
+    try:
+        busy = mvn_running_in(top)
+    except RuntimeError as e:
+        say(f"mutate-one: cannot tell whether mvn runs in {top} ({e}); nothing changed", err=True)
+        return 2
+    if busy:
+        say(f"mutate-one: mvn is running in {top} (pid {', '.join(busy)}); nothing changed", err=True)
+        return 2
+    backup, backup_of = os.path.join(gitdir, "mutate-one.backup"), os.path.join(gitdir, "mutate-one.backup.path")
+    if os.path.lexists(backup):
+        # A run killed before it ended (SIGKILL) left its copy, and perhaps its mutant: refuse unless the file the copy
+        # was taken from is back to it. A rerun once took the mutant for the original, and removed the only copy.
+        try:
+            with open(backup_of) as f:
+                of = f.read().strip() or path
+        except FileNotFoundError:
+            of = path
+        except OSError as ex:  # read as missing, the copy was taken for FILE's (2026-12-23)
+            say(f"mutate-one: {backup} holds the original of a file from a run that did not finish, and {backup_of}, "
+                f"which names that file, cannot be read ({ex}): find that file and compare it with the copy before "
+                f"anything else; nothing changed", err=True)
+            return 2
+        why = None  # a file gone, and one or a copy that cannot be read, were said to differ (2026-12-23)
+        try:
+            with open(backup, "rb") as f:
+                kept = f.read()
+        except OSError as ex:
+            why = f"the copy cannot be read ({ex})"
+        if why is None:
+            try:
+                with open(of, "rb") as f:
+                    why = None if f.read() == kept else "the file differs from it"
+            except FileNotFoundError:
+                why = "the file is gone"
+            except OSError as ex:
+                why = f"the file cannot be read ({ex})"
+        if why:
+            say(f"mutate-one: {backup} holds the original of {of} from a run that did not finish, and {why}. Compare "
+                f"them first (diff '{backup}' '{of}'): if the difference is the mutant alone, put the copy back (cp "
+                f"'{backup}' '{of}'); if the file was edited since, keep it and delete the copy (rm '{backup}' "
+                f"'{backup_of}'). Then run again; nothing changed", err=True)
+            return 2
+        try:
+            for p in (backup, backup_of):
+                with contextlib.suppress(FileNotFoundError):
+                    os.remove(p)
+        except OSError as ex:  # a read-only git directory: a traceback and exit 1 (2026-12-23)
+            say(f"mutate-one: cannot remove {backup}, a copy the same as its file, left by a run that did not finish "
+                f"({ex}); nothing changed", err=True)
+            return 2
+    # Under the lock: a run that read FILE before it, while another run's mutant was in, took the lock when that run
+    # ended and wrote the mutant back as the original, its sha256 matching (2026-12-23)
+    try:
+        with open(path, "rb") as f:
+            original = f.read()
+    except OSError as ex:
+        say(f"mutate-one: cannot read {path}: {ex}; nothing changed", err=True)
+        return 2
+    # After the copy is looked at: a SIGKILL's mutant can take the anchor out of the file, and a count first said only
+    # that the text occurs 0 times, with the copy unmentioned (2026-12-23)
+    count = occurrences(original, old_bytes)
+    if count != 1:
+        say(f"mutate-one: the text to change occurs {count} times in {path}, not once; nothing changed", err=True)
+        return 2
+    try:
+        before = tracked_changes(top)
+    except RuntimeError as ex:
+        say(f"mutate-one: cannot list the tracked files that differ from the index ({ex}); nothing changed", err=True)
+        return 2
+    rel = os.path.relpath(path, top)
+    try:
+        with open(backup_of, "w") as f:  # first, so a copy is never left without the name of its file
+            f.write(path + "\n")
+        with open(backup + ".tmp", "wb") as f:  # whole or not at all: a half copy compared as "differs" would be put back
+            f.write(original)
+        os.replace(backup + ".tmp", backup)
+    except OSError as ex:  # a full disk, say: nothing has changed yet, so take back what was written, and stop
+        for p in (backup + ".tmp", backup_of):
+            with contextlib.suppress(OSError):
+                os.remove(p)
+        say(f"mutate-one: could not keep a copy of {rel} in {gitdir}: {ex}; nothing changed", err=True)
+        return 2
+    runs = repeat + (2 if baseline else 1)  # the baseline, each mutant build, and the clean
+    bound = runs * (timeout + 10)
+    say(f"mutate-one: {rel} sha256 {sha(original)[:12]}, copy at {backup}; module {module}"
+        + (f" (it must build {own}, FILE's module: {own}/target is checked after each build)" if watch else "")
+        + f", test {test}, timeout {timeout:.0f} s for each of {runs} mvn runs: about {bound:.0f} s in all, so from the "
+        f"Bash tool run it in the background with a timeout above {bound * 1000:.0f} ms"
+        + (f", which is more than the {BOUND} s the tool allows: lower --timeout or --repeat" if bound > BOUND else ""),
+        err=True)
+    state = {"signal": None, "proc": None, "cleanup": False}
+
+    def restore():
+        write(path, original)
+
+    def on_signal(signum, _):
+        # Never raise here: a raise inside Popen left a build running, and one inside a write let the interrupted
+        # write land after this restore. The run raises Stopped where it looks for state["signal"].
+        state["signal"] = state["signal"] or signum
+        # Once the cleanup has begun, the run's own restore is done or under way, and is checked: a write here during
+        # the clean undid an edit made since, and on a full disk left the file empty with its copy gone (2026-12-23)
+        if not state["cleanup"]:
+            with contextlib.suppress(OSError):
+                restore()
+        proc = state["proc"]
+        if proc is not None and proc.returncode is None and not state["cleanup"]:
+            with contextlib.suppress(ProcessLookupError, PermissionError):
+                os.killpg(proc.pid, signal.SIGTERM)
+
+    for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        if signal.getsignal(s) is not signal.SIG_IGN:  # nohup, or a background job of a shell
+            signal.signal(s, on_signal)
+    results = []
+
+    def attempt():
+        if baseline:
+            result, note, tail, built = build(top, module, test, timeout, extra, state, watch)
+            say(f"baseline: {'passes' if result == 'survived' else result}" + (f" ({note})" if note else ""))
+            if built is False:
+                say(f"mutate-one: the build of {module} did not make {own}/target anew, so it may not build {own}, "
+                    f"FILE's module, and a mutant there would never be compiled: give --module a module that depends "
+                    f"on {own}. This check sees only {own}/target, so it also refuses two builds that do use FILE, "
+                    f"whose mutants mutate-one cannot run through --module: one where {own} writes its build "
+                    f"somewhere other than target/ (a test in {own} itself runs without --module, which sets no "
+                    f"check), and one of a module whose parent's pom.xml is FILE. The mutant was not run")
+                return 2
+            if result != "survived":
+                say(tail, err=True)
+                say("mutate-one: the test does not pass on the unchanged file, so a mutant's result means nothing; "
+                    "the mutant was not run")
+                return 2
+        if state["signal"]:
+            raise Stopped(state["signal"])
+        try:
+            write(path, original.replace(old_bytes, new_bytes, 1))
+        except OSError as ex:
+            say(f"mutate-one: could not write the mutant into {path}: {ex}", err=True)
+            return 2
+        for i in range(repeat):
+            result, note, tail, _ = build(top, module, test, timeout, extra, state, watch)
+            results.append(result)
+            say(f"mutant run {i + 1} of {repeat}: {result}" + (f" ({note})" if note else ""))
+            if result in ("no-compile", "error"):
+                say(tail, err=True)
+                break
+        return 0 if results else 2
+
+    code = 2
+    try:
+        code = attempt()
+    except Stopped:
+        pass
+    finally:
+        state["cleanup"] = True  # from here a signal waits for the run to end
+        problems = []
+        try:  # always, even when the handler did: an interrupted write can land after its restore
+            restore()
+        except OSError as ex:  # a read-only file, a full disk: say so, and keep the copy
+            problems.append(f"mutate-one: could not write {path} back: {ex}")
+        try:
+            with open(path, "rb") as f:
+                now = f.read()
+        except OSError:
+            now = None  # not b"": a file that could not be read was given the sha256 of no bytes (2026-12-23)
+        same = now is not None and sha(now) == sha(original)
+        if same:
+            try:
+                for p in (backup, backup_of):
+                    with contextlib.suppress(FileNotFoundError):
+                        os.remove(p)
+            except OSError as ex:  # a read-only git directory: a traceback, and no clean (2026-12-23)
+                problems.append(f"mutate-one: could not remove the copy at {backup} ({ex}); the file is restored, so "
+                                f"the next run removes it")
+        rc, out = run_mvn(["mvn", "-o", "-q", "clean", "-pl", module, "-am", *SKIPS, *extra], top, timeout)
+        unknown = None
+        try:
+            after = tracked_changes(top)
+        except RuntimeError as ex:
+            after, unknown = before, str(ex)
+        others = sorted(p for p in set(before) | set(after)
+                        if p != rel and before.get(p, AS_INDEXED) != after.get(p, AS_INDEXED))
+        for line in problems:
+            say(line, err=True)
+        cleaned = rc == 0
+        state_of_clean = ("mutant classes cleaned" if cleaned else
+                          f"the clean {'timed out' if rc == 'timeout' else 'did not start' if rc is None else f'failed (exit {rc})'}, "
+                          f"so the mutant's classes may still be on the disk: run `mvn -o clean` before the next build")
+        say(f"mutate-one: restored, sha256 {'matches' if same else 'DIFFERS'} "
+            f"({'unreadable' if now is None else sha(now)[:12]}); {state_of_clean}")
+        if not cleaned:
+            say(out[-2000:], err=True)
+        if not same:
+            say(f"mutate-one: the original is still at {backup}", err=True)
+        if others:
+            say(f"mutate-one: the build changed {len(others)} other tracked file(s), which mutate-one does not put back: "
+                + ", ".join(others), err=True)
+        if unknown:
+            say(f"mutate-one: cannot tell whether the build changed another tracked file ({unknown})", err=True)
+        if state["signal"]:
+            say(f"mutate-one: stopped by signal {state['signal']}", err=True)
+    if not same:
+        return 1
+    if results:
+        tally = ", ".join(f"{results.count(r)} {r}" for r in dict.fromkeys(results))
+        say(f"mutate-one: {tally}")
+    if not cleaned or others or unknown:
+        return 3
+    if state["signal"]:
+        return 128 + state["signal"]
+    return code
+
+
+FAKE_MVN = r'''#!/usr/bin/env python3
+import json, os, shutil, signal, subprocess, sys, time
+args = sys.argv[1:]
+log = os.environ["FAKE_LOG"]
+def put(name, text):  # whole or not at all: the self-test acts as soon as the file exists
+    open(name + ".tmp", "w").write(text); os.replace(name + ".tmp", name)
+open(log + ".args", "a").write(" ".join(args) + "\n")
+import stat
+try:  # what mvn reads from: mutate-one gives it /dev/null, so nothing it waits on can hang it
+    st, dn = os.fstat(0), os.stat(os.devnull)
+    kind = "devnull" if stat.S_ISCHR(st.st_mode) and st.st_rdev == dn.st_rdev else "open"
+except OSError:
+    kind = "closed"
+open(log + ".stdin", "a").write(kind + "\n")
+deps = json.loads(os.environ.get("FAKE_DEPS") or "null")  # {module: [the modules it depends on]}: a reactor
+reactor = None
+if deps is not None:  # -pl's module, and with -am what it depends on; a clean deletes each one's target/
+    reactor, todo = [], [os.path.normpath(args[args.index("-pl") + 1])]  # Maven reads -pl ./api as api
+    while todo:
+        m = todo.pop()
+        if m not in reactor:
+            reactor.append(m)
+            todo.extend(deps.get(m, []) if "-am" in args else [])
+    for m in reactor:
+        shutil.rmtree(os.path.join(os.getcwd(), m, "target"), ignore_errors=True)
+if "clean" in args and "package" not in args:
+    if os.environ.get("FAKE_CLEAN_HANG"):
+        put(log + ".clean", str(os.getpid()))
+        time.sleep(300)
+    if os.environ.get("FAKE_CLEAN_SLOW"):
+        put(log + ".clean", str(os.getpid()))
+        time.sleep(2)
+    if os.environ.get("FAKE_CLEAN_EDIT"):  # FILE edited while the clean runs
+        with open(os.environ.get("FAKE_SRC") or os.path.join(os.getcwd(), "src", "A.java"), "a") as f:
+            f.write("// edited during the clean\n")
+    busy = False
+    if os.path.exists(log + ".child"):
+        try:
+            os.kill(int(open(log + ".child").read()), 0); busy = True
+        except OSError:
+            pass
+    open(log, "a").write("clean while a build ran\n" if busy else "clean\n")
+    if os.environ.get("FAKE_CLEAN_FAIL"):
+        print("[ERROR] Failed to delete target/classes: the clean's own words"); sys.exit(1)
+    sys.exit(0)
+put(log + ".build", str(os.getpid()))
+if reactor is not None:
+    for m in reactor:  # package makes each target/ anew, but FAKE_NOTARGET's, which its clean deleted
+        if m != os.environ.get("FAKE_NOTARGET"):
+            os.makedirs(os.path.join(os.getcwd(), m, "target"))
+    if len(reactor) > 1 and "-Dsurefire.failIfNoSpecifiedTests=false" not in args:  # a module without the test
+        print('[ERROR] No tests matching pattern "ATest" were executed! (Set -Dsurefire.failIfNoSpecifiedTests=false '
+              'to ignore this error.)'); sys.exit(1)
+src = os.environ.get("FAKE_SRC") or os.path.join(os.getcwd(), "src", "A.java")
+text = open(src, errors="replace").read()
+if reactor is not None and os.environ.get("FAKE_SRC_MODULE") not in reactor:
+    text = "int x = 1;\n"  # FILE's module is not built: the test runs on what was built before the mutant
+open(log, "a").write("build " + text.strip() + "\n")
+if "LOCKME" in text:  # the build leaves the source read-only
+    os.chmod(src, 0o444)
+if "UNREADABLE" in text:  # the build leaves the source write-only: the restore lands, and cannot be read back
+    os.chmod(src, 0o200)
+if "TOUCHOTHER" in text:  # a rewrite no skip flag stops
+    open(os.path.join(os.getcwd(), "src", "B.java"), "a").write("// reformatted\n")
+if "DELETEB" in text:  # the build deletes another tracked file
+    os.remove(os.path.join(os.getcwd(), "src", "B.java"))
+if "REVERTB" in text:  # the build writes another tracked file back to the bytes the index has for it
+    open(os.path.join(os.getcwd(), "src", "B.java"), "w").write("int y = 1;\n")
+if "UNREADB" in text:  # the build leaves another tracked file unreadable
+    os.chmod(os.path.join(os.getcwd(), "src", "B.java"), 0)
+if "BREAKINDEX" in text:  # the build leaves git's index unreadable, so git cannot say what changed
+    os.chmod(os.path.join(os.getcwd(), ".git", "index"), 0)
+if "LOCKGIT" in text:  # the build leaves the git directory read-only, so nothing can be removed from it
+    os.chmod(os.path.join(os.getcwd(), ".git"), 0o555)
+if "EDITME" in text:  # FILE edited while the build runs
+    open(src, "a").write("// edited during the build\n")
+    open(log, "a").write("edited during the build\n")
+if "REWRITE" in text:  # stopped, it writes the file once more, as an interrupted write lands after a restore
+    signal.signal(signal.SIGTERM, lambda *a: (open(src, "w").write(text), sys.exit(143)))
+if "STUBBORN" in text:  # it ignores SIGTERM, and so does the child it starts: only SIGKILL stops them
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
+if "LEFTCHILD" in text:  # it ends at SIGTERM, and leaves a child that ignores it: a SIGKILL to the group ends that
+    put(log + ".child", str(subprocess.Popen(["sh", "-c", "trap '' TERM; exec sleep 300"]).pid))
+    time.sleep(300)
+if "SLOW" in text or "REWRITE" in text or "STUBBORN" in text:
+    put(log + ".child", str(subprocess.Popen(["sleep", "300"]).pid))
+    time.sleep(300)
+if "BROKEN" in text:
+    print("[ERROR] COMPILATION ERROR :"); sys.exit(1)
+if "COMPFAIL" in text:  # the compiler plugin's goal failure alone, without its COMPILATION ERROR line
+    print("[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.13.0:compile "
+          "(default-compile) on project a: Compilation failure"); sys.exit(1)
+if "CLASSONLY" in text:  # a class's line alone, with no summary line after it
+    print("[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in ATest"); sys.exit(0)
+if "THREESUMS" in text:  # a reactor of three: a summary line for each module, the second's test failing
+    for n in (0, 1, 0):
+        print(f"[INFO] Tests run: 1, Failures: {n}, Errors: 0, Skipped: 0")
+    print("BUILD SUCCESS"); sys.exit(0)
+if "FLAKE" in text:  # as surefire 3.5.5 says it: the class's line counts the first run, the summary the rerun
+    print("[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.033 s <<< FAILURE! -- in ATest")
+    print("[WARNING] Flakes: \n[ERROR]   Run 1: ATest.once:8 fails on its first run only\n[INFO]   Run 2: PASS")
+    print("[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Flakes: 1"); print("BUILD SUCCESS"); sys.exit(0)
+if "LOUD" in text:  # a test that prints the compiler's words, and fails
+    print("COMPILATION ERROR in a fixture this test compiles")
+    print("[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.038 s <<< FAILURE! -- in ATest")
+    print("[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0")
+    print("[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.5:test (default-test) on "
+          "project a: There are test failures."); sys.exit(1)
+if "ERRORS" in text:  # a test that throws: an error, and surefire 3.5.5 names no failure for it
+    print("[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.025 s <<< FAILURE! -- in ATest")
+    print("[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0")
+    if "-Dmaven.test.failure.ignore=true" in args:
+        print("[ERROR] "); print("BUILD SUCCESS"); sys.exit(0)
+    print("[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.5:test (default-test) on "
+          "project a: "); sys.exit(1)
+if "OTHERFAIL" in text:
+    print("[ERROR] Failed to execute goal org.apache.maven.plugins:maven-jar-plugin:3.4.1:jar"); sys.exit(1)
+if "LATIN" in text:  # a build that fails in its own words, in ISO-8859-1, as java writes them in such a locale
+    sys.stdout.buffer.write(b"[ERROR] the build of caf\xe9 failed\n")
+    sys.stdout.flush(); sys.exit(1)
+if "NOCOUNTS" in text:  # a test failure said in surefire's goal's words alone, with no count printed
+    print("[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.5:test (default-test) on "
+          "project a: There are test failures."); sys.exit(1)
+if "NONUTF8" in text:  # a build that passes, with a line that is not UTF-8 in its output
+    sys.stdout.buffer.write(b"[INFO] the build of caf\xe9 passed\n"); sys.stdout.buffer.flush()
+flaky = os.environ.get("FAKE_FLAKY")
+if flaky:
+    n = int(open(flaky).read() or 0) + 1; open(flaky, "w").write(str(n))
+    fail = n % 2 == 0
+else:
+    fail = "MUTANT" in text or "BAD" in text
+if fail:
+    print("Tests run: 3, Failures: 1, Errors: 0, Skipped: 0")
+    if "-Dmaven.test.failure.ignore=true" in args:
+        print("[ERROR] There are test failures."); print("BUILD SUCCESS"); sys.exit(0)
+    print("There are test failures."); sys.exit(1)
+if "SKIPME" in text:  # every test it selects is skipped by an assumption
+    print("Tests run: 1, Failures: 0, Errors: 0, Skipped: 1"); sys.exit(0)
+if os.environ.get("FAKE_NOTESTS"):  # -Dtest matched nothing, and failIfNoSpecifiedTests=false lets that pass
+    print("Tests run: 0, Failures: 0, Errors: 0, Skipped: 0"); sys.exit(0)
+print("Tests run: 3, Failures: 0, Errors: 0, Skipped: 0"); sys.exit(0)
+'''
+
+# mutate-one with one thing a self-test cannot arrange from outside: "signal" sends it SIGTERM as its first build is
+# about to start (the call of run_mvn given the run's state), "no-utf8" makes every UTF-8 locale one not installed,
+# "bare-utf8" every one but macOS's UTF-8, "ctype-only" each one that sets LC_CTYPE alone, as that one does,
+# "no-c-utf8" C.UTF-8 alone, and "lock" writes LOCK_PUTS into FILE as the run takes its lock, as another run that ends
+# then puts FILE back
+HARNESS = r'''
+import locale, os, runpy, signal, sys
+me, mode = sys.argv[1], sys.argv[2]
+sys.argv = [me, *sys.argv[3:]]
+if mode in ("no-utf8", "bare-utf8", "ctype-only", "no-c-utf8"):
+    real = locale.setlocale
+
+    def setlocale(category, name=None):
+        if (name and "UTF-8" in name.upper() and not (mode == "bare-utf8" and name == "UTF-8")
+                and not (mode == "ctype-only" and category == locale.LC_CTYPE)
+                and not (mode == "no-c-utf8" and name.upper() != "C.UTF-8")):
+            raise locale.Error("unsupported locale setting")
+        return real(category, name)
+    locale.setlocale = setlocale
+if mode == "signal":
+    def trace(frame, event, arg):
+        if (event == "call" and frame.f_code.co_filename == me and frame.f_code.co_name == "run_mvn"
+                and frame.f_locals.get("state") is not None):
+            sys.settrace(None)
+            os.kill(os.getpid(), signal.SIGTERM)
+    sys.settrace(trace)
+if mode == "lock":
+    import fcntl
+    real_flock = fcntl.flock
+
+    def flock(fd, op):
+        fcntl.flock = real_flock
+        with open(sys.argv[1], "w") as f:
+            f.write(os.environ["LOCK_PUTS"])
+        return real_flock(fd, op)
+    fcntl.flock = flock
+if mode == "nolock":  # flock fails, as on a file system that keeps no locks
+    import errno, fcntl
+
+    def flock(fd, op):
+        raise OSError(errno.ENOLCK, "No locks available")
+    fcntl.flock = flock
+if mode == "noread":  # the first mvn's output cannot be read back, as on a disk that fails under it
+    import errno, tempfile
+    real_temporary, made = tempfile.TemporaryFile, []
+
+    def temporary(*a, **k):
+        f = real_temporary(*a, **k)
+        made.append(f)
+        if len(made) == 1:
+            def read(*_):
+                raise OSError(errno.EIO, "Input/output error")
+            f.read = read
+        return f
+    tempfile.TemporaryFile = temporary
+runpy.run_path(me, run_name="__main__")
+'''
+
+
+def self_test():
+    t = tempfile.mkdtemp()
+    bin_dir, repo = os.path.join(t, "bin"), os.path.join(t, "repo")
+    os.makedirs(bin_dir)
+    os.makedirs(os.path.join(repo, "src"))
+    with open(os.path.join(bin_dir, "mvn"), "w") as f:
+        f.write(FAKE_MVN)
+    os.chmod(os.path.join(bin_dir, "mvn"), 0o755)
+    open(os.path.join(repo, "pom.xml"), "w").write("<project/>")
+    src = os.path.join(repo, "src", "A.java")
+    env = dict(os.environ, PATH=bin_dir + os.pathsep + os.environ["PATH"], FAKE_LOG=os.path.join(t, "log"),
+               GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+    git = ["git", "-c", "user.email=t@t", "-c", "user.name=t", "-C", repo]
+    subprocess.run(["git", "init", "-q", repo], env=env, check=True)
+    open(src, "w").write("int x = 1;\n")
+    open(os.path.join(repo, "src", "B.java"), "w").write("int y = 1;\n")
+    subprocess.run([*git, "add", "-A"], env=env, check=True)
+    subprocess.run([*git, "commit", "-q", "-m", "init"], env=env, check=True)
+    gitdir = subprocess.run(["git", "-C", repo, "rev-parse", "--absolute-git-dir"], capture_output=True, text=True,
+                            env=env).stdout.strip()
+    backup = os.path.join(gitdir, "mutate-one.backup")
+    me = os.path.abspath(__file__)
+    pids = []  # the fake builds and their sleeping children, stopped at the end whatever happened
+
+    def child():
+        """Whether the last fake build's sleeping child still runs. It and the build are recorded either way."""
+        alive = False
+        for suffix in (".build", ".child"):
+            with contextlib.suppress(OSError, ValueError):
+                pid = int(open(env["FAKE_LOG"] + suffix).read())
+                pids.append(pid)
+                if suffix == ".child":
+                    alive = subprocess.run(["kill", "-0", str(pid)], capture_output=True).returncode == 0
+        return alive
+
+    def go(text, *args, timeout=60, file=None, extra_env=None):
+        open(src, "w").write(text)
+        open(env["FAKE_LOG"], "w").close()
+        for suffix in (".args", ".child", ".clean"):
+            with contextlib.suppress(FileNotFoundError):
+                os.remove(env["FAKE_LOG"] + suffix)
+        try:  # a run that hangs fails its own check, named, rather than stopping the self-test
+            p = subprocess.run([sys.executable, me, file or src, "--test", "ATest", *args],
+                               env=dict(env, **(extra_env or {})), capture_output=True, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired as e:
+            text = [x.decode(errors="replace") if isinstance(x, bytes) else (x or "") for x in (e.stdout, e.stderr)]
+            return "timed out", text[0], text[1], open(src).read(), open(env["FAKE_LOG"]).read()
+        return p.returncode, p.stdout, p.stderr, open(src).read(), open(env["FAKE_LOG"]).read()
+
+    def calls():
+        with contextlib.suppress(FileNotFoundError), open(env["FAKE_LOG"] + ".args") as f:
+            return f.read().splitlines()
+        return []
+
+    checks = []
+    try:
+        run_checks(checks, t, repo, src, env, gitdir, backup, me, go, calls, child)
+    except Exception as e:  # a case that raised: the checks before it are reported, and the stop as one that fails;
+        import traceback  # a traceback alone hid them all, so a mutant that broke a case read as no check (2026-12-23)
+        traceback.print_exc()
+        checks.append((f"the self-test ran to its end; it stopped after {len(checks)} checks at {type(e).__name__}: "
+                       f"{e}", False))
+    finally:
+        for pid in set(pids):  # only while the pid is still a fake build or its sleep, never a pid used again since
+            p = subprocess.run(["ps", "-p", str(pid), "-o", "command="], capture_output=True, text=True)
+            if p.returncode == 0 and (t in p.stdout or p.stdout.split() == ["sleep", "300"]):
+                with contextlib.suppress(OSError):
+                    os.kill(pid, signal.SIGKILL)
+        subprocess.run(["chmod", "-R", "u+w", t], capture_output=True)
+        shutil.rmtree(t, ignore_errors=True)
+    failed = [n for n, ok in checks if not ok]
+    for n in failed:
+        print("FAIL", n)
+    print(f"{len(checks) - len(failed)} of {len(checks)} checks pass")
+    return 1 if failed else 0
+
+
+def run_checks(checks, t, repo, src, env, gitdir, backup, me, go, calls, child):
+    def signalled(text, sig, *args, parent_ignores=None, wait_for=".child", extra_env=None, before=None, look=None):
+        """Start a run on `text`, send `sig` once the fake has written `wait_for` (its build is under way, or with
+        ".clean" its clean is), and return what it said and did. `before()` runs just before the signal is sent, and
+        `look(the run's process)` just after it."""
+        open(src, "w").write(text)
+        open(env["FAKE_LOG"], "w").close()
+        for suffix in (".child", ".clean", ".build"):
+            with contextlib.suppress(FileNotFoundError):
+                os.remove(env["FAKE_LOG"] + suffix)
+        cmd = [sys.executable, me, src, "--test", "ATest", *args]
+
+        def pre():  # each signal at its default, whatever this self-test inherited (`nohup … &` ignores INT and HUP)
+            for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+                signal.signal(s, signal.SIG_DFL)
+            if parent_ignores is not None:  # the run starts with the signal ignored, as under nohup
+                signal.signal(parent_ignores, signal.SIG_IGN)
+        p = subprocess.Popen(cmd, env=dict(env, **(extra_env or {})), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                             text=True, preexec_fn=pre)
+        end = time.monotonic() + 20
+        while time.monotonic() < end and not os.path.exists(env["FAKE_LOG"] + wait_for):
+            time.sleep(0.05)
+        if before:
+            before()
+        p.send_signal(sig)
+        if look:
+            look(p)
+        try:
+            out, err = p.communicate(timeout=30)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            out, err = p.communicate()
+            return "timed out", out, err, open(src).read(), open(env["FAKE_LOG"]).read()
+        return p.returncode, out, err, open(src).read(), open(env["FAKE_LOG"]).read()
+
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2; // MUTANT")
+    checks.append(("a mutant the test catches: killed, the file restored, the classes cleaned", rc == 0
+                   and "mutant run 1 of 1: killed" in out and after == "int x = 1;\n" and "sha256 matches" in out
+                   and "mutant classes cleaned" in out
+                   and log.splitlines() == ["build int x = 1;", "build int x = 2; // MUTANT", "clean"]))
+    builds = [c.split() for c in calls() if "package" in c.split()]
+    checks.append(("each build is offline, clean then package, of the module with -am, the formatters skipped",
+                   len(builds) == 2 and all(b[:5] == ["-o", "-B", "clean", "package", "-pl"] and b[5] == "."
+                                            and "-am" in b and all(s in b for s in (
+                                                "-Dspotless.apply.skip=true", "-Dformatter.skip=true",
+                                                "-Dimpsort.skip=true", "-Dlicense.skip=true"))
+                                            for b in builds)))
+    cleans = [c.split() for c in calls() if "package" not in c.split()]
+    checks.append(("the clean after the run skips the formatters too, as each build does",
+                   len(cleans) == 1 and cleans[0][:3] == ["-o", "-q", "clean"]
+                   and all(s in cleans[0] for s in ("-Dspotless.apply.skip=true", "-Dformatter.skip=true",
+                                                    "-Dimpsort.skip=true", "-Dlicense.skip=true"))))
+    checks.append(("the copy is removed after a run that ended", not os.path.exists(backup)))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2;")
+    checks.append(("a mutant the test misses: survived", rc == 0 and "mutant run 1 of 1: survived" in out))
+    rc, out, err, after, log = go("int x = -1;\n", "--old=-1;", "--new=-2; // MUTANT", "--", "-Dmaven.repo.local=/x y",
+                                  "-Pz")
+    cs = calls()
+    checks.append(("a TEXT that starts with -, and the mvn arguments after --: each mvn gets them, the clean included",
+                   rc == 0 and "mutant run 1 of 1: killed" in out and after == "int x = -1;\n" and len(cs) == 3
+                   and all(c.endswith("-Dmaven.repo.local=/x y -Pz") for c in cs)))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2; // MUTANT", "--",
+                                  "-Dmaven.test.failure.ignore=true")
+    checks.append(("failures in a build that passed (-Dmaven.test.failure.ignore=true): killed, not survived",
+                   rc == 0 and "mutant run 1 of 1: killed" in out))
+    rc, out, err, after, log = go("int x = 1; // SKIPME\n", "--old", "1;", "--new", "2;")
+    checks.append(("a test an assumption skipped did not run: the baseline is error, and no mutant runs",
+                   rc == 2 and "baseline: error" in out and "survived" not in out and log.count("build") == 1))
+    rc, out, err, after, log = go("int x = 1; // SKIPME\n", "--old", "1;", "--new", "2;", "--no-baseline")
+    checks.append(("a mutant whose test an assumption skipped: error, never survived",
+                   "mutant run 1 of 1: error" in out and "survived" not in out))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "1; // OTHERFAIL", "--no-baseline")
+    checks.append(("a build that fails with no test failing: error, not killed",
+                   rc == 0 and "mutant run 1 of 1: error" in out and "killed" not in out))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2; // ERRORS", "--no-baseline")
+    rc2, out2, *_ = go("int x = 1;\n", "--old", "1;", "--new", "2; // ERRORS", "--no-baseline", "--",
+                       "-Dmaven.test.failure.ignore=true")
+    checks.append(("a test that throws (an error, for which surefire 3.5.5 names no failure): killed, the build failing "
+                   "or passing with -Dmaven.test.failure.ignore=true",
+                   rc == 0 and "mutant run 1 of 1: killed" in out and rc2 == 0 and "mutant run 1 of 1: killed" in out2))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2; // FLAKE", "--no-baseline")
+    checks.append(("a test that failed and then passed on a rerun (rerunFailingTestsCount): survived, the flake said "
+                   "beside it", rc == 0 and "mutant run 1 of 1: survived (1 flaky" in out and "killed" not in out))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2; // LOUD", "--no-baseline")
+    checks.append(("a failing test that prints COMPILATION ERROR: killed, not no-compile",
+                   rc == 0 and "mutant run 1 of 1: killed" in out and "no-compile" not in out))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2; // NOCOUNTS", "--no-baseline")
+    checks.append(("a test failure surefire says with no count beside it (There are test failures., no Tests run: "
+                   "line): killed, not error", rc == 0 and "mutant run 1 of 1: killed" in out))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "1; // SLOW", "--timeout", "2", timeout=60)
+    alive = child()
+    checks.append(("a mutant past the time limit: timeout, its own result, and nothing left running",
+                   rc == 0 and "mutant run 1 of 1: timeout" in out and "killed" not in out.split("timeout")[-1]
+                   and after == "int x = 1;\n" and not alive))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "1; // LEFTCHILD", "--no-baseline",
+                                  "--timeout", "2", timeout=60)
+    end = time.monotonic() + 5
+    while (alive := child()) and time.monotonic() < end:
+        time.sleep(0.1)
+    checks.append(("a build stopped at the time limit that ends at SIGTERM and leaves a child that ignores it: the "
+                   "child is killed with a last SIGKILL to the group, nothing left running",
+                   rc == 0 and "mutant run 1 of 1: timeout" in out and after == "int x = 1;\n" and not alive))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "BROKEN")
+    checks.append(("a mutant that does not build: no-compile", "no-compile" in out and after == "int x = 1;\n"))
+    checks.append(("a mutant that does not build: the end of the build's output is shown",
+                   "[ERROR] COMPILATION ERROR" in err))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "COMPFAIL", "--no-baseline")
+    checks.append(("a build that says Compilation failure alone, with no COMPILATION ERROR line: no-compile",
+                   rc == 0 and "mutant run 1 of 1: no-compile" in out and after == "int x = 1;\n"))
+    rc, out, err, after, log = go("int x = 1; // CLASSONLY\n", "--old", "1;", "--new", "2;", "--no-baseline")
+    checks.append(("a build that prints a class's Tests run line and no summary: counted from the class's line, so "
+                   "survived, not no test ran", rc == 0 and "mutant run 1 of 1: survived" in out))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "BROKEN", "--repeat", "3", "--no-baseline")
+    checks.append(("--repeat stops after a mutant that does not build: one build, no second run",
+                   rc == 0 and "mutant run 1 of 3: no-compile" in out and "mutant run 2 of 3" not in out
+                   and log.count("build") == 1 and after == "int x = 1;\n"))
+    rc, out, err, after, log = go("int x = 1; int y = 1;\n", "--old", "1;", "--new", "2;")
+    checks.append(("an anchor found twice: refused, nothing built", rc == 2 and "2 times" in err and not log))
+    rc, out, err, after, log = go("ababa\n", "--old", "aba", "--new", "x")
+    checks.append(("an anchor found twice where the finds overlap: refused", rc == 2 and "2 times" in err and not log))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "9;", "--new", "2;")
+    checks.append(("an anchor not found: refused", rc == 2 and "0 times" in err and not log))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "1;")
+    checks.append(("--new the same as --old: refused, nothing built", rc == 2 and "same as --old" in err and not log))
+    rc, out, err, after, log = go("int x = 1;// tail\n", "--old", "1;", "--new", " 2; ", "--no-baseline")
+    checks.append(("--new goes in as given, the spaces around it too",
+                   rc == 0 and "build int x =  2; // tail\n" in log and after == "int x = 1;// tail\n"))
+    rc, out, err, after, log = go("int x = 1; // BAD\n", "--old", "1;", "--new", "2;")
+    checks.append(("a test that fails unchanged: no mutant run", rc == 2 and "does not pass on the unchanged file" in out
+                   and log.count("build") == 1 and after == "int x = 1; // BAD\n"))
+    flaky = os.path.join(t, "flaky")
+    open(flaky, "w").write("")
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--repeat", "3", "--no-baseline",
+                                  extra_env={"FAKE_FLAKY": flaky})
+    checks.append(("--repeat prints each run and the tally", rc == 0 and "mutant run 3 of 3" in out
+                   and "2 survived, 1 killed" in out))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--repeat", "0", "--no-baseline")
+    checks.append(("--repeat 0 runs the mutant once, as --repeat 1 does",
+                   rc == 0 and "mutant run 1 of 1: survived" in out and log.count("build") == 1))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline",
+                                  extra_env={"FAKE_NOTESTS": "1"})
+    checks.append(("a build in which no test ran: error, never survived",
+                   "mutant run 1 of 1: error" in out and "survived" not in out and after == "int x = 1;\n"))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2; // LOCKME", "--no-baseline")
+    kept = os.path.exists(backup) and open(backup).read() == "int x = 1;\n"
+    os.chmod(src, 0o644)
+    checks.append(("a file that cannot be written back: exit 1, the sha256 differs, and the copy is kept and named",
+                   rc == 1 and "DIFFERS" in out and "could not write" in err and "the original is still at" in err
+                   and kept))
+    open(src, "w").write("int x = 1;\n")  # the copy above matches the file again, so the next run may start
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline")
+    checks.append(("a copy left behind that matches its file again: removed, and the run goes on",
+                   rc == 0 and "survived" in out and not os.path.exists(backup)))
+    open(src, "w").write("int x = 1;\n")
+    open(env["FAKE_LOG"], "w").close()
+    try:  # the build leaves FILE write-only: the restore lands, and reading it back to check it fails
+        p = subprocess.run([sys.executable, me, src, "--test", "ATest", "--old", "1;", "--new", "2; // UNREADABLE",
+                            "--no-baseline"], env=env, capture_output=True, text=True, timeout=60)
+        rc, out, err = p.returncode, p.stdout, p.stderr
+    except subprocess.TimeoutExpired:
+        rc, out, err = "timed out", "", ""
+    kept = os.path.exists(backup) and open(backup).read() == "int x = 1;\n"
+    os.chmod(src, 0o644)
+    checks.append(("a file that cannot be read back after the restore: exit 1, never said to match, and the copy is "
+                   "kept and named", rc == 1 and "matches" not in out and "the original is still at" in err and kept
+                   and open(src).read() == "int x = 1;\n"))
+    for leftover in (backup, backup + ".path"):  # the file is its copy again: what the next run would remove itself
+        with contextlib.suppress(FileNotFoundError):
+            os.remove(leftover)
+    open(src, "w").write("int x = 1;\n")
+    open(env["FAKE_LOG"], "w").close()
+    os.chmod(src, 0o444)
+    try:  # FILE read-only from the start: the mutant cannot go in
+        p = subprocess.run([sys.executable, me, src, "--test", "ATest", "--old", "1;", "--new", "2;", "--no-baseline"],
+                           env=env, capture_output=True, text=True, timeout=60)
+        rc, out, err = p.returncode, p.stdout, p.stderr
+    except subprocess.TimeoutExpired:
+        rc, out, err = "timed out", "", ""
+    os.chmod(src, 0o644)
+    checks.append(("a FILE that cannot be written: exit 2, said, no traceback, nothing built, the file as it was, and "
+                   "no copy left", rc == 2 and "could not write the mutant into" in err and "Traceback" not in err
+                   and open(env["FAKE_LOG"]).read().splitlines() == ["clean"] and open(src).read() == "int x = 1;\n"
+                   and not any(os.path.lexists(backup + n) for n in ("", ".tmp", ".path"))))
+    big = "int x = 1;\n" + "// padding\n" * 1500  # 16 KiB; the cap below lets the name of its file through, not it
+    open(src, "w").write(big)
+    open(env["FAKE_LOG"], "w").close()
+    try:
+        p = subprocess.run([sys.executable, me, src, "--test", "ATest", "--old", "1;", "--new", "2;", "--no-baseline"],
+                           env=env, capture_output=True, text=True, timeout=60,
+                           preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_FSIZE, (4096, 4096)))
+        rc, err = p.returncode, p.stderr
+    except subprocess.TimeoutExpired:
+        rc, err = "timed out", ""
+    left = [n for n in ("", ".tmp", ".path") if os.path.lexists(backup + n)]
+    checks.append(("a copy that cannot be written (a full disk): exit 2, nothing changed, nothing left behind",
+                   rc == 2 and "could not keep a copy" in err and "Traceback" not in err
+                   and open(src).read() == big and not open(env["FAKE_LOG"]).read() and not left))
+    rc, out, err, after, log = go(big, "--old", "1;", "--new", "2;", "--no-baseline")
+    checks.append(("a copy cut short is never taken for the original: the next run goes on",
+                   rc == 0 and "survived" in out and after == big and not os.path.lexists(backup)))
+    # A copy left by a run that did not finish, the same as its file, kept past the leftover check, outlives a run whose
+    # own copy cannot be written, without the name of its file: the next run, on another file, takes it for that one's
+    with open(backup, "w") as f:
+        f.write(big)
+    with open(backup + ".path", "w") as f:
+        f.write(src + "\n")
+    open(env["FAKE_LOG"], "w").close()
+    try:
+        p = subprocess.run([sys.executable, me, src, "--test", "ATest", "--old", "1;", "--new", "2;", "--no-baseline"],
+                           env=env, capture_output=True, text=True, timeout=60,
+                           preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_FSIZE, (4096, 4096)))
+        rc, err = p.returncode, p.stderr
+    except subprocess.TimeoutExpired:
+        rc, err = "timed out", ""
+    left = [n for n in ("", ".tmp", ".path") if os.path.lexists(backup + n)]
+    other = os.path.join(repo, "src", "B.java")
+    was = open(other).read()
+    rc2, out2, err2, after2, log2 = go(big, "--old", "y = 1", "--new", "y = 2", "--no-baseline", file=other)
+    checks.append(("a copy the same as its file, left by a run that did not finish, then a run on that file whose own "
+                   "copy cannot be written (a full disk): exit 2, nothing left behind; a run on another file then goes "
+                   "on", rc == 2 and "could not keep a copy" in err and not left and rc2 == 0 and "survived" in out2
+                   and open(other).read() == was))
+    for leftover in (backup, backup + ".tmp", backup + ".path"):
+        with contextlib.suppress(FileNotFoundError):
+            os.remove(leftover)
+    for leftover in (backup, backup + ".tmp", backup + ".path"):  # what a run that kept a half copy left
+        with contextlib.suppress(FileNotFoundError):
+            os.remove(leftover)
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2; // TOUCHOTHER", "--no-baseline")
+    subprocess.run(["git", "-C", repo, "checkout", "--", "src/B.java"], env=env, capture_output=True)
+    checks.append(("another tracked file the build rewrote: named, and exit 3", rc == 3
+                   and "changed 1 other tracked file(s)" in err and "src/B.java" in err and after == "int x = 1;\n"))
+    with open(os.path.join(repo, "src", "B.java"), "a") as f:
+        f.write("// changed before the run\n")
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2; // TOUCHOTHER", "--no-baseline")
+    subprocess.run(["git", "-C", repo, "checkout", "--", "src/B.java"], env=env, capture_output=True)
+    checks.append(("a tracked file changed before the run, which the build changes again: named, and exit 3", rc == 3
+                   and "changed 1 other tracked file(s)" in err and "src/B.java" in err and after == "int x = 1;\n"))
+    with open(os.path.join(repo, "src", "B.java"), "a") as f:
+        f.write("// changed before the run\n")
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline")
+    other = open(os.path.join(repo, "src", "B.java")).read()
+    subprocess.run(["git", "-C", repo, "checkout", "--", "src/B.java"], env=env, capture_output=True)
+    checks.append(("a tracked file changed before the run, which the build leaves alone: not named, and exit 0",
+                   rc == 0 and "other tracked file" not in err and "src/B.java" not in err and after == "int x = 1;\n"
+                   and other == "int y = 1;\n// changed before the run\n"))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2; // NONUTF8", "--no-baseline",
+                                  extra_env={"LC_ALL": "en_US.UTF-8"})
+    checks.append(("a build that passes and prints a line that is not UTF-8, in a UTF-8 locale: survived, exit 0, the "
+                   "file restored", rc == 0 and "mutant run 1 of 1: survived" in out and "Traceback" not in err
+                   and after == "int x = 1;\n"))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2; // EDITME", "--no-baseline")
+    rc2, out2, err2, after2, log2 = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline",
+                                       extra_env={"FAKE_CLEAN_EDIT": "1"})
+    checks.append(("an edit made to FILE while the build runs is lost: the original's bytes are written over it, and "
+                   "the sha256 then matches; one made during the clean that follows is kept",
+                   rc == 0 and "edited during the build" in log and after == "int x = 1;\n" and "sha256 matches" in out
+                   and rc2 == 0 and after2 == "int x = 1;\n// edited during the clean\n" and "sha256 matches" in out2))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline",
+                                  extra_env={"FAKE_CLEAN_FAIL": "1"})
+    checks.append(("a clean that fails: said, not called cleaned, exit 3",
+                   rc == 3 and "the clean failed (exit 1)" in out and "classes cleaned" not in out))
+    checks.append(("a clean that fails: what it printed is shown", "the clean's own words" in err))
+    t0 = time.monotonic()
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline", "--timeout", "2",
+                                  timeout=60, extra_env={"FAKE_CLEAN_HANG": "1"})
+    clean_pid = None
+    with contextlib.suppress(OSError, ValueError):
+        clean_pid = int(open(env["FAKE_LOG"] + ".clean").read())
+    clean_alive = clean_pid is not None and subprocess.run(["kill", "-0", str(clean_pid)],
+                                                           capture_output=True).returncode == 0
+    checks.append(("a clean that hangs: stopped at --timeout, said, exit 3, nothing left running",
+                   rc == 3 and "the clean timed out" in out and time.monotonic() - t0 < 30 and clean_pid is not None
+                   and not clean_alive))
+    nested = os.path.join(repo, "api", "src", "C.java")
+    os.makedirs(os.path.dirname(nested))
+    open(os.path.join(repo, "api", "pom.xml"), "w").write("<project/>")
+    open(nested, "w").write("int z = 1;\n")
+    link = os.path.join(t, "via")
+    os.symlink(repo, link)
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline",
+                                  file=os.path.join(link, "api", "src", "C.java"), extra_env={"FAKE_SRC": nested})
+    builds = [c.split() for c in calls() if "package" in c.split()]
+    checks.append(("the module holding FILE is built, through a path with a link in it too",
+                   rc == 0 and builds and builds[0][4:6] == ["-pl", "api"] and open(nested).read() == "int z = 1;\n"))
+    for name in ("web", "other"):
+        os.makedirs(os.path.join(repo, name))
+        open(os.path.join(repo, name, "pom.xml"), "w").write("<project/>")
+    reactor = {"FAKE_DEPS": json.dumps({"web": ["api"], "api": [], "other": []}), "FAKE_SRC": nested,
+               "FAKE_SRC_MODULE": "api"}
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2; // MUTANT", "--module", "web",
+                                  file=nested, extra_env=reactor)
+    builds = [c.split() for c in calls() if "package" in c.split()]
+    checks.append(("--module names the module built, and one that depends on FILE's module builds the mutant: killed "
+                   "(in a reactor of two, which -Dsurefire.failIfNoSpecifiedTests=false lets run)",
+                   rc == 0 and "mutant run 1 of 1: killed" in out and len(builds) == 2
+                   and all(b[4:7] == ["-pl", "web", "-am"] for b in builds) and open(nested).read() == "int z = 1;\n"))
+    checks.append(("the clean after the run is of --module's module with -am too, so FILE's module's target/, which "
+                   "holds the mutant's classes, is gone after it",
+                   rc == 0 and not os.path.exists(os.path.join(repo, "api", "target"))))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2; // MUTANT", "--module", "./api",
+                                  file=nested, extra_env=reactor)
+    checks.append(("--module ./api names FILE's own module: no target/ check is set up for it, and the mutant is "
+                   "killed", rc == 0 and "mutant run 1 of 1: killed" in out and "it must build" not in err))
+    os.makedirs(os.path.join(repo, "api", "target"), exist_ok=True)  # an earlier build's: there, but not made anew
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2; // MUTANT", "--module", "other",
+                                  file=nested, extra_env=reactor)
+    rc2, out2, err2, after2, log2 = go("int x = 1;\n", "--old", "1;", "--new", "2; // MUTANT", "--module", "other",
+                                       "--no-baseline", file=nested, extra_env=reactor)
+    checks.append(("--module naming a module that does not build FILE's: no mutant after the baseline (exit 2, said); "
+                   "with --no-baseline, error, never survived",
+                   rc == 2 and "it may not build api, FILE's module" in out and log.count("build") == 1
+                   and rc2 == 0 and "mutant run 1 of 1: error" in out2 and "survived" not in out2
+                   and open(nested).read() == "int z = 1;\n"))
+    checks.append(("that refusal, and the --no-baseline error's note, name the two builds its check cannot see, "
+                   "which do use FILE: one that writes somewhere other than target/, and one of a module whose "
+                   "parent's pom.xml is FILE",
+                   rc == 2 and "api writes its build somewhere other than target/" in out
+                   and "a module whose parent's pom.xml is FILE" in out
+                   and "may not build FILE's module" in out2 and "somewhere other than target/" in out2
+                   and "FILE is the pom.xml of a parent" in out2))
+    gone = dict(reactor, FAKE_NOTARGET="api")  # a build that deletes FILE's module's target/ and makes it no more
+    os.makedirs(os.path.join(repo, "api", "target"), exist_ok=True)
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2; // MUTANT", "--module", "web",
+                                  file=nested, extra_env=gone)
+    os.makedirs(os.path.join(repo, "api", "target"), exist_ok=True)
+    rc2, out2, err2, after2, log2 = go("int x = 1;\n", "--old", "1;", "--new", "2; // MUTANT", "--module", "web",
+                                       "--no-baseline", file=nested, extra_env=gone)
+    checks.append(("a build after which FILE's module's target/ is gone did not make it anew: no mutant after the "
+                   "baseline (exit 2), and with --no-baseline error, never killed",
+                   rc == 2 and "did not make api/target anew" in out and log.count("build") == 1
+                   and rc2 == 0 and "mutant run 1 of 1: error" in out2 and "killed" not in out2))
+    outside = os.path.join(t, "Outside.java")
+    open(outside, "w").write("int w = 1;\n")
+    os.symlink(outside, os.path.join(repo, "src", "Link.java"))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2;", file=os.path.join(repo, "src", "Link.java"))
+    checks.append(("a FILE that resolves outside the worktree: refused", rc == 2 and "outside the worktree" in err
+                   and open(outside).read() == "int w = 1;\n"))
+    sibling = repo + "-2"  # a folder whose path begins with the worktree's, as a second clone's often does
+    os.makedirs(sibling)
+    open(os.path.join(sibling, "S.java"), "w").write("int s = 1;\n")
+    os.symlink(os.path.join(sibling, "S.java"), os.path.join(repo, "src", "Sibling.java"))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2;",
+                                  file=os.path.join(repo, "src", "Sibling.java"))
+    os.remove(os.path.join(repo, "src", "Sibling.java"))
+    checks.append(("a FILE that resolves into a sibling folder whose path begins with the worktree's: refused as "
+                   "outside it, nothing built", rc == 2 and "is outside the worktree" in err and not log
+                   and open(os.path.join(sibling, "S.java")).read() == "int s = 1;\n"))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2;",
+                                  extra_env={"PATH": "/usr/bin:/bin"})
+    checks.append(("no mvn on the PATH: refused, no traceback, the file untouched",
+                   rc == 2 and "no mvn" in err and "Traceback" not in err and after == "int x = 1;\n"))
+    plain = os.path.join(t, "plain")
+    os.makedirs(plain)
+    open(os.path.join(plain, "P.java"), "w").write("int p = 1;\n")
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2;", file=os.path.join(plain, "P.java"))
+    checks.append(("a file outside any git worktree: exit 2, nothing changed", rc == 2 and "not in a git worktree" in err))
+    elsewhere = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", "plexus-classworlds"], cwd=t)
+    inside_ = by_f = None
+    try:
+        rc1, out1, err1, _, log1 = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline")
+        inside_ = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", "plexus-classworlds"],
+                                   cwd=os.path.join(repo, "src"))
+        rc2, out2, err2, _, log2 = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline")
+        inside_.kill()
+        inside_.wait()
+        by_f = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", "plexus-classworlds",
+                                 f"-Dmaven.multiModuleProjectDirectory={repo}"], cwd=t)
+        rc3, out3, err3, _, log3 = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline")
+    finally:
+        for p in (elsewhere, inside_, by_f):
+            if p:
+                p.kill()
+                p.wait()
+    checks.append(("an mvn running elsewhere does not stop it; one running in the worktree does, before anything is built",
+                   rc1 == 0 and "survived" in out1 and rc2 == 2 and "mvn is running in" in err2 and not log2))
+    checks.append(("an mvn started from elsewhere for this worktree (mvn -f) stops it too",
+                   rc3 == 2 and "mvn is running in" in err3 and not log3))
+    # An mvnw that uses maven-wrapper.jar runs Maven inside its own java, whose command line names the wrapper's
+    # main class and not plexus-classworlds (appointments' and bahmni-core's mvnw, 2026-12-22)
+    wrapped = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)",
+                                f"-Dmaven.multiModuleProjectDirectory={repo}", "org.apache.maven.wrapper.MavenWrapperMain",
+                                "test"], cwd=repo)
+    try:
+        rc5, out5, err5, _, log5 = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline")
+    finally:
+        wrapped.kill()
+        wrapped.wait()
+    checks.append(("a build an older mvnw started in the worktree (maven-wrapper.jar's MavenWrapperMain, no "
+                   "plexus-classworlds on its command line) stops it too",
+                   rc5 == 2 and "mvn is running in" in err5 and not log5))
+    linked = os.path.join(t, "link to repo")
+    os.symlink(repo, linked)
+    by_link = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", "plexus-classworlds",
+                                f"-Dmaven.multiModuleProjectDirectory={linked}",
+                                "org.codehaus.plexus.classworlds.launcher.Launcher", "test"], cwd=t)
+    try:
+        rcl, outl, errl, _, logl = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline")
+    finally:
+        by_link.kill()
+        by_link.wait()
+    checks.append(("an mvn started for this worktree through a link to it stops it too",
+                   rcl == 2 and "mvn is running in" in errl and not logl))
+    # -f and --file name a pom.xml, or its folder, relative to the folder the build was started in, and are written
+    # -f X, -fX, --file X or --file=X. An older mvnw passes the folder it was started in as the project directory
+    # whatever -f says, and so does mvn for -fX and --file=X, which its script does not read (2026-12-23).
+    away = os.path.join(t, "away")
+    os.makedirs(away)
+    open(os.path.join(away, "pom.xml"), "w").write("<project/>")
+    rel = os.path.relpath(os.path.join(repo, "pom.xml"), away)
+    named = {}
+    for how, words in (("--file=", ["plexus-classworlds", f"-Dmaven.multiModuleProjectDirectory={away}",
+                                     "org.codehaus.plexus.classworlds.launcher.Launcher", f"--file={repo}/pom.xml"]),
+                       ("-fX", ["plexus-classworlds", f"-Dmaven.multiModuleProjectDirectory={away}",
+                                "org.codehaus.plexus.classworlds.launcher.Launcher", f"-f{repo}"]),
+                       ("mvnw -f", [f"-Dmaven.multiModuleProjectDirectory={away}",
+                                    "org.apache.maven.wrapper.MavenWrapperMain", "-f", rel]),
+                       ("its own pom", ["plexus-classworlds", f"-Dmaven.multiModuleProjectDirectory={away}",
+                                        "org.codehaus.plexus.classworlds.launcher.Launcher", "-f", "pom.xml"]),
+                       ("-file X", ["plexus-classworlds", f"-Dmaven.multiModuleProjectDirectory={away}",
+                                    "org.codehaus.plexus.classworlds.launcher.Launcher", "-file", f"{repo}/pom.xml"]),
+                       ("-file=X", ["plexus-classworlds", f"-Dmaven.multiModuleProjectDirectory={away}",
+                                    "org.codehaus.plexus.classworlds.launcher.Launcher", f"-file={repo}"])):
+        build_ = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", *words, "test"], cwd=away)
+        try:
+            named[how] = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline")
+        finally:
+            build_.kill()
+            build_.wait()
+    checks.append(("an mvn started from another folder whose --file=X or -fX names this worktree's pom.xml or folder, "
+                   "or an older mvnw's -f naming it relative to that folder, stops it too",
+                   all(named[h][0] == 2 and "mvn is running in" in named[h][2] and not named[h][4]
+                       for h in ("--file=", "-fX", "mvnw -f"))))
+    checks.append(("an mvn in another folder whose -f names that folder's own pom.xml does not stop it",
+                   named["its own pom"][0] == 0 and "survived" in named["its own pom"][1]))
+    # Maven reads -file X and -file=X as --file, and the mvn script does not (2026-12-23)
+    checks.append(("an mvn started from another folder whose -file X or -file=X names this worktree's pom.xml or "
+                   "folder stops it too",
+                   all(named[h][0] == 2 and "mvn is running in" in named[h][2] and not named[h][4]
+                       for h in ("-file X", "-file=X"))))
+    # On a disk that ignores letter case, as macOS's does unless made otherwise, a build may name this worktree in
+    # another case: Maven reads the path as given, and compared as text it was not the worktree's (2026-12-23)
+    other = os.path.join(os.path.dirname(repo), os.path.basename(repo).upper())
+    same = os.path.exists(other) and os.path.samefile(other, repo)
+    cased = {}
+    for how, words, cwd in (("-f", ["plexus-classworlds", f"-Dmaven.multiModuleProjectDirectory={other}",
+                                    "org.codehaus.plexus.classworlds.launcher.Launcher", "-f", f"{other}/pom.xml"],
+                             away),
+                            ("-fX", ["plexus-classworlds", f"-Dmaven.multiModuleProjectDirectory={away}",
+                                     "org.codehaus.plexus.classworlds.launcher.Launcher", f"-f{other}"], away),
+                            ("mvnw -f", [f"-Dmaven.multiModuleProjectDirectory={away}",
+                                         "org.apache.maven.wrapper.MavenWrapperMain", "-f", f"{other}/pom.xml"],
+                             away),
+                            *((("folder", ["plexus-classworlds"], os.path.join(other, "src")),) if same else ())):
+        build_ = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", *words, "test"], cwd=cwd)
+        try:
+            cased[how] = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline")
+        finally:
+            build_.kill()
+            build_.wait()
+    checks.append(("an mvn started from another folder that names this worktree in another letter case, by -f X, -fX "
+                   "or an older mvnw's -f, stops it too where the disk ignores case, as one started in it so named "
+                   "does; where the disk keeps cases apart that is another folder, and the run goes on",
+                   all((cased[h][0] == 2 and "mvn is running in" in cased[h][2] and not cased[h][4]) if same
+                       else (cased[h][0] == 0 and "survived" in cased[h][1]) for h in cased)))
+    # A path into the worktree and out of it again, as repo/../away, names the folder it ends in, as Maven reads it; a
+    # walk up its words, as `within` takes, passes the worktree on its way (2026-12-23)
+    through = {}
+    for how, words in (("-f", ["plexus-classworlds", f"-Dmaven.multiModuleProjectDirectory={away}",
+                               "org.codehaus.plexus.classworlds.launcher.Launcher", "-f",
+                               os.path.join(repo, os.pardir, "away", "pom.xml")]),
+                       ("project", ["plexus-classworlds",
+                                    f"-Dmaven.multiModuleProjectDirectory={os.path.join(repo, os.pardir, 'away')}",
+                                    "org.codehaus.plexus.classworlds.launcher.Launcher"])):
+        build_ = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", *words, "test"], cwd=away)
+        try:
+            through[how] = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline")
+        finally:
+            build_.kill()
+            build_.wait()
+    checks.append(("an mvn started from another folder whose -f names a pom.xml outside this worktree by a path into "
+                   "it and out again (repo/../away/pom.xml) does not stop it",
+                   through["-f"][0] == 0 and "survived" in through["-f"][1]))
+    checks.append(("an mvn whose project directory is a folder outside this worktree, named by a path into it and out "
+                   "again (repo/../away), does not stop it",
+                   through["project"][0] == 0 and "survived" in through["project"][1]))
+    # A link to a folder inside the worktree names that folder, and a walk up from the link's own path never meets the
+    # worktree: a build of a module through a link to the module's folder went unseen without realpath (2026-12-23)
+    inner = os.path.join(t, "link to src")
+    os.symlink(os.path.join(repo, "src"), inner)
+    into = {}
+    for how, words in (("-f", ["plexus-classworlds", f"-Dmaven.multiModuleProjectDirectory={away}",
+                               "org.codehaus.plexus.classworlds.launcher.Launcher", "-f", inner]),
+                       ("project", ["plexus-classworlds", f"-Dmaven.multiModuleProjectDirectory={inner}",
+                                    "org.codehaus.plexus.classworlds.launcher.Launcher"])):
+        build_ = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", *words, "test"], cwd=away)
+        try:
+            into[how] = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline")
+        finally:
+            build_.kill()
+            build_.wait()
+    checks.append(("an mvn started from another folder whose -f names a folder inside this worktree through a link to "
+                   "that folder stops it too",
+                   into["-f"][0] == 2 and "mvn is running in" in into["-f"][2] and not into["-f"][4]))
+    checks.append(("an mvn whose project directory is a folder inside this worktree, named through a link to that "
+                   "folder, stops it too",
+                   into["project"][0] == 2 and "mvn is running in" in into["project"][2] and not into["project"][4]))
+    odd = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", "plexus-classworlds", b"-Dx=\xff"],
+                           cwd=t)  # ps prints its bytes as they are
+    try:
+        rc4, out4, err4, _, log4 = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline")
+    finally:
+        odd.kill()
+        odd.wait()
+    checks.append(("an mvn elsewhere whose command line is not UTF-8 does not stop it, nor end it in a traceback",
+                   rc4 == 0 and "survived" in out4 and "Traceback" not in err4))
+    # lsof names a working folder removed since by the path it had, which no longer exists: the walk up from that path
+    # steps over it, and meets the worktree when the folder was inside it
+    removed = []
+    for where in (os.path.join(t, "removed"), os.path.join(repo, "removed")):
+        os.makedirs(where)
+        build_ = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", "plexus-classworlds"],
+                                  cwd=where)
+        try:
+            os.rmdir(where)
+            removed.append(go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline"))
+        finally:
+            build_.kill()
+            build_.wait()
+    checks.append(("an mvn whose working folder has been removed: no traceback; it stops the run when that folder was "
+                   "inside this worktree, and not when it was elsewhere",
+                   removed[0][0] == 0 and "survived" in removed[0][1] and removed[1][0] == 2
+                   and "mvn is running in" in removed[1][2] and not removed[1][4]
+                   and all("Traceback" not in x[2] for x in removed)))
+    # pgrep stops at the first command line it cannot read as the locale's text, and finds nothing at all (exit 3): a
+    # mutate-one run with a TEXT that is not UTF-8 is such a process, and blinded each other run's check (2026-12-22)
+    blind = [subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", b"--old=\xff1;"], cwd=t),
+             subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", "plexus-classworlds"],
+                              cwd=os.path.join(repo, "src"))]
+    try:
+        rc8, out8, err8, _, log8 = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline")
+    finally:
+        for p in blind:
+            p.kill()
+            p.wait()
+    checks.append(("an mvn in the worktree is still seen while a process whose command line is not UTF-8 runs elsewhere",
+                   rc8 == 2 and "mvn is running in" in err8 and not log8))
+    failing = os.path.join(t, "failing-pgrep")
+    os.makedirs(failing)
+    with open(os.path.join(failing, "pgrep"), "w") as f:
+        f.write("#!/bin/sh\necho 'pgrep: Regular expression evaluation error (illegal byte sequence)' >&2\nexit 3\n")
+    os.chmod(os.path.join(failing, "pgrep"), 0o755)
+    rc9, out9, err9, after9, log9 = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline",
+                                       extra_env={"PATH": failing + os.pathsep + env["PATH"]})
+    checks.append(("a process list that cannot be read: refused, saying it cannot tell, nothing built",
+                   rc9 == 2 and "cannot tell whether mvn runs in" in err9 and not log9 and after9 == "int x = 1;\n"))
+
+    def worktree(path):
+        """A committed worktree of its own at `path`, holding src/C.java."""
+        os.makedirs(os.path.join(path, "src"))
+        open(os.path.join(path, "pom.xml"), "w").write("<project/>")
+        open(os.path.join(path, "src", "C.java"), "w").write("int z = 1;\n")
+        g = ["git", "-c", "user.email=t@t", "-c", "user.name=t", "-C", path]
+        subprocess.run(["git", "init", "-q", path], env=env, check=True)
+        subprocess.run([*g, "add", "-A"], env=env, check=True)
+        subprocess.run([*g, "commit", "-q", "-m", "init"], env=env, check=True)
+        return os.path.join(path, "src", "C.java")
+
+    # ps joins a command line's arguments with spaces, and lsof prints a name as it is, U+2028 included (2026-12-22).
+    # Maven's own script puts the launcher and the goals after the directory, as these do.
+    spaced, lined = os.path.join(t, "my wt"), os.path.join(t, "w\u2028t")
+    launcher = ["org.codehaus.plexus.classworlds.launcher.Launcher", "test"]
+    builds = [subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", "plexus-classworlds",
+                                f"-Dmaven.multiModuleProjectDirectory={spaced}", *launcher], cwd=t)]
+    try:
+        rc5, out5, err5, _, log5 = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline",
+                                      file=worktree(spaced))
+        builds[0].kill()
+        builds[0].wait()
+        builds.append(subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)",
+                                        f"-Dmaven.multiModuleProjectDirectory={away}",
+                                        "org.apache.maven.wrapper.MavenWrapperMain", "-f", f"{spaced}/pom.xml", "test"],
+                                       cwd=away))
+        rc8, out8, err8, _, log8 = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline",
+                                      file=os.path.join(spaced, "src", "C.java"))
+        builds[-1].kill()
+        in_lined = worktree(lined)
+        builds.append(subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", "plexus-classworlds"],
+                                       cwd=os.path.dirname(in_lined)))
+        rc6, out6, err6, _, log6 = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline", file=in_lined)
+        builds[-1].kill()
+        os.makedirs(repo + " copy")
+        builds.append(subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", "plexus-classworlds",
+                                        f"-Dmaven.multiModuleProjectDirectory={repo} copy", *launcher], cwd=t))
+        rc7, out7, err7, _, log7 = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline")
+    finally:
+        for p in builds:
+            p.kill()
+            p.wait()
+    checks.append(("an mvn -f for a worktree whose path holds a space stops it too",
+                   rc5 == 2 and "mvn is running in" in err5 and not log5))
+    checks.append(("an older mvnw's -f naming, from another folder, the pom.xml of a worktree whose path holds a space "
+                   "stops it too", rc8 == 2 and "mvn is running in" in err8 and not log8))
+    checks.append(("an mvn running in a worktree whose path holds U+2028 stops it too",
+                   rc6 == 2 and "mvn is running in" in err6 and not log6))
+    checks.append(("an mvn -f for another directory, whose path begins with this worktree's and a space, does not stop it",
+                   rc7 == 0 and "survived" in out7))
+    # In the C locale, or with none set, lsof prints a byte of a name outside ASCII as \xNN and ps as M-x, so a build
+    # in a worktree whose path held one went unseen under LC_ALL=C (2026-12-23)
+    accented = os.path.join(t, "w\u00e9 t")
+    in_accented = worktree(accented)
+    c_locale = {}
+    for how, words, cwd in (("folder", ["plexus-classworlds"], os.path.dirname(in_accented)),
+                            ("project", ["plexus-classworlds", f"-Dmaven.multiModuleProjectDirectory={accented}",
+                                         *launcher], t),
+                            ("-f", [f"-Dmaven.multiModuleProjectDirectory={away}",
+                                    "org.apache.maven.wrapper.MavenWrapperMain", "-f", f"{accented}/pom.xml", "test"],
+                             away)):
+        build_ = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", *words], cwd=cwd)
+        try:
+            c_locale[how] = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline", file=in_accented,
+                               extra_env={"LC_ALL": "C"})
+        finally:
+            build_.kill()
+            build_.wait()
+    checks.append(("under LC_ALL=C, an mvn for a worktree whose path holds a letter outside ASCII stops it too: by the "
+                   "build's folder, its project directory, or an older mvnw's -f from another folder",
+                   all(c_locale[h][0] == 2 and "mvn is running in" in c_locale[h][2] and not c_locale[h][4]
+                       for h in ("folder", "project", "-f"))))
+    build_ = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", "plexus-classworlds"], cwd=t)
+    try:
+        open(env["FAKE_LOG"], "w").close()
+        bare = subprocess.run([sys.executable, "-c", HARNESS, me, "no-utf8", src, "--test", "ATest", "--old", "1;",
+                               "--new", "2;", "--no-baseline"], env=dict(env, LC_ALL="C"), capture_output=True,
+                              text=True, timeout=60)
+    finally:
+        build_.kill()
+        build_.wait()
+    checks.append(("with no UTF-8 locale installed and an mvn running anywhere: refused, saying so, nothing built",
+                   bare.returncode == 2 and "cannot tell whether mvn runs in" in bare.stderr
+                   and "no UTF-8 locale" in bare.stderr and not open(env["FAKE_LOG"]).read()))
+    # macOS's bare UTF-8 locale gets lsof to print an é as it is, but ps still prints M-CM-) (2026-12-23)
+    build_ = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)",
+                               f"-Dmaven.multiModuleProjectDirectory={away}",
+                               "org.apache.maven.wrapper.MavenWrapperMain", "-f", f"{accented}/pom.xml", "test"],
+                              cwd=away)
+    try:
+        open(env["FAKE_LOG"], "w").close()
+        only_bare = subprocess.run([sys.executable, "-c", HARNESS, me, "bare-utf8", in_accented, "--test", "ATest",
+                                    "--old", "1;", "--new", "2;", "--no-baseline"], env=dict(env, LC_ALL="C"),
+                                   capture_output=True, text=True, timeout=60)
+    finally:
+        build_.kill()
+        build_.wait()
+    checks.append(("with macOS's bare UTF-8 the only UTF-8 locale, in which ps still escapes a letter outside ASCII, "
+                   "and an older mvnw's -f naming such a worktree from another folder: refused, not run beside it",
+                   only_bare.returncode == 2 and "no UTF-8 locale" in only_bare.stderr
+                   and not open(env["FAKE_LOG"]).read()))
+    # A locale was taken once it set LC_CTYPE, and ps sets every category: in one that sets LC_CTYPE alone, as macOS's
+    # bare UTF-8 does, ps still prints an é as M-CM-) (2026-12-23)
+    build_ = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)",
+                               f"-Dmaven.multiModuleProjectDirectory={away}",
+                               "org.apache.maven.wrapper.MavenWrapperMain", "-f", f"{accented}/pom.xml", "test"],
+                              cwd=away)
+    try:
+        open(env["FAKE_LOG"], "w").close()
+        ctype_only = subprocess.run([sys.executable, "-c", HARNESS, me, "ctype-only", in_accented, "--test", "ATest",
+                                     "--old", "1;", "--new", "2;", "--no-baseline"], env=dict(env, LC_ALL="C"),
+                                    capture_output=True, text=True, timeout=60)
+    finally:
+        build_.kill()
+        build_.wait()
+    checks.append(("with every UTF-8 locale one that sets LC_CTYPE alone, as macOS's bare UTF-8 does, so that ps "
+                   "cannot read in it: refused, saying no UTF-8 locale is installed, nothing built",
+                   ctype_only.returncode == 2 and "no UTF-8 locale" in ctype_only.stderr
+                   and not open(env["FAKE_LOG"]).read()))
+    # Where C.UTF-8 is not installed, the next of UTF8_LOCALES reads the process list
+    en_us = subprocess.run([sys.executable, "-c", "import locale; locale.setlocale(locale.LC_ALL, 'en_US.UTF-8')"],
+                           capture_output=True).returncode == 0
+    build_ = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)",
+                               f"-Dmaven.multiModuleProjectDirectory={away}",
+                               "org.apache.maven.wrapper.MavenWrapperMain", "-f", f"{accented}/pom.xml", "test"],
+                              cwd=away)
+    try:
+        open(env["FAKE_LOG"], "w").close()
+        no_c = subprocess.run([sys.executable, "-c", HARNESS, me, "no-c-utf8", in_accented, "--test", "ATest",
+                               "--old", "1;", "--new", "2;", "--no-baseline"], env=dict(env, LC_ALL="C"),
+                              capture_output=True, text=True, timeout=60)
+    finally:
+        build_.kill()
+        build_.wait()
+    checks.append(("with C.UTF-8 not installed, en_US.UTF-8 reads the process list: an older mvnw's -f naming, from "
+                   "another folder, a worktree whose path holds a letter outside ASCII stops it, nothing built",
+                   no_c.returncode == 2 and ("mvn is running in" if en_us else "no UTF-8 locale") in no_c.stderr
+                   and not open(env["FAKE_LOG"]).read()))
+    # The locale the process list was read in is set back: left set, it gave a caller in an ISO-8859-1 locale each
+    # letter outside ASCII of a build's own words as \ufffd, whenever an mvn ran anywhere else (2026-12-23)
+    latin = "en_US.ISO8859-1"
+    latin_env = {k: v for k, v in env.items() if k not in ("PYTHONUTF8", "PYTHONIOENCODING")}
+    has_latin = subprocess.run([sys.executable, "-c", f"import locale; locale.setlocale(locale.LC_ALL, {latin!r})"],
+                               env=latin_env, capture_output=True).returncode == 0
+    build_ = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", "plexus-classworlds"], cwd=t)
+    try:
+        open(src, "w").write("int x = 1;\n")
+        open(env["FAKE_LOG"], "w").close()
+        words = subprocess.run([sys.executable, me, src, "--test", "ATest", "--old", "1;", "--new", "2; // LATIN",
+                                "--no-baseline"], env=dict(latin_env, LC_ALL=latin), capture_output=True,
+                               timeout=60)
+    finally:
+        build_.kill()
+        build_.wait()
+    checks.append(("with an mvn running elsewhere, a build's own words reach a caller in an ISO-8859-1 locale as the "
+                   "build wrote them: the locale the process list was read in is set back",
+                   not has_latin or (words.returncode == 0 and b"[ERROR] the build of caf\xe9 failed" in words.stderr)))
+    held = open(os.path.join(gitdir, "mutate-one.lock"), "w")
+    fcntl.flock(held, fcntl.LOCK_EX)
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2;")
+    held.close()
+    checks.append(("a second mutate-one in the worktree is refused", rc == 2 and "another mutate-one" in err and not log))
+    # As `nohup … &` leaves them for this self-test: a run must not inherit them ignored (`signalled` resets them).
+    saved = {s: signal.signal(s, signal.SIG_IGN) for s in (signal.SIGINT, signal.SIGHUP)}
+    try:
+        for sig, name in ((signal.SIGTERM, "TERM"), (signal.SIGINT, "INT"), (signal.SIGHUP, "HUP")):
+            rc, out, err, after, log = signalled("int x = 1;\n", sig, "--old", "1;", "--new", "1; // SLOW", "--no-baseline")
+            alive = child()
+            checks.append((f"stopped mid-run by {name}: exit 128+N, the file restored, the build stopped before the clean, "
+                           f"nothing left running", rc == 128 + sig and after == "int x = 1;\n" and not alive
+                           and log.splitlines()[-1:] == ["clean"] and f"stopped by signal {int(sig)}" in err))
+        rc, out, err, after, log = signalled("int x = 1;\n", signal.SIGTERM, "--old", "1;", "--new", "1; // REWRITE",
+                                             "--no-baseline")
+        child()
+        checks.append(("a write that lands after the handler's restore is undone: the original is written back at the end",
+                       rc == 128 + signal.SIGTERM and after == "int x = 1;\n" and "sha256 matches" in out))
+        early = {}
+
+        def restored_while_running(p):  # the build ignores SIGTERM, so it runs on for 10 s until SIGKILL
+            end = time.monotonic() + 5
+            while time.monotonic() < end and p.poll() is None and open(src).read() != "int x = 1;\n":
+                time.sleep(0.05)
+            early["restored"] = p.poll() is None and open(src).read() == "int x = 1;\n"
+        rc, out, err, after, log = signalled("int x = 1;\n", signal.SIGTERM, "--old", "1;", "--new", "1; // STUBBORN",
+                                             "--no-baseline", look=restored_while_running)
+        alive = child()
+        checks.append(("a build that ignores SIGTERM is killed, and before the clean: nothing left running",
+                       rc == 128 + signal.SIGTERM and after == "int x = 1;\n" and not alive
+                       and log.splitlines()[-1:] == ["clean"]))
+        checks.append(("a signal puts the file back at once, while the build it stops still runs, so a SIGKILL that "
+                       "follows it finds the file restored", early.get("restored") is True))
+        rc, out, err, after, log = signalled("int x = 1;\n", signal.SIGTERM, "--old", "1;", "--new", "1; // SLOW",
+                                             "--no-baseline", extra_env={"FAKE_CLEAN_FAIL": "1"})
+        child()
+        checks.append(("stopped by a signal, and then the clean fails: exit 3, which goes before 128+N, the signal "
+                       "said",
+                       rc == 3 and "stopped by signal 15" in err and "the clean failed (exit 1)" in out
+                       and after == "int x = 1;\n"))
+
+        def second(p):  # once the first signal's restore has landed, its handler has kept that signal: a second comes
+            end = time.monotonic() + 5
+            while time.monotonic() < end and p.poll() is None and open(src).read() != "int x = 1;\n":
+                time.sleep(0.05)
+            p.send_signal(signal.SIGHUP)
+        rc, out, err, after, log = signalled("int x = 1;\n", signal.SIGTERM, "--old", "1;", "--new", "1; // SLOW",
+                                             "--no-baseline", extra_env={"FAKE_CLEAN_SLOW": "1"}, look=second)
+        child()
+        checks.append(("a second signal does not take the place of the first: the exit and the signal said are the "
+                       "first's", rc == 128 + signal.SIGTERM and "stopped by signal 15" in err
+                       and after == "int x = 1;\n"))
+        open(src, "w").write("int x = 1;\n")
+        open(env["FAKE_LOG"], "w").close()
+        first = subprocess.run([sys.executable, "-c", HARNESS, me, "signal", src, "--test", "ATest", "--old", "1;",
+                                "--new", "2; // MUTANT", "--no-baseline"], env=env, capture_output=True, text=True,
+                               timeout=60, preexec_fn=lambda: signal.signal(signal.SIGTERM, signal.SIG_DFL))
+        checks.append(("a signal that comes as the first build is about to start: no build starts, the file restored, "
+                       "the clean run, exit 128+N", first.returncode == 128 + signal.SIGTERM
+                       and open(env["FAKE_LOG"]).read().splitlines() == ["clean"]
+                       and open(src).read() == "int x = 1;\n"))
+        rc, out, err, after, log = signalled("int x = 1;\n", signal.SIGTERM, "--old", "1;", "--new", "2; // MUTANT",
+                                             wait_for=".clean", extra_env={"FAKE_CLEAN_SLOW": "1"})
+        checks.append(("a signal during the clean waits for it: the clean ends, then exit 128+N",
+                       rc == 128 + signal.SIGTERM and after == "int x = 1;\n" and "mutant classes cleaned" in out
+                       and log.splitlines()[-1:] == ["clean"] and "mutant run 1 of 1: killed" in out))
+
+        # By the clean the file has been restored and checked, and its copy removed: a handler that wrote it once more
+        # then undid an edit made since, and on a full disk left it empty, with no copy (2026-12-23)
+        def edit():
+            with open(src, "a") as f:
+                f.write("// edited during the clean\n")
+        rc, out, err, after, log = signalled("int x = 1;\n", signal.SIGTERM, "--old", "1;", "--new", "2; // MUTANT",
+                                             wait_for=".clean", extra_env={"FAKE_CLEAN_SLOW": "1"}, before=edit)
+        checks.append(("a signal during the clean leaves the file as the clean found it: an edit made after the "
+                       "restore is kept", rc == 128 + signal.SIGTERM and "sha256 matches" in out
+                       and after == "int x = 1;\n// edited during the clean\n"))
+        rc, out, err, after, log = signalled("int x = 1;\n", signal.SIGHUP, "--old", "1;", "--new", "1; // SLOW",
+                                             "--no-baseline", "--timeout", "3", parent_ignores=signal.SIGHUP)
+        child()
+        checks.append(("a hangup the caller ignores (nohup) does not stop it: the run goes on to its own end",
+                       rc == 0 and "mutant run 1 of 1: timeout" in out and after == "int x = 1;\n"))
+    finally:
+        for s, handler in saved.items():
+            signal.signal(s, handler)
+    open(src, "w").write("int x = 1;\n")
+    open(env["FAKE_LOG"], "w").close()
+    with contextlib.suppress(FileNotFoundError):
+        os.remove(env["FAKE_LOG"] + ".child")
+    p = subprocess.Popen([sys.executable, me, src, "--test", "ATest", "--old", "1;", "--new", "1; // SLOW",
+                          "--no-baseline"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         start_new_session=True)
+    end = time.monotonic() + 20
+    while time.monotonic() < end and not os.path.exists(env["FAKE_LOG"] + ".child"):
+        time.sleep(0.05)
+    with contextlib.suppress(ProcessLookupError, PermissionError):  # a run that already ended answers EPERM on macOS
+        os.killpg(p.pid, signal.SIGKILL)
+    p.wait()
+    child()
+    with contextlib.suppress(OSError, ValueError):  # the build mutate-one was killed under runs on: stop it
+        os.killpg(int(open(env["FAKE_LOG"] + ".build").read()), signal.SIGKILL)
+    rc, out, err, after, log = go("int x = 1; // SLOW\n", "--old", "SLOW", "--new", "FAST", "--no-baseline")
+    left = open(backup).read() if os.path.exists(backup) else None
+    checks.append(("after a SIGKILL left the mutant in the file, the next run refuses and keeps the copy, and says to "
+                   "compare the two before putting the copy back",
+                   rc == 2 and "did not finish" in err and not log and left == "int x = 1;\n"
+                   and f"Compare them first (diff '{backup}'" in err))
+    other = os.path.join(repo, "src", "B.java")
+    rc, out, err, after, log = go("int x = 1; // SLOW\n", "--old", "y = 1", "--new", "y = 2", "--no-baseline",
+                                  file=other)
+    checks.append(("a run on another file is refused too, naming the file the copy was taken from",
+                   rc == 2 and f"original of {os.path.realpath(src)}" in err and not log
+                   and open(other).read() == "int y = 1;\n"))
+    # The killed run's own command again, on its mutant: the anchor is gone from the file, and the refusal must name
+    # the copy, not the anchor (2026-12-23: it said the text occurs 0 times, and the copy went unmentioned)
+    rc, out, err, after, log = go("int x = 2;\n", "--old", "1;", "--new", "2;", "--no-baseline")
+    left = open(backup).read() if os.path.exists(backup) else None
+    checks.append(("after a SIGKILL, the same command again on the file holding its mutant: refused for the copy it "
+                   "left, which it names, not for the anchor the mutant took out",
+                   rc == 2 and "holds the original of" in err and "occurs 0 times" not in err and not log
+                   and after == "int x = 2;\n" and left == "int x = 1;\n"))
+    for leftover in (backup, backup + ".path"):
+        with contextlib.suppress(FileNotFoundError):
+            os.remove(leftover)
+    gone = os.path.join(repo, "src", "Gone.java")  # a copy whose file is no longer there: the only copy left
+    with open(backup, "w") as f:
+        f.write("int z = 1;\n")
+    with open(backup + ".path", "w") as f:
+        f.write(gone + "\n")
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline")
+    left = open(backup).read() if os.path.exists(backup) else None
+    checks.append(("a copy left by a run that did not finish, whose own file is gone: refused, naming it, and the copy "
+                   "kept", rc == 2 and f"holds the original of {gone}" in err and not log and after == "int x = 1;\n"
+                   and left == "int z = 1;\n" and os.path.exists(backup + ".path")))
+    for leftover in (backup, backup + ".path"):
+        with contextlib.suppress(FileNotFoundError):
+            os.remove(leftover)
+    open(src, "w").write("int x = 1;\n")
+    p = subprocess.Popen([sys.executable, me, src, "--test", "ATest", "--old", "1;", "--new", "2;", "--no-baseline"],
+                         env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    p.stdout.close()  # a reader that has gone, as `| head -1` does
+    try:
+        p.wait(timeout=30)
+    except subprocess.TimeoutExpired:
+        p.kill()
+        p.wait()
+    checks.append(("a reader that has gone does not keep the copy or the mutant, nor fail the exit code",
+                   open(src).read() == "int x = 1;\n" and not os.path.exists(backup) and p.returncode == 0))
+    open(src, "w").write("int x = 1;\n")
+    open(env["FAKE_LOG"], "w").close()
+    with contextlib.suppress(FileNotFoundError):
+        os.remove(env["FAKE_LOG"] + ".stdin")
+    p = subprocess.Popen([sys.executable, me, src, "--test", "ATest", "--old", "1;", "--new", "2;"], env=env,
+                         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    try:
+        p.communicate(timeout=60)
+    except subprocess.TimeoutExpired:
+        p.kill()
+        p.communicate()
+    kinds = []
+    with contextlib.suppress(OSError):
+        kinds = open(env["FAKE_LOG"] + ".stdin").read().split()
+    checks.append(("each mvn reads from /dev/null, not from what mutate-one was given (a pipe here): the "
+                   "baseline, the mutant's build and the clean", p.returncode == 0 and kinds == ["devnull"] * 3))
+    inject = ("import errno, runpy, sys, tempfile\n"
+              "def full(*a, **k):\n    raise OSError(errno.ENOSPC, 'No space left on device')\n"
+              "tempfile.TemporaryFile = full\n"
+              "sys.argv = sys.argv[1:]\n"
+              "runpy.run_path(sys.argv[0], run_name='__main__')\n")
+    open(src, "w").write("int x = 1;\n")
+    open(env["FAKE_LOG"], "w").close()
+    p = subprocess.run([sys.executable, "-c", inject, me, src, "--test", "ATest", "--old", "1;", "--new", "2;"], env=env,
+                       capture_output=True, text=True, timeout=60)
+    checks.append(("a file for mvn's output that cannot be made (a full disk): said, not a traceback, exit 3 as the "
+                   "clean could not start either; nothing built, the file as it was",
+                   p.returncode == 3 and "could not make a file for mvn's output" in p.stdout + p.stderr
+                   and "Traceback" not in p.stderr and open(src).read() == "int x = 1;\n"
+                   and not open(env["FAKE_LOG"]).read()))
+    raw = b"int x = \xff1;\n"
+    open(src, "wb").write(raw)
+    open(env["FAKE_LOG"], "w").close()
+    p = subprocess.run([sys.executable, me, src, "--test", "ATest", b"--old=\xff1;", "--new", "2; // MUTANT"], env=env,
+                       capture_output=True, timeout=60)
+    checks.append(("a TEXT that is not UTF-8 is matched as its bytes: the mutant runs, and the file comes back byte for "
+                   "byte", p.returncode == 0 and b"mutant run 1 of 1: killed" in p.stdout
+                   and b"Traceback" not in p.stderr and open(src, "rb").read() == raw))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2;")
+    told = re.search(r"timeout (\d+) s for each of (\d+) mvn runs: about (\d+) s in all", err)
+    rc2, out2, err2, after2, log2 = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--repeat", "8", "--no-baseline")
+    told2 = re.search(r"each of (\d+) mvn runs: about (\d+) s in all", err2)
+    h = subprocess.run([sys.executable, me, "--help"], capture_output=True, text=True)
+    checks.append(("the default timeout is the one the docstring states, and the start line gives the bound to launch "
+                   "it under the Bash tool by: 2730 s at the defaults, under its 7200, and a warning past them",
+                   rc == 0 and told is not None and told.groups() == ("900", "3", "2730")
+                   and re.findall(r"default\s+(\d+) s", __doc__) == ["900"]
+                   and "(2730 s at the defaults)" in " ".join(__doc__.split()) and 2730 < BOUND
+                   and "more than the 7200 s the tool allows" not in err
+                   and told2 is not None and told2.groups() == ("9", "8190")
+                   and "more than the 7200 s the tool allows" in err2))
+    rc3, out3, err3, after3, log3 = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--timeout", "3590",
+                                       "--no-baseline")
+    told3 = re.search(r"each of (\d+) mvn runs: about (\d+) s in all", err3)
+    checks.append(("a bound of exactly 7200 s is within the tool's 7200: no warning",
+                   rc3 == 0 and told3 is not None and told3.groups() == ("2", "7200")
+                   and "more than the 7200 s the tool allows" not in err3))
+    checks.append(("--help says how to launch it under the Bash tool", h.returncode == 0
+                   and TIMEOUT_ADVICE in " ".join(h.stdout.split()) and "run_in_background" in TIMEOUT_ADVICE))
+    checks.append(("--help prints the whole header as written, its last sentence included",
+                   h.returncode == 0 and __doc__.strip() in h.stdout))
+    bad = [go("int x = 1;\n", "--old", "1;", "--new", "2;", "--timeout", v) for v in ("nan", "inf", "0", "-1")]
+    checks.append(("a --timeout that is not a number of seconds above 0 (nan, inf, 0, -1): refused, nothing built",
+                   all(r[0] == 2 and "--timeout" in r[2] and not r[4] for r in bad)))
+    other = os.path.join(repo, "src", "B.java")
+
+    def checkout_b():
+        with contextlib.suppress(OSError):
+            os.chmod(other, 0o644)
+        subprocess.run(["git", "-C", repo, "checkout", "--", "src/B.java"], env=env, capture_output=True)
+
+    # A tracked file the build deleted was None before, as one unchanged, and None after, as one unreadable: unnamed
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2; // DELETEB", "--no-baseline")
+    went = not os.path.lexists(other)
+    checkout_b()
+    checks.append(("another tracked file the build deletes: named, and exit 3", went and rc == 3
+                   and "changed 1 other tracked file(s)" in err and "src/B.java" in err and after == "int x = 1;\n"))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2; // UNREADB", "--no-baseline")
+    checkout_b()
+    checks.append(("another tracked file the build leaves unreadable: named, and exit 3",
+                   rc == 3 and "src/B.java" in err and after == "int x = 1;\n"))
+    with open(other, "a") as f:
+        f.write("// changed before the run\n")
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2; // REVERTB", "--no-baseline")
+    back = open(other).read()
+    checkout_b()
+    checks.append(("a tracked file changed before the run, which the build writes back as the index has it: named, "
+                   "and exit 3", back == "int y = 1;\n" and rc == 3 and "src/B.java" in err
+                   and after == "int x = 1;\n"))
+    index = os.path.join(gitdir, "index")
+    try:
+        rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2; // BREAKINDEX", "--no-baseline")
+    finally:
+        os.chmod(index, 0o644)
+    checks.append(("a build after which git cannot list what differs from the index (the index unreadable): said, "
+                   "and exit 3, since another tracked file may have changed",
+                   rc == 3 and "cannot tell whether the build changed another tracked file" in err
+                   and after == "int x = 1;\n"))
+    os.chmod(index, 0)
+    try:
+        rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline")
+    finally:
+        os.chmod(index, 0o644)
+    checks.append(("git cannot list what differs from the index before the run: exit 2, said, nothing built, the file "
+                   "as it was, no copy left", rc == 2 and "cannot list the tracked files" in err and not log
+                   and after == "int x = 1;\n" and not os.path.lexists(backup)))
+    lock = os.path.join(gitdir, "mutate-one.lock")
+    with contextlib.suppress(FileNotFoundError):
+        os.remove(lock)
+    os.mkdir(lock)
+    try:
+        rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline")
+    finally:
+        os.rmdir(lock)
+    checks.append(("a lock file that cannot be opened (a folder in its place): exit 2, said, no traceback, nothing "
+                   "built, the file as it was", rc == 2 and "cannot open the lock" in err and "Traceback" not in err
+                   and not log and after == "int x = 1;\n" and not os.path.lexists(backup)))
+    tools = {}
+    for name, keep in (("no-lsof", ("pgrep", "ps", "git")), ("no-git", ())):
+        tools[name] = os.path.join(t, name)
+        os.makedirs(tools[name])
+        os.symlink(os.path.join(t, "bin", "mvn"), os.path.join(tools[name], "mvn"))
+        for tool in keep:
+            os.symlink(shutil.which(tool), os.path.join(tools[name], tool))
+    elsewhere = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", "plexus-classworlds"], cwd=t)
+    try:
+        rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline",
+                                      extra_env={"PATH": tools["no-lsof"]})
+    finally:
+        elsewhere.kill()
+        elsewhere.wait()
+    checks.append(("no lsof on the PATH while an mvn runs: refused, saying it cannot tell, no traceback, nothing built",
+                   rc == 2 and "cannot tell whether mvn runs in" in err and "Traceback" not in err and not log
+                   and after == "int x = 1;\n"))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline",
+                                  extra_env={"PATH": tools["no-git"]})
+    checks.append(("no git on the PATH: exit 2, saying git cannot run, no traceback, nothing built",
+                   rc == 2 and "cannot run git" in err and "Traceback" not in err and not log
+                   and after == "int x = 1;\n"))
+    try:
+        rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2; // LOCKGIT", "--no-baseline")
+    finally:
+        os.chmod(gitdir, 0o755)
+    kept = os.path.exists(backup)
+    checks.append(("a copy that cannot be removed once the file is restored (the git directory made read-only): said, "
+                   "no traceback, exit 0 as the mutant ran, the file restored", rc == 0 and kept
+                   and "could not remove the copy" in err and "Traceback" not in err and after == "int x = 1;\n"))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline")
+    checks.append(("that copy, the same as its file, is removed by the next run, which goes on",
+                   rc == 0 and "survived" in out and not os.path.lexists(backup)))
+    with open(backup, "w") as f:
+        f.write("int x = 1;\n")
+    with open(backup + ".path", "w") as f:
+        f.write(src + "\n")
+    os.chmod(gitdir, 0o555)
+    try:
+        rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline")
+    finally:
+        os.chmod(gitdir, 0o755)
+    for leftover in (backup, backup + ".path"):
+        with contextlib.suppress(FileNotFoundError):
+            os.remove(leftover)
+    checks.append(("a copy left by a run that did not finish, the same as its file, that cannot be removed (the git "
+                   "directory read-only): exit 2, said, no traceback, nothing built",
+                   rc == 2 and "cannot remove" in err and "Traceback" not in err and not log))
+    with open(backup, "w") as f:
+        f.write("int x = 1;\n")
+    os.mkdir(backup + ".path")
+    try:
+        rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline")
+    finally:
+        kept = os.path.exists(backup)
+        os.rmdir(backup + ".path")
+        with contextlib.suppress(FileNotFoundError):
+            os.remove(backup)
+    checks.append(("a copy left by a run that did not finish, the name of whose file cannot be read: refused, saying "
+                   "so, no traceback, nothing built, the copy kept", rc == 2 and "cannot be read" in err
+                   and "Traceback" not in err and not log and kept))
+    with open(backup, "w") as f:
+        f.write("int z = 1;\n")
+    with open(backup + ".path", "w") as f:
+        f.write(os.path.join(repo, "src", "Gone.java") + "\n")
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline")
+    with open(backup, "w") as f:  # a copy of its own: a run that removed the last fails a check, not the self-test
+        f.write("int z = 1;\n")
+    with open(backup + ".path", "w") as f:
+        f.write(src + "\n")
+    os.chmod(backup, 0)
+    try:
+        rc2, out2, err2, after2, log2 = go("int x = 1;\n", "--old", "1;", "--new", "2;", "--no-baseline")
+    finally:
+        os.chmod(backup, 0o644)
+    open(src, "w").write("int x = 1;\n")
+    with open(backup, "w") as f:
+        f.write("int x = 1;\n")
+    with open(backup + ".path", "w") as f:
+        f.write(src + "\n")
+    os.chmod(src, 0)
+    try:
+        p3 = subprocess.run([sys.executable, me, src, "--test", "ATest", "--old", "1;", "--new", "2;",
+                             "--no-baseline"], env=env, capture_output=True, text=True, timeout=60)
+        kept3 = os.path.exists(backup)
+    finally:
+        os.chmod(src, 0o644)
+    for leftover in (backup, backup + ".path"):
+        with contextlib.suppress(FileNotFoundError):
+            os.remove(leftover)
+    checks.append(("a copy left by a run that did not finish, whose file is gone or cannot be read, or which cannot "
+                   "itself be read: refused, saying which, not that the file differs from it, the copy kept",
+                   rc == 2 and "the file is gone" in err and "differs" not in err and rc2 == 2
+                   and "the copy cannot be read" in err2 and "differs" not in err2 and p3.returncode == 2
+                   and "the file cannot be read" in p3.stderr and "differs" not in p3.stderr and kept3))
+    open(src, "w").write("int x = 2;\nint y = 1;\n")  # the mutant of another run, which is about to end
+    open(env["FAKE_LOG"], "w").close()
+    try:
+        p = subprocess.run([sys.executable, "-c", HARNESS, me, "lock", src, "--test", "ATest", "--old", "y = 1",
+                            "--new", "y = 2", "--no-baseline"], env=dict(env, LOCK_PUTS="int x = 1;\nint y = 1;\n"),
+                           capture_output=True, text=True, timeout=60)
+        rc, out = p.returncode, p.stdout
+    except subprocess.TimeoutExpired:
+        rc, out = "timed out", ""
+    checks.append(("a run that takes the lock as another ends, the other putting FILE back, reads FILE under the lock: "
+                   "it writes back what the other put back, not the other's mutant",
+                   rc == 0 and "survived" in out and open(src).read() == "int x = 1;\nint y = 1;\n"))
+    open(src, "w").write("int x = 1;\n")
+    open(env["FAKE_LOG"], "w").close()
+    p = subprocess.run([sys.executable, "-c", HARNESS, me, "nolock", src, "--test", "ATest", "--old", "x = 1",
+                        "--new", "x = 2", "--no-baseline"], env=env, capture_output=True, text=True, timeout=60)
+    checks.append(("a lock the file system does not keep (flock fails with ENOLCK): exit 2, saying it cannot take the "
+                   "lock, no traceback, nothing built, the file as it was",
+                   p.returncode == 2 and "cannot take the lock" in p.stderr and "Traceback" not in p.stderr
+                   and not open(env["FAKE_LOG"]).read() and open(src).read() == "int x = 1;\n"))
+    p = subprocess.run([sys.executable, "-c", HARNESS, me, "noread", src, "--test", "ATest", "--old", "x = 1",
+                        "--new", "x = 2", "--no-baseline"], env=env, capture_output=True, text=True, timeout=60)
+    checks.append(("an mvn output that cannot be read back (an I/O error under its temporary file): the mutant's "
+                   "result is an error, said with the reason, no traceback, exit 0, the file restored",
+                   p.returncode == 0 and "mutant run 1 of 1: error" in p.stdout
+                   and "could not read mvn's output back" in p.stderr and "Traceback" not in p.stderr
+                   and open(src).read() == "int x = 1;\n"))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "1; // SLOW", "--repeat", "2", "--timeout",
+                                  "2", "--no-baseline", timeout=90)
+    child()
+    checks.append(("--repeat goes on after a run that timed out: each run is its own result",
+                   rc == 0 and "mutant run 1 of 2: timeout" in out and "mutant run 2 of 2: timeout" in out
+                   and after == "int x = 1;\n"))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "1; // OTHERFAIL", "--repeat", "3",
+                                  "--no-baseline")
+    checks.append(("--repeat stops after a build that fails some other way (error): one build, no second run",
+                   rc == 0 and "mutant run 1 of 3: error" in out and "mutant run 2 of 3" not in out
+                   and log.count("build") == 1))
+    rc, out, err, after, log = go("int x = 1;\n", "--old", "1;", "--new", "2; // THREESUMS", "--no-baseline")
+    checks.append(("a build whose three summary lines, one for each module, name a failure in the second: killed, so "
+                   "every summary line counts, not the first or the last alone",
+                   rc == 0 and "mutant run 1 of 1: killed" in out))
+    go("int x = 1;\n", "--old", "1;", "--new", "2;")
+    builds = [c.split() for c in calls() if "package" in c.split()]
+    checks.append(("each build runs the named test: -Dtest=TEST, the baseline's and the mutant's",
+                   len(builds) == 2 and all("-Dtest=ATest" in b for b in builds)))
+    open(src, "w").write("int x = 1;\n")
+    open(env["FAKE_LOG"], "w").close()
+    try:  # the build leaves FILE write-only: the restore lands, and reading it back fails
+        p = subprocess.run([sys.executable, me, src, "--test", "ATest", "--old", "1;", "--new", "2; // UNREADABLE",
+                            "--no-baseline"], env=env, capture_output=True, text=True, timeout=60)
+        rc, out = p.returncode, p.stdout
+    except subprocess.TimeoutExpired:
+        rc, out = "timed out", ""
+    os.chmod(src, 0o644)
+    for leftover in (backup, backup + ".path"):
+        with contextlib.suppress(FileNotFoundError):
+            os.remove(leftover)
+    checks.append(("a file that cannot be read back after the restore is said to be unreadable, not given the sha256 "
+                   "of no bytes", rc == 1 and "sha256 DIFFERS (unreadable)" in out and sha(b"")[:12] not in out))
+    def unread(stream, *args):  # its read end closed before the command starts, so each write to it fails
+        r, w = os.pipe()
+        os.close(r)
+        try:
+            return subprocess.run([sys.executable, me, *args], env=env, timeout=60, text=True,
+                                  stdout=w if stream == "stdout" else subprocess.PIPE,
+                                  stderr=w if stream == "stderr" else subprocess.PIPE)
+        finally:
+            os.close(w)
+    p = unread("stdout", "--help")
+    checks.append(("--help to a stdout no one reads (its pipe closed): exit 0, not Python's 120 for an output it "
+                   "cannot flush, and nothing said on stderr", p.returncode == 0 and not p.stderr))
+    n_calls = len(calls())
+    p = unread("stderr", src, "--old", "1;", "--new", "2;")
+    checks.append(("a refusal to a stderr no one reads (no --test given): exit 2, as with a reader, not Python's 120, "
+                   "nothing built", p.returncode == 2 and len(calls()) == n_calls))
+
+
+def flush_or_drop():
+    """At exit: stdout and stderr flushed, and one whose reader has gone (a closed pipe) pointed at /dev/null, so that
+    what it still holds is dropped and the exit code is not Python's 120 for an output it cannot flush: a refusal, or
+    --help, with no one reading exited 120 (2026-12-23)."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.flush()
+        except (OSError, ValueError, AttributeError):  # no reader, a closed stream, or none at all
+            with contextlib.suppress(OSError, ValueError, AttributeError):
+                os.dup2(os.open(os.devnull, os.O_WRONLY), stream.fileno())
+
+
+def main():
+    atexit.register(flush_or_drop)
+    if sys.argv[1:] == ["--self-test"]:
+        sys.exit(self_test())
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("file")
+    ap.add_argument("--old", required=True)
+    ap.add_argument("--new", required=True)
+    ap.add_argument("--test", required=True)
+    ap.add_argument("--module")
+    ap.add_argument("--timeout", type=float, default=900)
+    ap.add_argument("--repeat", type=int, default=1)
+    ap.add_argument("--no-baseline", action="store_true")
+    argv, extra = sys.argv[1:], []
+    if "--" in argv:  # mvn's own arguments start with -, which argparse would read as options
+        argv, extra = argv[:argv.index("--")], argv[argv.index("--") + 1:]
+    a = ap.parse_args(argv)
+    if not (0 < a.timeout < float("inf")):  # a NaN or an endless one never stops a build
+        ap.error(f"--timeout must be a number of seconds above 0, not {a.timeout}")
+    sys.exit(run(a.file, a.old, a.new, a.test, a.module, a.timeout, max(1, a.repeat), not a.no_baseline, extra))
+
+
+if __name__ == "__main__":
+    main()

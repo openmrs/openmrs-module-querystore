@@ -4,9 +4,9 @@ pr-review's Step 2 starts these, outside CI and unless the user turned them off:
 round, and, where the PR's ticket lists acceptance criteria, one per criterion. Where the PR adds or edits documentation
 pages, it also starts one on those pages.
 
-- **Launch.** Use the command that *A fix you recommend is different* (pr-review's Step 3) gives, at
-  `--deadline 5400`, or `--deadline 1800` for the documentation agent and for a whole-PR agent started without
-  per-criterion agents, in the background. `blind-run` passes on your environment, so point `HTTP_PROXY`,
+- **Launch.** Use the command that *A fix you recommend is different* (pr-review's Step 3) gives, at `--deadline 5400`
+  with a `timeout` of 5700000, or `--deadline 1800` for the documentation agent and for a whole-PR agent started
+  without per-criterion agents, with `run_in_background`. `blind-run` passes on your environment, so point `HTTP_PROXY`,
   `HTTPS_PROXY`, their lower-case forms and the `http(s).proxyHost` and `proxyPort` of `JAVA_TOOL_OPTIONS` at a closed
   local port, and set `NO_PROXY` and `no_proxy` to the Anthropic and claude.ai hosts, `localhost` and `127.0.0.1`. An
   agent whose log shows it never reached the model is owed, not clean.

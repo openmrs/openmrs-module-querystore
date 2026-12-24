@@ -1,0 +1,2335 @@
+#!/usr/bin/env python3
+"""Start, log into and stop an OpenMRS server for a review: a core WAR under jetty 9.4.35's deploy-war, with a scratch
+data directory and log4j2 config, the --add-opens flags newer JDKs need, REST and legacyui, and a marker `stop` finds it by.
+
+Usage: omrs-rig start DIR --war WAR --port PORT --db-url URL --db-user USER [--omod FILE ...] [--no-legacyui]
+                [--legacyui FILE] [--rest FILE] [--admin-password PW] [--deadline SECS]
+       omrs-rig start DIR [--deadline SECS]   (again, after stop: the same server on the same database)
+       omrs-rig login DIR [--user USER] [--password PW]
+       omrs-rig token DIR
+       omrs-rig stop DIR
+       omrs-rig --self-test
+
+`start` refuses a port outside 1 to 65535; a port it finds something listening on (at 127.0.0.1 or ::1, or in lsof's
+list of this user's processes), or one it cannot tell about because nothing answers there and lsof cannot say; and a
+MariaDB URL with no query string (the installer appends `&sessionVariables=...` to it as is, so the database name took
+that text and every request was sent to /initialsetup, 2026-11-03). The database password is read from
+OMRS_RIG_DB_PASSWORD, never from the command line, and DIR is made readable by its owner only, since its install script
+holds the password. The admin password is not so kept: --admin-password and `login --password` are on the command line,
+which any user of this machine can read in the process list while the command runs (the default, Admin123, is OpenMRS's
+own). Each value is written to the install script escaped for Java's Properties.load, which the installer reads it with
+from a stream: written as is, a backslash would be read as an escape, a line break would end the value, a leading space
+would be dropped, and a character above 127 would be read as ISO-8859-1. The database must exist and be empty, which
+`start` does not check: the install script says so, and the install creates the tables. REST and legacyui come from
+--rest and --legacyui, by default webservices.rest-omod 3.6.0 and legacyui-omod 2.2.0 from ~/.m2, and --omod adds a
+module (a `.jar` is copied as `.omod`). Jetty 9.4 serves javax.servlet, and those two modules are core 2.x's, so the rig
+runs core 2.x WARs: a WAR whose WEB-INF/web.xml is a Jakarta EE descriptor, as core 3.x's and master's are
+(jakarta.servlet, which needs Jetty 11 or later), is refused; one it cannot read is not. The server runs `mvn -o -B
+jetty:deploy-war` in DIR/runner, in a session of its own, writing DIR/server.log, with a MAVEN_OPTS of its own (the
+marker and the --add-opens flags) in place of the caller's; OpenMRS logs to DIR/openmrs.log through DIR/log4j2.xml. Its
+data directory is DIR/appdata. Those paths reach the server as mvn -D arguments, after any in MAVEN_ARGS: so a DIR with
+a space in it works, and a data directory MAVEN_ARGS names (blind-run gives its agents one) does not take the place of
+DIR/appdata. One `start` of a DIR runs at a time: a second is refused while the first holds DIR/rig.lock.
+
+`start` returns when the server is ready (REST's session endpoint authenticates the admin user, and what listens on the
+port is in the server's process group), and says so with the URL. Ready says nothing of the modules: one that did not
+start says so in DIR/openmrs.log. It returns sooner in two cases: exit 2 when the server process ended, 4 when the
+install reported errors (they are printed). Anything else, a server answering 503 for good included, waits for the
+deadline: exit 3 (default 540 s), with the server left running. Each of those prints the end of DIR/server.log. Exit 1
+when it refused to start anything, mvn not on the PATH included, which is looked for before DIR is written, and when the
+server's pid could not be saved in DIR/rig.json, where `stop` finds it (a full disk): the server it started is stopped
+then, and that is said. DIR/rig.json is written whole or not at all, through a file beside it and a rename.
+
+From the Bash tool, give `start` a timeout above --deadline: a foreground command may have 600000 ms at most, which the
+default --deadline of 540 s fits, and a longer --deadline needs run_in_background with a timeout above it, since the
+tool stops a background command at 10 minutes unless its timeout says longer (Claude Code 2.1.354).
+
+`login` logs in through legacyui with its CSRF token (GET /openmrs/csrfguard with a Referer, the token from
+`masterTokenValue`, then POST /openmrs/ms/legacyui/loginServlet with uname, pw and OWASP-CSRFTOKEN), checks the session
+over REST, and keeps the cookie in DIR/cookies.txt (curl -b DIR/cookies.txt -c DIR/cookies.txt). It removes that file
+first, so a login that fails leaves no session for `token` to serve: one that failed had left the session before it.
+Login starts a new session, and a form POST needs a token for the session it is sent in: `token` prints one. Both refuse
+a rig that is not running, or whose port another process group holds, and `token` refuses a saved session that is not
+logged in.
+
+`stop` sends SIGTERM to the process group `start` made for the server, provided a process in it still carries this rig's
+marker, and SIGKILL after 30 s if one is left; it exits 1 when, 10 s after that, a process of the group is still running
+or the port still answers, or lsof cannot say whether it does. With no marked process in that group it stops nothing and
+exits 1 in three cases, naming what it finds: a `start` of DIR still holds DIR/rig.lock (its server may not carry the
+marker yet, or its pid may not be saved), a marked process leads another process group, not the caller's (a `start`
+ended before it saved its server's pid leaves the server so, and `stop` had said nothing ran, 2026-12-23), and processes
+without the marker are still in the server's process group. SIGTERM once freed the port and left the JVM alive holding
+database connections, and the Java command line does not carry the runner's name, so a `pkill -f` on it missed
+(2026-11-10). A process elsewhere that names the marker, such as a grep for it, is left alone: killing each match's
+group took a test's whole process group with it (2026-12-22). A command that needs ps to tell what runs exits 1 when ps
+cannot list the processes, saying so; `stop` says too whether it had sent a signal by then.
+
+Why (2026-12-22, from that day's mining of 74 pr-review sessions): rigs and scratch repositories cost six sessions 6 to
+27 minutes each; one restarted both its servers twice, first for legacyui and then for --add-opens. The runner's traps
+are the core notes' (2026-11-04): with packaging `pom` deploy-war exits, with `daemon` true Maven exits and takes the
+server down, and on JDK 21 annotation scanning needs ASM 9.7.1 or every request gets 503.
+"""
+import argparse
+import atexit
+import base64
+import contextlib
+import fcntl
+import http.client
+import http.cookiejar
+import json
+import os
+import re
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
+
+M2 = os.path.join(os.path.expanduser("~"), ".m2", "repository")
+REST = os.path.join(M2, "org/openmrs/module/webservices.rest-omod/3.6.0/webservices.rest-omod-3.6.0.jar")
+LEGACYUI = os.path.join(M2, "org/openmrs/module/legacyui-omod/2.2.0/legacyui-omod-2.2.0.jar")
+ADMIN_PASSWORD = "Admin123"
+OPENS = ["java.base/java.lang", "java.base/java.util", "java.base/java.lang.reflect", "java.base/java.text",
+         "java.desktop/java.awt.font"]
+EVERY = 3  # seconds between looks while waiting
+DEADLINE = 540  # seconds `start` waits by default, under the 600 a foreground Bash tool call may have
+TIMEOUT_ADVICE = " ".join(re.search(r"From the Bash tool, give `start`.*?\(Claude Code 2\.1\.354\)\.", __doc__,
+                                    re.S).group(0).split())
+
+POM = """<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>local.omrs-rig</groupId>
+  <artifactId>runner</artifactId>
+  <version>1</version>
+  <packaging>war</packaging>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.eclipse.jetty</groupId>
+        <artifactId>jetty-maven-plugin</artifactId>
+        <version>9.4.35.v20201120</version>
+        <configuration>
+          <war>{war}</war>
+          <daemon>false</daemon>
+          <webApp><contextPath>/openmrs</contextPath></webApp>
+          <systemProperties>
+            <systemProperty><name>OPENMRS_APPLICATION_DATA_DIRECTORY</name><value>{appdata}/</value></systemProperty>
+            <systemProperty><name>OPENMRS_INSTALLATION_SCRIPT</name><value>{install}</value></systemProperty>
+            <systemProperty><name>log4j2.configurationFile</name><value>{log4j2}</value></systemProperty>
+          </systemProperties>
+        </configuration>
+        <dependencies>
+{asm}
+        </dependencies>
+      </plugin>
+    </plugins>
+  </build>
+</project>
+"""
+
+LOG4J2 = """<?xml version="1.0" encoding="UTF-8"?>
+<Configuration>
+  <Appenders>
+    <File name="FILE" fileName="{log}"><PatternLayout pattern="%d %-5p [%t] %c{{1}} - %m%n"/></File>
+  </Appenders>
+  <Loggers>
+    <Logger name="org.openmrs" level="INFO"/>
+    <Root level="WARN"><AppenderRef ref="FILE"/></Root>
+  </Loggers>
+</Configuration>
+"""
+
+
+def xml(s):
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def say(msg):
+    """Say it on stderr. A stderr no one reads ends the saying, not the command: the server a `start` had begun ran on
+    after its traceback, which exited 120, a code `start` does not have (2026-12-23)."""
+    try:
+        print(f"omrs-rig: {msg}", file=sys.stderr, flush=True)
+    except (OSError, ValueError):
+        with contextlib.suppress(OSError):  # what is left to say goes nowhere, the flush at exit included
+            os.dup2(os.open(os.devnull, os.O_WRONLY), 2)
+
+
+def listening(port):
+    """Whether 127.0.0.1 or ::1 takes a connection on the port (another session's ::1 proxy once answered for a server
+    that was not up), or lsof lists a listener on it at any address: one at fe80::1 alone was missed (2026-12-23). lsof
+    lists this user's processes alone. None when neither address takes a connection and lsof cannot say: read as no,
+    it let a `start` go on that could never be ready, since ready needs lsof too (2026-12-23)."""
+    for family, host in ((socket.AF_INET, "127.0.0.1"), (socket.AF_INET6, "::1")):
+        with contextlib.suppress(OSError), socket.socket(family, socket.SOCK_STREAM) as s:
+            s.settimeout(1)
+            if s.connect_ex((host, port)) == 0:
+                return True
+    found = listeners(port)
+    return None if found is None else bool(found)
+
+
+def free(port):
+    """Exit unless nothing listens on the port, as listening() finds it."""
+    busy = listening(port)
+    if busy:
+        sys.exit(f"omrs-rig: something already listens on port {port}; pick a free one")
+    if busy is None:
+        sys.exit(f"omrs-rig: cannot tell whether something listens on port {port}: nothing answers at 127.0.0.1 or "
+                 f"::1, and lsof cannot say; `start` needs lsof to tell that its server is what answers, so nothing "
+                 f"was started")
+
+
+def listeners(port):
+    """{pid: process group} of what listens on the port, over IPv4 or IPv6; None when lsof cannot say."""
+    try:
+        p = subprocess.run(["lsof", "-nP", f"-iTCP:{port}", "-sTCP:LISTEN", "-Fpg"], capture_output=True, text=True,
+                           timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if p.returncode == 1 and not p.stdout.strip():
+        return {}
+    if p.returncode != 0:
+        return None
+    found, pid = {}, None
+    for line in p.stdout.splitlines():
+        if line[:1] == "p":
+            pid = int(line[1:])
+        elif line[:1] == "g" and pid is not None:
+            found[pid] = int(line[1:])
+    return found
+
+
+def ours(rig):
+    """None when what listens on the rig's port is all in the process group `start` made for its server; else why not.
+    Another rig's server on the same port answered for this one: start said ready, and login logged into it."""
+    found = listeners(rig["port"])
+    if found is None:
+        return f"lsof cannot say what listens on port {rig['port']}"
+    if not found:
+        return f"nothing listens on port {rig['port']}"
+    others = sorted(pid for pid, group in found.items() if group != rig.get("pid"))
+    if others:
+        return f"port {rig['port']} is held by pid {', '.join(map(str, others))}, which is not this rig's server"
+    return None
+
+
+class PsFailed(Exception):
+    """ps could not list the processes."""
+
+
+def ps(fields):
+    """`ps -axo FIELDS`, a line for each process. PsFailed when ps cannot list them: an empty list read as none
+    running, and `stop` said nothing of the rig's ran, exit 0, with its server running (2026-12-23)."""
+    try:
+        p = subprocess.run(["ps", "-axo", fields], capture_output=True, text=True, errors="replace")
+    except OSError as e:
+        raise PsFailed(f"ps did not run ({e})") from None
+    if p.returncode != 0:
+        raise PsFailed(f"ps failed (exit {p.returncode}: {p.stderr.strip()[:200]})")
+    return p.stdout.split("\n")
+
+
+def marked(marker):
+    """(pid, pgid) of every process whose command line carries `-Domrs.rig=<marker>`."""
+    # ps prints a command line's bytes as they are: one that was not UTF-8 raised here and in named(), and one that held
+    # U+2028, where splitlines() ends a line, made two of its line (2026-12-22). ps ends each process's line with \n.
+    found = []
+    for line in ps("pid=,pgid=,command="):
+        parts = line.split(None, 2)
+        if len(parts) == 3 and re.search(r"-Domrs\.rig=" + re.escape(marker) + r"(\s|$)", parts[2]):
+            found.append((int(parts[0]), int(parts[1])))
+    return found
+
+
+def running(rig):
+    """The pids in the process group `start` made for the rig's server that still carry its marker."""
+    return [pid for pid, pgid in marked(rig["marker"]) if pgid == rig.get("pid")]
+
+
+def members(group):
+    """Every pid in a process group, with the marker or without."""
+    return [int(f[0]) for f in (line.split() for line in ps("pid=,pgid=")) if len(f) == 2 and int(f[1]) == group]
+
+
+def named(group):
+    """'pid command' for every process in a process group, the command cut to 160 characters."""
+    found = []
+    for line in ps("pid=,pgid=,command="):
+        parts = line.split(None, 2)
+        if len(parts) >= 2 and int(parts[1]) == group:
+            found.append(f"{parts[0]} {parts[2][:160] if len(parts) == 3 else ''}".rstrip())
+    return found
+
+
+def starting(d):
+    """Whether a `start` of DIR holds DIR/rig.lock now; None when that cannot be told. The look takes a shared lock
+    and lets it go at once."""
+    try:
+        fd = os.open(os.path.join(d, "rig.lock"), os.O_RDONLY)
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return None
+    try:
+        fcntl.flock(fd, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        return False
+    except BlockingIOError:
+        return True
+    except OSError:  # a lock the file system does not keep (ENOLCK) ended stop in a traceback
+        return None
+    finally:
+        os.close(fd)
+
+
+def prop(v):
+    """A value as Java's Properties.load reads it back from the stream the installer gives it: a backslash, a tab, a
+    line break or a form feed escaped, a leading space escaped (load drops it), and anything outside printable ASCII as
+    \\uXXXX, a character beyond the BMP as its surrogate pair (the stream is read as ISO-8859-1). = : # ! need nothing
+    in a value."""
+    out = []
+    for i, c in enumerate(v):
+        if c in "\\\t\n\r\f":
+            out.append("\\" + "\\tnrf"["\\\t\n\r\f".index(c)])
+        elif c == " " and i == 0:
+            out.append("\\ ")
+        elif " " <= c <= "~":
+            out.append(c)
+        else:
+            b = c.encode("utf-16-be", "surrogatepass")
+            out.extend(f"\\u{int.from_bytes(b[j:j + 2], 'big'):04x}" for j in range(0, len(b), 2))
+    return "".join(out)
+
+
+def tail(path, n=20):
+    """A log's last n lines; one it cannot read says so, where it read as an empty log."""
+    try:
+        with open(path, errors="replace") as f:
+            return "".join(f.readlines()[-n:])
+    except OSError as e:
+        return f"(cannot read it: {e})\n"
+
+
+class DeadlineSocket(socket.socket):
+    """A socket each of whose reads waits only until `end` (on time.monotonic()): a socket's own timeout bounds each read
+    alone, and a server that sent its headers a byte at a time held a fetch given 3 s for 30.4 s (2026-12-22)."""
+    end = float("inf")
+
+    def left(self):
+        left = self.end - time.monotonic()
+        if left <= 0:
+            raise TimeoutError("the answer did not come in time")
+        return left
+
+    def recv_into(self, buffer, nbytes=0, flags=0):
+        self.settimeout(self.left())
+        return super().recv_into(buffer, nbytes, flags)
+
+    def recv(self, bufsize, flags=0):
+        self.settimeout(self.left())
+        return super().recv(bufsize, flags)
+
+
+class DeadlineConnection(http.client.HTTPConnection):
+    """An HTTP connection over a DeadlineSocket that ends at `end`, its connect included."""
+
+    def __init__(self, host, end, **kw):
+        super().__init__(host, **kw)
+        self._create_connection = lambda address, *_: self.connect_by(address, end)
+
+    @staticmethod
+    def connect_by(address, end):
+        problem = OSError(f"no address for {address[0]}")
+        for family, kind, proto, _, addr in socket.getaddrinfo(*address, 0, socket.SOCK_STREAM):
+            s = DeadlineSocket(family, kind, proto)
+            s.end = end
+            try:
+                s.settimeout(s.left())
+                s.connect(addr)
+                return s
+            except OSError as e:
+                problem = e
+                s.close()
+        raise problem
+
+
+class DeadlineHandler(urllib.request.HTTPHandler):
+    """Each request, and each redirect it follows, ends at the `end` its opener carries, which `fetch` sets."""
+
+    def http_open(self, req):
+        end = self.parent.end
+        return self.do_open(lambda host, **kw: DeadlineConnection(host, end, **kw), req)
+
+
+def opener(jar=None, follow=False):
+    """A urllib opener that takes no proxy from the environment (an http_proxy sent 127.0.0.1 through it), and unless
+    `follow`, follows no redirect, so a 302 to /initialsetup is seen as one. Each read waits only until the deadline
+    `fetch` gives it."""
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *a, **k):
+            return None
+    handlers = [urllib.request.ProxyHandler({}), DeadlineHandler()] + ([] if follow else [NoRedirect()])
+    if jar is not None:
+        handlers.append(urllib.request.HTTPCookieProcessor(jar))
+    return urllib.request.build_opener(*handlers)
+
+
+def body(r, cap=1 << 20):
+    """An answer's body, to `cap` bytes at most. Each of its reads ends at the request's deadline (DeadlineSocket): a
+    server dripping it slower than the socket's timeout held a plain read past the deadline."""
+    return r.read(cap).decode("utf-8", "replace")
+
+
+def fetch(op, url, data=None, headers=None, timeout=10):
+    """(status, headers, body) for a request, all of it within `timeout` seconds; (None, {}, reason) when nothing
+    answered in time, or the answer broke off."""
+    req = urllib.request.Request(url, data=data, headers=headers or {})
+    end = time.monotonic() + timeout
+    op.end = end  # what DeadlineHandler ends each read at, a redirect's included
+    try:
+        with op.open(req, timeout=timeout) as r:
+            return r.status, dict(r.headers), body(r)
+    except urllib.error.HTTPError as e:
+        try:
+            return e.code, dict(e.headers or {}), body(e)
+        except (OSError, http.client.HTTPException) as broke:
+            return None, {}, str(broke)
+    except (urllib.error.URLError, OSError, http.client.HTTPException) as e:
+        return None, {}, str(getattr(e, "reason", e))
+
+
+def load(d):
+    try:
+        with open(os.path.join(d, "rig.json")) as f:
+            return json.load(f)
+    except (FileNotFoundError, NotADirectoryError):
+        sys.exit(f"omrs-rig: {d} holds no rig (no rig.json); start one first")
+    except OSError as e:  # one it cannot read was said not to be there
+        sys.exit(f"omrs-rig: cannot read {d}/rig.json ({e})")
+    except ValueError as e:  # cut short: one a full disk left before it was written through a rename
+        sys.exit(f"omrs-rig: {d}/rig.json is not a rig's ({e})")
+
+
+def save(d, rig):
+    """Write DIR/rig.json whole or not at all: to a file beside it, then renamed over it. Written in place, a full disk
+    left it empty, and `stop` could not read the rig."""
+    path = os.path.join(d, "rig.json")
+    try:
+        with open(path + ".tmp", "w") as f:
+            json.dump(rig, f, indent=1)
+        os.replace(path + ".tmp", path)
+    except OSError:
+        with contextlib.suppress(OSError):
+            os.remove(path + ".tmp")
+        raise
+
+
+def end_started(proc, grace=30):
+    """SIGTERM to the process group `start` made for its server, SIGKILL to what is left of it after `grace` s; whether
+    none of it is left, None when ps cannot say. The leader is this process's child, and is reaped, or it stays in the
+    list as a zombie."""
+    try:
+        for sig, wait in ((signal.SIGTERM, grace), (signal.SIGKILL, 10)):
+            with contextlib.suppress(ProcessLookupError, PermissionError):
+                os.killpg(proc.pid, sig)
+            end = time.monotonic() + wait
+            while time.monotonic() < end:
+                proc.poll()
+                if not members(proc.pid):
+                    return True
+                time.sleep(0.2)
+    except PsFailed:  # it ended start in a traceback, the server signalled and that unsaid
+        return None
+    return False
+
+
+def jakarta(war):
+    """Whether the WAR's WEB-INF/web.xml is a Jakarta EE descriptor, as core 3.x's and master's are: its root element is
+    web-app in the jakartaee namespace, as an XML parser reads the file's first 64 KiB (a pattern took a <web-app>
+    inside a comment for it, 2026-12-23). False when that cannot be told (not a zip, no web.xml, no root element in
+    those 64 KiB), so only a WAR it identifies is refused."""
+    import io
+    import xml.etree.ElementTree as ElementTree
+    import zipfile
+    try:
+        with zipfile.ZipFile(war) as z, z.open("WEB-INF/web.xml") as f:
+            head = f.read(1 << 16)
+        for _, root in ElementTree.iterparse(io.BytesIO(head), events=("start",)):
+            return root.tag == "{https://jakarta.ee/xml/ns/jakartaee}web-app"
+    except Exception:  # whatever a WAR or a web.xml it cannot read raises: not identified, so not refused
+        return False
+    return False
+
+
+def empty(d):
+    """Whether DIR is new, or holds nothing but a lock a start left. One it cannot list ends the run, said: a DIR that
+    is a file ended it in a traceback (2026-12-23)."""
+    if not os.path.exists(d):
+        return True
+    try:
+        return not [n for n in os.listdir(d) if n != "rig.lock"]
+    except OSError as e:
+        sys.exit(f"omrs-rig: cannot read {d} ({e}); nothing was started")
+
+
+def hold(d):
+    """An exclusive lock on DIR/rig.lock, held until this process ends: two restarts of one DIR at once each started a
+    server, the second's pid replaced the first's, and the first's server outlived `stop`."""
+    try:
+        fd = os.open(os.path.join(d, "rig.lock"), os.O_RDWR | os.O_CREAT, 0o600)
+    except OSError as e:
+        sys.exit(f"omrs-rig: cannot open {d}/rig.lock: {e}")
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        sys.exit(f"omrs-rig: another `omrs-rig start {d}` is running; let it finish, or stop its rig")
+    except OSError as e:  # a lock the file system does not keep (ENOLCK) ended start in a traceback
+        sys.exit(f"omrs-rig: cannot lock {d}/rig.lock ({e}); nothing was started")
+    return fd
+
+
+def validate(a):
+    """Refuse what would fail later, before anything is written."""
+    for name, path in (("--war", a.war), ("--rest", a.rest), *((("--legacyui", a.legacyui),) if a.legacyui else ()),
+                       *(("--omod", m) for m in a.omod)):
+        if not os.path.isfile(path):
+            sys.exit(f"omrs-rig: {name} {path} is not a file")
+    if not 1 <= a.port <= 65535:
+        sys.exit(f"omrs-rig: --port must be from 1 to 65535, not {a.port}")
+    if jakarta(a.war):
+        sys.exit(f"omrs-rig: --war {a.war} is a Jakarta EE WAR (its WEB-INF/web.xml is a jakartaee descriptor), as core "
+                 f"3.x and master are: this rig's jetty 9.4.35 serves javax.servlet, with REST 3.6.0 and legacyui 2.2.0, "
+                 f"so it runs core 2.x WARs")
+    if a.db_url.startswith("jdbc:mariadb:") and "?" not in a.db_url:
+        sys.exit("omrs-rig: give the MariaDB URL a query string (…?autoReconnect=true): the installer appends "
+                 "&sessionVariables=… to it as is, and the database name takes that text")
+    if not a.db_url.startswith(("jdbc:mysql:", "jdbc:mariadb:")):
+        sys.exit("omrs-rig: --db-url must be a jdbc:mysql: or jdbc:mariadb: URL")
+
+
+def prepare(d, a):
+    """Write the rig into DIR, which `start` made and locked, and return its settings. A write that fails ends the run
+    before any server starts: on a full disk the module copies, the largest writes, fail first (2026-12-22)."""
+    try:
+        return write_rig(d, a)
+    except OSError as e:
+        sys.exit(f"omrs-rig: could not save the rig in {d} ({e}); no server was started: pick a new folder")
+
+
+def write_rig(d, a):
+    """prepare's writes: DIR/appdata with the modules, the install script, the log4j2 config, the runner and rig.json."""
+    driver = "org.mariadb.jdbc.Driver" if a.db_url.startswith("jdbc:mariadb:") else "com.mysql.cj.jdbc.Driver"
+    appdata, runner = os.path.join(d, "appdata"), os.path.join(d, "runner")
+    os.makedirs(os.path.join(appdata, "modules"))
+    os.makedirs(runner)
+    install, log4j2 = os.path.join(d, "install.properties"), os.path.join(d, "log4j2.xml")
+    fd = os.open(install, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w") as f:
+        for k, v in (("install_method", "auto"), ("connection.url", a.db_url), ("connection.username", a.db_user),
+                     ("connection.password", os.environ.get("OMRS_RIG_DB_PASSWORD", "")),
+                     ("connection.driver_class", driver), ("has_current_openmrs_database", "true"),
+                     ("create_tables", "true"), ("create_database_user", "false"), ("module_web_admin", "true"),
+                     ("auto_update_database", "true"), ("admin_user_password", a.admin_password),
+                     ("add_demo_data", "false")):
+            f.write(f"{k}={prop(v)}\n")
+    with open(log4j2, "w") as f:
+        f.write(LOG4J2.format(log=xml(os.path.join(d, "openmrs.log"))))
+    asm = "\n".join(f"          <dependency><groupId>org.ow2.asm</groupId><artifactId>{x}</artifactId>"
+                    f"<version>9.7.1</version></dependency>" for x in ("asm", "asm-commons", "asm-tree", "asm-analysis"))
+    with open(os.path.join(runner, "pom.xml"), "w") as f:
+        f.write(POM.format(war=xml(os.path.abspath(a.war)), appdata=xml(appdata), install=xml(install),
+                           log4j2=xml(log4j2), asm=asm))
+    modules = [a.rest] + ([a.legacyui] if a.legacyui else []) + list(a.omod)
+    for m in modules:
+        name = os.path.basename(m)
+        shutil.copyfile(m, os.path.join(appdata, "modules", name[:-4] + ".omod" if name.endswith(".jar") else name))
+    rig = {"port": a.port, "marker": uuid.uuid4().hex, "war": os.path.abspath(a.war), "admin_password": a.admin_password,
+           "modules": sorted(os.listdir(os.path.join(appdata, "modules")))}
+    save(d, rig)
+    return rig
+
+
+def start(d, a):
+    d = os.path.abspath(d)
+    if not (0 < a.deadline < float("inf")):  # a NaN or an endless one never ends the wait
+        sys.exit(f"omrs-rig: --deadline must be a number of seconds above 0, not {a.deadline}")
+    if shutil.which("mvn") is None:
+        sys.exit("omrs-rig: no mvn on the PATH; the server runs under `mvn jetty:deploy-war`")
+    if a.war is None:  # a restart of the rig DIR holds
+        given = [name for name, v in (("--port", a.port), ("--db-url", a.db_url), ("--db-user", a.db_user),
+                                      ("--omod", a.omod), ("--rest", a.rest), ("--legacyui", a.legacyui),
+                                      ("--no-legacyui", a.no_legacyui), ("--admin-password", a.admin_password)) if v]
+        if given:
+            sys.exit(f"omrs-rig: a restart takes DIR alone, and --deadline; its settings are DIR/rig.json's, so "
+                     f"{', '.join(given)} would be ignored")
+        load(d)  # says so when DIR holds no rig, before a lock is made in it
+        hold(d)
+        rig = load(d)
+        # A marked process leading another process group, as stop's second case: a server whose start ended before it
+        # saved the pid, which before it took the port let a second server start on the rig (2026-12-23)
+        if running(rig) or any(p == g != os.getpgrp() for p, g in marked(rig["marker"])):
+            sys.exit(f"omrs-rig: the rig in {d} is running; `omrs-rig stop {d}` first")
+    else:
+        if not (a.port and a.db_url and a.db_user):
+            sys.exit("omrs-rig: a new rig needs --war, --port, --db-url and --db-user")
+        if a.legacyui and a.no_legacyui:
+            sys.exit("omrs-rig: give --legacyui or --no-legacyui, not both")
+        a.rest = a.rest or REST
+        a.legacyui = None if a.no_legacyui else a.legacyui or LEGACYUI
+        a.admin_password = a.admin_password or ADMIN_PASSWORD
+        validate(a)
+        if not empty(d):
+            sys.exit(f"omrs-rig: {d} is not empty; pick a new folder, or `omrs-rig start {d}` alone to restart its rig")
+        free(a.port)
+        try:
+            os.makedirs(d, mode=0o700, exist_ok=True)
+            os.chmod(d, 0o700)
+        except OSError as e:
+            sys.exit(f"omrs-rig: cannot make {d}: {e}")
+        hold(d)
+        if not empty(d):  # another start wrote its rig here while this one was on its way to the lock
+            sys.exit(f"omrs-rig: {d} is not empty; pick a new folder, or `omrs-rig start {d}` alone to restart its rig")
+        rig = prepare(d, a)
+    port = rig["port"]
+    free(port)
+    opts = [f"-Domrs.rig={rig['marker']}"] + [f"--add-opens={o}=ALL-UNNAMED" for o in OPENS]
+    paths = [f"-DOPENMRS_APPLICATION_DATA_DIRECTORY={d}/appdata/", f"-DOPENMRS_INSTALLATION_SCRIPT={d}/install.properties",
+             f"-Dlog4j2.configurationFile={d}/log4j2.xml"]
+    env = dict(os.environ, MAVEN_OPTS=" ".join(opts))
+    try:
+        with open(os.path.join(d, "server.log"), "a") as log:
+            proc = subprocess.Popen(["mvn", "-o", "-B", "jetty:deploy-war", f"-Djetty.http.port={port}", *paths],
+                                    cwd=os.path.join(d, "runner"), env=env, stdin=subprocess.DEVNULL, stdout=log,
+                                    stderr=subprocess.STDOUT, start_new_session=True)
+    except OSError as e:
+        sys.exit(f"omrs-rig: mvn did not run ({e}); {d} holds the rig, and `omrs-rig start {d}` tries again")
+    rig["pid"] = proc.pid  # the leader of the server's process group, all `stop` kills
+    try:
+        save(d, rig)
+    except OSError as e:  # `stop` could not find this server: end it now rather than leave it running for no one
+        gone = end_started(proc)
+        state = {True: "was stopped", False: "was signalled and is still running",
+                 None: "was signalled, and ps cannot say whether it ended"}[gone]
+        sys.exit(f"omrs-rig: could not save the server's pid in {d}/rig.json, where `stop` finds it ({e}), so the "
+                 f"server it started {state}"
+                 + ("" if gone else f": end its process group with `kill -KILL -{proc.pid}`"))
+    say(f"started pid {proc.pid} on port {port} (marker {rig['marker']}); server log {d}/server.log, OpenMRS log "
+        f"{d}/openmrs.log; waiting up to {a.deadline:.0f} s")
+    return wait(d, rig, proc, a.deadline)
+
+
+def wait(d, rig, proc, deadline):
+    base = f"http://127.0.0.1:{rig['port']}/openmrs"
+    op = opener()
+    auth = {"Authorization": "Basic " + base64.b64encode(f"admin:{rig['admin_password']}".encode()).decode()}
+    begun, kicked, said, held = time.monotonic(), False, None, None
+    end = begun + deadline
+
+    def left():
+        return max(1.0, min(10.0, end - time.monotonic()))
+
+    while True:
+        if proc.poll() is not None:
+            say(f"the server exited ({proc.returncode}) before it was ready; the end of {d}/server.log:\n"
+                + tail(os.path.join(d, "server.log")))
+            return 2
+        status, headers, text = fetch(op, base + "/ws/rest/v1/session", headers=auth, timeout=left())
+        if status == 200 and re.search(r'"authenticated"\s*:\s*true', text):
+            why = ours(rig)
+            if why is None:
+                say(f"ready at {base}/ after {time.monotonic() - begun:.0f} s; stop it with `omrs-rig stop {d}`")
+                return 0
+            if why != held:
+                held = why
+                say(f"an answer came, but not from this rig's server: {why}")
+        if status == 302 and "/initialsetup" in headers.get("Location", ""):
+            if not kicked:
+                # The auto-install starts on a first request that follows the app's redirect to /initialsetup: a loop
+                # on /session alone only ever got 302s (2026-11-13).
+                s, _, _ = fetch(opener(follow=True), base + "/", timeout=left())
+                kicked = s is not None and s < 500
+            s, _, progress = fetch(op, base + "/initialsetup?page=progress.vm.ajaxRequest", timeout=left())
+            with contextlib.suppress(ValueError):
+                p = json.loads(progress) if s == 200 else {}
+                if isinstance(p, dict) and p.get("hasErrors") is True:
+                    say("the install reported errors: " + json.dumps(p.get("errors") or p)[:1500] + f"\nthe end of "
+                        f"{d}/server.log:\n" + tail(os.path.join(d, "server.log")))
+                    return 4
+                if isinstance(p, dict) and p.get("message") and p.get("message") != said:
+                    said = p["message"]
+                    say(f"install: {said}")
+        if time.monotonic() >= end:
+            say(f"not ready after {deadline:.0f} s (last answer: {status} {text[:200]!r}); it is left running, stop it "
+                f"with `omrs-rig stop {d}`; the end of {d}/server.log:\n" + tail(os.path.join(d, "server.log")))
+            return 3
+        time.sleep(max(0.0, min(EVERY, end - time.monotonic())))
+
+
+def csrf(op, base):
+    """The CSRF token for the session the opener's cookie names. A request with no session gets a script whose token is
+    empty, and a session cookie: the token comes on the next request in that session (measured on 2.8.8 with legacyui
+    2.2.0, 2026-12-22)."""
+    for _ in range(2):
+        status, _, text = fetch(op, base + "/csrfguard", headers={"Referer": base + "/login.htm"})
+        m = re.search(r"""var masterTokenValue = ['"]([^'"]+)['"]""", text)
+        if m:
+            return m.group(1)
+    sys.exit(f"omrs-rig: no CSRF token from {base}/csrfguard ({status}); is legacyui running?")
+
+
+class Jar(http.cookiejar.MozillaCookieJar):
+    """A cookie file curl reads too. A session cookie is written with expiry 0, which curl takes for a session cookie:
+    it sent nothing from a line whose expiry was empty, as MozillaCookieJar writes one (measured 2026-12-22). Read
+    back, expiry 0 is a session cookie again, so urllib sends it."""
+
+    def save(self, filename=None, ignore_discard=True, ignore_expires=True):
+        held = [c for c in self if c.expires is None]
+        for c in held:
+            c.expires = 0
+        try:
+            super().save(filename, ignore_discard, ignore_expires)
+        finally:
+            for c in held:
+                c.expires = None
+        os.chmod(filename or self.filename, 0o600)
+
+    def load(self, filename=None, ignore_discard=True, ignore_expires=True):
+        super().load(filename, ignore_discard, ignore_expires)
+        for c in self:
+            if c.expires == 0:
+                c.expires, c.discard = None, True
+
+
+def jar_of(d):
+    """DIR/cookies.txt's cookies, none when there is no such file. One it cannot read, or that is not a cookie file,
+    ends the run, said: read as none, `token` said no login had been made (2026-12-23)."""
+    jar = Jar(os.path.join(d, "cookies.txt"))
+    try:
+        jar.load()
+    except FileNotFoundError:
+        pass
+    except OSError as e:  # http.cookiejar.LoadError, a file that is not a cookie file, is one
+        sys.exit(f"omrs-rig: cannot read {jar.filename} ({e}); `omrs-rig login {d}` writes it again")
+    return jar
+
+
+def serving(d, rig):
+    """Exit unless the rig's server runs and holds its port."""
+    if not running(rig):
+        sys.exit(f"omrs-rig: the rig in {d} is not running; `omrs-rig start {d}` first")
+    why = ours(rig)
+    if why:
+        sys.exit(f"omrs-rig: {why}")
+
+
+def login(d, user, password):
+    d = os.path.abspath(d)
+    rig = load(d)
+    cookies = os.path.join(d, "cookies.txt")
+    # A login that fails must not leave the session before it for `token` to serve, one refused before anything is sent
+    # included: removed after that refusal, the file outlived it (2026-12-23)
+    try:
+        os.remove(cookies)
+    except FileNotFoundError:
+        pass
+    except OSError as e:
+        sys.exit(f"omrs-rig: cannot remove {cookies} ({e}), so a login that failed would leave its session; nothing "
+                 f"was sent")
+    serving(d, rig)
+    base = f"http://127.0.0.1:{rig['port']}/openmrs"
+    jar = Jar(cookies)
+    op = opener(jar)
+    token = csrf(op, base)
+    form = urllib.parse.urlencode({"uname": user, "pw": password, "OWASP-CSRFTOKEN": token}).encode()
+    status, headers, _ = fetch(op, base + "/ms/legacyui/loginServlet", data=form,
+                               headers={"Referer": base + "/login.htm",
+                                        "Content-Type": "application/x-www-form-urlencoded"})
+    s, _, text = fetch(op, base + "/ws/rest/v1/session")
+    if s != 200 or not re.search(r'"authenticated"\s*:\s*true', text):
+        sys.exit(f"omrs-rig: the login did not take (loginServlet {status} to {headers.get('Location', '')!r}; "
+                 f"session {s} {text[:200]!r})")
+    try:
+        jar.save()
+    except OSError as e:  # it ended login in a traceback; a file cut short would be read as another session
+        with contextlib.suppress(OSError):
+            os.remove(cookies)
+        sys.exit(f"omrs-rig: logged in as {user}, but the cookie could not be saved in {cookies} ({e}), so `token` "
+                 f"has no session to serve")
+    say(f"logged in as {user}; cookie in {jar.filename}; a form POST needs `omrs-rig token {d}` for this session")
+    return 0
+
+
+def token(d):
+    d = os.path.abspath(d)
+    rig = load(d)
+    serving(d, rig)
+    base = f"http://127.0.0.1:{rig['port']}/openmrs"
+    jar = jar_of(d)
+    op = opener(jar)
+    s, _, text = fetch(op, base + "/ws/rest/v1/session")
+    if s != 200 or not re.search(r'"authenticated"\s*:\s*true', text):
+        sys.exit(f"omrs-rig: the session in {d}/cookies.txt is not logged in (no login yet, or a restart ended it): "
+                 f"`omrs-rig login {d}` first")
+    tok = csrf(op, base)
+    try:  # a stdout whose reader has gone exited 120, its flush at exit failing; with none it printed nothing, exit 0
+        if sys.stdout is None:
+            raise ValueError("there is no stdout")
+        print(tok, flush=True)
+    except (OSError, ValueError) as e:
+        with contextlib.suppress(OSError):  # so the flush at exit fails no more
+            os.dup2(os.open(os.devnull, os.O_WRONLY), 1)
+        sys.exit(f"omrs-rig: could not write the token ({e})")
+    try:
+        jar.save()  # the cookies as the server last set them
+    except OSError as e:
+        sys.exit(f"omrs-rig: the token is printed, but {jar.filename} could not be saved ({e})")
+    return 0
+
+
+def stop(d, grace=30):
+    d = os.path.abspath(d)
+    rig = load(d)
+    if not running(rig):
+        held = starting(d)
+        if held is not False:
+            whether = "a `start` of it holds" if held else "it cannot tell whether a `start` of it holds"
+            say(f"no process carries this rig's marker, and {whether} {d}/rig.lock: its server may be on its way up, "
+                f"without the marker yet or with its pid not saved. Stopped nothing; once that start has returned, stop "
+                f"again")
+            return 1
+        # A group a marked process leads, other than this one's: `start` gives its server a session of its own, led by
+        # the java its mvn execs. Every marked process's group named a grep for the marker run beside stop, with the
+        # caller's own group, and advised `kill -TERM` of that group (2026-12-23)
+        strays = sorted({group for pid, group in marked(rig["marker"]) if pid == group and group != os.getpgrp()})
+        if strays:  # its server, where a `start` ended before it saved the pid: it said nothing runs (2026-12-23)
+            say(f"processes outside the server's process group rig.json names carry this rig's marker; process group "
+                f"{', '.join(map(str, strays))} holds:\n  " + "\n  ".join(x for g in strays for x in named(g))
+                + "\nStopped nothing: a `start` ended before it saved its server's pid leaves the server so; if these "
+                "are this rig's, end them with " + " and ".join(f"`kill -TERM -{g}`" for g in strays))
+            return 1
+        left = named(rig["pid"]) if rig.get("pid") else []
+        if left:  # the server is gone and left these behind, or a program took the group's number after it
+            say(f"no process carries this rig's marker, but its server's process group {rig['pid']} holds:\n  "
+                + "\n  ".join(left) + "\nStopped nothing: if they are this rig's, end them with "
+                f"`kill -TERM -{rig['pid']}`")
+            return 1
+        busy = listening(rig["port"])
+        say("nothing of this rig's runs" + (f"; port {rig['port']} is still answering: something else holds it" if busy
+                                            else f"; lsof cannot say whether port {rig['port']} is still answering"
+                                            if busy is None else ""))
+        return 0
+    group = rig["pid"]
+    found = members(group)
+    with contextlib.suppress(ProcessLookupError, PermissionError):
+        os.killpg(group, signal.SIGTERM)
+    sent = "SIGTERM"
+    try:
+        end = time.monotonic() + grace
+        while members(group) and time.monotonic() < end:
+            time.sleep(0.5)
+        left = members(group)  # marked or not: a child without the marker that ignored SIGTERM outlived a stop
+        if left:
+            with contextlib.suppress(ProcessLookupError, PermissionError):
+                os.killpg(group, signal.SIGKILL)
+            sent = "SIGTERM, then SIGKILL,"
+        end = time.monotonic() + 10
+        while (members(group) or listening(rig["port"])) and time.monotonic() < end:
+            time.sleep(0.5)
+        still = members(group)
+    except PsFailed as e:  # it ended stop in a traceback, the signal sent and that unsaid
+        say(f"sent {sent} to process group {group}; whether it ended cannot be told: {e}")
+        return 1
+    busy = listening(rig["port"])
+    say(f"stopped {len(found)} process(es){f', {len(left)} by SIGKILL' if left else ''}; "
+        + (f"still running: {', '.join(str(p) for p in still)}" if still else "none left")
+        + (f"; port {rig['port']} still answers" if busy
+           else f"; lsof cannot say whether port {rig['port']} still answers" if busy is None else ""))
+    return 1 if still or busy is not False else 0
+
+
+FAKE_MVN = r'''#!/usr/bin/env python3
+import json, os, sys, time
+opts = os.environ.get("MAVEN_OPTS", "").split()  # the real mvn splits MAVEN_OPTS on blanks too
+maven_args = os.environ.get("MAVEN_ARGS", "").split()  # and puts MAVEN_ARGS before its own arguments
+with open(os.environ["FAKE_LOG"] + ".mvn", "w") as f:
+    json.dump({"opts": opts, "args": sys.argv[1:], "cwd": os.getcwd()}, f)
+if os.environ.get("FAKE_MODE") == "waitexec":  # mvn's own start-up, before java carries the marker, until told
+    end = time.monotonic() + 60
+    while not os.path.exists(os.environ["FAKE_LOG"] + ".go") and time.monotonic() < end:
+        time.sleep(0.1)
+words = [o for o in opts if not o.startswith("-")]
+if words:  # java takes the first word that is not an option for its main class
+    print(f"Error: Could not find or load main class {words[0]}", flush=True); sys.exit(1)
+os.execv(sys.executable, [sys.executable, os.environ["FAKE_SERVER"], *opts, *maven_args, *sys.argv[1:]])
+'''
+
+FAKE_SERVER = r'''
+import base64, http.server, json, os, signal, subprocess, sys, time, urllib.parse, uuid
+args = sys.argv[1:]
+mode = os.environ.get("FAKE_MODE", "ok")
+open(os.environ["FAKE_LOG"], "w").write(json.dumps({"args": args, "cwd": os.getcwd()}))
+port = int(next(a.split("=", 1)[1] for a in args if a.startswith("-Djetty.http.port=")))
+appdata = [a.split("=", 1)[1] for a in args if a.startswith("-DOPENMRS_APPLICATION_DATA_DIRECTORY=")][-1]  # the last wins
+script = os.path.join(os.path.dirname(appdata.rstrip("/")), "install.properties")
+password = dict(l.rstrip("\n").split("=", 1) for l in open(script) if "=" in l)["admin_user_password"]
+AUTH = "Basic " + base64.b64encode(f"admin:{password}".encode()).decode()
+print(f"the fake server starts on port {port}", flush=True)
+if mode == "dieunreadable":  # and leaves a log `start` cannot read
+    print("[ERROR] the fake server dies", flush=True)
+    os.chmod(os.path.join("..", "server.log"), 0); sys.exit(1)
+if mode == "die":
+    print("[ERROR] the fake server dies", flush=True); sys.exit(1)
+if mode == "nobind":  # it runs, and never takes its port
+    time.sleep(300); sys.exit(0)
+if mode == "backlog":  # it takes its port and accepts nothing; once its queue is full, a connect to it waits
+    import socket
+    lsock = socket.socket()
+    lsock.bind(("127.0.0.1", port))
+    lsock.listen(0)
+    queued = []
+    while True:
+        c = socket.socket()
+        c.settimeout(0.3)
+        try:
+            c.connect(("127.0.0.1", port))
+        except OSError:
+            c.close()
+            break
+        queued.append(c)
+    open(os.environ["FAKE_LOG"] + ".full", "w").write(str(len(queued)))
+    time.sleep(300); sys.exit(0)
+if mode == "stubborn":
+    signal.signal(signal.SIGTERM, lambda *a: None)
+if mode == "stubbornchild":  # a child without the marker that ignores SIGTERM, in the server's group
+    child = subprocess.Popen([sys.executable, "-c",
+                              "import signal, time; signal.signal(signal.SIGTERM, signal.SIG_IGN); time.sleep(300)"])
+    open(os.environ["FAKE_LOG"] + ".child", "w").write(str(child.pid))
+state = {"looks": 0, "kicks": 0, "kicked": False, "sessions": {}}
+TOKENS = {}
+def note(s):
+    open(os.environ["FAKE_LOG"] + ".events", "a").write(s + "\n")
+class H(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def session(self):
+        for part in self.headers.get("Cookie", "").split(";"):
+            k, _, v = part.strip().partition("=")
+            if k == "JSESSIONID":
+                return v
+        return None
+    def send(self, code, body="", headers=()):
+        self.send_response(code)
+        for k, v in headers: self.send_header(k, v)
+        b = body.encode(); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+    def cut(self):  # promises 100 bytes, sends 9 and hangs up
+        self.send_response(200); self.send_header("Content-Length", "100"); self.end_headers()
+        self.wfile.write(b'{"authent'); self.wfile.flush(); self.close_connection = True
+    def garbage(self):  # no status line at all
+        self.wfile.write(b"garbage\r\n\r\n"); self.wfile.flush(); self.close_connection = True
+    def drip(self):  # a byte every half second, so no read waits as long as a socket timeout
+        self.send_response(200); self.send_header("Content-Length", "1000"); self.end_headers()
+        try:
+            for _ in range(1000):
+                self.wfile.write(b" "); self.wfile.flush(); time.sleep(0.5)
+        except OSError:
+            pass
+        self.close_connection = True
+    def headdrip(self):  # the status line and headers a byte at a time: each read gets its byte within any timeout
+        msg = (b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nX-Pad: " + b"x" * 400
+               + b"\r\nContent-Length: 2\r\n\r\n{}")
+        try:
+            for i in range(len(msg)):
+                self.wfile.write(msg[i:i + 1]); self.wfile.flush(); time.sleep(0.25)
+        except OSError:
+            pass
+        self.close_connection = True
+    def do_GET(self):
+        u = urllib.parse.urlparse(self.path)
+        starting = mode == "503first" and state["looks"] <= 2 or mode == "503always"  # the app is not deployed yet
+        if u.path == "/openmrs/":
+            state["kicks"] += 1
+            if starting or (mode == "503first" and state["kicks"] == 1):  # and the first kick fails
+                return self.send(503, "starting")
+            state["kicked"] = True; note("kick"); return self.send(302, "", [("Location", "/openmrs/initialsetup")])
+        if u.path == "/openmrs/initialsetup":
+            if mode == "error":
+                return self.send(200, json.dumps({"hasErrors": True, "errors": {"Access denied for user": None}}))
+            return self.send(200, json.dumps({"hasErrors": False, "message": "Updating the database"}))
+        if u.path == "/openmrs/ws/rest/v1/session":
+            state["looks"] += 1
+            if starting:
+                return self.send(503, "starting")
+            if mode == "cut":  # each kind of broken answer in turn
+                return self.cut() if state["looks"] % 2 else self.garbage()
+            if mode == "drip":
+                return self.drip()
+            if mode == "headdrip":
+                return self.headdrip()
+            if mode == "big":  # what an answer says past its first MiB is not read
+                return self.send(200, " " * (1 << 20) + json.dumps({"authenticated": True}))
+            if mode in ("never", "error") or not state["kicked"] or state["looks"] < 2:
+                return self.send(302, "", [("Location", f"http://127.0.0.1:{port}/openmrs/initialsetup")])
+            ok = mode != "noauth" and (self.headers.get("Authorization") == AUTH or self.session() in state["sessions"])
+            return self.send(200, json.dumps({"authenticated": ok}))
+        if u.path == "/openmrs/csrfguard":
+            if not self.headers.get("Referer"):
+                return self.send(403, "no referer")
+            s = self.session()
+            if s is None:  # as the real one does: a new session, and an empty token in this script
+                s = uuid.uuid4().hex; TOKENS[s] = uuid.uuid4().hex
+                return self.send(200, "injectTokens(tokenName, masterTokenValue);\nvar masterTokenValue = '';",
+                                 [("Set-Cookie", f"JSESSIONID={s}; Path=/openmrs; HttpOnly")])
+            TOKENS.setdefault(s, uuid.uuid4().hex)
+            note(f"token {s} {TOKENS[s]}")
+            return self.send(200, f"injectTokens(tokenName, masterTokenValue);\nvar masterTokenValue = '{TOKENS[s]}';")
+        return self.send(404)
+    def do_POST(self):
+        u = urllib.parse.urlparse(self.path)
+        form = urllib.parse.parse_qs(self.rfile.read(int(self.headers.get("Content-Length", 0))).decode())
+        if u.path == "/openmrs/ms/legacyui/loginServlet":
+            note("uname " + form.get("uname", [""])[0])
+            s = self.session()
+            if form.get("OWASP-CSRFTOKEN", [""])[0] != TOKENS.get(s) or form.get("pw") != [password]:
+                note("login refused"); return self.send(302, "", [("Location", "/openmrs/login.htm")])
+            new = uuid.uuid4().hex  # login starts a new session
+            state["sessions"][new] = True
+            note("login " + s + " -> " + new)
+            return self.send(302, "", [("Location", "/openmrs/index.htm"), ("Set-Cookie", f"JSESSIONID={new}; Path=/openmrs; HttpOnly")])
+        return self.send(404)
+http.server.ThreadingHTTPServer(("127.0.0.1", port), H).serve_forever()
+'''
+
+FOREIGN = r'''
+import http.server, json, sys
+class H(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def do_GET(self):
+        b = json.dumps({"authenticated": True}).encode()
+        self.send_response(200); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+http.server.ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
+'''
+
+
+def self_test():
+    t = tempfile.mkdtemp()
+    bin_dir = os.path.join(t, "bin")
+    os.makedirs(bin_dir)
+    with open(os.path.join(bin_dir, "mvn"), "w") as f:
+        f.write(FAKE_MVN)
+    os.chmod(os.path.join(bin_dir, "mvn"), 0o755)
+    server, foreign = os.path.join(t, "fake_server.py"), os.path.join(t, "foreign.py")
+    with open(server, "w") as f:
+        f.write(FAKE_SERVER)
+    with open(foreign, "w") as f:
+        f.write(FOREIGN)
+    war, rest, legacy, extra = (os.path.join(t, n) for n in ("core.war", "rest-3.6.0.jar", "legacyui.omod", "x.jar"))
+    for p in (war, rest, legacy, extra):
+        open(p, "w").write("x")
+    fake_log = os.path.join(t, "fake.json")
+    env = dict(os.environ, PATH=bin_dir + os.pathsep + os.environ["PATH"], FAKE_SERVER=server, FAKE_LOG=fake_log,
+               OMRS_RIG_DB_PASSWORD="s3cret")
+    me = os.path.abspath(__file__)
+    spawned = []  # what the checks start themselves, stopped at the end whatever happened
+
+    def free_port():
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            return s.getsockname()[1]
+
+    def go(*args, mode="ok", timeout=60, extra_env=None):
+        e = dict(env, FAKE_MODE=mode, **(extra_env or {}))
+        with contextlib.suppress(FileNotFoundError):
+            os.remove(fake_log + ".events")
+        try:  # a run that hangs fails its own check, named, rather than stopping the self-test
+            p = subprocess.run([sys.executable, me, *args], env=e, capture_output=True, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired as x:
+            text = [y.decode(errors="replace") if isinstance(y, bytes) else (y or "") for y in (x.stdout, x.stderr)]
+            return "timed out", text[0], text[1]
+        return p.returncode, p.stdout, p.stderr
+
+    def events():
+        with contextlib.suppress(OSError), open(fake_log + ".events") as f:
+            return f.read().splitlines()
+        return []
+
+    def new(name, port, *more, mode="ok", deadline="30", extra_env=None, legacyui=True, timeout=60):
+        return go("start", os.path.join(t, name), "--war", war, "--port", str(port), "--db-url",
+                  "jdbc:mysql://127.0.0.1:3306/scratch?autoReconnect=true", "--db-user", "root", "--rest", rest,
+                  *(("--legacyui", legacy) if legacyui else ()), "--omod", extra, "--deadline", deadline, *more,
+                  mode=mode, extra_env=extra_env, timeout=timeout)
+
+    checks = []
+    try:
+        run_checks(checks, t, war, rest, legacy, extra, fake_log, new, go, events, free_port, env, me, foreign,
+                   spawned)
+    except Exception as e:  # a case that raised: the checks before it are reported, and the stop as one that fails;
+        import traceback  # a traceback alone hid them all, so a mutant that broke a case read as no check (2026-12-23)
+        traceback.print_exc()
+        checks.append((f"the self-test ran to its end; it stopped after {len(checks)} checks at {type(e).__name__}: "
+                       f"{e}", False))
+    finally:  # a check that crashes must not leave its fake servers running
+        for name in os.listdir(t):
+            with contextlib.suppress(OSError, ValueError, KeyError, PsFailed):
+                group = json.load(open(os.path.join(t, name, "rig.json")))["pid"]
+                if members(group):  # a group lives while it has a member, so its number is not anyone else's
+                    os.killpg(group, signal.SIGKILL)
+        for p in spawned:
+            with contextlib.suppress(OSError):
+                p.kill()
+                p.wait(timeout=10)
+        shutil.rmtree(t, ignore_errors=True)
+    failed = [n for n, ok in checks if not ok]
+    for n in failed:
+        print("FAIL", n)
+    print(f"{len(checks) - len(failed)} of {len(checks)} checks pass")
+    return 1 if failed else 0
+
+
+def run_checks(checks, t, war, rest, legacy, extra, fake_log, new, go, events, free_port, env, me, foreign, spawned):
+    # Each reader below answers with an empty value rather than raise, so a broken start fails its checks by name.
+    def mvn_call():
+        with contextlib.suppress(OSError, ValueError), open(fake_log + ".mvn") as f:
+            return json.load(f)
+        return {"opts": [], "args": [], "cwd": ""}
+
+    def rig_of(name):
+        with contextlib.suppress(OSError, ValueError), open(os.path.join(t, name, "rig.json")) as f:
+            return json.load(f)
+        return {"port": 0, "marker": "none", "pid": -1}
+
+    def read(*path):
+        with contextlib.suppress(OSError), open(os.path.join(t, *path)) as f:
+            return f.read()
+        return ""
+
+    def listing(*path):
+        with contextlib.suppress(OSError):
+            return sorted(os.listdir(os.path.join(t, *path)))
+        return []
+
+    def private(*path):
+        """Whether the file is there and its owner's alone."""
+        with contextlib.suppress(OSError):
+            return os.stat(os.path.join(t, *path)).st_mode & 0o077 == 0
+        return False
+
+    def locked(path):
+        """Whether another process holds the lock on `path`."""
+        try:
+            fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o600)
+        except OSError:
+            return False
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return False
+        except BlockingIOError:
+            return True
+        finally:
+            os.close(fd)
+
+    def holder6(port):
+        s = socket.socket(socket.AF_INET6)
+        s.bind(("::1", port))
+        s.listen()
+        return s
+
+    port = free_port()
+    rc, out, err = new("ok", port)
+    d = os.path.join(t, "ok")
+    rig = rig_of("ok")
+    call = mvn_call()
+    pom = read("ok", "runner", "pom.xml")
+    install = read("ok", "install.properties")
+    checks.append(("a server that installs and answers: exit 0 and the URL", rc == 0
+                   and f"ready at http://127.0.0.1:{port}/openmrs/" in err))
+    checks.append(("the install was kicked by a first request to the app", "kick" in events()))
+    checks.append(("MAVEN_OPTS carries the marker and each --add-opens; mvn's arguments the data directory, the install "
+                   "script and the log4j2 config",
+                   call["opts"] == [f"-Domrs.rig={rig['marker']}", "--add-opens=java.base/java.lang=ALL-UNNAMED",
+                                    "--add-opens=java.base/java.util=ALL-UNNAMED",
+                                    "--add-opens=java.base/java.lang.reflect=ALL-UNNAMED",
+                                    "--add-opens=java.base/java.text=ALL-UNNAMED",
+                                    "--add-opens=java.desktop/java.awt.font=ALL-UNNAMED"]
+                   and call["args"] == ["-o", "-B", "jetty:deploy-war", f"-Djetty.http.port={port}",
+                                        f"-DOPENMRS_APPLICATION_DATA_DIRECTORY={d}/appdata/",
+                                        f"-DOPENMRS_INSTALLATION_SCRIPT={d}/install.properties",
+                                        f"-Dlog4j2.configurationFile={d}/log4j2.xml"]
+                   and call["cwd"] == os.path.realpath(os.path.join(d, "runner"))))
+    checks.append(("the runner pom: packaging war, daemon false, the context path, the WAR, the data directory, the "
+                   "four ASM 9.7.1 jars",
+                   "<packaging>war</packaging>" in pom and "<daemon>false</daemon>" in pom
+                   and "<contextPath>/openmrs</contextPath>" in pom and f"<war>{war}</war>" in pom
+                   and f"<value>{xml(d)}/appdata/</value>" in pom
+                   and pom.count("<version>9.7.1</version>") == 4 and "9.4.35.v20201120" in pom))
+    checks.append(("the install script: auto, the URL, the MySQL driver, the password from the environment, the admin "
+                   "password, owner-only",
+                   "install_method=auto" in install and "connection.password=s3cret" in install
+                   and "connection.url=jdbc:mysql://127.0.0.1:3306/scratch?autoReconnect=true" in install
+                   and "connection.driver_class=com.mysql.cj.jdbc.Driver" in install
+                   and f"admin_user_password={ADMIN_PASSWORD}\n" in install
+                   and private("ok", "install.properties")
+                   and private("ok") and "s3cret" not in " ".join(call["opts"] + call["args"])))
+    checks.append(("the install script's other settings, which an install into an empty database needs: the user, "
+                   "tables made, no database user made, the module admin page, the database updated, no demo data",
+                   all(f"{k}\n" in install for k in (
+                       "connection.username=root", "has_current_openmrs_database=true", "create_tables=true",
+                       "create_database_user=false", "module_web_admin=true", "auto_update_database=true",
+                       "add_demo_data=false"))))
+    checks.append(("the modules: REST and legacyui, and a .jar copied as .omod",
+                   listing("ok", "appdata", "modules") == ["legacyui.omod", "rest-3.6.0.omod", "x.omod"]))
+    rc, tok, err = go("token", d)
+    checks.append(("token before any login: refused, nothing printed", rc == 1 and "not logged in" in err and not tok))
+    rc, out, err = go("login", d)
+    ev = events()
+    logged = [e for e in ev if e.startswith("login ") and " -> " in e]
+    with contextlib.suppress(OSError):  # a cookie file another tool wrote wider: the next save narrows it
+        os.chmod(os.path.join(d, "cookies.txt"), 0o644)
+    rc2, tok, err2 = go("token", d)
+    ev2 = events()
+    after = logged[0].split(" -> ")[1] if logged else None
+    checks.append(("login: a token for the session, the POST carries it, and the new session is kept",
+                   rc == 0 and len(logged) == 1 and os.path.exists(os.path.join(d, "cookies.txt"))
+                   and after in read("ok", "cookies.txt")))
+    issued = [e.split()[2] for e in ev2 if e.startswith(f"token {after} ")]
+    checks.append(("token: the token the server holds for the session login started, not the one before it",
+                   rc2 == 0 and len(issued) == 1 and tok.strip() == issued[0]))
+    viacurl = subprocess.run(["curl", "-4", "-s", "-b", os.path.join(d, "cookies.txt"),
+                              f"http://127.0.0.1:{port}/openmrs/ws/rest/v1/session"], capture_output=True, text=True)
+    checks.append(("curl reading the cookie file is the logged-in session, and the file is owner-only",
+                   '"authenticated": true' in viacurl.stdout
+                   and private("ok", "cookies.txt")))
+    rc, out, err = go("login", d, "--password", "wrong")
+    rc2, tok, err2 = go("token", d)
+    checks.append(("a login the server refused: an error saying so, and no cookie file left, so token refuses rather "
+                   "than serve the session before it",
+                   rc != 0 and "did not take" in err and not os.path.exists(os.path.join(d, "cookies.txt"))
+                   and rc2 == 1 and "not logged in" in err2 and not tok))
+    rc, out, err = go("login", d, "--user", "clerk")
+    checks.append(("login --user: the form names that user", rc == 0 and "uname clerk" in events()
+                   and "logged in as clerk" in err))
+    nolsof = os.path.join(t, "nolsof")
+    os.makedirs(nolsof)
+    with open(os.path.join(nolsof, "lsof"), "w") as f:
+        f.write("#!/bin/sh\necho 'lsof: cannot read the process table' >&2\nexit 2\n")
+    os.chmod(os.path.join(nolsof, "lsof"), 0o755)
+    had = os.path.exists(os.path.join(d, "cookies.txt"))
+    rc, out, err = go("login", d, extra_env={"PATH": nolsof + os.pathsep + env["PATH"]})
+    rc2, tok, err2 = go("token", d)
+    checks.append(("a login refused before it sends anything (lsof cannot say what holds the port): no cookie file "
+                   "left, so token refuses rather than serve the session before it",
+                   had and rc == 1 and "lsof cannot say" in err and not os.path.exists(os.path.join(d, "cookies.txt"))
+                   and rc2 == 1 and "not logged in" in err2 and not tok))
+    with contextlib.suppress(FileNotFoundError):  # what the login before it left, had it left one
+        os.remove(os.path.join(d, "cookies.txt"))
+    os.makedirs(os.path.join(d, "cookies.txt"))
+    rc, out, err = go("login", d)
+    sent = events()
+    os.rmdir(os.path.join(d, "cookies.txt"))
+    checks.append(("a cookie file login cannot remove (a folder in its place): exit 1, saying so, nothing sent",
+                   rc == 1 and "cannot remove" in err and "Traceback" not in err and not sent))
+    decoy = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", f"-Domrs.rig={rig['marker']}x"])
+    grep = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", f"-Domrs.rig={rig['marker']}"])
+    spawned += [decoy, grep]
+    rig = rig_of("ok")
+    rc, out, err = go("stop", d)
+    checks.append(("stop: the server's group is gone and the port is free; a longer marker, and the marker named "
+                   "outside that group (a grep for it), are left alone",
+                   rc == 0 and not running(rig) and not listening(port) and decoy.poll() is None
+                   and grep.poll() is None))
+    decoy.kill()
+    grep.kill()
+    rc, out, err = go("start", d, "--admin-password", "other", "--no-legacyui", "--rest", rest, "--legacyui", legacy)
+    checks.append(("a restart refuses the settings it would ignore, naming them",
+                   rc == 1 and "would be ignored" in err
+                   and all(f in err for f in ("--admin-password", "--no-legacyui", "--rest", "--legacyui"))))
+    os.makedirs(d, exist_ok=True)
+    fd = os.open(os.path.join(d, "rig.lock"), os.O_RDWR | os.O_CREAT, 0o600)
+    fcntl.flock(fd, fcntl.LOCK_EX)
+    try:
+        with contextlib.suppress(FileNotFoundError):
+            os.remove(fake_log + ".mvn")
+        rc, out, err = go("start", d)
+        started = os.path.exists(fake_log + ".mvn")
+    finally:
+        os.close(fd)
+    checks.append(("a start of a DIR another start holds: refused, and no server started",
+                   rc == 1 and "another `omrs-rig start" in err and not started))
+    with contextlib.suppress(FileNotFoundError):
+        os.remove(fake_log + ".mvn")
+    kept = f"the first run's last line {uuid.uuid4().hex}\n"
+    with open(os.path.join(d, "server.log"), "a") as f:
+        f.write(kept)
+    p = subprocess.Popen([sys.executable, me, "start", d], env=dict(env, FAKE_MODE="ok"), stdout=subprocess.PIPE,
+                         stderr=subprocess.PIPE, text=True)
+    spawned.append(p)
+    end = time.monotonic() + 20
+    while time.monotonic() < end and not os.path.exists(fake_log + ".mvn"):
+        time.sleep(0.1)
+    held = locked(os.path.join(d, "rig.lock"))
+    try:
+        out, err = p.communicate(timeout=60)
+    except subprocess.TimeoutExpired:
+        p.kill()
+        out, err = p.communicate()
+    checks.append(("start DIR again: the same rig comes back, holding DIR's lock while it waits, and not after",
+                   p.returncode == 0 and "ready at" in err and held and not locked(os.path.join(d, "rig.lock"))))
+    checks.append(("a restart adds to server.log: what it held before is kept", kept in read("ok", "server.log")))
+    rc, tok, err = go("token", d)
+    checks.append(("token after a restart: refused, the saved session ended with the old server",
+                   rc == 1 and "not logged in" in err and not tok))
+    rc, out, err = go("start", d)
+    checks.append(("start DIR while it runs: refused", rc == 1 and "is running" in err))
+    go("stop", d)
+    # A process that leads the caller's own process group with the marker on its command line, as a Bash tool command
+    # that greps for the marker before it starts the rig does, is not a server of the rig's
+    try:
+        led = subprocess.run([sys.executable, "-c", "import subprocess, sys; "
+                              "sys.exit(subprocess.run(sys.argv[1:-1]).returncode)", sys.executable, me, "start", d,
+                              "--deadline", "30", f"-Domrs.rig={rig_of('ok')['marker']}"], capture_output=True,
+                             text=True, env=dict(env, FAKE_MODE="ok"), start_new_session=True, timeout=60)
+        led_rc, led_err = led.returncode, led.stderr
+    except subprocess.TimeoutExpired:
+        led_rc, led_err = "timed out", ""
+    go("stop", d)
+    checks.append(("start DIR from a caller that leads its process group with the rig's marker on its command line: "
+                   "not refused, the rig comes back", led_rc == 0 and "ready at" in led_err))
+    # A grep for the marker in a process group it does not lead, as another shell's command is, is not a server of the
+    # rig's: a marked process counts when it leads its group, or is in the group rig.json's pid names
+    okm = rig_of("ok")["marker"]
+    away = subprocess.Popen(["sh", "-c", f"grep -- -Domrs.rig={okm}; true"], stdin=subprocess.PIPE,
+                            stdout=subprocess.DEVNULL, start_new_session=True)
+    spawned.append(away)
+    end = time.monotonic() + 10
+    while not (grepping := away.pid in {g for p, g in marked(okm) if p != g}) and time.monotonic() < end:
+        time.sleep(0.1)
+    rc, out, err = go("start", d)
+    away.stdin.close()
+    with contextlib.suppress(subprocess.TimeoutExpired):
+        away.wait(timeout=10)
+    go("stop", d)
+    checks.append(("start DIR beside a grep for the rig's marker in a process group it does not lead: not refused, the "
+                   "rig comes back", grepping and rc == 0 and "ready at" in err))
+    holder = socket.socket()
+    holder.bind(("127.0.0.1", 0))
+    holder.listen()
+    rc, out, err = new("busy", holder.getsockname()[1])
+    holder.close()
+    checks.append(("a port something listens on: refused, nothing written", rc == 1 and "already listens" in err
+                   and not os.path.exists(os.path.join(t, "busy"))))
+    p6 = free_port()
+    h6 = holder6(p6)
+    rc, out, err = new("busy6", p6)
+    h6.close()
+    checks.append(("a port something listens on over IPv6 alone: refused, nothing written",
+                   rc == 1 and "already listens" in err and not os.path.exists(os.path.join(t, "busy6"))))
+    rc, out, err = go("start", os.path.join(t, "maria"), "--war", war, "--port", str(free_port()), "--db-url",
+                      "jdbc:mariadb://127.0.0.1:3399/scratch", "--db-user", "root", "--rest", rest, "--legacyui", legacy)
+    checks.append(("a MariaDB URL with no query string: refused", rc == 1 and "query string" in err))
+    rc, out, err = go("start", os.path.join(t, "maria2"), "--war", war, "--port", str(free_port()), "--db-url",
+                      "jdbc:mariadb://127.0.0.1:3399/scratch?autoReconnect=true", "--db-user", "root", "--rest", rest,
+                      "--no-legacyui", "--deadline", "10", mode="die")
+    maria = read("maria2", "install.properties")
+    mods = None
+    with contextlib.suppress(OSError):
+        mods = sorted(os.listdir(os.path.join(t, "maria2", "appdata", "modules")))
+    checks.append(("a MariaDB URL: the MariaDB driver; --no-legacyui: no legacyui module",
+                   rc == 2 and "connection.driver_class=org.mariadb.jdbc.Driver" in maria and mods == ["rest-3.6.0.omod"]))
+    t0 = time.monotonic()
+    rc, out, err = new("err", free_port(), mode="error")
+    checks.append(("an install that reports errors: exit 4 at once, with the errors and the end of the server log",
+                   rc == 4 and "Access denied" in err and "the fake server starts on port" in err
+                   and time.monotonic() - t0 < 20))
+    go("stop", os.path.join(t, "err"))
+    t0 = time.monotonic()
+    rc, out, err = new("die", free_port(), mode="die")
+    checks.append(("a server that exits: exit 2 at once, with the end of its log",
+                   rc == 2 and "the fake server dies" in err and time.monotonic() - t0 < 20))
+    p = free_port()
+    rc, out, err = new("never", p, mode="never", deadline="4")
+    kicks = events().count("kick")
+    still = listening(p)
+    rc2, _, err2 = go("stop", os.path.join(t, "never"))
+    checks.append(("a server that never gets ready: exit 3 at the deadline, with the end of its log, left running until "
+                   "stop", rc == 3 and "the fake server starts on port" in err and still and rc2 == 0
+                   and not listening(p)))
+    checks.append(("the install is kicked once, however many looks are sent on to /initialsetup", kicks == 1))
+    rc, out, err = new("noauth", free_port(), mode="noauth", deadline="4")
+    go("stop", os.path.join(t, "noauth"))
+    checks.append(("an answer of 200 that does not authenticate the admin user is not ready: exit 3", rc == 3))
+    rc, out, err = new("pw", free_port(), "--admin-password", "Pw-1x", deadline="20")
+    pw_install = read("pw", "install.properties")
+    rc2, _, err2 = go("login", os.path.join(t, "pw"))
+    go("stop", os.path.join(t, "pw"))
+    checks.append(("--admin-password: the install script carries it, start authenticates with it, login uses it",
+                   rc == 0 and "admin_user_password=Pw-1x\n" in pw_install and rc2 == 0))
+    rc, out, err = new("slow", free_port(), mode="503first", deadline="25")
+    go("stop", os.path.join(t, "slow"))
+    checks.append(("a server that answers 503 before the app is up still gets kicked, and ready", rc == 0))
+    t0 = time.monotonic()
+    rc, out, err = new("cut", free_port(), mode="cut", deadline="4")
+    go("stop", os.path.join(t, "cut"))
+    checks.append(("an answer cut off before its length is a failed look, not a crash: exit 3",
+                   rc == 3 and "Traceback" not in err))
+    t0 = time.monotonic()
+    rc, out, err = new("drip", free_port(), mode="drip", deadline="4")
+    took = time.monotonic() - t0
+    go("stop", os.path.join(t, "drip"))
+    checks.append(("an answer that drips in slower than any timeout does not hold start past its deadline",
+                   rc == 3 and took < 15))
+    t0 = time.monotonic()
+    rc, out, err = new("headdrip", free_port(), mode="headdrip", deadline="4")
+    took = time.monotonic() - t0
+    go("stop", os.path.join(t, "headdrip"))
+    checks.append(("headers that drip in a byte at a time, each inside any socket timeout, do not hold start past its "
+                   "deadline", rc == 3 and took < 15))
+    with contextlib.suppress(FileNotFoundError):
+        os.remove(fake_log + ".full")
+    t0w, t0 = time.time(), time.monotonic()
+    rc, out, err = new("backlog", free_port(), mode="backlog", deadline=str(EVERY + 1), timeout=40)
+    took = time.monotonic() - t0
+    go("stop", os.path.join(t, "backlog"))
+    full = None
+    with contextlib.suppress(OSError):
+        full = os.path.getmtime(fake_log + ".full") - t0w
+    # A connect with no timeout to a full queue gives up after about 7.8 s here (ETIMEDOUT), so a start whose connect
+    # had no deadline ended near 11 s, inside the 15 s this allowed; and a queue full only after the second look, EVERY
+    # s in, would meet no look at all (2026-12-23)
+    checks.append(("a server whose port takes no more connections (its queue full, so a connect to it waits) does not "
+                   "hold start past its deadline: exit 3 within 4 s of it, the queue full by start's second look",
+                   rc == 3 and took < EVERY + 1 + 4 and full is not None and full < EVERY))
+    bad = [go("start", os.path.join(t, f"port{i}"), "--war", war, "--port", v, "--db-url",
+              "jdbc:mysql://127.0.0.1:3306/scratch?autoReconnect=true", "--db-user", "root", "--rest", rest,
+              "--legacyui", legacy) for i, v in enumerate(("0", "70000", "-1", "65536"))]
+    ends = [go("start", os.path.join(t, f"end{v}"), "--war", war, "--port", v, "--db-url",
+               "jdbc:mysql://127.0.0.1:3306/scratch?autoReconnect=true", "--db-user", "root", "--rest", rest,
+               "--legacyui", legacy, "--deadline", "10", mode="die") for v in ("1", "65535")]
+    checks.append(("a --port outside 1 to 65535 (0, 70000, -1, 65536): refused, naming --port, no traceback, nothing "
+                   "written; 1 and 65535 are taken (their fake servers end at once: exit 2)",
+                   all(rc == 1 and "--port" in err and "Traceback" not in err for rc, _, err in bad)
+                   and not any(os.path.exists(os.path.join(t, f"port{i}")) for i in range(4))
+                   and all(rc == 2 for rc, _, _ in ends)))
+    rc, out, err = new("big", free_port(), mode="big", deadline="4")
+    go("stop", os.path.join(t, "big"))
+    checks.append(("an answer is read to its first MiB: what it says past that is not seen (not ready: exit 3)",
+                   rc == 3 and "Traceback" not in err))
+    import zipfile
+    wars = {}
+    for kind, ns, version in (("jakarta", "https://jakarta.ee/xml/ns/jakartaee", "6.0"),
+                              ("javax", "http://java.sun.com/xml/ns/javaee", "3.0")):
+        wars[kind] = os.path.join(t, f"{kind}.war")
+        with zipfile.ZipFile(wars[kind], "w") as z:
+            z.writestr("WEB-INF/web.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<!-- a header -->\n<web-app '
+                                          f'xmlns="{ns}"\n         version="{version}">\n</web-app>\n')
+    rc, out, err = go("start", os.path.join(t, "jakarta"), "--war", wars["jakarta"], "--port", str(free_port()),
+                      "--db-url", "jdbc:mysql://127.0.0.1:3306/scratch?autoReconnect=true", "--db-user", "root",
+                      "--rest", rest, "--legacyui", legacy)
+    rc2, out2, err2 = go("start", os.path.join(t, "javax"), "--war", wars["javax"], "--port", str(free_port()),
+                         "--db-url", "jdbc:mysql://127.0.0.1:3306/scratch?autoReconnect=true", "--db-user", "root",
+                         "--rest", rest, "--legacyui", legacy, "--deadline", "10", mode="die")
+    checks.append(("a WAR whose web.xml is Jakarta EE's (core 3.x, master): refused, saying the rig serves core 2.x, "
+                   "nothing written; a javax one is not",
+                   rc == 1 and "Jakarta EE" in err and "core 2.x" in err and not os.path.exists(os.path.join(t, "jakarta"))
+                   and rc2 == 2 and "Jakarta" not in err2))
+    jakartaee = '<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee" version="6.0">'
+    for kind, text in (("commented", f'<?xml version="1.0"?>\n<!-- was {jakartaee} -->\n<web-app '
+                                     f'xmlns="http://java.sun.com/xml/ns/javaee" version="3.0">\n</web-app>\n'),
+                       ("long", '<?xml version="1.0"?>\n<!-- ' + "a licence header. " * 2300 + f'-->\n{jakartaee}\n'
+                                '</web-app>\n'),
+                       ("past", '<?xml version="1.0"?>\n<!-- ' + "x" * (1 << 16) + f' -->\n{jakartaee}\n</web-app>\n'),
+                       ("bare", None),
+                       ("nested", '<?xml version="1.0"?>\n<web-app xmlns="http://java.sun.com/xml/ns/javaee" '
+                                  f'version="3.0">\n  {jakartaee}</web-app>\n</web-app>\n')):
+        wars[kind] = os.path.join(t, f"{kind}.war")
+        with zipfile.ZipFile(wars[kind], "w") as z:
+            z.writestr("WEB-INF/web.xml" if text else "index.html", text or "<html></html>\n")
+    seen = {kind: go("start", os.path.join(t, kind), "--war", wars[kind], "--port", str(free_port()), "--db-url",
+                     "jdbc:mysql://127.0.0.1:3306/scratch?autoReconnect=true", "--db-user", "root", "--rest", rest,
+                     "--legacyui", legacy, "--deadline", "10", mode="die")
+            for kind in ("commented", "long", "past", "bare", "nested")}
+    checks.append(("a javax WAR whose web.xml holds a Jakarta EE <web-app> inside a comment is not refused",
+                   seen["commented"][0] == 2 and "Jakarta" not in seen["commented"][2]))
+    checks.append(("a Jakarta EE web.xml behind a 41 KB leading comment is refused, nothing written",
+                   seen["long"][0] == 1 and "Jakarta EE" in seen["long"][2]
+                   and not os.path.exists(os.path.join(t, "long"))))
+    checks.append(("a web.xml whose root element lies past its first 64 KiB, and a WAR with no web.xml, are not told "
+                   "apart from core 2.x's: not refused",
+                   seen["past"][0] == 2 and seen["bare"][0] == 2
+                   and "Traceback" not in seen["past"][2] + seen["bare"][2]))
+    checks.append(("a javax web.xml whose root holds a Jakarta EE <web-app> element below it is not refused: the root "
+                   "element alone says", seen["nested"][0] == 2 and "Jakarta" not in seen["nested"][2]))
+    proxy = {"http_proxy": "http://127.0.0.1:9", "HTTP_PROXY": "http://127.0.0.1:9", "no_proxy": "", "NO_PROXY": ""}
+    rc, out, err = new("proxy", free_port(), deadline="20", extra_env=proxy)
+    rc2, _, _ = go("login", os.path.join(t, "proxy"), extra_env=proxy)
+    rc3, tok, _ = go("token", os.path.join(t, "proxy"), extra_env=proxy)
+    go("stop", os.path.join(t, "proxy"))
+    checks.append(("an http_proxy in the environment is not used: start, login and token reach the rig",
+                   rc == 0 and rc2 == 0 and rc3 == 0 and tok.strip()))
+    rc, out, err = new("with space", free_port(), deadline="20")
+    spaced = mvn_call()
+    go("stop", os.path.join(t, "with space"))
+    sd = os.path.join(t, "with space")
+    checks.append(("a DIR with a space: the server starts, and gets each path whole",
+                   rc == 0 and f"-DOPENMRS_APPLICATION_DATA_DIRECTORY={sd}/appdata/" in spaced["args"]))
+    rc, out, err = new("margs", free_port(), deadline="20",
+                       extra_env={"MAVEN_ARGS": f"-DOPENMRS_APPLICATION_DATA_DIRECTORY={t}/elsewhere/"})
+    go("stop", os.path.join(t, "margs"))
+    checks.append(("a data directory MAVEN_ARGS names does not take the place of DIR/appdata", rc == 0))
+    rc, out, err = go("start", os.path.join(t, "flags"), "--no-such-flag")
+    checks.append(("a flag it does not know: exit 1, the code for a refusal, not 2", rc == 1 and "--no-such-flag" in err))
+    port = free_port()
+    p = subprocess.Popen([sys.executable, me, "start", os.path.join(t, "nobind"), "--war", war, "--port", str(port),
+                          "--db-url", "jdbc:mysql://127.0.0.1:3306/scratch?autoReconnect=true", "--db-user", "root",
+                          "--rest", rest, "--legacyui", legacy, "--deadline", "8"],
+                         env=dict(env, FAKE_MODE="nobind"), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    spawned.append(p)
+    end = time.monotonic() + 20
+    while time.monotonic() < end and not os.path.exists(os.path.join(t, "nobind", "server.log")):
+        time.sleep(0.1)
+    other = subprocess.Popen([sys.executable, foreign, str(port)], start_new_session=True)
+    spawned.append(other)
+    try:
+        out, err = p.communicate(timeout=60)
+    except subprocess.TimeoutExpired:
+        p.kill()
+        out, err = p.communicate()
+    checks.append(("an answer from a server outside the rig's process group is not ready: exit 3, said once",
+                   p.returncode == 3 and err.count("not from this rig's server") == 1 and f"pid {other.pid}" in err))
+    rc, out, err = go("login", os.path.join(t, "nobind"))
+    rc2, tok, err2 = go("token", os.path.join(t, "nobind"))
+    checks.append(("login and token refuse a rig whose port another process group holds",
+                   rc == 1 and "not this rig's server" in err and rc2 == 1 and "not this rig's server" in err2
+                   and not tok))
+    go("stop", os.path.join(t, "nobind"))
+    other.kill()
+    other.wait()
+    nobody = os.path.join(t, "nobody")  # an lsof that finds nothing listening on the port: exit 1, nothing printed
+    os.makedirs(nobody)
+    with open(os.path.join(nobody, "lsof"), "w") as f:
+        f.write("#!/bin/sh\nexit 1\n")
+    os.chmod(os.path.join(nobody, "lsof"), 0o755)
+    rc, out, err = new("unheard", free_port(), deadline="8", extra_env={"PATH": nobody + os.pathsep + env["PATH"]})
+    go("stop", os.path.join(t, "unheard"))
+    checks.append(("an answer while lsof names nothing listening on the port is not ready: exit 3, said once",
+                   rc == 3 and "ready at" not in err
+                   and err.count("not from this rig's server: nothing listens on port") == 1))
+    port = free_port()
+    rc0, _, _ = new("first", port, deadline="20")
+    go("login", os.path.join(t, "first"))
+    go("stop", os.path.join(t, "first"))
+    rc1, _, _ = new("second", port, deadline="20")
+    rc, out, err = go("login", os.path.join(t, "first"))
+    rc2, tok, err2 = go("token", os.path.join(t, "first"))
+    go("stop", os.path.join(t, "second"))
+    checks.append(("login and token refuse a stopped rig whose port another rig's server holds now",
+                   rc0 == 0 and rc1 == 0 and rc == 1 and "not running" in err and rc2 == 1 and not tok))
+    port = free_port()
+    rc, out, err = new("held", port, deadline="20")
+    h6 = holder6(port)
+    try:
+        rc2, _, err2 = go("stop", os.path.join(t, "held"), timeout=60)
+    finally:
+        h6.close()
+    checks.append(("stop when the port still answers after the server went: exit 1, said",
+                   rc == 0 and rc2 == 1 and "still answers" in err2))
+    p1, p2 = free_port(), free_port()
+    rc, out, err = new("stubborn", p1, mode="stubborn", deadline="20")
+    rc2, out2, err2 = new("stubbornchild", p2, mode="stubbornchild", deadline="20")
+    kid = None
+    with contextlib.suppress(OSError, ValueError):
+        kid = int(open(fake_log + ".child").read())
+    m1, m2 = rig_of("stubborn"), rig_of("stubbornchild")
+    t0 = time.monotonic()
+    stops = [subprocess.Popen([sys.executable, me, "stop", os.path.join(t, n)], env=env, stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, text=True) for n in ("stubborn", "stubbornchild")]
+    spawned += stops
+    said = []
+    for s in stops:
+        try:
+            said.append((s.wait(timeout=90), s.communicate()[1]))
+        except subprocess.TimeoutExpired:
+            said.append(("timed out", ""))
+    took = time.monotonic() - t0
+    kid_alive = kid is None or subprocess.run(["kill", "-0", str(kid)], capture_output=True).returncode == 0
+    checks.append(("a server that ignores SIGTERM: killed after the 30 s grace, and stop says so",
+                   rc == 0 and said[0][0] == 0 and "by SIGKILL" in said[0][1] and not running(m1)
+                   and not listening(p1) and took >= 29))
+    checks.append(("a child without the marker that ignores SIGTERM: killed with its group",
+                   rc2 == 0 and said[1][0] == 0 and not kid_alive and not members(m2["pid"])))
+    rc, out, err = new("again", free_port())
+    rc2, _, _ = new("again", free_port())
+    go("stop", os.path.join(t, "again"))
+    checks.append(("a folder that holds a rig: refused for a new one", rc == 0 and rc2 == 1))
+    url = "jdbc:mysql://127.0.0.1:3306/scratch?autoReconnect=true"
+    # Two new starts of one DIR at once: the first is held on its way to DIR's lock, past the check that DIR is empty,
+    # while the second takes the lock, writes its rig and starts its server
+    flag, race = os.path.join(t, "race-flag"), os.path.join(t, "race")
+    pause = ("import fcntl, os, runpy, sys, time\n"
+             "real, flag = fcntl.flock, sys.argv[1]\n"
+             "def flock(fd, op):  # the first lock it takes, DIR's: wait for the word to go on\n"
+             "    fcntl.flock = real\n"
+             "    open(flag + '.waiting', 'w').close()\n"
+             "    end = time.monotonic() + 30\n"
+             "    while not os.path.exists(flag + '.go') and time.monotonic() < end:\n"
+             "        time.sleep(0.05)\n"
+             "    return real(fd, op)\n"
+             "fcntl.flock = flock\n"
+             "sys.argv = sys.argv[2:]\n"
+             "runpy.run_path(sys.argv[0], run_name='__main__')\n")
+    held = subprocess.Popen([sys.executable, "-c", pause, flag, me, "start", race, "--war", war, "--port",
+                             str(free_port()), "--db-url", url, "--db-user", "root", "--rest", rest, "--legacyui",
+                             legacy, "--deadline", "20"], env=dict(env, FAKE_MODE="ok"), stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, text=True)
+    spawned.append(held)
+    end = time.monotonic() + 20
+    while not os.path.exists(flag + ".waiting") and held.poll() is None and time.monotonic() < end:
+        time.sleep(0.05)
+    waited = os.path.exists(flag + ".waiting")
+    rc, out, err = new("race", free_port(), deadline="20")
+    theirs = rig_of("race")
+    open(flag + ".go", "w").close()
+    try:
+        out2, err2 = held.communicate(timeout=60)
+    except subprocess.TimeoutExpired:
+        held.kill()
+        out2, err2 = held.communicate()
+    kept = rig_of("race") == theirs and bool(running(theirs))
+    go("stop", race)
+    checks.append(("two new starts of one DIR at once: the one that takes DIR's lock second finds the other's rig "
+                   "there and refuses, saying DIR is not empty, and the other's rig and server are left as they were",
+                   waited and rc == 0 and held.returncode == 1 and f"{race} is not empty" in err2 and kept))
+    # A restart reads rig.json again once it holds DIR's lock: what another start saved there while this one was on its
+    # way to the lock counts, here a server whose marked process does not lead its group
+    okd, okm = os.path.join(t, "ok"), rig_of("ok")["marker"]
+    lead = subprocess.Popen(["sh", "-c", f"grep -- -Domrs.rig={okm}; true"], stdin=subprocess.PIPE,
+                            stdout=subprocess.DEVNULL, start_new_session=True)
+    spawned.append(lead)
+    end = time.monotonic() + 10
+    while not (led_by := lead.pid in {g for p, g in marked(okm) if p != g}) and time.monotonic() < end:
+        time.sleep(0.1)
+    flag2 = os.path.join(t, "reread-flag")
+    late = subprocess.Popen([sys.executable, "-c", pause, flag2, me, "start", okd, "--deadline", "20"],
+                            env=dict(env, FAKE_MODE="ok"), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    spawned.append(late)
+    end = time.monotonic() + 20
+    while not os.path.exists(flag2 + ".waiting") and late.poll() is None and time.monotonic() < end:
+        time.sleep(0.05)
+    paused = os.path.exists(flag2 + ".waiting")
+    save(okd, {**rig_of("ok"), "pid": lead.pid})  # as the start that took the lock first saves its server's pid
+    open(flag2 + ".go", "w").close()
+    try:
+        out2, err2 = late.communicate(timeout=60)
+    except subprocess.TimeoutExpired:
+        late.kill()
+        out2, err2 = late.communicate()
+    lead.stdin.close()
+    with contextlib.suppress(subprocess.TimeoutExpired):
+        lead.wait(timeout=10)
+    go("stop", okd)
+    checks.append(("a restart reads rig.json again once it holds DIR's lock: a server saved there while it was on its "
+                   "way to the lock, whose marked process does not lead its group, is running, and the restart refused",
+                   led_by and paused and late.returncode == 1 and "is running" in err2))
+    os.makedirs(os.path.join(t, "wide"))
+    os.chmod(os.path.join(t, "wide"), 0o755)
+    rc, out, err = new("wide", free_port(), mode="die", deadline="10")
+    checks.append(("an existing empty DIR made with wider access is made owner-only",
+                   rc == 2 and private("wide") and private("wide", "install.properties")))
+    gone, refused = os.path.join(t, "no-such-file"), []
+    for i, flag in enumerate(("--war", "--rest", "--legacyui", "--omod")):
+        files = {"--war": war, "--rest": rest, "--legacyui": legacy, "--omod": extra, flag: gone}
+        rc, out, err = go("start", os.path.join(t, f"gone{i}"), "--port", str(free_port()), "--db-url", url,
+                          "--db-user", "root", *(x for k, v in files.items() for x in (k, v)))
+        refused.append(rc == 1 and f"{flag} {gone} is not a file" in err
+                       and not os.path.exists(os.path.join(t, f"gone{i}")))
+    checks.append(("a --war, --rest, --legacyui or --omod that is not a file: refused, naming it, nothing written",
+                   all(refused)))
+    tricky = " a\\b\tc\nd=e:#!\u00e9\U0001F600 x"
+    rc, out, err = new("esc", free_port(), "--admin-password", tricky, mode="die", deadline="10",
+                       extra_env={"OMRS_RIG_DB_PASSWORD": "p\\q\r"})
+    esc = read("esc", "install.properties")
+    checks.append(("the install script holds each value as Java's Properties.load reads it back: a backslash, a tab, a "
+                   "line break, a leading space and what is not ASCII escaped, = : # ! as they are",
+                   rc == 2 and "admin_user_password=\\ a\\\\b\\tc\\nd=e:#!\\u00e9\\ud83d\\ude00 x\n" in esc
+                   and "connection.password=p\\\\q\\r\n" in esc and rig_of("esc").get("admin_password") == tricky))
+    rc, out, err = go("start", os.path.join(t, "defaults"), "--war", war, "--port", str(free_port()), "--db-url", url,
+                      "--db-user", "root", "--rest", rest, "--legacyui", legacy)
+    go("stop", os.path.join(t, "defaults"))
+    waited = re.search(r"waiting up to (\d+) s", err)
+    waited = int(waited.group(1)) if waited else None
+    stated = [int(x) for x in re.findall(r"(?:default --deadline of|\(default) (\d+) s", __doc__)]
+    rc_help, help_main, _ = go("--help")
+    _, help_start, _ = go("start", "--help")
+    checks.append(("--help prints the whole header as written, its last sentence included",
+                   rc_help == 0 and __doc__.strip() in help_main))
+    checks.append(("the default deadline is the one the docstring states, both times, and leaves 40 s of the 600 a "
+                   "foreground Bash tool call may have; --help, start's too, says how to launch start under the tool",
+                   rc == 0 and waited is not None and stated == [waited, waited] and waited + 40 <= 600
+                   and TIMEOUT_ADVICE in " ".join(help_main.split())
+                   and TIMEOUT_ADVICE in " ".join(help_start.split())
+                   and "run_in_background" in TIMEOUT_ADVICE and "600000 ms" in TIMEOUT_ADVICE))
+    bad = [go("start", os.path.join(t, f"dl{i}"), "--war", war, "--port", str(free_port()), "--db-url", url, "--db-user",
+              "root", "--rest", rest, "--legacyui", legacy, "--deadline", v)
+           for i, v in enumerate(("nan", "inf", "-1", "0"))]
+    checks.append(("a deadline that is not a number of seconds above 0 (nan, inf, -1, 0): refused, nothing written",
+                   all(rc == 1 and "--deadline" in err for rc, _, err in bad)
+                   and not any(os.path.exists(os.path.join(t, f"dl{i}")) for i in range(4))))
+    os.makedirs(os.path.join(t, "empty-path"))
+    rc, out, err = new("nomvn", free_port(), extra_env={"PATH": os.path.join(t, "empty-path")})
+    checks.append(("no mvn on the PATH: refused, saying so, before DIR is written",
+                   rc == 1 and "no mvn on the PATH" in err and "Traceback" not in err
+                   and not os.path.exists(os.path.join(t, "nomvn"))))
+    os.makedirs(os.path.join(t, "bad-mvn"))
+    with open(os.path.join(t, "bad-mvn", "mvn"), "w") as f:
+        f.write("#!/no/such/interpreter\n")
+    os.chmod(os.path.join(t, "bad-mvn", "mvn"), 0o755)
+    # lsof and ps beside it, or the start refuses first for want of lsof, as the lsof-gone check below wants
+    tools = [os.path.dirname(p) for p in map(shutil.which, ("lsof", "ps")) if p]
+    rc, out, err = new("badmvn", free_port(), extra_env={"PATH": os.pathsep.join([os.path.join(t, "bad-mvn")] + tools)})
+    checks.append(("an mvn that cannot run: exit 1, saying so, not a traceback",
+                   rc == 1 and "mvn did not run" in err and "Traceback" not in err))
+    # A full disk, injected: json.dump raises ENOSPC for the rig `start` saves with its pid, or for every rig; or the
+    # module copies fail, as on a real full disk, where they are the first writes to (2026-12-22); or DIR cannot be made
+    # (`stubborn`: no pid is saved once its server, which ignores SIGTERM, is up, and end_started's grace is cut to 2 s)
+    inject = ("import errno, json, os, runpy, shutil, socket, sys, time\n"
+              "which, real = sys.argv[1], json.dump\n"
+              "def full(*a, **k):\n"
+              "    raise OSError(errno.ENOSPC, 'No space left on device')\n"
+              "def up(port):  # the server has taken its port, so it ignores SIGTERM by now\n"
+              "    end = time.monotonic() + 20\n"
+              "    while time.monotonic() < end:\n"
+              "        with socket.socket() as s:\n"
+              "            if s.connect_ex(('127.0.0.1', port)) == 0:\n"
+              "                return\n"
+              "        time.sleep(0.1)\n"
+              "def dump(obj, *a, **k):\n"
+              "    if isinstance(obj, dict) and (which == 'all' or 'pid' in obj):\n"
+              "        if which in ('stubborn', 'pidps'):  # its server up first, so mvn has run\n"
+              "            up(obj['port'])\n"
+              "        full()\n"
+              "    return real(obj, *a, **k)\n"
+              "json.dump = dump\n"
+              "if which == 'copy':\n"
+              "    shutil.copyfile = full\n"
+              "if which == 'mkdir':\n"
+              "    os.makedirs = full\n"
+              "if which == 'pidps':  # and ps cannot run once the pid cannot be saved\n"
+              "    import subprocess\n"
+              "    real_run = subprocess.run\n"
+              "    def run(cmd, *a, **k):\n"
+              "        if cmd[:1] == ['ps']:\n"
+              "            raise FileNotFoundError(2, 'No such file or directory', 'ps')\n"
+              "        return real_run(cmd, *a, **k)\n"
+              "    subprocess.run = run\n"
+              "sys.argv = sys.argv[2:]\n"
+              "if which == 'stubborn':\n"
+              "    ns = runpy.run_path(sys.argv[0], run_name='omrs_rig')\n"
+              "    ns['end_started'].__defaults__ = (2,)\n"
+              "    ns['main']()\n"
+              "else:\n"
+              "    runpy.run_path(sys.argv[0], run_name='__main__')\n")
+    full = {}
+    for which in ("pid", "all", "copy", "mkdir", "stubborn", "pidps"):
+        fp, fdir = free_port(), os.path.join(t, f"full-{which}")
+        with contextlib.suppress(FileNotFoundError):
+            os.remove(fake_log + ".mvn")
+        try:
+            p = subprocess.run([sys.executable, "-c", inject, which, me, "start", fdir, "--war", war, "--port", str(fp),
+                                "--db-url", url, "--db-user", "root", "--rest", rest, "--legacyui", legacy,
+                                "--deadline", "20"], capture_output=True, text=True, timeout=90,
+                               env=dict(env, FAKE_MODE="stubborn" if which == "stubborn" else "ok"))
+            rc, err = p.returncode, p.stderr
+        except subprocess.TimeoutExpired:
+            rc, err = "timed out", ""
+        end = time.monotonic() + 5
+        while listening(fp) and time.monotonic() < end:
+            time.sleep(0.1)
+        saved = rig_of(f"full-{which}")
+        full[which] = (rc, err, listening(fp), saved, os.path.exists(fake_log + ".mvn"),
+                       os.path.exists(os.path.join(fdir, "rig.json.tmp")))
+        rc2, _, err2 = go("stop", fdir)
+        full[which] += (rc2, err2)
+        # A server that outlived its start is this check's to end: by its marker, or, where rig.json names none, by
+        # what listens on the port it was given
+        groups = {g for _, g in marked(saved.get("marker", "none"))} | set((listeners(fp) or {}).values())
+        for group in groups:
+            with contextlib.suppress(OSError):
+                os.killpg(group, signal.SIGKILL)
+    rc, err, answering, saved, ran, tmp, rc2, err2 = full["pid"]
+    checks.append(("the server's pid cannot be saved (a full disk): start stops the server it started and says so, "
+                   "rig.json is the whole one before it, and stop then reads it without a traceback",
+                   rc == 1 and "could not save" in err and "so the server it started was stopped" in err
+                   and "Traceback" not in err and not answering
+                   and saved.get("marker") not in (None, "none") and "pid" not in saved
+                   and rc2 == 0 and "Traceback" not in err2))
+    rc, err, answering, saved, ran, tmp, rc2, err2 = full["all"]
+    checks.append(("rig.json cannot be written at all: start refuses, saying so, before any server runs",
+                   rc == 1 and "could not save" in err and "Traceback" not in err and not ran and not answering))
+    rc, err, answering, saved, ran, tmp, rc2, err2 = full["copy"]
+    checks.append(("the disk fills while start writes the rig, at the module copies (on a real full disk, the first "
+                   "write to fail): start refuses, saying so, before any server runs, without a traceback",
+                   rc == 1 and "could not save the rig in" in err and "No space left" in err
+                   and "Traceback" not in err and not ran and not answering))
+    rc, err, answering, saved, ran, tmp, rc2, err2 = full["mkdir"]
+    checks.append(("a DIR the disk has no room for: start refuses, saying so, without a traceback",
+                   rc == 1 and "cannot make" in err and "No space left" in err and "Traceback" not in err
+                   and not ran and not os.path.exists(os.path.join(t, "full-mkdir"))))
+    checks.append(("a rig.json that cannot be saved, the one with the pid or the first, leaves no rig.json.tmp beside "
+                   "it",
+                   full["pid"][5] is False and full["all"][5] is False))
+    rc, err, answering, saved, ran, tmp, rc2, err2 = full["stubborn"]
+    checks.append(("the server's pid cannot be saved and the server ignores SIGTERM: SIGKILL after the grace, and "
+                   "start says the server it started was stopped",
+                   rc == 1 and "so the server it started was stopped" in err and "Traceback" not in err
+                   and not answering and ran))
+    rc, err, answering, saved, ran, tmp, rc2, err2 = full["pidps"]
+    checks.append(("the server's pid cannot be saved and ps cannot say whether the server then ended: start says it "
+                   "was signalled and that ps cannot say, without a traceback",
+                   rc == 1 and "was signalled, and ps cannot say whether it ended" in err and "Traceback" not in err
+                   and ran))
+    cut = os.path.join(t, "cut-short")
+    os.makedirs(cut, mode=0o700)
+    open(os.path.join(cut, "rig.json"), "w").close()
+    rc, out, err = go("stop", cut)
+    rc2, tok, err2 = go("token", cut)
+    checks.append(("a rig.json cut short: stop and token refuse, saying so, without a traceback",
+                   rc == 1 and rc2 == 1 and "is not a rig's" in err and "is not a rig's" in err2
+                   and "Traceback" not in err + err2 and not tok))
+    # ps prints a command line's bytes as they are: one that is not UTF-8, as mutate-one's self-test runs, stopped two
+    # runs of this self-test (2026-12-22), and one that holds U+2028 made two lines of one. Such a process lives through
+    # the stops below that read ps for it, and not through the self-test's own reads of ps, so that a fault fails its
+    # check rather than stopping the self-test.
+    @contextlib.contextmanager
+    def beside(arg):
+        odd = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(600)", arg])
+        try:
+            yield
+        finally:
+            odd.kill()
+            odd.wait(timeout=10)
+
+    plain = os.path.join(t, "plain")
+    os.makedirs(plain, mode=0o700)
+    with open(os.path.join(plain, "rig.json"), "w") as f:
+        json.dump({"port": free_port(), "marker": uuid.uuid4().hex}, f)
+    with beside(b"-Dnot-utf-8=\xff"):
+        rc, out, err = go("stop", plain)
+    checks.append(("a process whose command line is not UTF-8 breaks nothing: stop reads the process list past it",
+                   rc == 0 and "nothing of this rig's runs" in err and "Traceback" not in err))
+    # A server of its own group, started by a launcher that ends at once: not this self-test's child, so a stop sees it
+    # end, as it sees a server `start` made. It holds none of the launcher's pipes, or the read of them waits for it.
+    marker = uuid.uuid4().hex
+    launched = subprocess.run([sys.executable, "-c", "import subprocess, sys; print(subprocess.Popen([sys.executable, "
+                               "'-c', 'import time; time.sleep(600)', *sys.argv[1:]], start_new_session=True, "
+                               "stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).pid)",
+                               "-Dline=\u2028a b", f"-Domrs.rig={marker}"], capture_output=True, text=True, check=True,
+                              timeout=30)
+    sep = os.path.join(t, "separator")
+    os.makedirs(sep, mode=0o700)
+    with open(os.path.join(sep, "rig.json"), "w") as f:
+        json.dump({"port": free_port(), "marker": marker, "pid": int(launched.stdout)}, f)
+    rc, out, err = go("stop", sep)
+    checks.append(("a server whose own command line holds U+2028 before its marker is found by the marker and stopped",
+                   rc == 0 and "stopped 1 process(es)" in err and "Traceback" not in err))
+    port = free_port()
+    rc, out, err = new("strays", port, deadline="20")
+    sd, m4 = os.path.join(t, "strays"), rig_of("strays")
+    rc2 = rc3 = None
+    err2, alive = "", False
+    if rc == 0:  # a start refused before it made DIR stopped the whole self-test here, not this check (2026-12-23)
+        with open(os.path.join(sd, "rig.json"), "w") as f:  # as a `start` ended before it saved the pid leaves it
+            json.dump({k: v for k, v in m4.items() if k != "pid"}, f)
+        rc2, out2, err2 = go("stop", sd)
+        alive = bool(members(m4["pid"])) and listening(port)
+        with open(os.path.join(sd, "rig.json"), "w") as f:
+            json.dump(m4, f)
+        rc3, out3, err3 = go("stop", sd)
+    checks.append(("stop when the server carries the marker outside the process group rig.json names (a start ended "
+                   "before it saved the pid): exit 1, names the server, stops nothing",
+                   rc == 0 and rc2 == 1 and f"\n  {m4['pid']} " in err2 and "Stopped nothing" in err2 and alive
+                   and rc3 == 0))
+    # A start that ended before it saved its server's pid leaves that server leading a process group rig.json does not
+    # name: a restart before it took the port started a second server on the rig (2026-12-23)
+    port = free_port()
+    rc, out, err = new("twice", port, deadline="20")
+    td, m5 = os.path.join(t, "twice"), rig_of("twice")
+    rc1 = go("stop", td)[0]
+    early = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(600)", f"-Domrs.rig={m5['marker']}"],
+                             start_new_session=True)  # that server on its way up: its marker, and no port yet
+    spawned.append(early)
+    end = time.monotonic() + 10
+    while time.monotonic() < end and early.pid not in {p for p, _ in marked(m5["marker"])}:
+        time.sleep(0.1)
+    with contextlib.suppress(FileNotFoundError):
+        os.remove(fake_log + ".mvn")
+    rc2, out2, err2 = go("start", td)
+    second = os.path.exists(fake_log + ".mvn")
+    if rc2 == 0:
+        go("stop", td)
+    early.kill()
+    early.wait()
+    checks.append(("start DIR while a process with the rig's marker leads a process group rig.json does not name (a "
+                   "start ended before it saved the pid, its server not yet on the port): refused, no second server",
+                   rc == 0 and rc1 == 0 and rc2 == 1 and "is running" in err2 and not second))
+    holder = socket.socket()
+    holder.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    holder.bind(("127.0.0.1", port))
+    holder.listen()
+    rc3, out3, err3 = go("stop", td)
+    with contextlib.suppress(FileNotFoundError):
+        os.remove(fake_log + ".mvn")
+    rc4, out4, err4 = go("start", td, "--deadline", "5")
+    started = os.path.exists(fake_log + ".mvn")
+    if rc4 != 1:  # a server it started anyway is this check's to end
+        go("stop", td)
+    holder.close()
+    checks.append(("stop when nothing of the rig runs and something else holds its port: exit 0, saying so",
+                   rc3 == 0 and "nothing of this rig's runs" in err3
+                   and "still answering: something else holds it" in err3))
+    checks.append(("start DIR while something else listens on the rig's port: refused, naming the port, and no server "
+                   "started", rc4 == 1 and f"already listens on port {port};" in err4 and not started))
+    # Something on the port at an address neither 127.0.0.1 nor ::1 reaches: start went on, and waited out its deadline
+    # with what listens on the port never the server's alone (2026-12-23)
+    lp = free_port()
+    link = socket.socket(socket.AF_INET6)
+    link_local = "fe80::1%lo0"  # lo0's own on macOS; where it is missing the check fails, named, and the rest run on
+    try:
+        link.bind(socket.getaddrinfo(link_local, lp, socket.AF_INET6, socket.SOCK_STREAM)[0][4])
+        link.listen()
+        unbound = None
+    except OSError as e:  # not a skip: a pass would vouch for what no check saw
+        unbound = e
+    with contextlib.suppress(FileNotFoundError):
+        os.remove(fake_log + ".mvn")
+    try:
+        rc5, out5, err5 = new("link-local", lp, deadline="5") if unbound is None else (None, "", "")
+        started5 = os.path.exists(fake_log + ".mvn")
+        if rc5 not in (1, None):  # a server it started anyway is this check's to end
+            go("stop", os.path.join(t, "link-local"))
+    finally:
+        link.close()
+    if unbound is not None:
+        checks.append((f"a new rig on a port something listens on at {link_local} alone: not checked, since that "
+                       f"address cannot be bound here ({unbound})", False))
+    else:
+        checks.append(("a new rig on a port something listens on at fe80::1%lo0 alone, which neither 127.0.0.1 nor "
+                       "::1 reaches: refused, naming the port, no rig written and no server started",
+                       rc5 == 1 and f"already listens on port {lp};" in err5
+                       and not os.path.exists(os.path.join(t, "link-local", "rig.json")) and not started5))
+    # A grep for the marker is not the server: one in stop's own process group, as a Bash tool command's is, was named
+    # with that group, and `kill -TERM` of the caller's own group advised (2026-12-23)
+    gd, gm = os.path.join(t, "greps"), uuid.uuid4().hex
+    os.makedirs(gd, mode=0o700)
+    with open(os.path.join(gd, "rig.json"), "w") as f:  # no pid, as a `start` that ended before it saved one leaves it
+        json.dump({"port": free_port(), "marker": gm}, f)
+    here = subprocess.Popen(["grep", "--", f"-Domrs.rig={gm}"], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL)
+    away = subprocess.Popen(["sh", "-c", f"grep -- -Domrs.rig={gm}; true"], stdin=subprocess.PIPE,
+                            stdout=subprocess.DEVNULL, start_new_session=True)  # a grep in a group it does not lead
+    spawned += [here, away]
+
+    def greps():  # both are up: the grep here, and one in the group `away` leads
+        found = marked(gm)
+        return here.pid in {p for p, _ in found} and away.pid in {g for p, g in found if p != g}
+
+    end = time.monotonic() + 10
+    while not (seen := greps()) and time.monotonic() < end:
+        time.sleep(0.1)
+    rc, out, err = go("stop", gd)
+    led = subprocess.run([sys.executable, "-c", "import subprocess, sys; "
+                          "sys.exit(subprocess.run(sys.argv[1:5]).returncode)", sys.executable, me, "stop", gd,
+                          f"-Domrs.rig={gm}"], capture_output=True, text=True, env=env, start_new_session=True,
+                         timeout=60)  # a caller that leads its process group and names the marker
+    for p in (here, away):
+        p.stdin.close()
+        with contextlib.suppress(subprocess.TimeoutExpired):
+            p.wait(timeout=10)
+    checks.append(("stop names no grep for the marker as the server, whether in stop's own process group or in a group "
+                   "it does not lead, nor a caller that leads stop's group with the marker on its command line: exit 0",
+                   seen and rc == 0 and "nothing of this rig's runs" in err and led.returncode == 0
+                   and "nothing of this rig's runs" in led.stderr))
+    nopid = os.path.join(t, "nopid")
+    os.makedirs(nopid, mode=0o700)
+    with open(os.path.join(nopid, "rig.json"), "w") as f:  # as `prepare` leaves it: the pid comes once mvn runs
+        json.dump({k: v for k, v in rig_of("ok").items() if k != "pid"}, f)
+    fd = os.open(os.path.join(nopid, "rig.lock"), os.O_RDWR | os.O_CREAT, 0o600)
+    fcntl.flock(fd, fcntl.LOCK_EX)
+    try:
+        rc, out, err = go("stop", nopid)
+    finally:
+        os.close(fd)
+    rc2, out2, err2 = go("stop", nopid)
+    checks.append(("stop while a start holds DIR's lock and has saved no pid: exit 1, said; once the lock is free, "
+                   "exit 0", rc == 1 and "rig.lock" in err and rc2 == 0 and "nothing of this rig's runs" in err2))
+    blind = os.path.join(t, "blind")
+    os.makedirs(blind, mode=0o700)
+    with open(os.path.join(blind, "rig.json"), "w") as f:
+        json.dump({k: v for k, v in rig_of("ok").items() if k != "pid"}, f)
+    os.close(os.open(os.path.join(blind, "rig.lock"), os.O_RDWR | os.O_CREAT, 0o000))  # a lock it cannot open to look
+    rc, out, err = go("stop", blind)
+    checks.append(("stop when DIR/rig.lock cannot be opened: exit 1, says it cannot tell whether a start holds it",
+                   rc == 1 and "cannot tell" in err))
+    for f in (".mvn", ".go"):
+        with contextlib.suppress(FileNotFoundError):
+            os.remove(fake_log + f)
+    sp, sdir = free_port(), os.path.join(t, "waking")
+    p = subprocess.Popen([sys.executable, me, "start", sdir, "--war", war, "--port", str(sp), "--db-url", url,
+                          "--db-user", "root", "--rest", rest, "--legacyui", legacy, "--deadline", "40"],
+                         env=dict(env, FAKE_MODE="waitexec"), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    spawned.append(p)
+    end = time.monotonic() + 20
+    while time.monotonic() < end and not os.path.exists(fake_log + ".mvn"):
+        time.sleep(0.1)
+    rc, out, err = go("stop", sdir)
+    open(fake_log + ".go", "w").close()
+    try:
+        out2, err2 = p.communicate(timeout=60)
+    except subprocess.TimeoutExpired:
+        p.kill()
+        out2, err2 = p.communicate()
+    rc2, out3, err3 = go("stop", sdir)
+    checks.append(("stop while a start's server is on its way up, without the marker yet: exit 1, said, nothing "
+                   "stopped; the start gets ready, and a stop after it stops it",
+                   rc == 1 and "rig.lock" in err and p.returncode == 0 and rc2 == 0 and not listening(sp)))
+    with contextlib.suppress(FileNotFoundError):
+        os.remove(fake_log + ".child")
+    rc, out, err = new("orphan", free_port(), mode="stubbornchild", deadline="20")
+    kid = None
+    with contextlib.suppress(OSError, ValueError):
+        kid = int(open(fake_log + ".child").read())
+    m3 = rig_of("orphan")
+    for pid in running(m3):
+        with contextlib.suppress(OSError):
+            os.kill(pid, signal.SIGKILL)
+    end = time.monotonic() + 10
+    while running(m3) and time.monotonic() < end:
+        time.sleep(0.1)
+    rc2, out2, err2 = go("stop", os.path.join(t, "orphan"))
+    kid_alive = kid is not None and subprocess.run(["kill", "-0", str(kid)], capture_output=True).returncode == 0
+    checks.append(("a server gone and a child without the marker left in its group: stop exits 1, names the child, "
+                   "and leaves it", rc == 0 and rc2 == 1 and kid is not None and f"\n  {kid} " in err2 and kid_alive))
+    with beside(b"-Dnot-utf-8=\xff"):
+        rc3, out3, err3 = go("stop", os.path.join(t, "orphan"))
+    checks.append(("a child left in a gone server's group, with a process whose command line is not UTF-8 beside it: "
+                   "stop still names it",
+                   rc3 == 1 and kid is not None and f"\n  {kid} " in err3 and "Traceback" not in err3))
+    with beside("-Dline=\u2028a b c"):
+        rc3, out3, err3 = go("stop", os.path.join(t, "orphan"))
+    checks.append(("a child left in a gone server's group, with a process whose command line holds U+2028 beside it: "
+                   "stop still names it",
+                   rc3 == 1 and kid is not None and f"\n  {kid} " in err3 and "Traceback" not in err3))
+    with contextlib.suppress(OSError):
+        os.killpg(m3["pid"], signal.SIGKILL)
+    # A relative DIR: the server runs in DIR/runner, where a relative path names another folder, so each path it is
+    # given must be absolute
+    with contextlib.suppress(FileNotFoundError):
+        os.remove(fake_log + ".mvn")
+    rel = subprocess.run([sys.executable, me, "start", "rel", "--war", war, "--port", str(free_port()), "--db-url",
+                          "jdbc:mysql://127.0.0.1:3306/scratch?autoReconnect=true", "--db-user", "root", "--rest", rest,
+                          "--legacyui", legacy, "--deadline", "30"], cwd=t, env=dict(env, FAKE_MODE="ok"),
+                         capture_output=True, text=True, timeout=60)
+    given = [a.split("=", 1)[1] for a in mvn_call()["args"] if a.startswith("-DOPENMRS_APPLICATION_DATA_DIRECTORY=")]
+    go("stop", os.path.join(t, "rel"))
+    checks.append(("start with a relative DIR: ready, and the server is given DIR's data directory as an absolute path",
+                   rel.returncode == 0 and len(given) == 1 and os.path.isabs(given[0])
+                   and os.path.realpath(given[0]) == os.path.realpath(os.path.join(t, "rel", "appdata"))))
+    # What a command does when ps, lsof, a lock, a file of DIR or a stream fails it (2026-12-23). A process left in the
+    # group after SIGKILL is a zombie of this self-test's, which no signal ends: stop waits 40 s for it, in a thread.
+    import threading
+    url = "jdbc:mysql://127.0.0.1:3306/scratch?autoReconnect=true"
+    zd, zm = os.path.join(t, "zombie"), uuid.uuid4().hex
+    os.makedirs(zd, mode=0o700)
+    zombie = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(300)", f"-Domrs.rig={zm}"],
+                              start_new_session=True)
+    spawned.append(zombie)
+    with open(os.path.join(zd, "rig.json"), "w") as f:
+        json.dump({"port": free_port(), "marker": zm, "pid": zombie.pid, "admin_password": "x", "war": war,
+                   "modules": []}, f)
+    end = time.monotonic() + 10
+    while not marked(zm) and time.monotonic() < end:
+        time.sleep(0.05)
+    zres = {}
+    zt = threading.Thread(target=lambda: zres.update(r=go("stop", zd, timeout=90)))
+    zt.start()
+    home = os.path.join(t, "home")
+    for jar_path in ("org/openmrs/module/webservices.rest-omod/3.6.0/webservices.rest-omod-3.6.0.jar",
+                     "org/openmrs/module/legacyui-omod/2.2.0/legacyui-omod-2.2.0.jar"):
+        os.makedirs(os.path.dirname(os.path.join(home, ".m2", "repository", jar_path)))
+        open(os.path.join(home, ".m2", "repository", jar_path), "w").write("x")
+    sd, sp = os.path.join(t, "sweep"), free_port()
+    with contextlib.suppress(FileNotFoundError):
+        os.remove(fake_log + ".mvn")
+    rc, out, err = go("start", sd, "--war", war, "--port", str(sp), "--db-url", url, "--db-user", "root", "--deadline",
+                      "30", extra_env={"HOME": home, "MAVEN_OPTS": "-Dthe.callers.own=1"})
+    sweep, call = rig_of("sweep"), mvn_call()
+    checks.append(("REST and legacyui by default: webservices.rest-omod 3.6.0 and legacyui-omod 2.2.0 from ~/.m2, "
+                   "each copied as .omod",
+                   rc == 0 and sweep.get("modules") == ["legacyui-omod-2.2.0.omod",
+                                                        "webservices.rest-omod-3.6.0.omod"]))
+    checks.append(("a MAVEN_OPTS of its own in place of the caller's: the caller's own flag does not reach mvn",
+                   rc == 0 and call["opts"][:1] == [f"-Domrs.rig={sweep.get('marker')}"]
+                   and "-Dthe.callers.own=1" not in call["opts"]))
+    checks.append(("OpenMRS logs to DIR/openmrs.log through DIR/log4j2.xml",
+                   rc == 0 and xml(os.path.join(sd, "openmrs.log")) in read("sweep", "log4j2.xml")))
+    checks.append(("the default admin password is the one the docstring states, OpenMRS's own Admin123",
+                   "admin_user_password=Admin123\n" in read("ok", "install.properties")
+                   and "the default, Admin123, is OpenMRS's own" in " ".join(__doc__.split())))
+    failps = os.path.join(t, "failps")
+    os.makedirs(failps)
+    with open(os.path.join(failps, "ps"), "w") as f:
+        f.write("#!/bin/sh\necho 'ps: the process table cannot be read' >&2\nexit 1\n")
+    os.chmod(os.path.join(failps, "ps"), 0o755)
+    rc1, _, err1 = go("stop", sd, extra_env={"PATH": failps + os.pathsep + env["PATH"]})
+    rc2, _, err2 = go("stop", sd, extra_env={"PATH": os.path.dirname(shutil.which("lsof") or "/usr/sbin/lsof")})
+    checks.append(("a ps that fails, or none on the PATH: stop exits 1, saying ps cannot list the processes, nothing "
+                   "signalled, no traceback",
+                   rc1 == 1 and "ps failed" in err1 and rc2 == 1 and "ps did not run" in err2
+                   and "Traceback" not in err1 + err2 and bool(running(sweep))))
+    cookies = os.path.join(sd, "cookies.txt")
+    with open(cookies, "w") as f:
+        f.write("this is not a cookie file\n")
+    rc, tok, err = go("token", sd)
+    checks.append(("a DIR/cookies.txt that is not a cookie file: token refuses, saying it cannot read it, not that no "
+                   "login was made", rc == 1 and "cannot read" in err and "not logged in" not in err and not tok))
+    os.remove(cookies)
+    os.chmod(sd, 0o500)
+    try:
+        rc, _, err = go("login", sd)
+    finally:
+        os.chmod(sd, 0o700)
+    checks.append(("a login whose cookie cannot be saved (DIR read-only): exit 1, saying so, no traceback, no cookie "
+                   "file", rc == 1 and "could not be saved" in err and "Traceback" not in err
+                   and not os.path.exists(cookies)))
+    rc0, _, _ = go("login", sd)
+    with contextlib.suppress(OSError):
+        os.chmod(cookies, 0o400)
+    try:
+        rc, tok, err = go("token", sd)
+    finally:
+        with contextlib.suppress(OSError):
+            os.chmod(cookies, 0o600)
+    checks.append(("a token whose cookies cannot be saved back: the token printed, exit 1, saying so, no traceback",
+                   rc0 == 0 and rc == 1 and tok.strip() != "" and "could not be saved" in err
+                   and "Traceback" not in err))
+    p = subprocess.Popen([sys.executable, me, "token", sd], env=dict(env, FAKE_MODE="ok"), stdout=subprocess.PIPE,
+                         stderr=subprocess.PIPE, text=True)
+    p.stdout.close()  # before the token is written: its reader has gone
+    try:
+        _, err_gone = p.communicate(timeout=60)
+    except subprocess.TimeoutExpired:
+        p.kill()
+        _, err_gone = p.communicate()
+    closed = subprocess.run([sys.executable, "-c", "import os, sys; os.close(1); os.execv(sys.executable, "
+                             "[sys.executable] + sys.argv[1:])", me, "token", sd], env=dict(env, FAKE_MODE="ok"),
+                            stderr=subprocess.PIPE, text=True, timeout=60)
+    checks.append(("token with a stdout whose reader has gone, or with none: exit 1, saying it could not write the "
+                   "token, no traceback",
+                   p.returncode == 1 and "could not write the token" in err_gone and "Traceback" not in err_gone
+                   and closed.returncode == 1 and "could not write the token" in closed.stderr))
+    psafter = ("import runpy, subprocess, sys\n"
+               "real, seen = subprocess.run, []\n"
+               "def run(cmd, *a, **k):\n"
+               "    if cmd[:1] == ['ps']:\n"
+               "        seen.append(cmd)\n"
+               "        if len(seen) > 2:  # the two looks before the signal pass\n"
+               "            raise FileNotFoundError(2, 'No such file or directory', 'ps')\n"
+               "    return real(cmd, *a, **k)\n"
+               "subprocess.run = run\n"
+               "sys.argv = sys.argv[1:]\n"
+               "runpy.run_path(sys.argv[0], run_name='__main__')\n")
+    pa = subprocess.run([sys.executable, "-c", psafter, me, "stop", sd], env=dict(env, FAKE_MODE="ok"),
+                        capture_output=True, text=True, timeout=90)
+    checks.append(("ps that cannot run once stop has sent SIGTERM: exit 1, saying the signal was sent and that whether "
+                   "the server ended cannot be told, no traceback",
+                   pa.returncode == 1 and f"sent SIGTERM to process group {sweep.get('pid')};" in pa.stderr
+                   and "whether it ended cannot be told" in pa.stderr and "Traceback" not in pa.stderr))
+    go("stop", sd)
+    lsof_gone = os.path.join(t, "lsof-gone")
+    os.makedirs(lsof_gone)
+    os.symlink(shutil.which("ps") or "/bin/ps", os.path.join(lsof_gone, "ps"))
+    os.symlink(sys.executable, os.path.join(lsof_gone, "python3"))
+    nl_port = free_port()
+    with contextlib.suppress(FileNotFoundError):
+        os.remove(fake_log + ".mvn")
+    rc, _, err = new("no-lsof", nl_port, deadline="5",
+                     extra_env={"PATH": os.path.join(t, "bin") + os.pathsep + lsof_gone})
+    ran = os.path.exists(fake_log + ".mvn")
+    if rc != 1:  # a server it started anyway is this check's to end
+        go("stop", os.path.join(t, "no-lsof"))
+    checks.append(("lsof not on the PATH: start refuses, saying it cannot tell whether something listens on the port, "
+                   "no traceback, no server started",
+                   rc == 1 and f"cannot tell whether something listens on port {nl_port}" in err and not ran
+                   and "Traceback" not in err))
+    lsof_blind = os.path.join(t, "lsof-blind-bin")  # an lsof that lists nothing, as it lists no other account's process
+    os.makedirs(lsof_blind)
+    with open(os.path.join(lsof_blind, "lsof"), "w") as f:
+        f.write("#!/bin/sh\nexit 1\n")
+    os.chmod(os.path.join(lsof_blind, "lsof"), 0o755)
+    os.symlink(shutil.which("ps") or "/bin/ps", os.path.join(lsof_blind, "ps"))
+    os.symlink(sys.executable, os.path.join(lsof_blind, "python3"))
+    lb_port = free_port()
+    with contextlib.suppress(FileNotFoundError):
+        os.remove(fake_log + ".mvn")
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as holder:
+        holder.bind(("127.0.0.1", lb_port))
+        holder.listen()
+        rc, _, err = new("lsof-blind", lb_port, deadline="5",
+                         extra_env={"PATH": os.path.join(t, "bin") + os.pathsep + lsof_blind})
+    ran = os.path.exists(fake_log + ".mvn")
+    if rc != 1:  # a server it started anyway is this check's to end
+        go("stop", os.path.join(t, "lsof-blind"))
+    checks.append(("a port something listens on at 127.0.0.1 that lsof does not list, as it lists no other account's "
+                   "process: refused, nothing started", rc == 1 and f"already listens on port {lb_port}" in err
+                   and not ran))
+    deaf_dir, deaf_port = os.path.join(t, "deaf"), free_port()
+    p = subprocess.Popen([sys.executable, me, "start", deaf_dir, "--war", war, "--port", str(deaf_port), "--db-url",
+                          url, "--db-user", "root", "--rest", rest, "--legacyui", legacy, "--deadline", "30"],
+                         env=dict(env, FAKE_MODE="ok"), stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    p.stderr.close()  # before anything is said
+    try:
+        rc_deaf = p.wait(timeout=60)
+    except subprocess.TimeoutExpired:
+        p.kill()
+        rc_deaf = "timed out"
+    deaf = rig_of("deaf")
+    checks.append(("start with a stderr whose reader has gone: ready, exit 0, and the server runs; only what it says "
+                   "is lost", rc_deaf == 0 and bool(running(deaf))))
+    rc, _, err = go("stop", deaf_dir, extra_env={"PATH": lsof_gone})
+    gone = not running(deaf)
+    rc2, _, err2 = go("stop", deaf_dir)
+    checks.append(("stop with lsof not on the PATH: the server stopped, and exit 1, saying lsof cannot say whether the "
+                   "port still answers",
+                   rc == 1 and f"lsof cannot say whether port {deaf_port} still answers" in err and gone and rc2 == 0))
+    shut = os.path.join(t, "shut")
+    os.makedirs(shut, mode=0o700)
+    with open(os.path.join(shut, "rig.json"), "w") as f:
+        json.dump({k: v for k, v in rig_of("ok").items() if k != "pid"}, f)
+    os.chmod(os.path.join(shut, "rig.json"), 0)
+    rc, _, err = go("stop", shut)
+    checks.append(("a DIR/rig.json it cannot read: stop says it cannot read it, not that DIR holds no rig",
+                   rc == 1 and "cannot read" in err and "holds no rig" not in err))
+    open(os.path.join(t, "afile"), "w").close()
+    with contextlib.suppress(FileNotFoundError):
+        os.remove(fake_log + ".mvn")
+    rc, _, err = new("afile", free_port())
+    checks.append(("a DIR that is a file: start refuses, saying it cannot read it, no traceback, no server started",
+                   rc == 1 and "cannot read" in err and "Traceback" not in err
+                   and not os.path.exists(fake_log + ".mvn")))
+    nolock = ("import errno, fcntl, runpy, sys\n"
+              "def flock(fd, op):\n"
+              "    raise OSError(errno.ENOLCK, 'No locks available')\n"
+              "fcntl.flock = flock\n"
+              "sys.argv = sys.argv[1:]\n"
+              "runpy.run_path(sys.argv[0], run_name='__main__')\n")
+    lk = os.path.join(t, "nolock")
+    os.makedirs(lk, mode=0o700)
+    with open(os.path.join(lk, "rig.json"), "w") as f:
+        json.dump({k: v for k, v in rig_of("ok").items() if k != "pid"}, f)
+    os.close(os.open(os.path.join(lk, "rig.lock"), os.O_RDWR | os.O_CREAT, 0o600))
+    with contextlib.suppress(FileNotFoundError):
+        os.remove(fake_log + ".mvn")
+    held = [subprocess.run([sys.executable, "-c", nolock, me, *args], env=dict(env, FAKE_MODE="ok"),
+                           capture_output=True, text=True, timeout=60) for args in (("start", lk), ("stop", lk))]
+    checks.append(("a lock the file system does not keep (ENOLCK): start refuses, saying it cannot lock DIR/rig.lock, "
+                   "and stop says it cannot tell whether a start holds it, no traceback, no server started",
+                   held[0].returncode == 1 and "cannot lock" in held[0].stderr and held[1].returncode == 1
+                   and "cannot tell whether a `start` of it holds" in held[1].stderr
+                   and "Traceback" not in held[0].stderr + held[1].stderr and not os.path.exists(fake_log + ".mvn")))
+    rc, out, err = new("unreadable-log", free_port(), mode="dieunreadable")
+    checks.append(("a server that ended and left a log start cannot read: exit 2, saying it cannot read the log, not "
+                   "an empty end", rc == 2 and "cannot read it" in err))
+    rc, out, err = new("unready", free_port(), mode="503always", deadline="4")
+    up = bool(running(rig_of("unready")))
+    rc2, _, _ = go("stop", os.path.join(t, "unready"))
+    checks.append(("a server answering 503 for good: start waits out the deadline, exit 3, and leaves it running until "
+                   "stop", rc == 3 and "last answer: 503" in err and up and rc2 == 0))
+    zt.join(timeout=120)
+    zrc, _, zerr = zres.get("r", ("not run", "", ""))
+    with contextlib.suppress(OSError):
+        zombie.kill()
+    zombie.wait(timeout=10)
+    checks.append(("stop when a process of the group outlives SIGKILL by 10 s (a zombie no signal ends): exit 1, "
+                   "naming it as still running", zrc == 1 and f"still running: {zombie.pid}" in zerr))
+    def unread(stream, *args):  # its read end closed before the command starts, so each write to it fails
+        r, w = os.pipe()
+        os.close(r)
+        try:
+            return subprocess.run([sys.executable, me, *args], env=env, timeout=60, text=True,
+                                  stdout=w if stream == "stdout" else subprocess.PIPE,
+                                  stderr=w if stream == "stderr" else subprocess.PIPE)
+        finally:
+            os.close(w)
+    p = unread("stdout", "--help")
+    checks.append(("--help to a stdout no one reads (its pipe closed): exit 0, not Python's 120 for an output it "
+                   "cannot flush, and nothing said on stderr", p.returncode == 0 and not p.stderr))
+    p = unread("stderr", "start", os.path.join(t, "no-reader-dir"), "--deadline", "nan")
+    checks.append(("a refusal to a stderr no one reads (--deadline nan): exit 1, as with a reader, not Python's 120, "
+                   "nothing made", p.returncode == 1 and not os.path.lexists(os.path.join(t, "no-reader-dir"))))
+
+
+class Parser(argparse.ArgumentParser):
+    """A flag it does not know is refused with exit 1, as any refusal is: argparse's own 2 is the code for a server that
+    ended."""
+
+    def error(self, message):
+        self.print_usage(sys.stderr)
+        sys.exit(f"{self.prog}: error: {message}")
+
+
+def flush_or_drop():
+    """At exit: stdout and stderr flushed, and one whose reader has gone (a closed pipe) pointed at /dev/null, so that
+    what it still holds is dropped and the exit code is not Python's 120 for an output it cannot flush: a refusal, or
+    --help, with no one reading exited 120 (2026-12-23)."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.flush()
+        except (OSError, ValueError, AttributeError):  # no reader, a closed stream, or none at all
+            with contextlib.suppress(OSError, ValueError, AttributeError):
+                os.dup2(os.open(os.devnull, os.O_WRONLY), stream.fileno())
+
+
+def main():
+    atexit.register(flush_or_drop)
+    if sys.argv[1:] == ["--self-test"]:
+        sys.exit(self_test())
+    ap = Parser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("start", epilog=TIMEOUT_ADVICE)
+    s.add_argument("dir")
+    s.add_argument("--war")
+    s.add_argument("--port", type=int)
+    s.add_argument("--db-url")
+    s.add_argument("--db-user")
+    s.add_argument("--omod", action="append", default=[])
+    s.add_argument("--rest", help=f"default {REST}")
+    s.add_argument("--legacyui", help=f"default {LEGACYUI}")
+    s.add_argument("--no-legacyui", action="store_true")
+    s.add_argument("--admin-password", help=f"default {ADMIN_PASSWORD}")
+    s.add_argument("--deadline", type=float, default=DEADLINE)
+    lg = sub.add_parser("login")
+    lg.add_argument("dir")
+    lg.add_argument("--user", default="admin")
+    lg.add_argument("--password")
+    tk = sub.add_parser("token")
+    tk.add_argument("dir")
+    st = sub.add_parser("stop")
+    st.add_argument("dir")
+    a = ap.parse_args()
+    try:
+        if a.cmd == "start":
+            code = start(a.dir, a)
+        elif a.cmd == "login":
+            code = login(a.dir, a.user, a.password or load(os.path.abspath(a.dir))["admin_password"])
+        elif a.cmd == "token":
+            code = token(a.dir)
+        else:
+            code = stop(a.dir)
+    except PsFailed as e:  # each place that has started or signalled something by then says so itself
+        sys.exit(f"omrs-rig: {e}, so it cannot tell which processes run; this command started and signalled "
+                 f"nothing, and sent no request")
+    sys.exit(code)
+
+
+if __name__ == "__main__":
+    main()

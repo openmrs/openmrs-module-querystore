@@ -1,0 +1,1221 @@
+#!/usr/bin/env python3
+"""Watch a pull request and say only what changed: its head, its state, its review decision, each comment, review
+or inline comment posted or edited since the last look, and each review whose state changed since then (one dismissed,
+say). Silent otherwise, network errors included. It does not watch CI checks, as the watches it replaces did:
+`gh pr checks NUMBER --watch` does.
+
+Usage: pr-watch OWNER/REPO NUMBER [--deadline SECS] [--every SECS] [--blind-after SECS] [--follow]
+                [--since TIME [--seen URL,...]] [--head SHA] [--decision DECISION]      pr-watch --self-test
+
+Exits 0 after printing the first change (run it in the background and the exit wakes you), or with --follow prints each
+change and runs to the deadline. Exits 2 when the first look fails (a wrong repository or number, or no login), so a wait
+on a watch that never started does not run on; 3 at the deadline with nothing changed (default 7000 s, longer than the
+longest blind agent's 5400 and under the Bash tool's longest timeout); 4 when every look has failed for --blind-after
+seconds (default 600), since the watch is then blind, and at the deadline whenever the last look failed, since it cannot
+then say that nothing changed; 5 when the pull request is not open at the first look, unless --follow, once it has
+printed what changed from --since, --head and --decision. A gh call with no answer after 60 s, or by the deadline
+(give or take a second), is stopped and counts as a failed look. No look is begun with less time left than twice the
+slowest look so far (60 s at most); the watch ends then, up to that long before the deadline. SIGTERM, SIGINT or SIGHUP
+ends it with 128 plus the signal's number (143 for the SIGTERM the Bash tool sends at its timeout), and with the resume
+line below once a look has worked; a signal the caller left ignored, as nohup leaves SIGHUP, stays ignored.
+
+From the Bash tool, run it with run_in_background and a `timeout` above --deadline: the tool stops a background command
+at 10 minutes unless its timeout says longer, and at 2 hours at most (Claude Code 2.1.354), so the default --deadline
+of 7000 s goes with a timeout of 7200000.
+
+A look reads the last 20 comments and reviews, and the first 30 inline comments of each review; an inline comment is new
+with its review, since GitHub posts a review's inline comments with it. It never says that a comment, review or inline
+comment was deleted, nor reports a comment or review that first shows up in a look after a newer one of its kind was
+seen, since that cannot be told from an older one moving into the window in place of one deleted. One by an account
+since deleted is by ghost, as GitHub shows it. The start line names the newest of each kind, and every exit once a look
+has worked, but an end by a signal it does not catch (SIGKILL, say) or by a write to stdout or stderr that fails, as to
+a pipe whose reader has gone (exit 120), prints the --since, --seen, --head and --decision that start the next watch
+where this one ended (--seen names what this watch saw in the second of --since). The next watch reports what was posted
+or edited after that mark, and a head or review decision other than those; not a review whose state changed between the
+two watches while the decision stayed, since states are compared review by review only between the looks of one watch.
+
+Why (2026-12-22, from that day's mining of 74 pr-review sessions): watches expired after about 30 minutes in three
+sessions, others woke with nothing changed (6 times in one session), and in one a reply sat unseen for 83 minutes because
+the watch covered the head and checks but not comments.
+"""
+import argparse
+import contextlib
+import json
+import math
+import os
+import re
+import select
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+
+TIMEOUT_ADVICE = " ".join(re.search(r"From the Bash tool, run it.*?timeout of 7200000\.", __doc__, re.S).group(0).split())
+LAST, INLINE = 20, 30
+GH_LIMIT = 60  # seconds a gh call may take
+SIGNALS = (signal.SIGTERM, signal.SIGINT, signal.SIGHUP)
+QUERY = f"""query($owner: String!, $name: String!, $number: Int!) {{ repository(owner: $owner, name: $name) {{
+  pullRequest(number: $number) {{ headRefOid state reviewDecision createdAt
+    comments(last: {LAST}) {{ nodes {{ url createdAt publishedAt lastEditedAt author {{ login }} }} }}
+    reviews(last: {LAST}) {{ nodes {{ url state createdAt submittedAt lastEditedAt author {{ login }}
+      comments(first: {INLINE}) {{ nodes {{ url createdAt publishedAt lastEditedAt author {{ login }} }} }} }} }} }} }} }}"""
+KINDS = ("comment", "review", "inline comment")
+TIME = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z")
+
+
+def gh(args, timeout):
+    """gh's JSON answer. RuntimeError when gh does not start, fails, answers with what is not JSON, or has no answer
+    after `timeout` seconds, when it is stopped with everything it started."""
+    try:
+        p = subprocess.Popen(["gh", *args], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                             start_new_session=True)
+    except OSError as e:
+        raise RuntimeError(f"gh did not start: {e}") from None
+    try:
+        out, err = p.communicate(timeout=timeout)
+    except BaseException as e:
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except OSError:
+            pass
+        try:
+            p.communicate(timeout=5)
+        except subprocess.TimeoutExpired:
+            pass
+        if isinstance(e, subprocess.TimeoutExpired):
+            raise RuntimeError(f"gh gave no answer in {timeout:.0f} s") from None
+        raise
+    if p.returncode:
+        text = err.strip() or out.strip()
+        raise RuntimeError(text.splitlines()[-1] if text else f"gh exited {p.returncode}")
+    try:
+        return json.loads(out)
+    except ValueError:
+        raise RuntimeError(f"gh's answer is not JSON: {out[:200]!r}") from None
+
+
+def at(value, what):
+    """A GitHub time, to the second, so that times compare as strings; TypeError for anything else."""
+    if not (isinstance(value, str) and TIME.fullmatch(value)):
+        raise TypeError(f"{what} is {value!r}, not a time")
+    return re.sub(r"\.\d+Z$", "Z", value)
+
+
+def look(repo, number, timeout):
+    """One look at the pull request: its head, state, review decision and creation time, and its comments, reviews and
+    inline comments by url, each as (kind, author, when it was posted, when it was last edited, review state, the url
+    of an inline comment's review). A review is posted when submitted, and an inline comment with its review, whenever
+    it was written: so a pending review, your own, is left out with its comments."""
+    owner, name = repo.split("/", 1)
+    # -f, not -F, for the names: gh's -F makes an all-digit value a number and true, false or null JSON's, and GitHub
+    # refused a String given one (gh api --help)
+    d = gh(["api", "graphql", "-f", f"query={QUERY}", "-f", f"owner={owner}", "-f", f"name={name}",
+            "-F", f"number={number}"], timeout)
+    try:
+        pr = ((d.get("data") or {}).get("repository") or {}).get("pullRequest")
+        if not pr:
+            raise RuntimeError(f"no pull request {repo}#{number}: {json.dumps(d.get('errors') or d)[:200]}")
+        items = {}
+
+        def add(kind, node, when, state=None, review=None):
+            edited = node.get("lastEditedAt")
+            # GitHub answers no author for an account since deleted, and shows it as ghost
+            items[node["url"]] = (kind, (node.get("author") or {}).get("login") or "ghost",
+                                  at(when, f"{kind} {node['url']}"),
+                                  edited and at(edited, f"the edit of {node['url']}"), state, review)
+
+        for c in pr["comments"]["nodes"]:
+            if c:
+                add("comment", c, c.get("publishedAt") or c["createdAt"])
+        for r in pr["reviews"]["nodes"]:
+            if r and r["state"] != "PENDING":
+                add("review", r, r.get("submittedAt") or r["createdAt"], r["state"])
+                for c in r["comments"]["nodes"]:
+                    if c:
+                        add("inline comment", c, c.get("publishedAt") or c["createdAt"], review=r["url"])
+        if not isinstance(pr["headRefOid"], str):
+            raise TypeError(f"the head is {pr['headRefOid']!r}")
+        return {"head": pr["headRefOid"], "state": pr["state"], "review decision": pr.get("reviewDecision") or "none",
+                "created": at(pr["createdAt"], "the pull request's creation"), "items": items}
+    except (AttributeError, KeyError, TypeError) as e:
+        raise RuntimeError(f"an answer pr-watch cannot read ({type(e).__name__}: {e}): {json.dumps(d)[:200]}") from None
+
+
+def describe(url, item):
+    kind, who, when, edited, state, review = item
+    return f"{kind}{f' ({state})' if state else ''} by {who} at {when}: {url}"
+
+
+def newest(seen):
+    """The newest item of each kind in a look, as kind -> (url, item)."""
+    best = {}
+    for url, item in seen["items"].items():
+        if item[0] not in best or item[2] > best[item[0]][1][2]:
+            best[item[0]] = (url, item)
+    return best
+
+
+def changes(old, new, known, floor):
+    """What look `new` shows that look `old` did not, in time order. `known` maps every url seen so far to its last edit
+    and review state, and is brought up to date. A comment or review not known is new only when posted no earlier than
+    `floor` gives for its kind (the newest at the last look), so a deleted one, or an older one moving into the window
+    in its place, is not new. An inline comment not known is new only with its review: one moving into its review's
+    window of 30, or coming into view with an older review, is not new either."""
+    lines = [(None, f"{key} {old[key]} -> {new[key]}") for key in ("head", "state", "review decision")
+             if old[key] != new[key]]
+    fresh = {url for url, (kind, _, when, _, _, _) in new["items"].items() if url not in known
+             and kind != "inline comment" and (floor.get(kind) is None or when >= floor[kind])}
+    for url, item in new["items"].items():
+        kind, who, when, edited, state, review = item
+        if url not in known:
+            if url in fresh or (kind == "inline comment" and review in fresh):
+                lines.append((when, f"new {describe(url, item)}"))
+        else:
+            was_edited, was = known[url]
+            if edited and edited != was_edited:
+                lines.append((edited, f"edited {kind} by {who} at {edited}: {url}"))
+            if state != was:
+                lines.append((None, f"{kind} by {who} at {when} {was} -> {state}: {url}"))
+        known[url] = (edited, state)
+    return [line for _, line in sorted(lines, key=lambda x: (x[0] is not None, x[0] or ""))]
+
+
+class Gone(BaseException):
+    """A write to stdout or stderr failed, as to a pipe whose reader has gone: the watch ends with exit 120, the code
+    Python gives a failed write of its output. A start line that could not be written ended the watch in an uncaught
+    error, its exit 120 only by that rule (2026-12-23)."""
+
+
+def put(line, err=False):
+    try:
+        print(line, file=sys.stderr if err else sys.stdout, flush=True)
+    except (OSError, ValueError):
+        raise Gone() from None
+
+
+def stamp():
+    return time.strftime("%H:%M:%SZ", time.gmtime())
+
+
+def report(tag, found):
+    for line in found:
+        put(f"pr-watch: {tag} {stamp()}: {line}")
+    return bool(found)
+
+
+class Stopped(BaseException):
+    """A signal to pr-watch, raised from its handler so that a sleep or a gh call ends at once."""
+    raised = False
+
+    def __init__(self, signum):
+        super().__init__(signum)
+        self.signum = signum
+
+
+def on_signal(signum, _):
+    # One stop: a second signal must not cut the resume line short, so its handler does nothing. Set to SIG_IGN here,
+    # a second one already waiting was reported as "ignored due to race condition", with a traceback (2026-12-23)
+    if not Stopped.raised:
+        Stopped.raised = True
+        raise Stopped(signum)
+
+
+def watch(repo, number, deadline, every, follow, blind_after, since=None, head=None, decision=None, seen_then=None):
+    tag = f"{repo}#{number}"
+    end = time.monotonic() + deadline
+
+    def budget():
+        return max(1.0, min(GH_LIMIT, end - time.monotonic()))
+
+    seen = None  # until a look has worked, and with it the resume line
+    said = False  # whether what the first look found has been said
+
+    def finish(code):
+        # Until what the first look found is said, the next watch starts where this one did: from the caller's own
+        # --since, --seen, --head and --decision, and from the first look for each not given. A signal before then left
+        # the resume line past what was not yet said, and the next watch said nothing changed (2026-12-23).
+        given = since if since and not said else None
+        mark = given or max([since or "", seen["created"], *(i[2] for i in seen["items"].values()),
+                             *(i[3] for i in seen["items"].values() if i[3])])
+        at_mark = (sorted(seen_then) if given and seen_then is not None else
+                   [u for u, i in seen["items"].items() if i[0] != "inline comment" and i[2] == mark])
+        put(f"pr-watch: to go on from here without missing a change: pr-watch {repo} {number} --since {mark} "
+            f"--seen {','.join(at_mark) or 'none'} --head {head if head and not said else seen['head']} "
+            f"--decision {decision if decision and not said else seen['review decision']}", err=True)
+        return code
+
+    # One try from before the first look to the end: a signal between that look's own try and a second one, or while a
+    # failed first look was said, ended in a traceback and exit 1 (2026-12-23)
+    try:
+        began = time.monotonic()
+        try:
+            seen = look(repo, number, budget())
+        except RuntimeError as e:
+            put(f"pr-watch: the first look at {tag} failed, so nothing is watched: {e}", err=True)
+            return 2
+        # No look is begun that the deadline would cut short: a look at the deadline itself, given its last second,
+        # failed against GitHub, whose answers take a second or two, and the watch read as blind. One needs twice the
+        # slowest so far.
+        room = min(GH_LIMIT, 2 * (time.monotonic() - began))
+        if since:  # what the last watch saw: posted before its mark, or in the mark's second and named by --seen
+            def saw(u, i):
+                if i[2] < since:
+                    return True
+                if i[2] > since:
+                    return False
+                return seen_then is None or u in seen_then or (i[0] == "inline comment" and i[5] in seen_then)
+            known = {u: (i[3] if i[3] and i[3] <= since else None, i[4]) for u, i in seen["items"].items() if saw(u, i)}
+        else:
+            known = {u: (i[3], i[4]) for u, i in seen["items"].items()}
+        old_head = seen["head"] if not head or seen["head"].startswith(head) else head
+        found = changes({**seen, "head": old_head, "review decision": decision or seen["review decision"]}, seen,
+                        known, dict.fromkeys(KINDS, since))
+        if seen["state"] != "OPEN" and not follow:  # after the comparison: a change made before it closed is still said
+            report(tag, found)
+            said = True
+            put(f"pr-watch: {tag} is {seen['state']}, so nothing is watched")
+            return finish(5)
+
+        until = time.strftime("%H:%M:%SZ", time.gmtime(time.time() + max(0.0, end - time.monotonic())))
+        put(f"pr-watch: watching {tag} at head {seen['head'][:12]}, {seen['state']}, review decision "
+            f"{seen['review decision']}, every {every:g} s until {until} (deadline {deadline:g} s, blind after "
+            f"{blind_after:g} s of failed looks)", err=True)
+        for kind, (url, item) in sorted(newest(seen).items(), key=lambda x: KINDS.index(x[0])):
+            put(f"pr-watch: newest {describe(url, item)}", err=True)
+        changed = report(tag, found)
+        said = True
+        if changed and not follow:
+            return finish(0)
+        floor = {kind: item[2] for kind, (url, item) in newest(seen).items()}
+        fail_since = fail_clock = last_error = None
+        blind_said = False
+        while True:
+            left = end - time.monotonic()
+            if left <= room:
+                if fail_since is not None:
+                    put(f"pr-watch: {tag}: every look since {fail_clock} failed, so what changed after then is not "
+                        f"known: {last_error}")
+                    return finish(4)
+                if not changed:
+                    span = f"{deadline / 60:.0f} min" if deadline >= 120 else f"{deadline:.0f} s"
+                    put(f"pr-watch: {tag}: nothing changed in {span}")
+                return finish(0 if changed else 3)
+            time.sleep(min(every, left - room))
+            began = time.monotonic()
+            try:
+                now = look(repo, number, budget())
+            except RuntimeError as e:
+                last_error = e
+                if fail_since is None:
+                    fail_since, fail_clock = time.monotonic(), stamp()
+                if not blind_said and time.monotonic() - fail_since >= blind_after:
+                    put(f"pr-watch: {tag}: every look since {fail_clock} has failed, so the watch is blind: {e}")
+                    if not follow:
+                        return finish(4)
+                    blind_said = True
+                continue
+            room = max(room, min(GH_LIMIT, 2 * (time.monotonic() - began)))
+            if blind_said:
+                put(f"pr-watch: {tag} {stamp()}: looks work again")
+            fail_since, blind_said = None, False
+            found = changes(seen, now, known, floor)
+            floor = {kind: item[2] for kind, (url, item) in newest(now).items()}
+            new = report(tag, found)
+            seen = now  # once its changes are said: a signal before then leaves the resume line before this look
+            if new:
+                changed = True
+                if not follow:
+                    return finish(0)
+    except Stopped as s:
+        if seen is None:
+            put(f"pr-watch: stopped by signal {s.signum} before a look at {tag} worked, so nothing was watched",
+                err=True)
+            return 128 + s.signum
+        put(f"pr-watch: {tag}: stopped by signal {s.signum}")
+        return finish(128 + s.signum)
+
+
+FAKE_GH = r'''#!/usr/bin/env python3
+import json, os, re, sys, time
+path = os.environ["FAKE_STATE"]
+with open(path + ".pids", "a") as f:
+    f.write(f"{os.getpid()}\n")
+s = json.load(open(path))
+s["calls"] = s.get("calls", 0) + 1
+s.setdefault("t0", time.time())
+with open(path + ".tmp", "w") as f:
+    json.dump(s, f)
+os.replace(path + ".tmp", path)
+if "timed" in s:
+    step = [st for t, st in s["timed"] if t <= time.time() - s["t0"]][-1]
+else:
+    step = s["plan"][min(s["calls"], len(s["plan"])) - 1]
+if step == "hang":
+    time.sleep(30)
+if step == "kid":  # a child of gh's own, which outlives gh unless gh's whole group is stopped
+    import subprocess
+    kid = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(300)", __file__])
+    for name in (".kid", ".pids"):
+        with open(path + name, "a") as f:
+            f.write(f"{kid.pid}\n")
+    time.sleep(30)
+if step == "error":
+    print("error connecting to api.github.com", file=sys.stderr); sys.exit(1)
+if step == "missing":
+    print("GraphQL: Could not resolve to a PullRequest with the number of 7.", file=sys.stderr); sys.exit(1)
+if step == "list":
+    print("[]"); sys.exit(0)
+if step == "nopr":  # GitHub's answer for a number that names no pull request, with no error
+    print(json.dumps({"data": {"repository": {"pullRequest": None}}})); sys.exit(0)
+time.sleep(step.get("slow", 0))  # a look as long as GitHub's own, which take a second or two
+time.sleep(step.get("hang", 0))  # no answer for that long, then the answer
+query = next(a[len("query="):] for a in sys.argv if a.startswith("query="))
+fields, args = {}, sys.argv[1:]
+for flag, pair in zip(args, args[1:]):
+    if flag in ("-f", "-F"):
+        k, _, v = pair.partition("=")
+        if flag == "-F":  # gh's own conversion of a -F value (gh api --help)
+            v = int(v) if re.fullmatch(r"[+-]?\d+", v) else {"true": True, "false": False, "null": None}.get(v, v)
+        fields[k] = v
+for k, kind in (("owner", "String"), ("name", "String"), ("number", "Int")):
+    v = fields.get(k)
+    if not (isinstance(v, str) if kind == "String" else isinstance(v, int) and not isinstance(v, bool)):
+        print(f"GraphQL: Variable ${k} of type {kind}! was provided invalid value", file=sys.stderr); sys.exit(1)
+last = lambda what: int(re.search(what + r"\(last: (\d+)\)", query).group(1))
+first = int(re.search(r"comments\(first: (\d+)\)", query).group(1))
+def selection(text):
+    """The fields a query asks for, as {name: its own selection, or None}: GitHub answers with those alone."""
+    toks = re.findall(r"\([^)]*\)|[{}]|\w+", text[text.index("{"):])
+    def block(i):
+        out, i = {}, i + 1
+        while toks[i] != "}":
+            name, i = toks[i], i + 1
+            if toks[i].startswith("("):
+                i += 1
+            if toks[i] == "{":
+                out[name], i = block(i)
+            else:
+                out[name] = None
+        return out, i + 1
+    return block(0)[0]
+def keep(value, fields):
+    if fields is None or value is None:
+        return value
+    if isinstance(value, list):
+        return [keep(v, fields) for v in value]
+    return {k: keep(value[k], sub) for k, sub in fields.items() if k in value}
+pr = {"headRefOid": step.get("head", "a" * 40), "state": step.get("state", "OPEN"),
+      "reviewDecision": step.get("decision"), "createdAt": "2026-12-20T00:00:00Z",
+      "comments": {"nodes": step.get("comments", [])[-last("comments"):]},
+      "reviews": {"nodes": [r and {**r, "comments": {"nodes": r["comments"]["nodes"][:first]}}
+                            for r in step.get("reviews", [])][-last("reviews"):]}}
+if step.get("junk"):
+    del pr["comments"]
+print(json.dumps(keep({"data": {"repository": {"pullRequest": pr}}}, {"data": selection(query)})))
+'''
+
+# pr-watch, sending itself SIGTERM at one point of its own code, which a signal from outside cannot be timed to hit: at
+# watch's first line (begun), at its first line after the first look worked (worked) or failed (failed), as watch
+# returns (returning), as main exits once watch has returned (exiting), as what the first look found is about to be
+# said (first said), as what a later look found is (later said), and between the first and the second line of that
+# (between)
+SIGNAL_AT = r'''
+import os, runpy, signal, sys
+me, at = sys.argv[1], sys.argv[2]
+sys.argv = [me, *sys.argv[3:]]
+first, reports = [], []
+
+def stop():
+    sys.settrace(None)
+    os.kill(os.getpid(), signal.SIGTERM)
+
+def local(frame, event, arg):
+    name = frame.f_code.co_name
+    if name == "look" and event == "return" and not first:
+        first.append("worked" if arg is not None else "failed")
+    elif (name == "watch" and event == "line" and at in ("begun", *first)
+          or name == "watch" and event == "return" and at == "returning"
+          or name == "main" and event == "exception" and at == "exiting" and arg[0] is SystemExit):
+        stop()
+    return local
+
+def called(frame, event, arg):
+    if frame.f_code.co_filename != me:
+        return None
+    name = frame.f_code.co_name
+    if name == "report":  # what a look found, about to be said
+        reports.append([frame.f_locals["found"], 0])
+        if reports[-1][0] and at == ("first said" if len(reports) == 1 else "later said"):
+            stop()
+    elif name == "stamp" and frame.f_back.f_code.co_name == "report":  # one line of it, about to be said
+        reports[-1][1] += 1
+        if at == "between" and len(reports) > 1 and reports[-1][1] == 2:
+            stop()
+    return local if name in ("look", "watch", "main") else None
+
+sys.settrace(called)
+runpy.run_path(me, run_name="__main__")
+'''
+
+
+# pr-watch with GH_LIMIT, which caps both a gh call's time and the room a look needs before the deadline, set to the
+# number of seconds given, since a self-test cannot wait for 60; it says on stderr, as the seconds then left before its
+# deadline, when each look began and ended
+CAPPED = r'''
+import runpy, sys, time
+me, limit = sys.argv[1], float(sys.argv[2])
+sys.argv = [me, *sys.argv[3:]]
+
+def module(frame, event, arg):
+    if frame.f_globals.get("GH_LIMIT") == 60:
+        frame.f_globals["GH_LIMIT"] = limit
+    return module
+
+def called(frame, event, arg):
+    if frame.f_code.co_filename != me:
+        return None
+    if frame.f_code.co_name == "<module>":
+        return module
+    if frame.f_code.co_name == "look":
+        end = frame.f_back.f_locals["end"]
+        print(f"look begun {end - time.monotonic():.3f}", file=sys.stderr, flush=True)
+
+        def ended(f, ev, a):
+            if ev == "return":
+                print(f"look ended {end - time.monotonic():.3f}", file=sys.stderr, flush=True)
+            return ended
+        return ended
+    return None
+
+sys.settrace(called)
+runpy.run_path(me, run_name="__main__")
+'''
+
+
+def self_test():
+    t = tempfile.mkdtemp()
+    fake = os.path.join(t, "gh")
+    checks = []
+    try:
+        run_checks(t, fake, checks)
+    except Exception as e:  # a case that raised: the checks before it are reported, and the stop as one that fails;
+        import traceback  # a traceback alone hid them all, so a mutant that broke a case read as no check (2026-12-23)
+        traceback.print_exc()
+        checks.append((f"the self-test ran to its end; it stopped after {len(checks)} checks at {type(e).__name__}: "
+                       f"{e}", False))
+    finally:
+        for pid in fakes_alive(t, fake, ("state.json", "long.json", "capped.json")):
+            os.kill(pid, signal.SIGKILL)
+        shutil.rmtree(t, ignore_errors=True)
+    failed = [n for n, ok in checks if not ok]
+    for n in failed:
+        print("FAIL", n)
+    print(f"{len(checks) - len(failed)} of {len(checks)} checks pass")
+    return 1 if failed else 0
+
+
+def fakes_alive(t, fake, states=("state.json",)):
+    """The fake gh processes still running: a recorded pid counts only while its command line is the fake's."""
+    pids = []
+    for name in (state + ".pids" for state in states):
+        with contextlib.suppress(FileNotFoundError):
+            pids += [int(x) for x in open(os.path.join(t, name)).read().split()]
+    alive = []
+    for pid in set(pids):
+        p = subprocess.run(["ps", "-p", str(pid), "-o", "command="], capture_output=True, text=True)
+        if p.returncode == 0 and fake in p.stdout:
+            alive.append(pid)
+    return alive
+
+
+def run_checks(t, fake, checks):
+    with open(fake, "w") as f:
+        f.write(FAKE_GH)
+    os.chmod(fake, 0o755)
+    empty = os.path.join(t, "empty")
+    os.mkdir(empty)
+    env = dict(os.environ, PATH=t + os.pathsep + os.environ["PATH"], FAKE_STATE=os.path.join(t, "state.json"))
+    me = os.path.abspath(__file__)
+    took = [0.0]
+
+    def run(plan, *args, timed=None, every="0.05", path=None, repo="o/r"):
+        with open(env["FAKE_STATE"], "w") as f:
+            json.dump({"timed": timed} if timed else {"plan": plan}, f)
+        start = time.monotonic()
+        try:
+            p = subprocess.run([sys.executable, me, repo, "7", *(("--every", every) if every else ()), *args],
+                               capture_output=True, text=True, env=dict(env, PATH=path) if path else env, timeout=20)
+            result = p.returncode, p.stdout, p.stderr
+        except subprocess.TimeoutExpired as e:
+            text = [x.decode(errors="replace") if isinstance(x, bytes) else (x or "") for x in (e.stdout, e.stderr)]
+            result = "timed out", text[0], text[1]
+        took[0] = time.monotonic() - start
+        return result
+
+    def calls(state):
+        with contextlib.suppress(OSError, ValueError), open(state) as f:
+            return json.load(f).get("calls", 0)
+        return 0
+
+    def until(condition, limit=20):
+        end = time.monotonic() + limit
+        while time.monotonic() < end and not condition():
+            time.sleep(0.05)
+        return condition()
+
+    # gh's own limit takes a minute to see, so that watch runs beside the checks below, on a fake of its own
+    base = {"head": "a" * 40}
+    long_state = os.path.join(t, "long.json")
+    with open(long_state, "w") as f:
+        json.dump({"plan": [base, {**base, "hang": 90}, base]}, f)
+    long_run = {}
+
+    def watch_long():
+        begun = time.monotonic()
+        p = subprocess.Popen([sys.executable, me, "o/r", "7", "--every", "0.05", "--deadline", "200", "--blind-after",
+                              "0"], env=dict(env, FAKE_STATE=long_state), stdout=subprocess.PIPE,
+                             stderr=subprocess.PIPE, text=True)
+        try:
+            out, err = p.communicate(timeout=120)
+            long_run.update(rc=p.returncode, out=out, err=err)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            out, err = p.communicate()
+            long_run.update(rc="timed out", out=out, err=err)
+        long_run["took"] = time.monotonic() - begun
+
+    long_thread = threading.Thread(target=watch_long)
+    long_thread.start()
+    capped_runs = []
+
+    def watch_capped():
+        """Two watches with gh's limit at 8 s, through CAPPED: a first look of 5.5 s, and one of 5.5 s after two quick
+        ones. With no cap on the room, twice 5.5 s, the first would end at that look and the second look on less."""
+        state = os.path.join(t, "capped.json")
+        for plan, deadline in (([{**base, "slow": 5.5}, base], 16), ([base, base, {**base, "slow": 5.5}, base], 18)):
+            with open(state, "w") as f:
+                json.dump({"plan": plan}, f)
+            try:
+                p = subprocess.run([sys.executable, "-c", CAPPED, me, "8", "o/r", "7", "--every", "0.2", "--deadline",
+                                    str(deadline)], env=dict(env, FAKE_STATE=state), capture_output=True, text=True,
+                                   timeout=60)
+                capped_runs.append((p.returncode, p.stdout, p.stderr))
+            except subprocess.TimeoutExpired:
+                capped_runs.append(("timed out", "", ""))
+
+    capped_thread = threading.Thread(target=watch_capped)
+    capped_thread.start()
+
+    def c(n, who, when, edited=None, published=None):
+        return {"url": f"https://x/{n}", "createdAt": when, "publishedAt": published or when, "lastEditedAt": edited,
+                "author": {"login": who}}
+
+    def r(n, who, when, state="COMMENTED", inline=(), created=None):
+        return {"url": f"https://x/{n}", "state": state, "createdAt": created or when, "submittedAt": when,
+                "lastEditedAt": None, "author": {"login": who}, "comments": {"nodes": list(inline)}}
+
+    base, b40 = {"head": "a" * 40}, "b" * 40
+    c1, c2, c3 = (c("c1", "ann", "2026-12-22T01:00:00Z"), c("c2", "bob", "2026-12-22T01:01:00Z"),
+                  c("c3", "cy", "2026-12-22T01:02:00Z"))
+    pending = {**r("r0", "me", None, "PENDING", [c("p1", "me", "2026-12-22T01:30:00Z")]), "createdAt": "2026-12-22T01:29:00Z"}
+    review = r("r1", "bob", "2026-12-22T02:00:00Z", "CHANGES_REQUESTED")
+    i1 = c("i1", "cy", "2026-12-22T03:00:00Z")
+    with_inline = r("r2", "cy", "2026-12-22T03:00:00Z", inline=[i1])
+
+    rc, out, err = run([base, base, base, {"head": b40}])
+    checks.append(("silent while nothing changes, then the new head, exit 0",
+                   rc == 0 and out.count("\n") == 1 and "head " + "a" * 40 + " -> " + b40 in out))
+    rc, out, err = run([base, {**base, "comments": [c1]}])
+    checks.append(("a new comment, with who and where", rc == 0 and "new comment by ann at 2026-12-22T01:00:00Z: https://x/c1" in out))
+    rc, out, err = run([base, {**base, "reviews": [pending]}, {**base, "reviews": [pending, review]}])
+    checks.append(("a pending review of your own is not a change, nor its inline comments; a submitted one is",
+                   rc == 0 and "new review (CHANGES_REQUESTED) by bob" in out and "r0" not in out and "p1" not in out))
+    rc, out, err = run([base, {**base, "reviews": [with_inline]}])
+    checks.append(("a new inline comment", rc == 0 and "new inline comment by cy at 2026-12-22T03:00:00Z: https://x/i1" in out))
+    rc, out, err = run([base, {**base, "decision": "APPROVED", "state": "MERGED"}])
+    checks.append(("state and review decision", rc == 0 and "state OPEN -> MERGED" in out
+                   and "review decision none -> APPROVED" in out))
+    rc, out, err = run(["missing"])
+    checks.append(("a first look that fails: exit 2, nothing watched", rc == 2 and "nothing is watched" in err and not out))
+    rc, out, err = run([base, "error", "error", base, {"head": "c" * 40}])
+    checks.append(("a few failed looks are silent, and the watch goes on", rc == 0 and out.count("\n") == 1 and "c" * 40 in out))
+    rc, out, err = run([base, "error"], "--blind-after", "0.3")
+    checks.append(("looks failing past --blind-after: exit 4, said once", rc == 4 and out.count("\n") == 1
+                   and "so the watch is blind" in out))
+    rc, out, err = run([base], "--deadline", "0.4")
+    checks.append(("the deadline with nothing changed: exit 3, said", rc == 3 and "nothing changed" in out))
+    rc, out, err = run([base], "--deadline", "2", every="15")
+    checks.append(("a wait longer than the time left is cut at the deadline: exit 3 near it, not a wait later",
+                   rc == 3 and took[0] < 8))
+    rc, out, err = run([base, {**base, "slow": 1.5}], "--deadline", "5", every="0.5")
+    checks.append(("looks that come to take 1.5 s: none is begun that the deadline would cut short, so nothing changed "
+                   "is exit 3, not blind", rc == 3 and "nothing changed" in out and "not known" not in out))
+    rc, out, err = run(None, "--deadline", "10", timed=[[0, {**base, "slow": 2.5}], [1, base], [6.5, "error"]])
+    checks.append(("a first look of 2.5 s, fast ones after it, and failing ones from 6.5 s: none is begun with less "
+                   "time left than twice the slowest so far, so the watch ends before they fail: nothing changed, "
+                   "exit 3", rc == 3 and "nothing changed" in out and "not known" not in out))
+    # A check that needs several looks gets a deadline with room for them on a loaded machine, where a look of the fake
+    # takes a few tenths of a second: none is begun with less time left than twice the slowest so far.
+    rc, out, err = run([base, {**base, "comments": [c1]}, {**base, "comments": [c1], "reviews": [with_inline]}],
+                       "--follow", "--deadline", "3")
+    checks.append(("--follow prints each change and runs to the deadline", rc == 0 and out.count("\n") == 3
+                   and "new comment by ann" in out and "new review (COMMENTED) by cy" in out
+                   and "new inline comment by cy" in out))
+    c1_edited = {**c1, "lastEditedAt": "2026-12-22T06:00:00Z"}
+    rc, out, err = run([{**base, "comments": [c1]}, {**base, "comments": [c1_edited]}], "--follow", "--deadline", "2")
+    checks.append(("--follow says an edit once, not at each look after it", rc == 0
+                   and out.count("edited comment by ann at 2026-12-22T06:00:00Z") == 1))
+    rc, out, err = run([{**base, "reviews": [review]}, {**base, "reviews": [{**review, "state": "DISMISSED"}]}],
+                       "--follow", "--deadline", "2")
+    checks.append(("--follow says a review's change of state once, not at each look after it",
+                   rc == 0 and out.count("CHANGES_REQUESTED -> DISMISSED") == 1))
+    with open(env["FAKE_STATE"], "w") as f:
+        json.dump({"plan": [base, {**base, "comments": [c1]}]}, f)
+    p = subprocess.Popen([sys.executable, me, "o/r", "7", "--every", "0.05", "--deadline", "30", "--follow"], env=env,
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    said, end = b"", time.monotonic() + 10
+    while (b"\n" not in said and p.poll() is None and time.monotonic() < end
+           and select.select([p.stdout], [], [], max(0.0, end - time.monotonic()))[0]):
+        said += os.read(p.stdout.fileno(), 4096)
+    running = p.poll() is None
+    p.send_signal(signal.SIGTERM)
+    try:
+        p.communicate(timeout=10)
+    except subprocess.TimeoutExpired:
+        p.kill()
+        p.communicate()
+    checks.append(("each line is written when it is said, not when the watch ends: --follow's first change is read "
+                   "while the watch runs", running and b"new comment by ann" in said))
+    rc, out, err = run([base, {**base, "comments": [c1]}])
+    checks.append(("the start line names what is watched", "watching o/r#7 at head aaaaaaaaaaaa, OPEN" in err))
+
+    rc, out, err = run(["hang"], "--deadline", "2")
+    gone = not fakes_alive(t, fake)
+    checks.append(("a gh that hangs at the first look is stopped by the deadline: exit 2, nothing left running",
+                   rc == 2 and "no answer in 2 s" in err and took[0] < 8 and gone))
+    rc, out, err = run([base, "hang"], "--deadline", "2")
+    gone = not fakes_alive(t, fake)
+    checks.append(("a gh that hangs at a later look is stopped by the deadline: exit 4, nothing left running",
+                   rc == 4 and "every look since" in out and took[0] < 8 and gone))
+    rc, out, err = run([base, "error"], "--deadline", "2.5")
+    checks.append(("looks failing at the deadline: exit 4, said, and not 'nothing changed'",
+                   rc == 4 and "so what changed after then is not known" in out and "nothing changed" not in out))
+    rc, out, err = run([base, "error"], "--follow", "--blind-after", "0.3", "--deadline", "3")
+    checks.append(("--follow, blind to the deadline: blind said once, exit 4, not 'nothing changed'",
+                   rc == 4 and out.count("so the watch is blind") == 1 and "is not known" in out
+                   and "nothing changed" not in out))
+    rc, out, err = run(None, "--follow", "--blind-after", "0.3", "--deadline", "2.5",
+                       timed=[[0, base], [0.3, "error"], [1.2, {**base, "comments": [c1]}]], every="0.1")
+    checks.append(("--follow goes on after going blind, says when looks work again, and reports what came",
+                   rc == 0 and "so the watch is blind" in out and "looks work again" in out and "new comment by ann" in out
+                   and out.index("blind") < out.index("looks work again") < out.index("new comment by ann")))
+    rc, out, err = run(None, "--blind-after", "1", "--deadline", "3", every="0.1",
+                       timed=[[0, base], [0.3, "error"], [0.7, base], [1.0, "error"], [1.4, base], [1.7, "error"],
+                              [2.1, base]])
+    checks.append(("a good look starts the blind count again: short failures never add up to blind",
+                   rc == 3 and "blind" not in out))
+    rc, out, err = run([{**base, "comments": [c1]}, {**base, "comments": [c1, c3, c2]}])
+    checks.append(("two comments between looks are both printed, in time order",
+                   rc == 0 and "new comment by bob" in out and "new comment by cy" in out
+                   and out.index("https://x/c2") < out.index("https://x/c3")))
+    c1b = c("c1b", "dee", "2026-12-22T01:00:00Z")
+    rc, out, err = run([{**base, "comments": [c1]}, {**base, "comments": [c1, c1b]}])
+    checks.append(("a comment posted in the same second as the newest is still new",
+                   rc == 0 and "new comment by dee" in out))
+    r5 = r("r5", "eve", "2026-12-22T05:00:00Z", created="2026-12-22T01:00:00Z")
+    r6 = r("r6", "fay", "2026-12-22T04:00:00Z", created="2026-12-22T03:00:00Z")
+    rc, out, err = run([{**base, "comments": [c1], "reviews": [r5, r6, with_inline]}, {"head": b40}])
+    checks.append(("the start line names the newest comment, review (by submission) and inline comment",
+                   "newest comment by ann at 2026-12-22T01:00:00Z: https://x/c1" in err
+                   and "newest review (COMMENTED) by eve at 2026-12-22T05:00:00Z: https://x/r5" in err
+                   and "newest inline comment by cy at 2026-12-22T03:00:00Z: https://x/i1" in err))
+    rc, out, err = run([{**base, "comments": [c1]}, {**base, "comments": [{**c1, "lastEditedAt": "2026-12-22T06:00:00Z"}]}])
+    checks.append(("an edited comment is reported", rc == 0 and "edited comment by ann at 2026-12-22T06:00:00Z: https://x/c1" in out))
+    rc, out, err = run([{**base, "reviews": [review, with_inline]},
+                        {**base, "reviews": [{**review, "lastEditedAt": "2026-12-22T06:30:00Z"},
+                                             {**with_inline, "comments": {"nodes": [
+                                                 {**i1, "lastEditedAt": "2026-12-22T06:40:00Z"}]}}]}])
+    checks.append(("an edited review and an edited inline comment are reported, as an edited comment is",
+                   rc == 0 and "edited review by bob at 2026-12-22T06:30:00Z: https://x/r1" in out
+                   and "edited inline comment by cy at 2026-12-22T06:40:00Z: https://x/i1" in out))
+    e1, e2 = "2026-12-22T06:00:00Z", "2026-12-22T06:10:00Z"
+    rc, out, err = run([{**base, "comments": [c1]}, {**base, "comments": [{**c1, "lastEditedAt": e1}]},
+                        {**base, "comments": [{**c1, "lastEditedAt": e2}]}], "--follow", "--deadline", "2")
+    checks.append(("a comment edited a second time: each edit is said, once",
+                   rc == 0 and out.count(f"edited comment by ann at {e1}: https://x/c1\n") == 1
+                   and out.count(f"edited comment by ann at {e2}: https://x/c1\n") == 1))
+    rc, out, err = run([base, {**base, "comments": [{**c("gone", None, "2026-12-22T06:50:00Z"), "author": None}]}])
+    checks.append(("a comment whose author's account was deleted (GitHub answers no author): new, by ghost, as GitHub "
+                   "shows it", rc == 0 and "new comment by ghost at 2026-12-22T06:50:00Z: https://x/gone" in out))
+    rc, out, err = run([base, {"head": b40}], repo="0123/true")
+    checks.append(("an owner and a name that gh's -F would make a number and a boolean reach GitHub as strings",
+                   rc == 0 and f"head {'a' * 40} -> {b40}" in out))
+    rc, out, err = run([{**base, "comments": [c1, c2]}, {**base, "comments": [c1]}, {"head": b40}])
+    checks.append(("a deleted newest comment does not make the one before it new",
+                   rc == 0 and out.count("\n") == 1 and b40 in out))
+    rc, out, err = run([{**base, "comments": [c2, c3]}, {**base, "comments": [c1, c2]}, {"head": b40}])
+    checks.append(("an older comment moving into the window is not new", rc == 0 and out.count("\n") == 1 and b40 in out))
+    rc, out, err = run([{**base, "comments": [c1]}, {**base, "comments": [c1, c3]}, {**base, "comments": [c1, c2, c3]}],
+                       "--follow", "--deadline", "2")
+    checks.append(("a comment that first shows up after a newer one was seen is not said, though it is older than the "
+                   "newest the look before showed", rc == 0 and "new comment by cy" in out and "by bob" not in out))
+    i8 = c("i8", "ann", "2026-12-22T01:30:00Z")
+    i9a = c("i9a", "bob", "2026-12-22T00:30:00Z", published="2026-12-22T02:00:00Z")
+    i9b = c("i9b", "bob", "2026-12-22T00:31:00Z", published="2026-12-22T02:00:00Z")
+    r8 = r("r8", "ann", "2026-12-22T01:30:00Z", inline=[i8])
+    r9 = r("r9", "bob", "2026-12-22T02:00:00Z", created="2026-12-22T00:30:00Z", inline=[i9a, i9b])
+    rc, out, err = run([{**base, "reviews": [r8]}, {**base, "reviews": [r8, r9]}])
+    checks.append(("inline comments written before the newest but submitted after it are new, each of them",
+                   rc == 0 and "new inline comment by bob at 2026-12-22T02:00:00Z: https://x/i9a" in out
+                   and "https://x/i9b" in out))
+    c2e = {**c2, "lastEditedAt": "2026-12-22T01:05:00Z"}
+    rc, out, err = run([{**base, "comments": [c1, c2e, c3]}], "--since", "2026-12-22T01:01:00Z")
+    checks.append(("--since: what came or was edited after it is reported at the first look, nothing at or before it",
+                   rc == 0 and "new comment by cy" in out and "edited comment by bob at 2026-12-22T01:05:00Z" in out
+                   and "ann" not in out and "new comment by bob" not in out))
+    rc, out, err = run([{**base, "comments": [c1]}], "--since", "2026-12-22T01:00:00Z", "--deadline", "0.4")
+    checks.append(("--since with nothing after it: the watch goes on", rc == 3 and "nothing changed" in out))
+    rc, out, err = run([{"head": b40}], "--head", "a" * 40)
+    rc2, out2, err2 = run([base], "--head", "aaaaaaa", "--deadline", "0.4")
+    checks.append(("--head: a head that moved before the first look is reported; a prefix of the same head is not",
+                   rc == 0 and "head " + "a" * 40 + " -> " + b40 in out and rc2 == 3))
+    rc, out, err = run([{**base, "comments": [c1, {**c2, "lastEditedAt": "2026-12-22T01:30:00Z"}]},
+                        {"head": b40, "comments": [c1, {**c2, "lastEditedAt": "2026-12-22T01:30:00Z"}]}])
+    rc2, out2, err2 = run([{**base, "comments": [c1]}, "error"], "--deadline", "2.5")
+    checks.append(("every exit once a look has worked names the --since, --seen, --head and --decision to go on from, "
+                   "the last good look's",
+                   rc == 0 and f"pr-watch o/r 7 --since 2026-12-22T01:30:00Z --seen none --head {b40} --decision none"
+                   in err and rc2 == 4
+                   and f"--since 2026-12-22T01:00:00Z --seen https://x/c1 --head {'a' * 40} --decision none" in err2))
+    rc, out, err = run([{**base, "state": "MERGED"}])
+    rc2, out2, err2 = run([{**base, "state": "MERGED"}], "--follow", "--deadline", "0.4")
+    checks.append(("a pull request not open at the first look: exit 5, said, with the next watch's --since; with "
+                   "--follow it is watched", rc == 5 and "o/r#7 is MERGED" in out and "--since" in err and rc2 == 3))
+    rc, out, err = run([base, {"junk": True}, "list", {"head": b40}])
+    rc2, out2, err2 = run([{"junk": True}])
+    checks.append(("an answer of an unexpected shape is a failed look, not a crash",
+                   rc == 0 and out.count("\n") == 1 and b40 in out and rc2 == 2 and "cannot read" in err2
+                   and "Traceback" not in err + err2))
+    rc, out, err = run(["nopr"])
+    checks.append(("an answer with no pull request in it: exit 2, naming the pull request it looked for",
+                   rc == 2 and "no pull request o/r#7" in err and "nothing is watched" in err))
+    rc, out, err = run([base], "--deadline", "0.4", path=empty)
+    checks.append(("no gh on PATH: exit 2, said", rc == 2 and "gh did not start" in err and "Traceback" not in err))
+    rc, out, err = run([{"head": b40}], "--head", "a" * 40, every=None)
+    m = re.search(r"every (\d+) s until .*\(deadline (\d+) s, blind after (\d+) s", err)
+    checks.append(("the defaults: a look every 60 s, blind after 600 s, and a 7000 s deadline, which leaves the Bash "
+                   "tool's 2-hour limit room for a last look of 60 s",
+                   m is not None and m.groups() == ("60", "7000", "600") and int(m.group(2)) + GH_LIMIT + 5 < 7200))
+    h = subprocess.run([sys.executable, me, "--help"], capture_output=True, text=True)
+    checks.append(("--help says how to run it from the Bash tool: in the background, with a timeout above --deadline",
+                   h.returncode == 0 and TIMEOUT_ADVICE in " ".join(h.stdout.split())
+                   and "run_in_background" in TIMEOUT_ADVICE and "7200000" in TIMEOUT_ADVICE))
+    checks.append(("--help prints the whole header as written, its last sentence included",
+                   h.returncode == 0 and __doc__.strip() in h.stdout))
+    rc, out, err = run([base], "--since", "yesterday", "--deadline", "0.4")
+    checks.append(("--since that is not a time is refused", rc == 2 and "--since" in err))
+
+    rc, out, err = run([{**base, "state": "MERGED", "comments": [c1, c2]}], "--since", "2026-12-22T01:00:00Z",
+                       "--seen", "https://x/c1")
+    rc2, out2, err2 = run([{"head": b40, "state": "CLOSED"}], "--head", "a" * 40)
+    checks.append(("a comment, or a head, that came before the pull request closed is still said, then exit 5",
+                   rc == 5 and "new comment by bob" in out and "is MERGED" in out
+                   and out.index("new comment by bob") < out.index("is MERGED") and "--since 2026-12-22T01:01:00Z" in err
+                   and rc2 == 5 and f"head {'a' * 40} -> {b40}" in out2 and "is CLOSED" in out2))
+    rc, out, err = run([{**base, "decision": "APPROVED"}], "--decision", "REVIEW_REQUIRED")
+    checks.append(("--decision: another review decision at the first look is said",
+                   rc == 0 and "review decision REVIEW_REQUIRED -> APPROVED" in out and "--decision APPROVED" in err))
+    rc, out, err = run([{**base, "reviews": [review]}, {**base, "reviews": [{**review, "state": "DISMISSED"}]}])
+    checks.append(("a review dismissed while the review decision stays: said",
+                   rc == 0 and "review by bob at 2026-12-22T02:00:00Z CHANGES_REQUESTED -> DISMISSED: https://x/r1" in out))
+    old_r = r("rold", "gus", "2026-12-21T01:00:00Z", inline=[c("iold", "gus", "2026-12-21T01:00:00Z")])
+    plain = [r(f"rp{k}", "hal", f"2026-12-22T00:{k:02d}:00Z") for k in range(1, 20)]
+    rc, out, err = run([{**base, "reviews": [old_r, *plain, pending]}, {**base, "reviews": [old_r, *plain]},
+                        {"head": b40}])
+    checks.append(("a pending review deleted lets an older review into the window: neither it nor its inline comment "
+                   "is new", rc == 0 and out.count("\n") == 1 and b40 in out))
+    submitted = {**r("r0", "me", "2026-12-22T01:40:00Z",
+                     inline=[c("p1", "me", "2026-12-22T01:30:00Z", published="2026-12-22T01:40:00Z")]),
+                 "createdAt": "2026-12-22T01:29:00Z"}
+    rc, out, err = run([{**base, "reviews": [pending]}, {**base, "reviews": [submitted]}])
+    checks.append(("a pending review submitted: it and its inline comments are new then",
+                   rc == 0 and "new review (COMMENTED) by me" in out
+                   and "new inline comment by me at 2026-12-22T01:40:00Z: https://x/p1" in out))
+    many = [c(f"m{k}", "ivy", "2026-12-22T04:00:00Z") for k in range(31)]
+    rmany = r("rm", "ivy", "2026-12-22T04:00:00Z", inline=many)
+    rc, out, err = run([{**base, "reviews": [rmany]}, {**base, "reviews": [{**rmany, "comments": {"nodes": many[1:]}}]},
+                        {"head": b40}])
+    checks.append(("an inline comment deleted from a review of more than 30 lets the 31st into view: not new",
+                   rc == 0 and out.count("\n") == 1 and b40 in out))
+    w21 = [c(f"w{k}", "jo", f"2026-12-22T05:{k:02d}:00Z") for k in range(21)]
+    rc, out, err = run([base, {**base, "comments": w21}])
+    r31 = r("r31", "kim", "2026-12-22T06:00:00Z", inline=[c(f"n{k}", "kim", "2026-12-22T06:00:00Z") for k in range(31)])
+    rc2, out2, err2 = run([base, {**base, "reviews": [r31]}])
+    checks.append(("a look reads the last 20 comments and the first 30 inline comments of a review: 21 comments posted "
+                   "between two looks say the newest 20, a review with 31 inline comments 30 of them",
+                   rc == 0 and out.count("new comment by jo") == 20 and "https://x/w0\n" not in out
+                   and "https://x/w20\n" in out and rc2 == 0 and out2.count("new inline comment by kim") == 30
+                   and "https://x/n29\n" in out2 and "https://x/n30\n" not in out2))
+    late = c("late", "ned", "2026-12-22T00:30:00Z", published="2026-12-22T02:00:00Z")
+    rc, out, err = run([{**base, "comments": [c1]}, {**base, "comments": [c1, late]}])
+    checks.append(("a comment published after it was written is placed at its publishing: new, and said at it",
+                   rc == 0 and "new comment by ned at 2026-12-22T02:00:00Z: https://x/late" in out))
+    d1, d2 = c("d1", "lu", "2026-12-22T07:00:00Z"), c("d2", "mo", "2026-12-22T07:00:00Z")
+    rc, out, err = run([{**base, "comments": [d1, d2]}], "--since", "2026-12-22T07:00:00Z", "--seen", "https://x/d1")
+    rc2, out2, err2 = run([{**base, "comments": [d1]}], "--since", "2026-12-22T07:00:00Z", "--seen", "none")
+    rc3, out3, err3 = run([{**base, "comments": [d1, d2]}, {"head": b40, "comments": [d1, d2]}])
+    checks.append(("--seen: a comment in the second of --since that the last watch did not see is new, one it saw is "
+                   "not; the resume line names each comment of its own second",
+                   rc == 0 and "new comment by mo" in out and "by lu" not in out and rc2 == 0 and "new comment by lu" in out2
+                   and rc3 == 0 and "--seen https://x/d1,https://x/d2 " in err3))
+    at5 = c("e1", "dan", "2026-12-22T10:00:05Z")
+    rc, out, err = run([{**base, "comments": [at5]},
+                        {**base, "comments": [at5, c("e2", "eve", "2026-12-22T10:00:05.500Z")]}], "--deadline", "5")
+    checks.append(("a time with a fraction of a second is read to the second: a comment at 10:00:05.500 after one at "
+                   "10:00:05 is new, and said at 10:00:05Z",
+                   rc == 0 and "new comment by eve at 2026-12-22T10:00:05Z: https://x/e2" in out))
+    i9, c9 = c("i9", "fay", "2026-12-22T11:00:00Z"), c("c9", "gus", "2026-12-22T11:01:00Z")
+    r9 = r("r9", "fay", "2026-12-22T11:00:00Z", inline=[None, i9])
+    nulls = {**base, "comments": [None, c1], "reviews": [None, r9]}
+    rc, out, err = run([nulls, {**nulls, "comments": [None, c1, c9]}], "--deadline", "5")
+    checks.append(("a node GitHub answers as null, among the comments, the reviews or a review's inline comments, is "
+                   "passed over: a comment new beside them is said",
+                   rc == 0 and "new comment by gus at 2026-12-22T11:01:00Z: https://x/c9" in out))
+    bad = [run([base], "--deadline", "1", every="-1"), run([base], "--deadline", "nan"),
+           run([base], "--blind-after", "-1", "--deadline", "1"), run([base], "--deadline", "inf")]
+    checks.append(("a negative or endless number of seconds is refused: exit 2, said, no traceback",
+                   all(x[0] == 2 and "takes a number of seconds" in x[2] and "Traceback" not in x[2] for x in bad)))
+    with open(env["FAKE_STATE"], "w") as f:
+        json.dump({"plan": [{**base, "comments": [c1]}]}, f)
+    p = subprocess.Popen([sys.executable, me, "o/r", "7", "--every", "0.05", "--deadline", "30"], env=env,
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                         preexec_fn=lambda: signal.signal(signal.SIGHUP, signal.SIG_IGN))
+    looked = until(lambda: calls(env["FAKE_STATE"]) >= 2)
+    p.send_signal(signal.SIGHUP)  # ignored, as under nohup: the looks go on
+    went_on = until(lambda: calls(env["FAKE_STATE"]) >= 6)
+    p.send_signal(signal.SIGTERM)
+    try:
+        out, err = p.communicate(timeout=10)
+        rc = p.returncode
+    except subprocess.TimeoutExpired:
+        p.kill()
+        out, err = p.communicate()
+        rc = "timed out"
+    checks.append(("SIGTERM, as the Bash tool sends at its timeout: exit 143, said, with the resume line; a SIGHUP the "
+                   "caller ignored stays ignored", looked and went_on and rc == 143 and "stopped by signal 15" in out
+                   and "--since 2026-12-22T01:00:00Z --seen https://x/c1" in err))
+    with open(env["FAKE_STATE"], "w") as f:
+        json.dump({"plan": [{**base, "comments": [c1]}]}, f)
+    # The run's SIGINT is the default one, whatever this self-test was started with: a background job of a shell
+    # starts with it ignored, and the watch then leaves it so
+    p = subprocess.Popen([sys.executable, me, "o/r", "7", "--every", "0.05", "--deadline", "30"], env=env,
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                         preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL))
+    looked = until(lambda: calls(env["FAKE_STATE"]) >= 2)
+    p.send_signal(signal.SIGINT)
+    try:
+        out, err = p.communicate(timeout=10)
+        rc = p.returncode
+    except subprocess.TimeoutExpired:
+        p.kill()
+        out, err = p.communicate()
+        rc = "timed out"
+    checks.append(("SIGINT: exit 130, said, with the resume line", looked and rc == 130 and "stopped by signal 2" in out
+                   and "--since 2026-12-22T01:00:00Z --seen https://x/c1" in err and "Traceback" not in err))
+    with open(env["FAKE_STATE"], "w") as f:
+        json.dump({"plan": [{**base, "comments": [c1]}]}, f)
+    p = subprocess.Popen([sys.executable, me, "o/r", "7", "--every", "0.05", "--deadline", "30"], env=env,
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                         preexec_fn=lambda: [signal.signal(s, signal.SIG_DFL) for s in (signal.SIGINT, signal.SIGTERM)])
+    looked = until(lambda: calls(env["FAKE_STATE"]) >= 2)
+    for s in (signal.SIGSTOP, signal.SIGTERM, signal.SIGINT, signal.SIGCONT):  # both come at once when it goes on
+        p.send_signal(s)
+    try:
+        out, err = p.communicate(timeout=10)
+        rc = p.returncode
+    except subprocess.TimeoutExpired:
+        p.kill()
+        out, err = p.communicate()
+        rc = "timed out"
+    checks.append(("SIGTERM and SIGINT at once: one stop, said once, its exit, the resume line, no traceback",
+                   looked and rc in (130, 143) and out.count("stopped by signal") == 1
+                   and f"stopped by signal {rc - 128}" in out
+                   and "--since 2026-12-22T01:00:00Z --seen https://x/c1" in err and "Traceback" not in err))
+    with open(env["FAKE_STATE"], "w") as f:
+        json.dump({"plan": ["hang"]}, f)
+    with contextlib.suppress(FileNotFoundError):
+        os.remove(env["FAKE_STATE"] + ".pids")
+    p = subprocess.Popen([sys.executable, me, "o/r", "7", "--deadline", "30"], env=env, stdout=subprocess.PIPE,
+                         stderr=subprocess.PIPE, text=True)
+    asked = until(lambda: os.path.exists(env["FAKE_STATE"] + ".pids"))
+    p.send_signal(signal.SIGTERM)
+    try:
+        out, err = p.communicate(timeout=10)
+        rc = p.returncode
+    except subprocess.TimeoutExpired:
+        p.kill()
+        out, err = p.communicate()
+        rc = "timed out"
+    gone = until(lambda: not fakes_alive(t, fake), 10)
+    checks.append(("SIGTERM before any look worked: exit 143, said, no resume line, and its gh stopped",
+                   asked and rc == 143 and "before a look at o/r#7 worked" in err and "--since" not in err and gone))
+
+    def signalled(at, plan, *args):
+        with open(env["FAKE_STATE"], "w") as f:
+            json.dump({"plan": plan}, f)
+        p = subprocess.run([sys.executable, "-c", SIGNAL_AT, me, at, "o/r", "7", "--every", "0.05", "--deadline", "10",
+                            *args], capture_output=True, text=True, env=env, timeout=30)
+        return p.returncode, p.stdout, p.stderr
+
+    def go_on(err, plan):
+        """The next watch, started with the flags the resume line in `err` gives, on `plan`."""
+        m = re.search(r"pr-watch o/r 7 (--since \S+ --seen \S+ --head \S+ --decision \S+)", err)
+        return run(plan, *m.group(1).split(), "--deadline", "2") if m else (None, "", "")
+
+    resume = "--since 2026-12-22T01:00:00Z --seen https://x/c1"
+    begun, worked, failed = (signalled("begun", [base]), signalled("worked", [{**base, "comments": [c1]}]),
+                             signalled("failed", ["error"]))
+    checks.append(("a signal as the watch begins, just after a first look that worked, or while a failed first look is "
+                   "said: exit 143, the resume line once a look has worked, no traceback",
+                   all(x[0] == 143 and "Traceback" not in x[2] for x in (begun, worked, failed))
+                   and resume in worked[2] and "--since" not in begun[2] + failed[2]
+                   and "before a look at o/r#7 worked" in failed[2]))
+    returning, exiting = (signalled(at, [base, {**base, "comments": [c1]}]) for at in ("returning", "exiting"))
+    checks.append(("a signal as the watch returns, after its last line: exit 143, said; one once main has the watch's "
+                   "exit: that exit, said nowhere; in both the change, the resume line and no traceback",
+                   returning[0] == 143 and "stopped by signal 15" in returning[1] + returning[2]
+                   and exiting[0] == 0 and "stopped" not in exiting[1] + exiting[2]
+                   and all("new comment by ann" in x[1] and resume in x[2] and "Traceback" not in x[2]
+                           for x in (returning, exiting))))
+    # A signal after a look had found a change, and before it was said, left the resume line past that change: the
+    # next watch said nothing changed (2026-12-23)
+    later = signalled("later said", [{**base, "comments": [c1]}, {**base, "comments": [c1, c2]}])
+    later_next = go_on(later[2], [{**base, "comments": [c1, c2]}])
+    between = signalled("between", [{**base, "comments": [c1]}, {**base, "comments": [c1, c2, c3]}])
+    between_next = go_on(between[2], [{**base, "comments": [c1, c2, c3]}])
+    checks.append(("a signal after a look has found a change, before it is said, or between two changes it found: exit "
+                   "143, and the resume line from before that look, so the next watch says each of them",
+                   later[0] == 143 and "new comment" not in later[1] and later_next[0] == 0
+                   and "new comment by bob" in later_next[1] and between[0] == 143
+                   and "new comment by bob" in between[1] and "by cy" not in between[1] and between_next[0] == 0
+                   and "new comment by bob" in between_next[1] and "new comment by cy" in between_next[1]))
+    caller = ("--since", "2026-12-22T01:00:00Z", "--seen", "https://x/c1", "--head", "a" * 40, "--decision",
+              "REVIEW_REQUIRED")
+    moved = {"head": b40, "decision": "APPROVED", "comments": [c1, c2]}
+    first_said = signalled("first said", [moved], *caller)
+    first_next = go_on(first_said[2], [moved])
+    unseen = signalled("first said", [{**base, "comments": [c1, c2]}], "--since", "2026-12-22T01:00:00Z")
+    unseen_next = go_on(unseen[2], [{**base, "comments": [c1, c2]}])
+    went_on = run([{**base, "decision": "REVIEW_REQUIRED", "comments": [c1]},
+                   {**base, "decision": "REVIEW_REQUIRED", "comments": [c1, c2]}], *caller, "--deadline", "5")
+    checks.append(("a signal after the first look has found a change, before it is said: exit 143, and the resume line "
+                   "the caller's own --since, --seen, --head and --decision, so the next watch says each change; with "
+                   "no --seen given, its --seen names what the first look showed in the second of --since; once what "
+                   "the first look found is said, the resume line goes on with the watch",
+                   first_said[0] == 143 and f"pr-watch o/r 7 {' '.join(caller)}\n" in first_said[2]
+                   and first_next[0] == 0 and f"head {'a' * 40} -> {b40}" in first_next[1]
+                   and "review decision REVIEW_REQUIRED -> APPROVED" in first_next[1]
+                   and "new comment by bob" in first_next[1] and unseen[0] == 143
+                   and "--since 2026-12-22T01:00:00Z --seen https://x/c1 " in unseen[2] and unseen_next[0] == 0
+                   and "new comment by bob" in unseen_next[1] and "by ann" not in unseen_next[1] and went_on[0] == 0
+                   and "new comment by bob" in went_on[1]
+                   and f"--since 2026-12-22T01:01:00Z --seen https://x/c2 --head {'a' * 40} "
+                   "--decision REVIEW_REQUIRED\n" in went_on[2]))
+    checks.append(("once a moved head and a new review decision are said, the resume line names the new ones, so the "
+                   "next watch does not say them again",
+                   first_next[0] == 0 and f"--head {b40} --decision APPROVED\n" in first_next[2]))
+    blank = signalled("first said", [{**base, "comments": [c1, c2]}], "--since", "2026-12-22T01:00:00Z", "--seen",
+                      "none")
+    blank_next = go_on(blank[2], [{**base, "comments": [c1, c2]}])
+    checks.append(("--seen none, and a signal after the first look has found a change, before it is said: the resume "
+                   "line keeps --seen none, so the next watch says the comment in the second of --since",
+                   blank[0] == 143 and "--since 2026-12-22T01:00:00Z --seen none " in blank[2] and blank_next[0] == 0
+                   and "new comment by ann" in blank_next[1] and "new comment by bob" in blank_next[1]))
+    # The resume line's --seen names a review, never its inline comments, which come with it
+    i1_edited = {**base, "reviews": [{**with_inline, "comments": {"nodes": [
+        {**i1, "lastEditedAt": "2026-12-22T03:10:00Z"}]}}]}
+    rc, out, err = run([base, {**base, "reviews": [with_inline]}])
+    rc2, out2, err2 = go_on(err, [i1_edited])
+    checks.append(("an inline comment of a review the resume line's --seen names was seen by the last watch: the next "
+                   "watch says an edit to it, and not that it is new",
+                   rc == 0 and "--seen https://x/r2 " in err and rc2 == 0
+                   and "edited inline comment by cy at 2026-12-22T03:10:00Z: https://x/i1\n" in out2
+                   and "new " not in out2))
+    # An edit one watch said is at the mark of its resume line, and an edit at the mark is one the last watch saw
+    e = "2026-12-22T06:00:00Z"
+    said_edit = run([{**base, "comments": [c1]}, {**base, "comments": [{**c1, "lastEditedAt": e}]}])
+    after_edit = go_on(said_edit[2], [{**base, "comments": [{**c1, "lastEditedAt": e}]}])
+    checks.append(("an edit one watch said is not said again by the next, started from its resume line: exit 3",
+                   said_edit[0] == 0 and f"edited comment by ann at {e}: https://x/c1" in said_edit[1]
+                   and f"--since {e} " in said_edit[2] and after_edit[0] == 3 and "edited" not in after_edit[1]))
+    # With nothing posted yet, the mark is the pull request's creation, so the resume line has a --since to start from
+    bare = run([base], "--deadline", "0.4")
+    bare_next = go_on(bare[2], [base])
+    checks.append(("a pull request with no comment or review yet: the resume line's --since is its creation, and the "
+                   "next watch starts from it", bare[0] == 3 and "--since 2026-12-20T00:00:00Z --seen none" in bare[2]
+                   and bare_next[0] == 3 and "nothing changed" in bare_next[1]))
+    rc, out, err = run(None, "--follow", "--blind-after", "0.3", "--deadline", "3", every="0.1",
+                       timed=[[0, base], [0.3, "error"], [1.0, base], [1.4, "error"], [2.1, base]])
+    checks.append(("--follow, blind twice: each blind spell is said, and each time the looks work again, once each",
+                   rc == 3 and out.count("so the watch is blind") == 2 and out.count("looks work again") == 2))
+    with contextlib.suppress(FileNotFoundError):
+        os.remove(env["FAKE_STATE"] + ".kid")
+    rc, out, err = run(["kid"], "--deadline", "3")
+    kid = None
+    with contextlib.suppress(OSError, ValueError):
+        kid = int(open(env["FAKE_STATE"] + ".kid").read())
+
+    def kid_alive():
+        p = subprocess.run(["ps", "-p", str(kid), "-o", "command="], capture_output=True, text=True)
+        return p.returncode == 0 and fake in p.stdout
+
+    kid_gone = kid is not None and until(lambda: not kid_alive(), 10)
+    if kid is not None and kid_alive():
+        os.kill(kid, signal.SIGKILL)
+    checks.append(("a gh stopped by the deadline is stopped with what it started: exit 2, and gh's own child gone",
+                   rc == 2 and kid_gone))
+    with open(env["FAKE_STATE"], "w") as f:
+        json.dump({"timed": [[0, base], [0.5, {**base, "comments": [c1]}], [2, {**base, "comments": [c1, c2]}]]}, f)
+    p = subprocess.Popen([sys.executable, me, "o/r", "7", "--every", "0.05", "--deadline", "20", "--follow"], env=env,
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    first = p.stdout.readline()
+    p.stdout.close()  # its reader gone, as with `| head -1`
+    try:
+        p.wait(timeout=20)
+        rc = p.returncode
+    except subprocess.TimeoutExpired:
+        p.kill()
+        p.wait()
+        rc = "timed out"
+    err = p.stderr.read()
+    p.stderr.close()
+    checks.append(("a stdout whose reader has gone: exit 120 at the next change's write, no traceback, no resume line",
+                   "new comment by ann" in first and rc == 120 and "Traceback" not in err
+                   and "to go on from here" not in err))
+    with open(env["FAKE_STATE"], "w") as f:
+        json.dump({"plan": [base]}, f)
+    p = subprocess.Popen([sys.executable, me, "o/r", "7", "--every", "0.05", "--deadline", "20"], env=env,
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    p.stderr.close()  # its reader gone before the start line is written
+    try:
+        p.wait(timeout=20)
+        rc = p.returncode
+    except subprocess.TimeoutExpired:
+        p.kill()
+        p.wait()
+        rc = "timed out"
+    out = p.stdout.read()
+    p.stdout.close()
+    checks.append(("a stderr whose reader has gone: exit 120 at the start line, nothing said", rc == 120 and not out))
+    with open(env["FAKE_STATE"], "w") as f:
+        json.dump({"plan": [{**base, "comments": [c1]}]}, f)
+    p = subprocess.Popen([sys.executable, me, "o/r", "7", "--every", "0.05", "--deadline", "30"], env=env,
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                         preexec_fn=lambda: signal.signal(signal.SIGHUP, signal.SIG_DFL))
+    looked = until(lambda: calls(env["FAKE_STATE"]) >= 2)
+    p.send_signal(signal.SIGHUP)
+    try:
+        out, err = p.communicate(timeout=10)
+        rc = p.returncode
+    except subprocess.TimeoutExpired:
+        p.kill()
+        out, err = p.communicate()
+        rc = "timed out"
+    checks.append(("SIGHUP, the caller not ignoring it: exit 129, said, with the resume line", looked and rc == 129
+                   and "stopped by signal 1" in out and "--since 2026-12-22T01:00:00Z --seen https://x/c1" in err
+                   and "Traceback" not in err))
+    rc, out, err = run([base], "--seen", "https://x/c1")
+    checks.append(("--seen without --since: refused (exit 2), nothing looked at",
+                   rc == 2 and "--seen goes with --since" in err and calls(env["FAKE_STATE"]) == 0))
+    with open(env["FAKE_STATE"], "w") as f:
+        json.dump({"plan": [base]}, f)
+    bad = subprocess.run([sys.executable, me, "o-r", "7", "--deadline", "5"], env=env, capture_output=True, text=True,
+                         timeout=30)
+    checks.append(("a repository not given as OWNER/REPO: refused (exit 2, as a wrong repository is), nothing "
+                   "looked at", bad.returncode == 2 and "give the repository as OWNER/REPO" in bad.stderr
+                   and calls(env["FAKE_STATE"]) == 0))
+    rv21 = [r(f"v{k}", "lu", f"2026-12-22T07:{k:02d}:00Z") for k in range(21)]
+    rc, out, err = run([base, {**base, "reviews": rv21}])
+    checks.append(("a look reads the last 20 reviews: 21 posted between two looks say the newest 20",
+                   rc == 0 and out.count("new review (COMMENTED) by lu") == 20 and "https://x/v0\n" not in out
+                   and "https://x/v20\n" in out))
+    rc, out, err = run([{**base, "reviews": [{**review, "state": "DISMISSED"}]}], "--since", "2026-12-22T02:00:00Z",
+                       "--seen", "https://x/r1", "--head", "a" * 40, "--decision", "none", "--deadline", "1")
+    checks.append(("a review whose state changed between two watches, the review decision the same: not said by the "
+                   "next watch, exit 3", rc == 3 and "DISMISSED" not in out and "nothing changed" in out))
+    long_thread.join()
+    checks.append(("a gh with no answer after 60 s is stopped and counts as a failed look",
+                   long_run.get("rc") == 4 and "gh gave no answer in 60 s" in long_run.get("out", "")
+                   and 58 <= long_run.get("took", 0) <= 100))
+    capped_thread.join()
+
+    def cap_held(run_):
+        """Whether no later look began with less time left than twice the slowest before it, 8 s at most, and one did
+        with less than twice the slowest, which the cap alone lets it."""
+        rc_, out_, err_ = run_
+        begun = [float(x) for x in re.findall(r"look begun (-?[\d.]+)", err_)]
+        ended = [float(x) for x in re.findall(r"look ended (-?[\d.]+)", err_)]
+        took = [b - e for b, e in zip(begun, ended)]
+        later = [(begun[i], max(took[:i])) for i in range(1, len(took))]
+        return (rc_ == 3 and "nothing changed" in out_ and len(took) == len(begun) > 2
+                and all(left >= min(8, 2 * slowest) - 0.5 for left, slowest in later)
+                and any(left < 2 * slowest - 1.5 for left, slowest in later))
+    checks.append(("a first look of 5.5 s with gh's limit at 8 s: looks go on until 8 s are left, not 11, twice the "
+                   "slowest: the limit, 60 s, caps that room", len(capped_runs) > 0 and cap_held(capped_runs[0])))
+    checks.append(("a later look of 5.5 s with gh's limit at 8 s: the same cap on the room it leaves",
+                   len(capped_runs) > 1 and cap_held(capped_runs[1])))
+
+
+def main():
+    if sys.argv[1:] == ["--self-test"]:
+        sys.exit(self_test())
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("repo", help="OWNER/REPO")
+    ap.add_argument("number", type=int)
+    ap.add_argument("--deadline", type=float, default=7000)
+    ap.add_argument("--every", type=float, default=60)
+    ap.add_argument("--follow", action="store_true")
+    ap.add_argument("--blind-after", type=float, default=600)
+    ap.add_argument("--since", help="report what was posted or edited after this time (as 2026-12-22T01:02:03Z)")
+    ap.add_argument("--seen", help="with --since: what the last watch saw in that second, as its resume line gives it")
+    ap.add_argument("--head", help="report a head other than this one at the first look")
+    ap.add_argument("--decision", help="report a review decision other than this one at the first look")
+    a = ap.parse_args()
+    if "/" not in a.repo:
+        ap.error("give the repository as OWNER/REPO")
+    for name, value, least in (("--deadline", a.deadline, None), ("--every", a.every, None),
+                               ("--blind-after", a.blind_after, 0)):
+        if not math.isfinite(value) or (value <= 0 if least is None else value < least):
+            ap.error(f"{name} takes a number of seconds{' above 0' if least is None else ', 0 or more'}, not {value:g}")
+    if a.since and not TIME.fullmatch(a.since):
+        ap.error("--since takes a time as GitHub gives it, such as 2026-12-22T01:02:03Z")
+    if a.seen is not None and not a.since:
+        ap.error("--seen goes with --since")
+    since = a.since and re.sub(r"\.\d+Z$", "Z", a.since)
+    seen_then = None if a.seen is None else set() if a.seen == "none" else set(a.seen.split(","))
+    # From the first handler on, a signal before watch's own try, or after it has returned, ends here
+    try:
+        try:
+            for s in SIGNALS:
+                if signal.getsignal(s) is not signal.SIG_IGN:  # nohup, or a background job of a shell
+                    signal.signal(s, on_signal)
+            code = watch(a.repo, a.number, a.deadline, a.every, a.follow, a.blind_after, since, a.head, a.decision,
+                         seen_then)
+            Stopped.raised = True  # the watch has its exit: a signal from here on changes nothing
+        except Stopped as s:
+            put(f"pr-watch: stopped by signal {s.signum}", err=True)
+            code = 128 + s.signum
+    except Gone:
+        Stopped.raised = True
+        for stream in (sys.stdout, sys.stderr):  # so the last flush at exit writes somewhere, and says nothing more
+            with contextlib.suppress(OSError, ValueError):
+                os.dup2(os.open(os.devnull, os.O_WRONLY), stream.fileno())
+        code = 120
+    sys.exit(code)
+
+
+if __name__ == "__main__":
+    main()
