@@ -33,9 +33,9 @@
       "why": "Step 1 pre-flights the usage limit beside the verifier: a claude.ai usage limit ends the turn with StopFailure hooks rather than Stop, so no gate sees it, while under CLAUDE_CODE_RETRY_WATCHDOG a request at the limit waits for the reset inside the turn (both measured against a stub, artifacts/2026-10-21-retry-watchdog-limit); so a run in a session pool-run does not carry itself, neither CLAUDE_PIPELINE_SESSION nor CLAUDE_PIPELINE_CARRY set, prints the variable and the running binary's version through CLAUDE_CODE_EXECPATH and, unless the variable is 1, true, yes or on in any case and the version reads 2.1.301 (Claude Code) or later, compared number by number, says so at once and carries on, giving the remedy for later sessions as Claude Code 2.1.301 or later started through a literal shell alias with a five-hour usage-limit wait cap, or for a pool-run --work session whose carry is off the same two variables before that command, never ~/.claude/settings.json's env, which the driver and a carried --work refuse to start under, and never a mid-run relaunch; and Step 7's await example records one await per agent, under its own name, so a name listed twice means what pr-harden's State takes it to"
     },
     "pr-review": {
-      "from": 11683,
-      "to": 11750,
-      "why": "Owner-directed on 2026-12-25 (\"ok\", to the offer to add both): two sentences on new public API, from PIH's claude-plugins. Step 2's wrong-shape signals gain a line for what the author makes public and could keep private (+22), and Step 4's recommended-default bullet asks the same of a fix the review recommends (+45), since our own comments had asked for public methods on core #6230, where a maintainer had already ruled new public API out, and on #6794, where one then did not want it. They take the place of no existing rule: Step 2's first signal asks what needs a new method that has no caller, and nothing asked who may call one that has."
+      "from": 11750,
+      "to": 11823,
+      "why": "Owner-directed on 2026-12-24: a rule from Cursor's pstack. Step 2's bar counts code in the wrong class as a cost even where nothing fails yet (+73). It takes the place of no existing rule, since the bar asked for a cost the review could not name, so nothing is pruned for it. The owner chose \"Add both (Recommended)\" for two rules. Replays at the effort the owner reviews at showed no gain from the other, on the threads of a PR this one replaces, nor from this one's half on code reached through a cast, so neither is applied. Shown the diff and told why, the owner answered \"ok\"."
     },
     "pr-review/posting.md": {
       "from": 2266,
@@ -81,7 +81,7 @@
     "pr-harden/fixer.md": 1264,
     "pr-harden/reviewer.md": 542,
     "pr-harden/verifier.md": 1736,
-    "pr-review": 11750,
+    "pr-review": 11823,
     "pr-review/posting.md": 2310,
     "pr-review/blind-agents.md": 413,
     "resolve-ticket": 8028,

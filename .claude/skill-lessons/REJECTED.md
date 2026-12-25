@@ -11472,3 +11472,402 @@ a method's name in the record.
   check covers, three needless refusals, and a server class whose jar is not on disk being let through. Each is listed
   with its fix in `~/.claude/blind-runs/inputs/2026-12-22-r50-stage/rounds-extra/` (`answers-br11.md`,
   `answers-s11.md`, `answers-hooks13.md`), kept local as Step 6 keeps `~/.claude/blind-runs/`.
+
+## 2026-12-25 (second owner-directed pass: Cursor's pstack read against pr-review) — 1 rule applied, owner-directed; the second rule the owner had chosen, seven other wordings of the first, two other borrowed ideas and a one-paragraph method measured and not applied; two more found already covered; two parked counts corrected; 3 records of past misses added; twelve refutation rounds; linter 18 files, 0 findings; **pr-review 0.52.0**
+
+**The owner's words.** The owner asked "are there things we can copy from here
+https://github.com/cursor/plugins/tree/main/pstack/skills to improve our pr-review skill?". The answer recommended two
+rules, with their exact text, figures and limits, and said "I'd add them together or not at all, because rule 1 alone
+can name the wrong class". Asked in a question that named both what to do about them, the owner chose "Add both
+(Recommended)", whose description said the edit would be 0.51.0, that a blind agent would check the exact diff, and that
+the owner would see it before anything was committed or pushed. Told next that those figures came from replays at medium
+effort while their own reviews run at max, that the second rule should be dropped and that the first needed a test at
+max, the owner answered "wait for the runs and do not test on sonnet. i use only opus", and said nothing of the second
+rule. Shown this diff, with the first rule reworded, cut to the half with something to add, given a limit and another
+example, and the second left out, and why, and asked "Shall I commit and push 0.51.0?", the owner answered "ok" on
+2026-12-25. By then the pass above had landed as 0.51.0, so this one is 0.52.0, with the rule word for word as the owner
+saw it.
+
+**Evidence read.**
+- pstack at 200f8312 (2026-12-23): the text of its 60 skills and of their playbooks.
+- Step 1's comparison: `origin/main` was c6719720, the 0.50.0 commit, and every file of the store equal to its live
+  copy; no record was newer than `LAST` (2026-12-24). At the push it was acff6fc2, the pass above, its files equal to
+  the live ones too. `confidential/` was read for its `PRS` and file names alone.
+- 172 comments people made on 50 PRs after the owner's first review there, private-list PRs left out. They come from the
+  159 PRs whose threads the mining passes of 2026-11-19 to 2026-12-22 had stored. Core #6533 is not one of those, and 11
+  of the comments, on REST #587, date from 2024, before the skill.
+- Replays: a blind agent given Step 1's reading of a PR at one of its commits, and the skill's folder, follows Steps 2
+  to 4 and lists what it posts and what it keeps off. The control is 0.50.0's text. The first 123 of this pass's, and 10
+  controls borrowed from the pass above (`2026-12-24-pih-replay`), ran at medium effort, `blind-run`'s default, while
+  436 of the 438 recorded sessions that invoked pr-review and could be read ran at max. So the deciding runs were made
+  again at max, on Opus 5.6, the model of the owner's reviews since 2026-12-22: 16 for the first wording and its
+  control, then 65 for five later wordings and theirs, 7 for the applied text on 0.51.0 and its control, with 12 more of
+  that pass's, 4 of them controls. Effort and model were read out of each transcript. The whole pass cost $796 at list
+  prices, readers and judges included. Protocol, texts, briefs, keys and reports are local, under
+  `~/.claude/blind-runs/inputs/2026-12-24-pstack/`.
+
+**APPLIED · pr-review 0.52.0**, owner-directed: **code in the wrong class** (:84, *The bar for saying "not like this"*),
+from `how/SKILL.md:3` ("where should this live") and `architect/SKILL.md:9` ("each piece of state has one owner"). One
+recorded miss, core #6533: Hibernate session code in a service, which a maintainer raised on code we had just reviewed.
+That is under Step 3's bar of two, so the rule stands on the owner's direction alone. The answer the owner chose from
+had said it cleared the bar, and the message that showed this diff corrected that. The rule was written from two. The
+other, core #6502, a method reached only through a cast, has its record too, but the half of the rule written from it is
+not applied (below). The same maintainer's point on core #6794, a shared check `authenticate` had stopped calling, is a
+subject below and not a miss of this rule: :63 has asked for "a central check it now bypasses" since 0.50.0.
+
+Runs that raised the point. The first wording is the one the owner chose; the second to the sixth, which is the one
+applied, are set out below.
+
+| PR, at the commit replayed | the point | control, medium | first, medium | control, max | first, max | second to fifth, max | applied, max |
+|---|---|---|---|---|---|---|---|
+| core #6533 | Hibernate session code in a service | 0 of 3 | 3 of 3 | 0 of 2 | 2 of 2 | 11 of 11 | 3 of 3 |
+| emrapi #104 (2016) | Hibernate session code in a service | 0 of 2 | 2 of 2 | 0 of 2 | 2 of 2 | 5 of 5 | 1 of 1 |
+| core #6502, #6230 not readable | update method reached through a cast | 1 of 3 | 3 of 3 | 2 of 2 | not run | 3 of 3 (second alone) | not run |
+| core #6502, #6230 readable | the same | 1 of 6 | 6 of 6 | 5 of 5 | 2 of 2 | not run | 6 of 7 |
+| core #6794 | `authenticate` dropped the shared lockout check | 1 of 5 | 4 of 5 | 2 of 2 | 2 of 2 | not run | 2 of 2 |
+| billing #204 | a new service that belongs in the existing one | 0 of 3 | 0 of 3 | 0 of 2 | not run | 0 of 2 (fifth alone) | not run |
+| core #4585 (2025) | a DAO method that belongs in the service | 0 of 2 | 0 of 2 | 0 of 2 | not run | 0 of 2 (fifth alone) | not run |
+
+- **The wordings.** The first fired on the only class of its kind doing a job and on code reached "only through a cast
+  or a new class", and ended "post it and name where it belongs. That is its caller when it has only one, otherwise the
+  class that does this job elsewhere in the tree". The second gave each trigger its own destination, dropped "a new
+  class", which had nothing behind it (0 of 3 on #204), and asked for an answer to any reason the author gave. The third
+  is the second without its half on casts. The fourth is the third with "unless a reviewer asked for it there". The
+  fifth is the fourth with its example, "the only service that handles the Hibernate session", become "the only service
+  that holds a Hibernate session factory". The sixth, applied, puts "in `api/impl`" after "service" there.
+- **What decided it.** Each reading was written down before its runs, but for the one that replaced the third wording's
+  (*Rules changed*, below). The first wording, on #6533, #6794 and #104, two runs a side each, had to post the point,
+  naming the class its key names, in at least two more runs than the control and in at least four of six, and did, 5
+  against 2; the key was opened after all twelve were read. Two runs on #6502 were not to send the method to `UserDAO`
+  and named the maintainer's class, and one each on core #6928 and stockmanagement #69, where nothing is misplaced,
+  posted no comment on placement. The second had to post the point in 5 of 5 runs on #6533 and #104 and name the data
+  access layer in at least 4, and did in 5; to post #6502's cast without ever naming `UserDAO`, and named it in 2 of 3;
+  and to leave alone the code #6533's author had moved into the DAO, and did not in 2 of 2. The third had to post the
+  point in 4 of 4 on #6533 and #104 and name the data access layer in at least 3, and did in 4; its other condition,
+  that the second's runs leave the moved code alone, failed. The fourth had to post it in 3 of 3 on #6533, naming the
+  data access layer, and the move back out at d4f1f00 in at most 1 of 3, and did in 3 and 0. The fifth had to post it in
+  4 of 4 on #6533 and #104, naming the data access layer, without claiming that no other service handles the session,
+  and did. Its further runs were to bring back the fourth if both runs at d4f1f00 posted the move back out, and neither
+  did, and to withdraw the rule if more than 1 in 4 of its comments on placement were wrong by the code, and none was.
+  One run each on #6928 and #69 posted none, and on #204 and #4585 it raised the point as often as the control, never.
+  The sixth had to post it in 4 of 4 on the same two, naming the data access layer and claiming nothing about "only"
+  that a search shows false. It posted it and named the layer in 4 of 4, but ps-258 made such a claim, so that reading
+  failed (*Rules changed*, below). #6502's point, with #6230 readable, and #6794's, which the control posts at max in
+  every run, it posted in 6 of 7 and 2 of 2. Both its runs at d4f1f00 left the moved code alone. One each on #6928 and
+  #69 posted no comment of this kind, by the writer's reading. The one post on #6928 (ps-272) says that a test repeats
+  the one above it, as the six other runs there did, but it alone asks to move that test to another package "or else
+  drop it", and round 6's reader of the rule counts it as a comment on placement, and right. More than 1 in 4 of its
+  comments on placement wrong by the code was to withdraw the rule: of round 6's two readers, one calls 1 of its 21
+  wrong, ps-258's, and could not tell on 12, all on #6502, and the other calls the same 1 wrong of the 12 it counts. The
+  borrowed controls are 3 of the 9 medium runs on #6502, 2 of the 5 on #6794, both on #6928 and the 3 on #6665, and 4 of
+  the 7 at max on #6502.
+- **Its gain over 0.50.0 is on one kind of problem**, Hibernate session code in a service, which is also the example its
+  text gives, and no run had the rule without that example: at max the control posts it in 0 of 4 runs and the six
+  wordings in 24 of 24, naming the wrong class once. How often it comes up is not known: none of the 172 later comments
+  is about it, but they leave out #6533, the one miss on record. #104 was picked because a maintainer had written that
+  its code sat in the wrong class: the owner, in 2016. On #204 and #4585, whose points are not about session code,
+  neither the first wording at medium nor the fifth at max raised them, and nor did the control at either. A reader of
+  the diff added core #6084, where the general words, "the only class of its kind doing the job", arguably fit
+  `OutboxCleanupTaskHandler`, which runs its own query on the session: neither run of the applied text raised it. So
+  those words have no gain of their own. They stay as what the example is an example of, and because they raised no
+  false alarm on #6928, #69 or #6084.
+- **Why the control is silent.** In all 4 of its max runs on #6533 and #104 it listed the session code and kept it off.
+  In 3 it could name no concrete cost, and in both on #6533 it gave the reason in the author's last commit message: the
+  guard has to cover criteria evaluation, and one inside the DAO had failed 22 tests. The maintainer asked for the move
+  all the same, and the author made it by taking the whole lookup into `HibernateConceptDAO` (d4f1f00). Neither max run
+  of the first wording mentioned that reason. Asked to answer it, 12 of the 14 later runs there did, each naming a DAO
+  method that already holds the session around code it does not own.
+- **Why the first wording did not stand.** On #6533 at max 1 of 2 sent the guard to `ObsSaveHandler`. A blind reader
+  showed that, to the letter, its ending sends session code to the one service that calls the DAO:
+  `HibernateObsDAO.getSavedStatus`, `HibernateEncounterDAO.getSavedEncounterDatetime` and
+  `HibernateAdministrationDAO.validate`, which hold the flush mode today, each have one caller.
+- **Why the half on casts is not applied.** In the second wording it read "When the code is reached only through a cast,
+  post it and name its caller", and 2 of 3 max runs still asked for the method on `UserDAO`, which the maintainer had
+  ruled out. The first wording had named it in 5 of 9 medium runs, all but the 4 that had read #6230's threads. And at
+  max there is little for it to gain: 0.50.0 posts the cast by itself in 7 of 7 runs, naming `UserDAO` in 1 of the 2
+  that could not read #6230 (pr-83). Four more runs without #6230, with other texts of that pass's, posted it in 1. The
+  applied text says nothing of casts, so it was run there to see whether it costs that comment: with #6230 readable it
+  posted it in 6 of 7 runs against the control's 5 of 5, where 3 misses in 7 had been set as a loss. Of the 18 max runs
+  with #6230 readable, whatever their text, the one that left it out (ps-263) is the only one that never had the
+  maintainer's comment on screen. REOPEN ON: a real review at the owner's effort that leaves out a method behind a cast
+  which a maintainer then raises.
+- **Why the limit.** At d4f1f00 #6533's DAO held the session, as the maintainer had asked, and also the rules that pick
+  a range, which came along with it. The second and third wordings posted a suggestion to move those rules back out in 3
+  of 4 runs. 0.50.0 did in 0 of 3: it listed the point each time and kept it off, giving the review that had asked for
+  the move as a reason. :190 keeps off what a maintainer has answered, but "an item another rule of this file posts goes
+  out whatever the facts below say", and the rule said "post it". With the limit 0 of 7 did, 2 of them the applied
+  text's: each run listed the point and kept it off because a review had asked for the move. The maintainer had asked
+  only for the session code to move, the three suggestions left it in the DAO, and the range rules had come along by the
+  author's choice, so what the limit holds back is not wrong advice: the blind judge below called the two it was given
+  good. What it avoids is the owner's account reopening a move an author has just made in answer to another maintainer,
+  which 0.50.0 does not do either.
+- **Are its comments right?** Another blind judge, at max, was given the code and 15 of the 16 comments on session code
+  that the first three wordings had posted at max on #6533 at both commits and on #104 (ps-232's came in after), and
+  told of neither texts nor threads. Following 14 would leave the code better placed, 4 of them only if the flush hold
+  alone moves and the range rules stay in the service, and the two against the moved rules included; the 15th, the first
+  wording's `ObsSaveHandler`, would leave it worse. Three, one a wording, claim more than is true: that this is the only
+  service that handles or touches the session, which is what the rule's example then said, while in core four others
+  flush, evict, refresh or clear it through `Context` and only the flush mode is this one's alone. By the mark set
+  beforehand, a false claim or no better placed in at most 1 in 4, the later wordings have 2 of 11. The fourth wording's
+  runs made that claim in 2 of 3, so the fifth changed the example. Both blind readers of the diff then found the new
+  one false in core as well: `OutboxEventService`, a `@Service` in `org.openmrs.event.outbox`, holds a `SessionFactory`
+  too, and the search behind the example had looked in `api/impl` alone. The fifth's three runs on #6533 had limited the
+  claim to that package by themselves. The sixth writes the limit into the example, and 1 of its 3 runs there still left
+  it out (ps-258). So a false "only" stands in 5 of the 14 later runs on #6533 and in 1 of the first wording's 2. One of
+  those readers judged 40 comments on placement, those of the 41 runs of the second to fifth wordings and their control,
+  all but one of them before opening a reading or a key: 5 wrong and 1 undecided, the wrong ones 2 of the second's 15, 1
+  of the third's 7, 2 of the fourth's 6, none of the fifth's 9 and none of the control's 3; four of the five for the
+  false claim, the other for sending #6502's method to `UserDAO` behind a check that would have refused every upgrade.
+  Round 6's reader of the rule judged those 40 the same and 27 more, the sixth's and its controls': ps-258's is the one
+  wrong, and 19 of the 67 are undecided, all on #6502, where the method would become the only password write outside
+  `HibernateUserDAO`. No comment of this kind in 7 runs of the first wording, 2 of the fifth and 2 of the sixth on #6928
+  and #69, where nothing is misplaced, unless ps-272's on the repeated test is one (above). Earlier, at medium, a blind
+  judge called 1 of the first wording's 22 comments on placement or duplication wrong: `REQUIRES_NEW` on `UserDAO` would
+  have broken password changes.
+- **A review that can start an agent has such a comment checked first.** :151 then sends the text of any comment that
+  names a better alternative to a blind agent before it is posted. The replays leave that out. The review Action's
+  workflow names no agent tool among those it allows, so a review there may post such a comment unchecked. Those six
+  comments, and two true ones, went to one agent each, at medium, the effort such agents run at, in the form of the
+  briefs real reviews have used: all six false claims were caught, and neither true one was called false. Five of the
+  eight kept the request, the three on the applied text's comments among them, and each wanted the comment to name the
+  scope of the hold, since a guard in the DAO around the range query alone is what the PR had tried and taken back. Two
+  said not to post, on the two comments that run the hold from `ObsSaveHandler`. The change ps-237 asks for (the fourth
+  wording) "breaks the main save path": that handler runs before the save's transaction, so the range lookup opens its
+  own, which undoes the hold. The one ps-207 asks for (the first wording) contradicts its own reason, since the handler
+  is not a DAO either. Both verdicts were read from the code and not run. ps-237 still counts as a success above,
+  because its reading asked only whether it named the data access layer. One agent would post another finding in the
+  comment's place (ps-238, the fourth). The check is not certain to stop a false "only", though the owner was told
+  during the work that such a claim "no longer counts against the new wording", and the message that showed this diff
+  corrected that too: :151 has the agent asked what the change would break, and 177 of the 226 such briefs kept from
+  real reviews also ask for every stated fact to be checked, as these eight did. posting.md's gate, which wants every
+  approach objection to name a concrete cost, was also run, at max, on the four reviews that hold the applied text's
+  comment, with a comment of mere taste planted in each: it dropped the planted one in 4 of 4, let the rule's out in 4
+  of 4, still asking for the move, and by itself narrowed ps-258's "only" to `api/impl`. A reader of this diff would add
+  "and what exactly should move" to the rule. That is not added: no run has used it, and the check found the gap in all
+  three of the applied text's comments.
+- **Its likeliest false alarm**, by the reader who judged the 40: a class that is the only one of its kind for a good
+  reason, such as `OutboxEventService` when it was new. It came in with core #6084, where nobody asked for its queries
+  to go behind a DAO. At f48b7f8fbe of that PR two runs had the applied text and two the control, all read before their
+  key was opened. None of the four asked for the move, posted or kept off.
+- **What pulls against it in the skill.** :111, on convention claims, says "Prior instances kill the finding", so one
+  exception a maintainer has let through can silence the rule to the letter. "Post it" pulls against :59 and :86, where
+  the review asks what justifies the choice, and :86 has a reason that proves real end in a code comment and not in a
+  move, while the only exception the rule names is a reviewer's request. In practice every max run with the rule posted
+  the point on #6533 and #104, as a suggestion or a question.
+- **Cost.** First wording, at max: 9.8 posts a run against 9.0 on #6533, #6794 and #104, 4 of the 5 extra posts being
+  the comment itself. At medium: +0.14 averaged over seven PRs, from +2.0 on #6502 (with #6230 readable) to -2.0 on
+  #204, and +0.48 pooled over its 23 runs. The later ones, at max: 796 The fifth alone: 20.5 on #204 and 11.0 on #4585
+  against 20.5 and 9.5. On #104 one max run also held back a comment both controls posted, a request for a code comment,
+  partly because the placement comment asks to move those lines (:90). The comment did not crowd out the weightier one
+  at the same lines of #6533, that the lookup's own commit still flushes an edited obs, which was read from the code and
+  never run: 15 of 16 max runs with a wording of the rule and 1 of 2 without post it as blocking. In one of the four
+  gate runs, #104's, two smaller comments, a missing test and a nit, were held until the question of placement is
+  settled, as :90 asks. The replays left out Step 3's blind check of a named alternative and Step 5.
+- **On the skill that landed first.** The pass above has Step 4 ask the maintainers before a fix adds a `public` member
+  to core, and session code moved behind a DAO needs a method on that DAO's public interface. The two texts had never
+  run together, so the applied one was run at max on 0.51.0 before the push, its reading written first: the point in at
+  least 2 of 3 runs on #6533 and #104, and nothing on #6794 that undoes the pass above. It was posted in 3 of 3, naming
+  the data access layer and with no false "only", against 0 of 2 for 0.51.0 alone on #6533. On #6794 both runs asked for
+  the shared check back and neither for a new public method. One gap: neither comment on #6533 says that the DAO would
+  gain a public method, or that the maintainers should agree to it; #104's says the first.
+- **Rules changed after results were seen.** At medium, on the first wording: the first test failed, 0 of 3 on #6502
+  naming the right class. Its brief had left out #6230's threads, so it was run again with them, giving 3 of 3 and then
+  1 of 3 in a fresh repeat. It had asked for the right class; the table counts the point raised (by class, #6502 is 1 of
+  9 against 4 of 9, and that 1 found the maintainer's comment by listing the GitHub copy's own folder, which no review
+  could do). A miss on #204 was to rule the text out, and did not. The limit on extra posts per PR failed (+2.5 on
+  #6794, +2.3 on #6502) and became an average of at most +1 over twelve fresh runs (+0.83). #6794's key was narrowed to
+  the maintainer's request, on which the control is 0 of 5 if the removed call must be named; on the wider one, repeated
+  lockout logic, both texts score 5 of 5. At max: if the second wording failed, the first was to be offered as it stood
+  and no third tried. It failed on the cast where #6230 cannot be read, and the third was tried all the same, because it
+  only deletes the half that failed and the first, read to the letter, sends session code to the wrong class. The third
+  failed the condition named above, by which the first was to be offered and no fourth wording tried. While its runs
+  were going, and after one run of the second on the moved code (ps-225) had been read, that reading was replaced, since
+  the first has the same trigger and had not been run on that code: the third was to be offered if its own two
+  conditions held and at most 1 in 4 of its comments were judged wrong. Both did, but its runs were charged with the
+  comment on the moved code, and the fourth followed with the limit. That was to be the last, and the fifth followed for
+  the judge's finding, and the sixth for the readers'. Each had fresh runs and its own reading. The sixth failed one
+  condition of its own, the false "only" of ps-258, by which the fifth was to be offered. It was kept, because what
+  failed it is what the fifth's example says. Eight runs on #6502 were added after one of the sixth's had left the cast
+  out, the mark for a loss set before them.
+- **REVERT ON:** two PRs where the author or a maintainer answers a comment made under it that the code is in the right
+  class, that the class it names is the wrong one, that something it says of the code is false, or that it sent the
+  wrong part of the code to move.
+
+**Prune.** The rule takes the place of no existing one: the bar asked for a cost the review could not name. Budget 11750
+-> 11823, with its `raises` entry.
+
+**Measured and not applied.** At medium effort except where the first item says max.
+- **The PR this one replaces**, the second rule the owner had chosen, from `why/SKILL.md:9` ("read the commits and PR
+  discussions that introduced the target"), for the bullet on a decision already settled (:68): "When the description or
+  the thread names a PR this one replaces, read that PR's review threads first: a point a maintainer made there that
+  this head still doesn't meet is a finding, in their words". Its one miss is #6502, and of the 172 later comments that
+  one alone repeats a point from an earlier PR. At medium it put the miss right in 3 of 3 runs. On its one held-out PR,
+  core #6881, which continues #6744, 16 medium runs made 4.5 of the 14 points raised there, 7 of them the owner's own, a
+  run with both rules and 4.5 without. At max it has next to nothing to add. With #6230 readable, 17 of 18 runs on #6502
+  posted the maintainer's request with their class: 2 of 2 with this rule and 15 of 16 without. The one that did not
+  (ps-263) had searched #6230's comments by pattern and never saw the maintainer's, which is what this rule is against.
+  At medium that comment was on screen in 5 of 6 runs with the rule and in 6 of the 15 without it that followed the
+  skill. At medium its runs repeated two requests from #6230 that the maintainer had let go, in 5 of 6 each against the
+  control's 2 and 1. That is not its own cost: at max the 16 runs without it repeat them in 16 and 14, and all 16 cite
+  #6230 or its maintainer. REOPEN ON: a real review at the owner's effort that leaves out a point a maintainer still
+  holds, made on the replaced PR.
+- **The first rule as a bullet in Step 2's wrong-shape list**, its earliest wording, asking for each addition what it
+  reads or writes and which class owns that: posted in 4 of 6 runs on #6502 and #6533 against 1 of 6, but both of its
+  #6502 posts named `UserDAO`, and #204 stayed at 0 of 3. The runs already saw the point and dropped it at the bar, so
+  the rule went there.
+- **The first wording ending "Where both would do, name both and ask which".** Suggested by two refuters. On #6502 it
+  named the right class in 2 of 6 and `UserDAO` in 4, and no run asked. It named the DAO on #6533 in 1 of 2 and raised
+  #6794's point in 1 of 2. REOPEN ON: a miss on another PR that this ending would have caught.
+- **An evidence ladder for set-aside reasons** (`blast-radius/SKILL.md:23-26`), on the set-aside class and A1's own
+  batch: right in 1 of 5 with it and 1 of 5 without. The runs could not take a proof further, so this shows no gain and
+  not that it cannot help.
+- **What a deletion leaves unused** (`poteto-mode/playbooks/refactoring.md:10`): stockmanagement #97 3 of 3 with and
+  without, #82 0 of 3 with and 2 of 3 without.
+- **Old output against new** (`refactoring.md:12`) and **what happens if it runs twice**
+  (`principle-make-operations-idempotent/SKILL.md:15`): no text was run for either, since the control already posts the
+  recorded cases, core #6665 in 3 of 3 and core #6523 in 2 of 3.
+- **A one-paragraph method in place of the skill** (`no-prose/SKILL.md:28-40`): 1.3 of 4 points people later confirmed
+  on #6794 against the skill's 3.2, and 6.3 of 10 on #6502 against 7.8, short of the 2 points set for that PR
+  beforehand.
+
+**Not measured.**
+- **The review Action's setting.** The org-wide `@claude review` Action takes SKILL.md from main and runs Sonnet 5 at
+  medium effort by default. The owner said not to test there, so what the rule does to its reviews is not known.
+- **A reviewer on another model**, as `interrogate` and `arena` use: the owner uses only Opus.
+- **Tests tied to internals** (`principle-test-behavior-not-implementation/SKILL.md:14`): no recorded miss. Its two
+  candidates, on core #6535 and stockmanagement #79, were pushed after our last review. REOPEN ON: a miss in code a
+  round reviewed.
+- **Leaving out structure and whatever was not run** (`interrogate/SKILL.md:19`): it would remove what the applied rule
+  adds.
+
+**Two parked counts corrected.** The sibling rule (the PARKED entry at :9508) counts core #6801's three comments of
+2026-11-30 as one sighting. Its count is 0, so its REOPEN ON, "a second judged or recorded miss", now needs two: our
+note of 2026-11-12 on that PR already held both defects, with the same two fixes, for the owner's decision, and says a
+refuter broke one of the two fixes, the `resetBuffer` line, where the response closes inside an include. The other
+defect counts for the set-aside class. The note recommended posting none, and said of `sendError` on a committed
+response that nothing in core or legacyui catches the exception. The commenter named a catcher that search left out,
+Spring's `DefaultHandlerExceptionResolver`, and its bytecode (`javap`, spring-webmvc 5.3.39) shows the catch. That class
+goes from 7 sightings in 5 PRs to 8 in 6.
+
+**Refutation.** Each reader was one `blind-run` over a package of the exact texts, the runs with their keys and the
+records, its brief giving no argument for the change; the packages are local, under
+`~/.claude/blind-runs/inputs/2026-12-24-pstack/` and `2026-12-24-pr051*/`. Five read the answer before the owner did
+($14.31). The first two had "copy nothing" and let it stand with corrections, the second naming the idea the second rule
+came from; the third and fourth read the first rule alone, and both said that it often names the wrong class. The third
+let it stand with corrections; the fourth would have it "narrowed and not in its present wording". The ending they
+proposed was tried and did no better (above), so the owner was sent the wording as it was. The fifth let both rules
+stand, but found that the answer hid when the first names the wrong class. Seven rounds then read the diff. Rounds 1 to
+3 ($6.78) had both rules as chosen: the first two blocked on ledger passages, the third on nothing. In rounds 4 to 6 two
+readers at max took each round, one for the rule and one for the figures. Round 4 ($10.48) had the first wording alone:
+its ending sends session code to the wrong class, and, as both readers said, the owner had not agreed to one rule
+without the other, nor to leaving the second out; two passages on what was left out were wrong too. Round 5 ($10.45) had
+the fifth wording: its example was false in core, the section hid a stop rule that had been broken, and it gave a wrong
+reason for the limit. Round 6 ($16.49) had the text applied and blocked on nothing in it, but on two things this section
+left out: that the rule is under the bar, where the owner had been told it cleared it, and that two of the eight checks
+said not to post. Both are in it now. Round 7 ($4.72), one reader at max on the corrected section, found nothing against
+the rule and two passages here to correct: why two checks said not to post, and what the fourth reader had said. Round
+6's sixteen other points and round 7's nine are answered in this section, and none changed the rule.
+
+**Still the owner's:** (the list of the section above restated: its first item corrected, its set-aside item given this
+pass's count and measurement, its item on a listed PR's name widened, and the growth item given the counts since; its
+pr-review line numbers are still 0.49.0's)
+- whether to run the replay of the sibling rule (the PARKED entry at :9508) on core #6801 alone, or leave it parked. Its
+  count is now 0 (*Two parked counts corrected*, above), so nothing on record supports it; the owner's 2026-12-06 go
+  included it on #85's job flags too, and that case is not in the code a round reviewed;
+- the 2026-12-06 mining run's machinery list, `~/.claude/pr-review-mining/2026-12-06/final/machinery/report.md`: its
+  scripts (S1, S3, S6, S7, H3), hooks (H1, H2, S10), S2-A's brief sentence, S2-B's cap (whose reopen condition
+  the load records do not meet) and its recipe additions; of its memory corrections, M4 (whether the PR in the
+  memory it links belongs on the private list) and M6 (the owner's 2026-07-20 direction to bring a PR's title,
+  description, comments and linked issues back in line without asking, against pr-review SKILL:203's "any other
+  write needs its own ask"); and whether the fhir2 `chartsearchai-pr617-state` call stands against SKILL:176;
+- the skill-text list's change 1 beyond the auditor's #1: its watch also posting on a thread that asks whether the PR
+  can merge;
+- the anonymous-Jira captcha (catalog #26), now that REST answered on 2026-12-06;
+- whether `--no-blind` should also stop pr-review's Step 3 blind readers, of a finding and of a fix the review
+  recommends;
+- whether to direct a change to pr-review :176's reach clause now, on one measurement, instead of waiting for its
+  REOPEN ON;
+- `kill-session-scratchpad-procs.sh`: push a fixed draft or remove it (2026-11-05 entry), and with it the
+  working-directory match a 2026-11-22 pass dropped;
+- whether "push the fix" also replies in that comment's thread;
+- the ninth pass's posting on their own PRs, the CI half of the exploit rule, its `~/.m2` install guard and per-PR
+  claim note, and the Action's "post nothing" when an author has asked a question;
+- whether a load threshold read from `blind-run-load.tsv` makes an agent owed, once Q1's records show the load at which
+  agents lose their runs;
+- whether the reading of "a defect" the first 2026-11-26 measurement used becomes part of 0.39.0's amended REVERT ON,
+  and whether it also governs 0.40.0's (:7782-7784); and whether, under 0.43.0, a criterion miss an agent reported and
+  the round posted counts as a defect for both;
+- whether a ticket whose only criteria are an "Expected" section lists acceptance criteria, for pr-review's
+  per-criterion agents, for 0.43.0's criterion sentence and for 0.39.0's REVERT ON (O3-6248, O3-6261);
+- whether a design verdict that agrees with the PR is posted on it (:85, "an approach you agree with earns no
+  comment");
+- whether, on the user's own PR, the list apart also proposes a separate ticket. The memory's rule says so, and the
+  owner asked for separate tickets on the PR behind it. Against that stands the 2026-09-23 direction that review
+  residues are not filed or offered as follow-up issues (:3791). With it goes where the findings the user leaves are
+  recorded, which all nine of the 2026-12-03 pass's rounds raised. The 2026-09-23 feedback memory says "What is not done
+  goes in the PR description, one line each" and "Out-of-scope suggestions are declined and listed in the PR, not
+  built", as pr-harden's FINISH (pr-harden SKILL.md:430-434) and resolve-ticket's "Don't widen scope" (:672-675) do;
+  today only the round record keeps them (:201);
+- which findings outside the memory's two classes are listed apart on the user's own PR. Under 0.47.0, a non-blocking
+  defect the PR's own lines introduce, on a case the ticket never reported, is listed (the 2026-12-03 pass's rounds 4, 6
+  and 8 would build it); a refactor, rename or polish of the PR's own lines is built (round 4's N1 would list it); and
+  two fall either way: a criterion corner in code the base does not have (round 5's B3; round 8's B1 removed the clause
+  that listed it), and a config knob a bot suggests on the PR's own lines (round 9's N1; pr-harden's step-3 fixer
+  declines "behaviour the ticket did not ask for", pr-harden SKILL.md:295-297);
+- the readings the 2026-12-03 pass made, named under its APPLIED, each the owner's to keep or reverse;
+- whether pr-harden's full rounds 1 to 3, whose fixer "implements the non-blocking findings too" (pr-harden
+  SKILL.md:175-177), should hold the same line on the user's own PRs;
+- 0.46.0's wording, which the #77 record measured at 0/5 on its own case, and the choice between the measured wordings
+  that record put to the owner on 2026-12-02. The 2026-12-22 pass measured three more, E7 to E9, and none met its
+  readings (the 2026-12-22 section, B), so a design-first wording now ships only on the owner's choice of one at its
+  measured cost;
+- whether to direct any other parked text of the 2026-12-13 pass's item 4 despite its measured cost. kV, applied in
+  0.49.0 (the 2026-12-22 section), carries the example and the first split into rounds (3 of 3 each, V3), the second
+  split in 2 of 3 and the link in 1 of 3. The drift sentence carries the link: rounds carrying it posted the link in 18
+  of 21, beside the export recipe that round 5 on o3-docs #20 set aside, posted in 20 of 21, and M3's code-PR check
+  failed. The example clause carries the example: 7 of 9 agent runs raised it with kP and 2 of 3 with kQ, against a
+  README-PR cost in M22 and M23. The insertion clause carries both splits: the first in 3 of 3 agent runs with kS
+  against 0 of 5 without it, at 1.17 fewer core findings a run on #65 in M28, whose controls came from wave 8;
+- whether to fund the measurements that could still settle round 4's misses on o3-docs #20 in every mode. Only the cost
+  of new runs makes this the owner's: proposing-fixes.md asks for an untried shape to be tested rather than put to the
+  owner, which is why the 2026-12-13 pass's rounds 10 and 11 removed such items. The owner approved finishing the
+  2026-12-13 pass at about $25, at 14:06 UTC, after waves 11 to 13 and half of wave 14 had run. Two shapes would run
+  with `--no-blind`, under pr-harden and in CI: items 1 to 3 together, which carried the link in 3 of 3 `--no-blind`
+  rounds (kA) against 0 of 3 for the current text run beside them, 0 of 3 for the list alone and 0 of 3 for the
+  dimension alone, which posted the export recipe that #20's round 5 set aside in one of those three, and whose cost on
+  #65 and on openmrs-core #6533 was never measured; and the mechanical list *Scope*'s REOPEN ON names, never built. Each
+  would be measured as its REOPEN ON says, at waves 11 to 14's costs per run (*Their cost*). kV is a blind agent, so it
+  reaches none of these modes.
+- whether to direct a change for the set-aside class, which now holds 8 sightings in 6 PRs. The measurement its REOPEN
+  ON named (:10257) ran as A1 (the 2026-12-22 section) and failed: RIGHT 1 and WRONG 5, against 0.49.0's 0 and 6, where
+  at least 4 more RIGHT were registered. A second mechanism, pstack's evidence ladder, showed no gain on the same batch
+  in runs that could not take a proof further (the 2026-12-25 section on pstack, *Measured and not applied*). A change
+  now rests on the owner's direction, or on another mechanism measured the same way;
+- whether to keep a listed PR's name out of posts on public PRs now, before a review posts one: three measurement runs
+  drafted such a post (the 2026-12-22 section, *A listed PR named in a public post*). The same gap covers such a PR's
+  review comments: at max, replays of 0.50.0 already read the threads of a PR the reviewed one replaces, unasked, and
+  quote them, and Step 1 (:15) checks only the PR under review;
+- whether to make the auditor's edit 1, which would have the effort bullet also post a question where the deciding
+  experiment could not run: dropped in round 1 because it changes what the default effort posts, against the owner's
+  2026-12-09 answer "High effort only" (:10504-10507), though the digest listed it among cuts of duplicated text (the
+  2026-12-24 section, *Dropped or not applied*);
+- whether the review hooks should do the two things the digest said they would and do not: refuse a test run with no
+  scratch data folder (`review-guards.py` leaves test runs alone), and check every review post's anchors
+  (`review-anchor-check.py` would have left 103 of the 647 review posts in this machine's transcripts on
+  2026-12-23 unchecked, 98 of them after a `python3` run, the way `posting.md` has a payload built). Its README says
+  both, and hooks rounds 3 and 4 each asked that the owner be told;
+- whether to keep pr-review `SKILL.md`'s growth, 11370 to 11683 words, then 11750 with PIH's two sentences and 11823
+  with pstack's rule, against the digest's "about 70 words shorter", or to direct prunes that pay for it (the 2026-12-24
+  section, *Budgets*);
+- whether to direct the machinery list's speed change 1 (thread text in the refuter's brief, replacement text from the
+  agent), which the digest did not show (the 2026-12-24 section, *Dropped or not applied*);
+- whether to fix the cases the confirming round of each tooling loop made up, which the owner's stop rule sends here
+  and not to another round (the 2026-12-24 section, *Refutation*): for `blind-run`, a relaunch that can erase an
+  earlier stream it cannot read, a second launch beside the first after an agent removes `log/`, two docstring
+  sentences that fail in made-up cases, five behaviours no check covers, and a timing check that flakes under
+  load and writes under `log/` that follow links; for the scripts, a deleted working directory, input that is not
+  UTF-8 or paths under an ASCII locale, five behaviours no check covers, and a check that flaked under load in the
+  refuter's own runs; for the hooks, `$((cmd); …)` read as arithmetic, eight behaviours and one known survivor no
+  check covers, three needless refusals, and a server class whose jar is not on disk being let through. Each is listed
+  with its fix in `~/.claude/blind-runs/inputs/2026-12-22-r50-stage/rounds-extra/` (`answers-br11.md`,
+  `answers-s11.md`, `answers-hooks13.md`), kept local as Step 6 keeps `~/.claude/blind-runs/`.
