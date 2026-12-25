@@ -11871,3 +11871,271 @@ pr-review line numbers are still 0.49.0's)
   check covers, three needless refusals, and a server class whose jar is not on disk being let through. Each is listed
   with its fix in `~/.claude/blind-runs/inputs/2026-12-22-r50-stage/rounds-extra/` (`answers-br11.md`,
   `answers-s11.md`, `answers-hooks13.md`), kept local as Step 6 keeps `~/.claude/blind-runs/`.
+
+## 2026-12-25 (third owner-directed pass: mattpocock/skills read against pr-review) — 1 rule applied, owner-directed, on three recorded misses; two earlier wordings of it and nine other ideas measured and not applied; 3 records of past misses added; nine blind readers, the last four of them on this diff; linter 18 files, 0 findings; **pr-review 0.53.0**
+
+**The owner's words.** The owner asked "are there things we can copy from here https://github.com/mattpocock/skills to
+improve our pr-review skill?". The answer was "Yes, one thing", with the line word for word, its place, its figures and
+limits and the 56 words it needs, and asked "Shall I add it?". The owner answered "ok" on 2026-12-25, and then "if you
+have proved that it improves the pr-review skill, then also push it to main". The answer had said that the line was
+tested alone, on 0.50.0. The two passes above had landed since, so it was run again on them, with its marks written
+first. It met all but the two on the hold, so its last sentence was reworded and tested in its turn (*What decided it*,
+below). Shown the new sentence with both sets of figures, the owner answered "ok".
+
+**Evidence read.**
+- The repository at 688f28b1, its 39 skills.
+- Step 1's comparison: `origin/main` was acff6fc2, then 6b7f9365, the pass above, and every file of the store equal to
+  its live copy; no record was newer than `LAST`. `confidential/` was read for its `PRS` alone.
+- 1,057 comments people left on 209 PRs after this account or the review bot had reviewed them. They were found on
+  GitHub as well as through the round records, which alone hold about a quarter of them.
+- Replays: a blind agent given Step 1's reading of a PR at one of its commits follows Steps 2 to 4 under one text, and
+  lists what it posts and what it keeps off. 177 ran at max and 92 at medium on Opus 5.6, the model of the owner's
+  reviews, whose effort is max, and 30 at medium on Sonnet 5, the review Action's setting, before the owner's word to
+  test only Opus. Six of those at max were cut by the usage limit before an answer, and one more run, on another model
+  by mistake, was stopped unread. 32 further runs, at max, took such a review through Step 5's pre-posting gate, three
+  of them cut the same way and run again. Effort and model were read out of each transcript. The pass cost $1,258 at
+  list prices. Protocol, texts, briefs, keys and reports are local, under
+  `~/.claude/blind-runs/inputs/2026-12-24-mp-replay/`.
+
+**APPLIED · pr-review 0.53.0**, owner-directed: **three mechanical breaks are searched for** (:105, after "Read each
+added line for what it does"), from `skills/engineering/retro/SKILL.md:19`, where a mechanical violation, such as "a
+fixed syntactic pattern" or "an import shape", "gets a deterministic check, full stop". Each is something a maintainer
+asked for on code this account had already reviewed, so, taken as one lesson, they meet Step 3's bar as well (three
+records, all written by this pass): a one-line `if` without braces on core #6230, in all eight heads this account had
+commented on by then; a new file without the licence header on authentication #53, in all five; a wildcard import on
+stockmanagement #85, in the one.
+
+Runs at max. The second wording is the one the owner's "ok" answered.
+
+| what is counted | without the line | second wording, on 0.50.0 | on 0.51.0 | on 0.52.0 | as applied, on 0.52.0 |
+|---|---|---|---|---|---|
+| asks for the missing brace or header, on six PRs that hold one | 0 of 17 on 0.50.0, 0 of 6 on 0.51.0 | 17 of 17 | 6 of 6 | 6 of 6 | 12 of 12 |
+| posts the nit on code that another comment of the same review puts in question (stockmanagement #85, #58) | not counted | 1 of 4 | 2 of 2 | 1 of 2 | 1 of 14 |
+| asks for a header where most files have none (htmlformentry #340, stockmanagement #51, openmrs-sdk #373) | not run | 0 of 3 | not run | 0 of 3 | 0 of 3 |
+| posted items a run, on the same six PRs (the mean of the six PRs' means) | 9.6 on 0.50.0, 9.0 on 0.51.0 | 10.4 | 9.3 | 9.8 | 10.6 |
+
+The six PRs are core #6230, authentication #53, radiologyapp #11, authenticationui #14 and #15, and stockmanagement
+#105, whose wildcard import 0.50.0 raises by itself in 10 of 10 runs and whose two loops without braces in none. On each
+of them the line had asked in every run by the time the table was planned. With the second and third wordings the
+reviews made 58 such requests at max, 21 of them on 0.50.0, and every place they name was opened: none is wrong.
+- **What decided it.** Each reading was written before its runs. The second wording's had ruled out a third. One was
+  tried all the same, once, after the second broke the hold on new runs.
+  - The first wording ended "Ask once for the PR, in one nit that names the places, even where an older file does the
+    same". On the three misses and on two other PRs where a maintainer had asked for one of the three, it made the
+    request in 7 of 8 runs against 2 of 10. Those five were picked for holding a wanted request, so six more were drawn
+    at random from PRs neither this account nor the review bot had seen: 416 since July change Java, 34 hold such a
+    break, 12 passed a filter on size. There it was 5 of 6 against 1 of 6, or 4 without a nit Step 2 holds, under the
+    mark of 5. A blind reader had shown that this nit and one on #85 sat on code the same review puts in question,
+    against that hold (:90).
+  - The second was that reader's: "Unless Step 2 holds it, ask once, in one nit naming the places, even where an older
+    file does the same." On 0.50.0 it broke the hold in 1 of 4 runs, the most its mark allowed. On 0.51.0 and 0.52.0 it
+    broke it in 3 of 4, where at most 1 was allowed. On #85 it asked about the test that stays and named two that may
+    go, "if those stay"; on #58 it asked for braces in the loop that reads a property the same review questions, while
+    it held five other comments on that property.
+  - The third, applied, puts the question to each place: "Leave out each place that might not survive the answer to
+    another comment (Step 2's hold), and ask for the rest once, in one nit naming the places, even where an older file
+    does the same." On fresh runs it broke the hold in 1 of 14 on the same two PRs, asking for braces two lines under a
+    question on the property that loop reads, as the second had, and in 0 of 3 on core #6924, from which no wording was
+    written. On #85 all seven runs asked about the file that stays and named no other, where the second wording asked in
+    2 of 4 and named the other two both times.
+  - Read after the fact on the other PRs, the third changes nothing in the review itself on core #6230: with either
+    wording, three of four runs there ask for braces in `isLegacyHash` beside a question whether two other tickets are
+    to bring the encoder and the legacy detection. With the second the slip also turned up once on stockmanagement #51,
+    in a check that another of its nits asks to remove.
+  - The second wording's first run on stockmanagement #105 missed a blocking bug that the run beside it had: cancelling
+    a finished job answers 500. Nine more runs a side settled it: 7 of 9 each. With the applied sentence it was found in
+    3 of 4.
+  - On core #6523, whose build fails on a missing header, both runs with the second wording call it blocking, so "in one
+    nit" does not hide it.
+  - It is an exception, on purpose, to the bullet on convention claims (:112), "Prior instances kill the finding". On
+    authentication #53 all three runs without the line listed the missing header and kept it off because two older files
+    have none, and the maintainer wanted it all the same.
+- **Beside the two passes above.** With the second wording on 0.51.0, that version's own three cases come out right in 6
+  of 6 runs, or 5 if core #5798's "the list no longer needs to be public", inside a blocking comment, is not taken as
+  asking for it. With the applied one on 0.52.0 they do in 3 of 3, or 2 on the same strict reading. 0.52.0's rule,
+  Hibernate session code in a service, is posted in 3 of 3 with the second wording and in 2 of 2 with the applied one.
+- **The pre-posting gate** (Step 5), which the replays leave out, was run on reviews of the six PRs, authenticationui
+  #15 aside, and of #85 and #58. Counting each review under the wording that wrote it, the braces request on core #6230
+  was made and let out in 4 of 4 reviews with the second wording and in 1 of 4 with the applied one. The `if` stands in
+  `isLegacyHash`. The three it held back also ask whether TRUNK-6665, the ticket for legacy detection, is coming
+  separately, and the gate quoted the new sentence each time. The fourth does not ask that; three of the second
+  wording's four do. So on one of the three PRs this line was written for, the request now mostly waits for the answer
+  to another comment. The maintainer who asked for the braces had asked a minute before that the method leave the public
+  API, and it is not in what merged for #6230's own ticket (core #6502). Four more runs swapped the wordings: the
+  applied one held back 1 of 3 requests the second had written, and the second let out the applied one's. A request on
+  code the review does not question went out each time with both wordings: on #85 in 2 runs and in 3, on authentication
+  #53, radiologyapp #11 and authenticationui #14 in one each, and on #105, run with the applied one alone, in 3, the
+  wildcard and the braces as one comment. The five nits that broke the hold on #85 and #58 all went through the gate: it
+  dropped the three on #58, one of them the applied wording's, and kept the second wording's two on #85, "if those
+  stay". It dropped a comment of taste planted in each of the 29. Past the gate, then, the two wordings differ on two of
+  the three misses: on #85 the applied one makes the wanted request in 7 of 7 reviews and the second in 2 of 4, and on
+  core #6230 the applied one's goes out in 1 of 4 and the second's in 4 of 4.
+- **Limits.**
+  - The gain is small. People asked for one of the three on 5 of the 165 PRs above that change Java. 0.50.0 raises two
+    of those by itself, and the other three requests came inside larger ones, so none would have saved a round. With the
+    applied wording core #6230's, one of those three, mostly waits.
+  - It posts nits nobody asked for, about 10 over those 165. A blind judge, right on the four asks planted for it, was
+    given eight of them: all true, three wanted, two harmless and three unwanted, all three wildcard imports in a
+    project whose own tests still used them then. On stockmanagement #51, from the same months, each wording posts one,
+    and the judge called the first wording's unwanted too.
+  - It does nothing in the review Action's setting: the first wording made no request in 5 runs there, and the later
+    ones were not run, since the owner uses only Opus.
+  - Core's master and the modules on the shared parent already fail a build on a missing header. Nothing stops the other
+    two. Core's `checkstyle.xml` lists them (`AvoidStarImport` :106, `NeedBraces` :127), but its plugin stands in
+    `pluginManagement` alone. A check in the build would serve better than this line, as the source says.
+- **REVERT ON:** two PRs where the author or a maintainer turns down a nit posted under it, or shows it wrong; or two
+  where it is posted on code that another comment of the same review puts in question. Where a project's own build comes
+  to check one of the three, the line has nothing left to do there.
+
+**Not applied.** At max unless medium is named, each against 0.50.0 on the same chances, a chance being something a
+maintainer had asked for on code we had reviewed. The first had to beat the control by 4, the separate agent by 8, the
+check of names by 1 and the others by 2.
+- **Comments that say nothing** (`writing-for-agents`, "does it change behaviour versus the default?", turned on the
+  comments a PR adds): 2 of 7 against 0 of 7, two short, where at medium an earlier wording had met its first mark. The
+  class is common: on nine PRs by other authors a maintainer asked, after our review, for a comment to be cut. REOPEN
+  ON: another wording or mechanism, measured the same way.
+- **Needless tests** (`tdd/SKILL.md:30`): 2 of 5 PRs against 1 of 5.
+- **The project's written rules**, where the skill names only its history: 1 of 4 against 0 of 4. One of its hits, the
+  header on #53, came from a brief that named pages the module does not link; two runs without those pages kept it off.
+- **Twelve code smells** in Step 3's dimensions 1 of 5 against 0 of 5; **an account of every added line** 1 of 6 against
+  0 of 6; **design it before opening the diff** 0 of 4 against 0 of 4; **names checked against the code** 0 of 2 against
+  0 of 2. One run each at max, after two or three each at medium that had done no better.
+- **A separate agent for the written standards**, at medium, the effort agents run at: 6 of 27 against the 2 of 27 of
+  the whole-PR agent pr-review already starts, where 8 more were asked for. Three of its six asked for the reverse of
+  what the maintainer wanted.
+- **Testing old rules by taking them out**, for this skill's Step 4: three rules of pr-review, 22 runs at medium. One is
+  needed on its own case, one changes the label the author reads, and the third made no difference on the one case
+  tried, which does not show it idle. Nothing was retired.
+
+**Observed, for the next pass.** Beside core #6230 and #6794, closed two sections above, four PRs hold something our
+review asked for that a maintainer then refused: core #6165, a test that pins the state of files (r4037003768); #6301, a
+test of Spring's own behaviour (r4037157619); #6531, a guard and a startup assertion, "overkill here" (r3992079486);
+#6589, a README section (r4167771939). On two more, a maintainer had a comment cut that our review had asked for: core
+#6460, "unhelpful cruft" (r3813648716), and #6533, "too verbose" (r3913691608). None has a record of its own, and no
+text was tried for them.
+
+**Prune.** None. "Read each added line" asks what a line does, not how it is written, and :112 drops such a request
+wherever an older file does the same. Budget 11823 -> 11894, with its `raises` entry.
+
+**Refutation.** Nine blind readers. The first two, at medium, compared the source with the skill before this line
+existed. The first named a method more visible than its callers need, which 0.51.0's sentences are for, and false names.
+The second named needless tests and the idea applied here, and would copy the test for comments and the replay of old
+rules, both reworded. The third, at max, would copy only that replay, into this skill, and nothing into SKILL.md: the
+first wording's gain showed only on misses we had picked, it did nothing in the review Action's setting, and the source
+wants a check in the build, not a rule. The random draw answers the first in part, and the other two stand (*Limits*).
+The fourth, at high, saw that wording break the hold and wrote the second. The fifth, at high, said KEEP. The last four,
+at max, read this diff. The one asked about the rule would keep its words, correct two records and push only once the
+owner had answered; it found no wrong figure in the table. It would have said stop had the gate also dropped the nit on
+#85, which had not been run with the applied wording. It was then, with the figures above. The one asked about the facts
+went through 158 statements, called 20 of them wrong or misleading and listed 19, none on the rule. Each held at its
+source and is corrected here. Four were blocking: the plan had ruled out a third wording, which this section did not
+say; the random draw's 5 of 6 counts a nit Step 2 holds; the second wording's three slips on core #6230 were missing;
+and the record on #85 said Step 2 holds a nit it does not. The next read the corrected passages and the message to the
+owner, and found no reason against the line and no wrong figure in the table. Of its eight points three were blocking,
+all on wording. The first was that "held back in 2 of 4" on core #6230 mixed reviews written with both wordings, so
+three more were written with the applied one and put through the gate (above). The last read the message with those
+figures. None was wrong, but its table set the second wording's slips, counted before the gate, beside the applied one's
+cost, counted after it. The message the owner got counts both after the gate.
+
+**Still the owner's:** (the list of the section above restated, with only the growth item changed, given this pass's
+count; its pr-review line numbers are still 0.49.0's)
+- whether to run the replay of the sibling rule (the PARKED entry at :9508) on core #6801 alone, or leave it parked. Its
+  count is now 0 (*Two parked counts corrected*, above), so nothing on record supports it; the owner's 2026-12-06 go
+  included it on #85's job flags too, and that case is not in the code a round reviewed;
+- the 2026-12-06 mining run's machinery list, `~/.claude/pr-review-mining/2026-12-06/final/machinery/report.md`: its
+  scripts (S1, S3, S6, S7, H3), hooks (H1, H2, S10), S2-A's brief sentence, S2-B's cap (whose reopen condition
+  the load records do not meet) and its recipe additions; of its memory corrections, M4 (whether the PR in the
+  memory it links belongs on the private list) and M6 (the owner's 2026-07-20 direction to bring a PR's title,
+  description, comments and linked issues back in line without asking, against pr-review SKILL:203's "any other
+  write needs its own ask"); and whether the fhir2 `chartsearchai-pr617-state` call stands against SKILL:176;
+- the skill-text list's change 1 beyond the auditor's #1: its watch also posting on a thread that asks whether the PR
+  can merge;
+- the anonymous-Jira captcha (catalog #26), now that REST answered on 2026-12-06;
+- whether `--no-blind` should also stop pr-review's Step 3 blind readers, of a finding and of a fix the review
+  recommends;
+- whether to direct a change to pr-review :176's reach clause now, on one measurement, instead of waiting for its
+  REOPEN ON;
+- `kill-session-scratchpad-procs.sh`: push a fixed draft or remove it (2026-11-05 entry), and with it the
+  working-directory match a 2026-11-22 pass dropped;
+- whether "push the fix" also replies in that comment's thread;
+- the ninth pass's posting on their own PRs, the CI half of the exploit rule, its `~/.m2` install guard and per-PR
+  claim note, and the Action's "post nothing" when an author has asked a question;
+- whether a load threshold read from `blind-run-load.tsv` makes an agent owed, once Q1's records show the load at which
+  agents lose their runs;
+- whether the reading of "a defect" the first 2026-11-26 measurement used becomes part of 0.39.0's amended REVERT ON,
+  and whether it also governs 0.40.0's (:7782-7784); and whether, under 0.43.0, a criterion miss an agent reported and
+  the round posted counts as a defect for both;
+- whether a ticket whose only criteria are an "Expected" section lists acceptance criteria, for pr-review's
+  per-criterion agents, for 0.43.0's criterion sentence and for 0.39.0's REVERT ON (O3-6248, O3-6261);
+- whether a design verdict that agrees with the PR is posted on it (:85, "an approach you agree with earns no
+  comment");
+- whether, on the user's own PR, the list apart also proposes a separate ticket. The memory's rule says so, and the
+  owner asked for separate tickets on the PR behind it. Against that stands the 2026-09-23 direction that review
+  residues are not filed or offered as follow-up issues (:3791). With it goes where the findings the user leaves are
+  recorded, which all nine of the 2026-12-03 pass's rounds raised. The 2026-09-23 feedback memory says "What is not done
+  goes in the PR description, one line each" and "Out-of-scope suggestions are declined and listed in the PR, not
+  built", as pr-harden's FINISH (pr-harden SKILL.md:430-434) and resolve-ticket's "Don't widen scope" (:672-675) do;
+  today only the round record keeps them (:201);
+- which findings outside the memory's two classes are listed apart on the user's own PR. Under 0.47.0, a non-blocking
+  defect the PR's own lines introduce, on a case the ticket never reported, is listed (the 2026-12-03 pass's rounds 4, 6
+  and 8 would build it); a refactor, rename or polish of the PR's own lines is built (round 4's N1 would list it); and
+  two fall either way: a criterion corner in code the base does not have (round 5's B3; round 8's B1 removed the clause
+  that listed it), and a config knob a bot suggests on the PR's own lines (round 9's N1; pr-harden's step-3 fixer
+  declines "behaviour the ticket did not ask for", pr-harden SKILL.md:295-297);
+- the readings the 2026-12-03 pass made, named under its APPLIED, each the owner's to keep or reverse;
+- whether pr-harden's full rounds 1 to 3, whose fixer "implements the non-blocking findings too" (pr-harden
+  SKILL.md:175-177), should hold the same line on the user's own PRs;
+- 0.46.0's wording, which the #77 record measured at 0/5 on its own case, and the choice between the measured wordings
+  that record put to the owner on 2026-12-02. The 2026-12-22 pass measured three more, E7 to E9, and none met its
+  readings (the 2026-12-22 section, B), so a design-first wording now ships only on the owner's choice of one at its
+  measured cost;
+- whether to direct any other parked text of the 2026-12-13 pass's item 4 despite its measured cost. kV, applied in
+  0.49.0 (the 2026-12-22 section), carries the example and the first split into rounds (3 of 3 each, V3), the second
+  split in 2 of 3 and the link in 1 of 3. The drift sentence carries the link: rounds carrying it posted the link in 18
+  of 21, beside the export recipe that round 5 on o3-docs #20 set aside, posted in 20 of 21, and M3's code-PR check
+  failed. The example clause carries the example: 7 of 9 agent runs raised it with kP and 2 of 3 with kQ, against a
+  README-PR cost in M22 and M23. The insertion clause carries both splits: the first in 3 of 3 agent runs with kS
+  against 0 of 5 without it, at 1.17 fewer core findings a run on #65 in M28, whose controls came from wave 8;
+- whether to fund the measurements that could still settle round 4's misses on o3-docs #20 in every mode. Only the cost
+  of new runs makes this the owner's: proposing-fixes.md asks for an untried shape to be tested rather than put to the
+  owner, which is why the 2026-12-13 pass's rounds 10 and 11 removed such items. The owner approved finishing the
+  2026-12-13 pass at about $25, at 14:06 UTC, after waves 11 to 13 and half of wave 14 had run. Two shapes would run
+  with `--no-blind`, under pr-harden and in CI: items 1 to 3 together, which carried the link in 3 of 3 `--no-blind`
+  rounds (kA) against 0 of 3 for the current text run beside them, 0 of 3 for the list alone and 0 of 3 for the
+  dimension alone, which posted the export recipe that #20's round 5 set aside in one of those three, and whose cost on
+  #65 and on openmrs-core #6533 was never measured; and the mechanical list *Scope*'s REOPEN ON names, never built. Each
+  would be measured as its REOPEN ON says, at waves 11 to 14's costs per run (*Their cost*). kV is a blind agent, so it
+  reaches none of these modes.
+- whether to direct a change for the set-aside class, which now holds 8 sightings in 6 PRs. The measurement its REOPEN
+  ON named (:10257) ran as A1 (the 2026-12-22 section) and failed: RIGHT 1 and WRONG 5, against 0.49.0's 0 and 6, where
+  at least 4 more RIGHT were registered. A second mechanism, pstack's evidence ladder, showed no gain on the same batch
+  in runs that could not take a proof further (the 2026-12-25 section on pstack, *Measured and not applied*). A change
+  now rests on the owner's direction, or on another mechanism measured the same way;
+- whether to keep a listed PR's name out of posts on public PRs now, before a review posts one: three measurement runs
+  drafted such a post (the 2026-12-22 section, *A listed PR named in a public post*). The same gap covers such a PR's
+  review comments: at max, replays of 0.50.0 already read the threads of a PR the reviewed one replaces, unasked, and
+  quote them, and Step 1 (:15) checks only the PR under review;
+- whether to make the auditor's edit 1, which would have the effort bullet also post a question where the deciding
+  experiment could not run: dropped in round 1 because it changes what the default effort posts, against the owner's
+  2026-12-09 answer "High effort only" (:10504-10507), though the digest listed it among cuts of duplicated text (the
+  2026-12-24 section, *Dropped or not applied*);
+- whether the review hooks should do the two things the digest said they would and do not: refuse a test run with no
+  scratch data folder (`review-guards.py` leaves test runs alone), and check every review post's anchors
+  (`review-anchor-check.py` would have left 103 of the 647 review posts in this machine's transcripts on
+  2026-12-23 unchecked, 98 of them after a `python3` run, the way `posting.md` has a payload built). Its README says
+  both, and hooks rounds 3 and 4 each asked that the owner be told;
+- whether to keep pr-review `SKILL.md`'s growth, 11370 to 11683 words, then 11750 with PIH's two sentences, 11823 with
+  pstack's rule and 11894 with this pass's line, against the digest's "about 70 words shorter", or to direct prunes that
+  pay for it (the 2026-12-24 section, *Budgets*);
+- whether to direct the machinery list's speed change 1 (thread text in the refuter's brief, replacement text from the
+  agent), which the digest did not show (the 2026-12-24 section, *Dropped or not applied*);
+- whether to fix the cases the confirming round of each tooling loop made up, which the owner's stop rule sends here
+  and not to another round (the 2026-12-24 section, *Refutation*): for `blind-run`, a relaunch that can erase an
+  earlier stream it cannot read, a second launch beside the first after an agent removes `log/`, two docstring
+  sentences that fail in made-up cases, five behaviours no check covers, and a timing check that flakes under
+  load and writes under `log/` that follow links; for the scripts, a deleted working directory, input that is not
+  UTF-8 or paths under an ASCII locale, five behaviours no check covers, and a check that flaked under load in the
+  refuter's own runs; for the hooks, `$((cmd); …)` read as arithmetic, eight behaviours and one known survivor no
+  check covers, three needless refusals, and a server class whose jar is not on disk being let through. Each is listed
+  with its fix in `~/.claude/blind-runs/inputs/2026-12-22-r50-stage/rounds-extra/` (`answers-br11.md`,
+  `answers-s11.md`, `answers-hooks13.md`), kept local as Step 6 keeps `~/.claude/blind-runs/`.
