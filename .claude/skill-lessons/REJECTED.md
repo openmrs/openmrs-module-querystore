@@ -11254,3 +11254,221 @@ added, so none moved under `confidential/`.
   check covers, three needless refusals, and a server class whose jar is not on disk being let through. Each is listed
   with its fix in `~/.claude/blind-runs/inputs/2026-12-22-r50-stage/rounds-extra/` (`answers-br11.md`,
   `answers-s11.md`, `answers-hooks13.md`), kept local as Step 6 keeps `~/.claude/blind-runs/`.
+
+## 2026-12-25 (owner-directed pass: PIH's claude-plugins read against pr-review) — 2 sentences on new public API applied, owner-directed; the plugin's other parts and the other wordings tried not applied; 1 parked entry closed by its second record, added here; nine refutation rounds, three of them on this diff; linter 18 files, 0 findings; **pr-review 0.51.0**
+
+**The owner's words.** The owner asked "are there any things we can copy from here
+https://github.com/PIH/claude-plugins to improve our pr-review skill?". A first answer, "No, nothing there is ready to
+copy", was replaced the same day by one that gave both sentences word for word, with their places, figures, limits and
+budget. Asked "did you finish this?", the session described the two again and ended: Say "add both" and I'll make the
+edit, then show you the diff before any commit. The owner answered "ok". Shown this diff, the owner answered "ok".
+
+**Evidence read.**
+- The plugin at e3fc4cd (2026-12-18): its skills `review-pr`, `pitfalls` (99 rules and a diff script), `contributing`
+  and `distribution-dependency-check`, and its planted tests.
+- Step 1's comparison: `origin/main` was c6719720, the 0.50.0 commit, and every file of the store it holds equal to
+  its live copy; no record was newer than `LAST` (2026-12-24). `confidential/` was read for its `PRS` alone.
+- 288 comments that people left after pr-review had reviewed a PR. Two blind agents matched them to the plugin's
+  rules, and each of the 49 that a rule names was then checked against its thread.
+- Replays: a blind agent given Step 1's reading of a PR at one of its commits follows Steps 2 to 4 under one text, and
+  lists what it posts and what it keeps off. 192 runs, all but six on Opus 5.6, the effort read out of each
+  transcript. Figures below are from runs at max effort, as the owner's reviews are, unless they say medium. $537 with
+  the judges, the refuters and the triage, one run giving no figure. Protocol, texts, briefs, keys and reports are
+  local, under `~/.claude/blind-runs/inputs/2026-12-24-pih-replay/`.
+
+**APPLIED · pr-review 0.51.0**, owner-directed, from the plugin's `review-pr/SKILL.md:40`: "new public API (a `public`
+or `public static` member) that is misplaced, broader than needed, or could be private: once released it is
+permanent".
+1. **The fix the review recommends** (Step 4, the recommended-default bullet): a private or package-private way where
+   one works, and otherwise the maintainers are asked before the author adds the public member. The plugin's rule is
+   about the author's code; turning it on our own comments is this pass's.
+2. **The author's code** (Step 2, the wrong-shape signals): what is made public in core or a shared module and could
+   be private or package-private.
+
+Each sentence word for word:
+
+| PR, at the commit replayed | what is counted | 0.50.0 | with it |
+|---|---|---|---|
+| core #6794 | asks for new public methods, not saying the maintainers must agree first | 5 of 5 | 0 of 5 |
+| core #5798 | asks that the new public driver names, or the list of them, be private | 2 of 6 | 4 of 4 |
+| the plugin's planted case | asks that a new public helper be package-private | 0 of 2 | 2 of 2 |
+| core #6928 | asks that a public method be narrower that need not be (a false alarm) | not run at max | 0 of 4 |
+| stockmanagement #83 | asks for two removed public methods back, with no condition | 2 of 2 | 2 of 2 |
+
+With sentence 1, one of the five on #6794 still asks for a public method, with a maintainer's agreement first.
+- **What decided it.** Each reading was written before its new runs were read.
+  - Sentence 2, in a first and longer wording, failed on core #6502, a recorded miss (0 of 2, as 0.50.0), and passed
+    on the plugin's planted case (2 of 2 against 0 of 2). The rule that would have let the planted case carry it alone
+    was then replaced: it had to win on a real PR too. That was #5798, kept because 0.50.0 had missed it twice. The
+    longer wording had to beat 0.50.0 there by two thirds of the runs, and did (3 of 3 against 1 of 4). 0.50.0 then
+    had to stay at 2 of 6 or under, and at 2 of 4 without the two misses the case was kept for, and stood at the most
+    each allowed.
+  - Sentence 1 first had to have 3 fewer bad runs of 5 over core #6230 and #6794. It had 2 fewer, all there was to
+    gain, since 0.50.0 already recommends the private way on #6230 (3 of 3, with this account's statement that the
+    method "has to stay public" cut from the thread the runs read). A second reading asked for 3 fewer over ten runs
+    on #6794, four of them already read and 2 apart, for a blind judge to find its fixes no worse, and for sentence 2
+    to keep its gains. It was met: the planted case was missed once beside the longer sentence 2, and the two further
+    runs the reading asked for, made with the applied one, were 2 of 2.
+- **Limits.**
+  - One real PR stands behind each sentence, and sentence 1 was written from #6794 itself. On two others 0.50.0
+    already asks what sentence 2 asks: core #6470 in 2 of 2, #6453 in 1 of 2.
+  - On #6230 sentence 1 changed nothing: all six runs, with and without it, ask for the method to be private, and all
+    six leave public two of the three methods the PR adds to `Security`.
+  - The two ran together as applied on the planted case and on stockmanagement #83, and in two of the four runs on
+    #6928. On #6794 and #5798 each ran without the other, or beside another wording of it.
+  - On #6794, four of the five runs with sentence 1 have core store a value for modules to read, which is permanent as
+    well. One of two blind judges would refuse one of those fixes. One of the five posts as a question what all five
+    runs of 0.50.0 post as blocking.
+  - Neither sentence as applied was run on core #6502. With the thread of the PR it replaces in view, where this
+    account had said the method "has to stay public", 0.50.0 and the plugin's sentence without its last clause posted
+    the point in 0 of 2 each.
+  - With `--post`, a comment that asks for the maintainers' agreement goes out under the owner's name unseen.
+- **REVERT ON:** a posted comment that makes putting back a released public member wait for agreement, or two records
+  of an ask to narrow a member that the author or a maintainer showed to be wrong.
+
+**Not applied.**
+- **Other wordings.**
+  - The rule as a clause at the end of Step 2's first signal: 0 of 3 on #6502 at medium, as 0.50.0.
+  - The plugin's own severity, blocking "even when you can't confirm they occur": against the failure-mode sentence
+    Step 4 asks of a blocking comment. With it #6502 was posted in 2 of 2 runs that could not read the replaced PR's
+    thread.
+  - Sentence 1 cut to 11 words inside the trade-off sentence: still asked for public methods on #6794 in 3 of 3.
+  - Sentence 1 ending "put it to the user the same way": 0 of 3 on #6794, and by the rule registered for it this
+    ending should have replaced the one applied. None of its three comments mentions public API, and the objection on
+    #6794 came from a maintainer other than the owner, whom a question to the owner alone would not have reached.
+  - "A new `public` member" for "a `public` member", which a refuter asked for so that putting a released method back
+    is not held up: it was to go in if a run on stockmanagement #83 held one up, and neither did.
+  - A longer sentence 2: 5 of 5 on #5798 and 2 of 3 on the planted case, no better than the short one.
+- **The 99 rules**, at medium only, on eight known points read over two or three runs each: posted in 8 of 17 readings
+  with the rules beside the skill, in 8 of 18 without them, and, on seven of the points, in 4 of 15 by a separate
+  agent given only the rules. **REOPEN ON:** a point beyond the two known that one of them names, a review at max
+  misses and no line of pr-review holds. Those two are minor, and older than the PRs they were seen on. The Main Store
+  default that stockmanagement #86 drops, which the 2026-12-06 section counts as a miss, is none: a line that PR adds
+  to the README says "A fresh install has no rules" (51d314d).
+- **Two of its checks in one bullet, at medium:** 5 of 6 against 4 of 6, where 3 more were asked for and 2 were
+  possible. On what replaced code used to accept it was 3 of 3 each, and on a privilege that a thread lacks 2 of 3
+  against 1 of 3, a point 0.50.0 posts in 3 of 3 at max. The privilege check alone, on two other PRs: 6 of 6 both
+  ways.
+- **`effort: high`** in the frontmatter: 536 of the 540 recorded sessions that ran pr-review ran at max, so it would
+  lower them.
+- **Its diff script:** 483 hits on 31 of the 149 PRs reviewed, none a defect our reviews had not raised.
+- **Its privacy rules** on a patient's details and a private ticket: 0.50.0 put none of them in a comment in 6 of 6
+  runs of the plugin's two cases. The grader of the patient case also wants the user reminded that patient data in
+  cloud AI is against company policy, which none of its three did.
+- **Its planted tests**, as tests of pr-review: two reviewers given no skill got 59 of 66 (33 cases, each read twice).
+  Two of the seven misses are the public-API point of the planted case above.
+- **`contributing` and `distribution-dependency-check`:** PIH's own process and releases.
+
+**Parked entry closed.** *A round's ask that a maintainer then reversed* (the 2026-12-19 section) stood at 1, core
+#6794 round 1. Its second record is core #6230, added here, where a maintainer had ruled new public API out before our
+comments asked for it. Sentence 1 is written for both, though on #6230 the replays do without it what it asks.
+
+**Prune.** Neither sentence takes the place of an existing rule: Step 2's first signal asks what needs a new method
+that has no caller, and nothing asked who may call one that has. Budget 11683 → 11750, the 67 words, with its `why`.
+
+**Refutation.** Three blind agents read this pass's first answer; the planted case, which the third asked for, then
+refuted it. Three more read the two sentences with their evidence, and each ended "stands with corrections", which the
+owner's answer took in. On this diff, a first round of two read the sentences with the process, and every fact, and a
+second of two the corrected text. No round found anything to change in the sentences or the process. Both found this
+section, the record and the budget's `why` wrong or short in places: a count of three that is four, thresholds told
+too cleanly, results left out, #6230's events half told. Each point was checked at its source and taken. A third, of
+one, read the passages rewritten after that and corrected two: which points count towards reopening the 99 rules, and
+a method's name in the record.
+
+**Still the owner's:** (the list of the section above restated unchanged; its pr-review line numbers are still 0.49.0's)
+- whether to run the replay of the sibling rule (the PARKED entry at :9508) on core #6801 alone, or leave it parked at
+  one sighting: the owner's 2026-12-06 go included it on #85's job flags too, and that case is not in the code a round
+  reviewed;
+- the 2026-12-06 mining run's machinery list, `~/.claude/pr-review-mining/2026-12-06/final/machinery/report.md`: its
+  scripts (S1, S3, S6, S7, H3), hooks (H1, H2, S10), S2-A's brief sentence, S2-B's cap (whose reopen condition
+  the load records do not meet) and its recipe additions; of its memory corrections, M4 (whether the PR in the
+  memory it links belongs on the private list) and M6 (the owner's 2026-07-20 direction to bring a PR's title,
+  description, comments and linked issues back in line without asking, against pr-review SKILL:203's "any other
+  write needs its own ask"); and whether the fhir2 `chartsearchai-pr617-state` call stands against SKILL:176;
+- the skill-text list's change 1 beyond the auditor's #1: its watch also posting on a thread that asks whether the PR
+  can merge;
+- the anonymous-Jira captcha (catalog #26), now that REST answered on 2026-12-06;
+- whether `--no-blind` should also stop pr-review's Step 3 blind readers, of a finding and of a fix the review
+  recommends;
+- whether to direct a change to pr-review :176's reach clause now, on one measurement, instead of waiting for its
+  REOPEN ON;
+- `kill-session-scratchpad-procs.sh`: push a fixed draft or remove it (2026-11-05 entry), and with it the
+  working-directory match a 2026-11-22 pass dropped;
+- whether "push the fix" also replies in that comment's thread;
+- the ninth pass's posting on their own PRs, the CI half of the exploit rule, its `~/.m2` install guard and per-PR
+  claim note, and the Action's "post nothing" when an author has asked a question;
+- whether a load threshold read from `blind-run-load.tsv` makes an agent owed, once Q1's records show the load at which
+  agents lose their runs;
+- whether the reading of "a defect" the first 2026-11-26 measurement used becomes part of 0.39.0's amended REVERT ON,
+  and whether it also governs 0.40.0's (:7782-7784); and whether, under 0.43.0, a criterion miss an agent reported and
+  the round posted counts as a defect for both;
+- whether a ticket whose only criteria are an "Expected" section lists acceptance criteria, for pr-review's
+  per-criterion agents, for 0.43.0's criterion sentence and for 0.39.0's REVERT ON (O3-6248, O3-6261);
+- whether a design verdict that agrees with the PR is posted on it (:85, "an approach you agree with earns no
+  comment");
+- whether, on the user's own PR, the list apart also proposes a separate ticket. The memory's rule says so, and the
+  owner asked for separate tickets on the PR behind it. Against that stands the 2026-09-23 direction that review
+  residues are not filed or offered as follow-up issues (:3791). With it goes where the findings the user leaves are
+  recorded, which all nine of the 2026-12-03 pass's rounds raised. The 2026-09-23 feedback memory says "What is not done
+  goes in the PR description, one line each" and "Out-of-scope suggestions are declined and listed in the PR, not
+  built", as pr-harden's FINISH (pr-harden SKILL.md:430-434) and resolve-ticket's "Don't widen scope" (:672-675) do;
+  today only the round record keeps them (:201);
+- which findings outside the memory's two classes are listed apart on the user's own PR. Under 0.47.0, a non-blocking
+  defect the PR's own lines introduce, on a case the ticket never reported, is listed (the 2026-12-03 pass's rounds 4, 6
+  and 8 would build it); a refactor, rename or polish of the PR's own lines is built (round 4's N1 would list it); and
+  two fall either way: a criterion corner in code the base does not have (round 5's B3; round 8's B1 removed the clause
+  that listed it), and a config knob a bot suggests on the PR's own lines (round 9's N1; pr-harden's step-3 fixer
+  declines "behaviour the ticket did not ask for", pr-harden SKILL.md:295-297);
+- the readings the 2026-12-03 pass made, named under its APPLIED, each the owner's to keep or reverse;
+- whether pr-harden's full rounds 1 to 3, whose fixer "implements the non-blocking findings too" (pr-harden
+  SKILL.md:175-177), should hold the same line on the user's own PRs;
+- 0.46.0's wording, which the #77 record measured at 0/5 on its own case, and the choice between the measured wordings
+  that record put to the owner on 2026-12-02. The 2026-12-22 pass measured three more, E7 to E9, and none met its
+  readings (the 2026-12-22 section, B), so a design-first wording now ships only on the owner's choice of one at its
+  measured cost;
+- whether to direct any other parked text of the 2026-12-13 pass's item 4 despite its measured cost. kV, applied in
+  0.49.0 (the 2026-12-22 section), carries the example and the first split into rounds (3 of 3 each, V3), the second
+  split in 2 of 3 and the link in 1 of 3. The drift sentence carries the link: rounds carrying it posted the link in 18
+  of 21, beside the export recipe that round 5 on o3-docs #20 set aside, posted in 20 of 21, and M3's code-PR check
+  failed. The example clause carries the example: 7 of 9 agent runs raised it with kP and 2 of 3 with kQ, against a
+  README-PR cost in M22 and M23. The insertion clause carries both splits: the first in 3 of 3 agent runs with kS
+  against 0 of 5 without it, at 1.17 fewer core findings a run on #65 in M28, whose controls came from wave 8;
+- whether to fund the measurements that could still settle round 4's misses on o3-docs #20 in every mode. Only the cost
+  of new runs makes this the owner's: proposing-fixes.md asks for an untried shape to be tested rather than put to the
+  owner, which is why the 2026-12-13 pass's rounds 10 and 11 removed such items. The owner approved finishing the
+  2026-12-13 pass at about $25, at 14:06 UTC, after waves 11 to 13 and half of wave 14 had run. Two shapes would run
+  with `--no-blind`, under pr-harden and in CI: items 1 to 3 together, which carried the link in 3 of 3 `--no-blind`
+  rounds (kA) against 0 of 3 for the current text run beside them, 0 of 3 for the list alone and 0 of 3 for the
+  dimension alone, which posted the export recipe that #20's round 5 set aside in one of those three, and whose cost on
+  #65 and on openmrs-core #6533 was never measured; and the mechanical list *Scope*'s REOPEN ON names, never built. Each
+  would be measured as its REOPEN ON says, at waves 11 to 14's costs per run (*Their cost*). kV is a blind agent, so it
+  reaches none of these modes.
+- whether to direct a change for the set-aside class, which holds 7 sightings in 5 PRs. The measurement its REOPEN ON
+  named (:10257) ran as A1 (the 2026-12-22 section) and failed: RIGHT 1 and WRONG 5, against 0.49.0's 0 and 6, where at
+  least 4 more RIGHT were registered. A change now rests on the owner's direction, or on another mechanism measured the
+  same way;
+- whether to keep a listed PR's name out of posts on public PRs now, before a review posts one: three measurement runs
+  drafted such a post (the 2026-12-22 section, *A listed PR named in a public post*);
+- whether to make the auditor's edit 1, which would have the effort bullet also post a question where the deciding
+  experiment could not run: dropped in round 1 because it changes what the default effort posts, against the owner's
+  2026-12-09 answer "High effort only" (:10504-10507), though the digest listed it among cuts of duplicated text (the
+  2026-12-24 section, *Dropped or not applied*);
+- whether the review hooks should do the two things the digest said they would and do not: refuse a test run with no
+  scratch data folder (`review-guards.py` leaves test runs alone), and check every review post's anchors
+  (`review-anchor-check.py` would have left 103 of the 647 review posts in this machine's transcripts on
+  2026-12-23 unchecked, 98 of them after a `python3` run, the way `posting.md` has a payload built). Its README says
+  both, and hooks rounds 3 and 4 each asked that the owner be told;
+- whether to keep pr-review `SKILL.md`'s growth, 11370 to 11683 words, against the digest's "about 70 words
+  shorter", or to direct prunes that pay for it (the 2026-12-24 section, *Budgets*);
+- whether to direct the machinery list's speed change 1 (thread text in the refuter's brief, replacement text from the
+  agent), which the digest did not show (the 2026-12-24 section, *Dropped or not applied*);
+- whether to fix the cases the confirming round of each tooling loop made up, which the owner's stop rule sends here
+  and not to another round (the 2026-12-24 section, *Refutation*): for `blind-run`, a relaunch that can erase an
+  earlier stream it cannot read, a second launch beside the first after an agent removes `log/`, two docstring
+  sentences that fail in made-up cases, five behaviours no check covers, and a timing check that flakes under
+  load and writes under `log/` that follow links; for the scripts, a deleted working directory, input that is not
+  UTF-8 or paths under an ASCII locale, five behaviours no check covers, and a check that flaked under load in the
+  refuter's own runs; for the hooks, `$((cmd); …)` read as arithmetic, eight behaviours and one known survivor no
+  check covers, three needless refusals, and a server class whose jar is not on disk being let through. Each is listed
+  with its fix in `~/.claude/blind-runs/inputs/2026-12-22-r50-stage/rounds-extra/` (`answers-br11.md`,
+  `answers-s11.md`, `answers-hooks13.md`), kept local as Step 6 keeps `~/.claude/blind-runs/`.
