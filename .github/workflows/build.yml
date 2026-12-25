@@ -24,3 +24,86 @@ jobs:
     secrets:
       NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
       BOT_GH_TOKEN: ${{ secrets.OMRS_BOT_GH_TOKEN }}
+
+  retrieval-eval:
+    name: Retrieval Quality Eval
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    env:
+      EVAL_MODEL_COMMIT: 751bff37182d3f1213fa05d7196b954e230abad9
+      MODEL_SHA256: 759c3cd2b7fe7e93933ad23c4c9181b7396442a2ed746ec7c1d46192c469c46e
+      VOCAB_SHA256: 07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Java 11
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: '11'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Cache eval model
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/eval-model
+          key: eval-model-all-minilm-l6-v2-751bff37182d3f1213fa05d7196b954e230abad9
+
+      - name: Fetch and verify eval model
+        env:
+          EVAL_MODEL_DIR: ${{ runner.temp }}/eval-model
+        run: |
+          set -euo pipefail
+          mkdir -p "$EVAL_MODEL_DIR"
+          cat > "$EVAL_MODEL_DIR/SHA256SUMS" <<EOF
+          ${MODEL_SHA256}  model.onnx
+          ${VOCAB_SHA256}  vocab.txt
+          EOF
+          if ! (cd "$EVAL_MODEL_DIR" && sha256sum -c SHA256SUMS); then
+            base_url="https://huggingface.co/Xenova/all-MiniLM-L6-v2/resolve/${EVAL_MODEL_COMMIT}"
+            curl -fsSL --retry 3 --retry-delay 5 "${base_url}/onnx/model.onnx" -o "$EVAL_MODEL_DIR/model.onnx"
+            curl -fsSL --retry 3 --retry-delay 5 "${base_url}/vocab.txt" -o "$EVAL_MODEL_DIR/vocab.txt"
+            (cd "$EVAL_MODEL_DIR" && sha256sum -c SHA256SUMS)
+          fi
+
+      - name: Run retrieval quality evals (Lucene, MySQL, Elasticsearch)
+        env:
+          EVAL_MODEL_DIR: ${{ runner.temp }}/eval-model
+        run: |
+          mvn --batch-mode -pl api -Pintegration \
+            -Dtest=RetrievalQualityEvalTest,MysqlRetrievalQualityEvalIntegrationTest,ElasticsearchRetrievalQualityEvalIntegrationTest \
+            -DfailIfNoTests=true \
+            -Dquerystore.eval.modelDir="$EVAL_MODEL_DIR" \
+            test
+
+      - name: Verify eval suites ran without skips
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import sys
+          import xml.etree.ElementTree as ET
+
+          reports_dir = pathlib.Path("api/target/surefire-reports")
+          expected = [
+              "org.openmrs.module.querystore.eval.RetrievalQualityEvalTest",
+              "org.openmrs.module.querystore.eval.MysqlRetrievalQualityEvalIntegrationTest",
+              "org.openmrs.module.querystore.eval.ElasticsearchRetrievalQualityEvalIntegrationTest",
+          ]
+          for cls in expected:
+              report = reports_dir / f"TEST-{cls}.xml"
+              if not report.exists():
+                  print(f"ERROR: missing Surefire report {report}", file=sys.stderr)
+                  sys.exit(1)
+              root = ET.parse(report).getroot()
+              tests = int(root.attrib.get("tests", 0))
+              skipped = int(root.attrib.get("skipped", 0))
+              failures = int(root.attrib.get("failures", 0))
+              errors = int(root.attrib.get("errors", 0))
+              print(f"{cls}: tests={tests}, skipped={skipped}, failures={failures}, errors={errors}")
+              if tests < 1 or skipped != 0 or failures != 0 or errors != 0:
+                  print(f"ERROR: invalid test result for {cls}", file=sys.stderr)
+                  sys.exit(1)
+          PY
