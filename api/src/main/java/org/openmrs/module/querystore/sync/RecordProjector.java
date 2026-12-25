@@ -9,7 +9,6 @@
  */
 package org.openmrs.module.querystore.sync;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.commons.logging.Log;
@@ -81,105 +80,124 @@ public final class RecordProjector {
 	public static <T extends BaseOpenmrsData> void project(ClinicalRecordSerializer<T> serializer, T root,
 	        boolean purge, RecordIndexer indexer, AfterCommitDispatcher dispatcher) {
 		List<T> tree = serializer.collectTree(root);
-		List<QueryDocument> toIndex = new ArrayList<>(tree.size());
-		List<T> indexedNodes = new ArrayList<>(tree.size());
-		List<String> toDelete = new ArrayList<>(purge ? tree.size() : 0);
-		for (T node : tree) {
-			if (purge || node.getVoided()) {
-				toDelete.add(node.getUuid());
-			} else {
-				QueryDocument doc = serializer.serialize(node);
-				if (doc != null) {
-					toIndex.add(doc);
-					indexedNodes.add(node);
-				}
+		String resourceType = serializer.getResourceType();
+		String bulkDeletePatientUuid = purge ? serializer.bulkDeletePatientUuidFor(root) : null;
+		boolean bulkDispatched = false;
+		for (int i = 0; i < tree.size(); i++) {
+			T node = tree.get(i);
+			String patientSweep = !bulkDispatched ? bulkDeletePatientUuid : null;
+			if (projectNode(serializer, resourceType, node, purge, patientSweep, indexer, dispatcher)) {
+				bulkDispatched = true;
 			}
 		}
-
-		String bulkDeletePatientUuid = purge ? serializer.bulkDeletePatientUuidFor(root) : null;
-
-		if (toIndex.isEmpty() && toDelete.isEmpty() && bulkDeletePatientUuid == null) {
-			return;
+		if (!bulkDispatched && bulkDeletePatientUuid != null) {
+			dispatcher.dispatch(orderingKey(resourceType, root.getUuid()),
+			    () -> deletePatientChart(bulkDeletePatientUuid, indexer));
 		}
-		String resourceType = serializer.getResourceType();
-		dispatcher.dispatchPrepared(() -> {
-			// On the committing thread, right after the commit: the documents of the committed state.
-			// The pool worker that embeds and writes runs later, when the same instances may already
+	}
+
+	private static <T extends BaseOpenmrsData> boolean projectNode(ClinicalRecordSerializer<T> serializer,
+	        String resourceType, T node, boolean purge, String bulkDeletePatientUuid, RecordIndexer indexer,
+	        AfterCommitDispatcher dispatcher) {
+		QueryDocument eventTimeDoc = null;
+		String deleteUuid = null;
+		if (purge || node.getVoided()) {
+			deleteUuid = node.getUuid();
+		} else {
+			eventTimeDoc = serializer.serialize(node);
+		}
+		if (eventTimeDoc == null && deleteUuid == null && bulkDeletePatientUuid == null) {
+			return false;
+		}
+		final QueryDocument capturedDoc = eventTimeDoc;
+		final String capturedDeleteUuid = deleteUuid;
+		final String key = orderingKey(resourceType, node.getUuid());
+		dispatcher.dispatchPrepared(key, () -> {
+			// On the committing thread, right after the commit: the document of the committed state.
+			// The pool worker that embeds and writes runs later, when the same instance may already
 			// carry a change a later transaction made and rolled back, so it reads no entity.
-			List<QueryDocument> committed = new ArrayList<>(toIndex.size());
-			List<String> voided = new ArrayList<>();
-			List<QueryDocument> replacements = new ArrayList<>();
-			for (int i = 0; i < toIndex.size(); i++) {
-				T node = indexedNodes.get(i);
-				QueryDocument doc = committedDocument(serializer, node, toIndex.get(i));
-				if (doc != null) {
-					committed.add(doc);
-				} else if (Boolean.TRUE.equals(node.getVoided())) {
+			QueryDocument committedDoc = null;
+			String voidedUuid = null;
+			if (capturedDoc != null) {
+				committedDoc = committedDocument(serializer, node, capturedDoc);
+				if (committedDoc == null && Boolean.TRUE.equals(node.getVoided())) {
 					// The save voided the node its event carried: its document goes (Decision 10) and
 					// whatever the save wrote in its place is indexed, which no event of its own announces.
-					voided.add(node.getUuid());
-					try {
-						for (T replacement : serializer.replacementsOf(node)) {
-							QueryDocument replacementDoc = serializer.serialize(replacement);
-							if (replacementDoc != null) {
-								replacements.add(replacementDoc);
-							}
-						}
-					}
-					catch (RuntimeException e) {
-						log.warn("Skipping the replacement of " + resourceType + "/" + node.getUuid()
-						        + " due to failure", e);
-					}
+					// Dispatch each replacement under its own orderingKey right after commit so a rapid
+					// subsequent void on the replacement still queues behind this index on its own lane.
+					voidedUuid = node.getUuid();
+					dispatchReplacements(serializer, resourceType, node, indexer, dispatcher);
 				}
 			}
+			final QueryDocument finalDoc = committedDoc;
+			final String finalVoidedUuid = voidedUuid;
 			return () -> {
 				// Per-entity failure isolation: a single poison document (e.g., embedder throws on a
 				// pathological text) must not skip its sibling members. The dispatcher's outer guard
 				// remains as a last-resort catch for anything that escapes here.
-				for (QueryDocument doc : committed) {
-					try {
-						indexer.index(doc);
-					}
-					catch (RuntimeException e) {
-						log.warn("Skipping index for " + resourceType + "/" + doc.getResourceUuid()
-						        + " due to failure", e);
-					}
+				if (finalDoc != null) {
+					indexSafely(resourceType, finalDoc, indexer);
 				}
-				for (String uuid : voided) {
-					try {
-						indexer.delete(resourceType, uuid);
-					}
-					catch (RuntimeException e) {
-						log.warn("Skipping delete for " + resourceType + "/" + uuid + " due to failure", e);
-					}
+				if (finalVoidedUuid != null) {
+					deleteSafely(resourceType, finalVoidedUuid, indexer);
 				}
-				for (QueryDocument doc : replacements) {
-					try {
-						indexer.index(doc);
-					}
-					catch (RuntimeException e) {
-						log.warn("Skipping index for " + resourceType + "/" + doc.getResourceUuid()
-						        + " due to failure", e);
-					}
-				}
-				for (String uuid : toDelete) {
-					try {
-						indexer.delete(resourceType, uuid);
-					}
-					catch (RuntimeException e) {
-						log.warn("Skipping delete for " + resourceType + "/" + uuid + " due to failure", e);
-					}
+				if (capturedDeleteUuid != null) {
+					deleteSafely(resourceType, capturedDeleteUuid, indexer);
 				}
 				if (bulkDeletePatientUuid != null) {
-					try {
-						indexer.bulkDeleteByPatient(bulkDeletePatientUuid);
-					}
-					catch (RuntimeException e) {
-						log.warn("Skipping bulk-delete-by-patient for " + bulkDeletePatientUuid
-						        + " due to failure", e);
-					}
+					deletePatientChart(bulkDeletePatientUuid, indexer);
 				}
 			};
 		});
+		return true;
+	}
+
+	private static <T extends BaseOpenmrsData> void dispatchReplacements(ClinicalRecordSerializer<T> serializer,
+	        String resourceType, T node, RecordIndexer indexer, AfterCommitDispatcher dispatcher) {
+		try {
+			for (T replacement : serializer.replacementsOf(node)) {
+				QueryDocument replacementDoc = serializer.serialize(replacement);
+				if (replacementDoc != null) {
+					String replacementKey = orderingKey(resourceType, replacement.getUuid());
+					dispatcher.dispatchAfterCommit(replacementKey,
+					    () -> indexSafely(resourceType, replacementDoc, indexer));
+				}
+			}
+		}
+		catch (RuntimeException e) {
+			log.warn("Skipping the replacement of " + resourceType + "/" + node.getUuid()
+			        + " due to failure", e);
+		}
+	}
+
+	private static String orderingKey(String resourceType, String uuid) {
+		return uuid != null ? resourceType + ":" + uuid : null;
+	}
+
+	private static void indexSafely(String resourceType, QueryDocument doc, RecordIndexer indexer) {
+		try {
+			indexer.index(doc);
+		}
+		catch (RuntimeException e) {
+			log.warn("Skipping index for " + resourceType + "/" + doc.getResourceUuid() + " due to failure", e);
+		}
+	}
+
+	private static void deleteSafely(String resourceType, String uuid, RecordIndexer indexer) {
+		try {
+			indexer.delete(resourceType, uuid);
+		}
+		catch (RuntimeException e) {
+			log.warn("Skipping delete for " + resourceType + "/" + uuid + " due to failure", e);
+		}
+	}
+
+	private static void deletePatientChart(String bulkDeletePatientUuid, RecordIndexer indexer) {
+		try {
+			indexer.bulkDeleteByPatient(bulkDeletePatientUuid);
+		}
+		catch (RuntimeException e) {
+			log.warn("Skipping bulk-delete-by-patient for " + bulkDeletePatientUuid + " due to failure", e);
+		}
 	}
 }
