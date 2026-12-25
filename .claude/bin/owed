@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""List the work the machinery recorded as owed and nothing has picked up since. No model; reads files and asks gh.
+"""List the work the machinery recorded as owed and nothing has picked up since, and the memory notes that look finished.
+No model; reads files and asks gh.
 
 Usage: owed [--no-github] [--repo PATH]      owed --self-test
 
@@ -14,6 +15,9 @@ Sources, each with its age in days:
 - ~/.claude/projects/*/memory/*.md: lines saying something is still owed;
 - ~/.claude/skill-lessons/REJECTED.md: the latest "Left to the owner" / "Still the owner's" list. skill-retro's
   Reporting has each retro restate there what is still open, so an older entry later settled does not come back;
+- ~/.claude/projects/*/memory/MEMORY.md, where sessions still run: the index's size against what a session loads, its
+  overlong lines, and its lines whose project note nothing has changed or opened for 30 days. That is a lead: check a
+  note against its repo before archiving it. A note only a history index names costs a session nothing, so it is not here;
 - GitHub: your own PENDING reviews on the open PRs those round records name;
 - drift: files under ~/.claude/{skills,hooks,bin} and the instruction files that differ from, or are missing in, the
   source repo's origin/main (default ~/Projects/openmrs/openmrs-module-querystore; fetch it first for a current answer).
@@ -23,15 +27,22 @@ import concurrent.futures
 import datetime
 import filecmp
 import glob
+import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 OWED = re.compile(r"\b(?:still owed|owed)\b", re.IGNORECASE)
 NOTHING = re.compile(r"\bowed\b\W*(?:nothing|none)\b|\bnothing\b[^.]{0,20}\bowed\b|\bno\b[^.]{0,30}\bowed\b|"
                      r"\bowed by the author\b", re.IGNORECASE)
+INDEX_LIMIT = 25_000  # bytes of MEMORY.md a session loads, or 200 lines (code.claude.com/docs/en/memory, 2026-12-25)
+BUSY = 5  # sessions in 30 days; an index that fewer load costs next to nothing
+LOGGED = re.compile(r"^- (\d{4}-\d{2}-\d{2}) (\S+\.md): (?:kept|shortened)\b", re.MULTILINE)
+HISTORY = re.compile(r"^index[_-]|[_-]index\.md$")  # a history index, not a note about an index
 OWNER = re.compile(r"^\*\*(?:Left to the owner|Still the owner's)[^*]*\*\*", re.MULTILINE)
 
 
@@ -74,16 +85,118 @@ def rounds(home):
     return out
 
 
+def project(path):
+    """The project's short name, from a path inside its memory folder."""
+    return re.sub(r"^-Users-[^-]+-(?:Projects-)?", "", os.path.basename(os.path.dirname(os.path.dirname(path))))
+
+
+def sessions(home, days):
+    """The transcripts of the last `days` days, by the project folder whose index they loaded: a worktree's is its repo's."""
+    out = {}
+    for p in glob.glob(os.path.join(home, ".claude", "projects", "*", "*.jsonl")):
+        folder = re.sub(r"--claude-worktrees-.*", "", os.path.basename(os.path.dirname(p)))
+        try:
+            recent = time.time() - os.path.getmtime(p) <= days * 86400
+        except OSError:  # deleted since it was listed
+            continue
+        if recent and os.path.exists(os.path.join(home, ".claude", "projects", folder, "memory", "MEMORY.md")):
+            out.setdefault(folder, []).append(p)
+    return out
+
+
+def opened(paths, days):
+    """Every word, less a final .md, in the tool calls of the last `days` days that name a memory folder: a note is opened by
+    its name, whether read by path, through a variable or in a loop. Left out per session: what it also wrote. Not seen: a
+    wildcard, a grep or find over the folder, a relative path or a name the shell computed, and a run whose own folder has
+    no index, such as a blind one. A record without a date, a copy of an earlier call, is not a new read."""
+    since = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=days)).isoformat()
+    seen = set()
+    for p in paths:
+        read, wrote = set(), set()
+        for q in [p, *glob.glob(p[:-len(".jsonl")] + "/subagents/**/*.jsonl", recursive=True)]:
+            try:
+                raws = open(q, "rb")
+            except OSError:
+                continue
+            for raw in raws:
+                if b"/memory" not in raw or b'"tool_use"' not in raw:
+                    continue
+                try:
+                    d = json.loads(raw)
+                    content, when = d["message"]["content"], str(d.get("timestamp") or "")
+                except (ValueError, KeyError, TypeError):
+                    continue
+                for b in content if isinstance(content, list) else []:
+                    args = b.get("input") if isinstance(b, dict) else None
+                    text = str(args.get("file_path") or args.get("command")) if isinstance(args, dict) else ""
+                    if not re.search(r"/memory(?![\w-])", text):
+                        continue
+                    names = {w.removesuffix(".md") for w in re.findall(r"[\w.-]*\w", text)}
+                    if b.get("name") in ("Write", "Edit"):
+                        wrote |= names
+                    elif when >= since:
+                        read |= names
+        seen |= read - wrote
+    return seen
+
+
+def finished(home, days=30, again=90):
+    """Per memory index: how many sessions loaded it in the last `days` days, its size, its overlong lines, and its lines
+    whose project note nothing has changed or opened in that time. Left out: a note that owes something, and one
+    ~/.claude/memory-archive/LOG.md records as checked and kept within `again` days. Preferences and references are left
+    out by type: they hold until someone changes them."""
+    log = os.path.join(home, ".claude", "memory-archive", "LOG.md")
+    checked = {}
+    for day, name in LOGGED.findall(open(log, errors="replace").read() if os.path.exists(log) else ""):
+        checked[name] = max(day, checked.get(name, ""))
+    lately = (datetime.date.today() - datetime.timedelta(days=again)).isoformat()
+    owes = {m["file"] for m in memories(home)}
+    runs = sessions(home, days)
+    used = opened([p for paths in runs.values() for p in paths], days)
+    out = []
+    for p in filter(os.path.isfile, glob.glob(os.path.join(home, ".claude", "projects", "*", "memory", "MEMORY.md"))):
+        lines = open(p, errors="replace").read().splitlines()
+        notes = []
+        for f in dict.fromkeys(re.findall(r"\]\(([^)/]+\.md)\)", "\n".join(lines))):
+            note, name = os.path.join(os.path.dirname(p), f), f"{project(p)}/{f}"
+            if f[:-3] in used or HISTORY.search(f) or name in owes or checked.get(name, "") >= lately:
+                continue
+            if os.path.isfile(note) and age(note) > days and re.search(
+                    r"(?m)^\s*type:\s*project\b", open(note, errors="replace").read(3000)):
+                notes.append({"file": f, "age": age(note)})
+        runs_here = runs.get(os.path.basename(os.path.dirname(os.path.dirname(p))), [])
+        out.append({"project": project(p), "sessions": len(runs_here), "size": os.path.getsize(p), "lines": len(lines),
+                    "long": sum(len(ln) > 300 for ln in lines), "notes": sorted(notes, key=lambda n: -n["age"])})
+    return sorted(out, key=lambda x: -x["size"])
+
+
+def listing(fin):
+    """The section's lines. A project with fewer than BUSY sessions is only counted: on 2026-12-25 all 180 notes this found
+    were in such projects."""
+    busy, quiet = [f for f in fin if f["sessions"] >= BUSY], [f for f in fin if f["sessions"] < BUSY and f["notes"]]
+    out = [f"## Index lines whose project note nothing has changed or opened for 30 days ({sum(len(f['notes']) for f in busy)})"]
+    for f in busy:
+        long = f" ({f['long']} over 300 characters)" if f["long"] else ""
+        out.append(f"- {f['project']}: index {f['size'] / 1000:.1f} of {INDEX_LIMIT / 1000:.0f} KB, {f['lines']} lines{long}, "
+                   f"{f['sessions']} sessions in 30 days")
+        out += [f"  - {n['file']} ({n['age']}d)" for n in f["notes"]]
+    if any(f["notes"] for f in busy):
+        out += ["Check each against its repo first. Then move it to ~/.claude/memory-archive/<project>/ and drop its index line, or",
+                "keep it; either way add a line to LOG.md there: `- <date> <project>/<note>.md: archived|shortened|kept, <why>`."]
+    if quiet:
+        out.append(f"Not listed: {sum(len(f['notes']) for f in quiet)} in {len(quiet)} project(s) with fewer than {BUSY} sessions in 30 days.")
+    return out
+
+
 def memories(home):
     out = []
     for p in sorted(glob.glob(os.path.join(home, ".claude", "projects", "*", "memory", "*.md"))):
-        if os.path.basename(p) == "MEMORY.md" or "index" in os.path.basename(p):
+        if os.path.basename(p) == "MEMORY.md" or HISTORY.search(os.path.basename(p)):
             continue
         text = open(p, errors="replace").read().splitlines()
         for i, ln in enumerate(text):
             if OWED.search(ln) and not NOTHING.search(ln) and not ln.lstrip().startswith("description:"):
-                folder = re.sub(r"^-Users-[^-]+-(?:Projects-)?", "", os.path.basename(os.path.dirname(os.path.dirname(p))))
-                out.append({"file": f"{folder}/{os.path.basename(p)}", "age": age(p), "line": gist(text, i)})
+                out.append({"file": f"{project(p)}/{os.path.basename(p)}", "age": age(p), "line": gist(text, i)})
                 break
     return out
 
@@ -172,6 +285,7 @@ def show(home, repo, use_github):
     print(f"\n## Project-memory notes saying something is owed ({len(mem)})")
     for m in sorted(mem, key=lambda x: -x["age"]):
         print(f"- {m['file']} ({m['age']}d): {m['line'][:160]}")
+    print("\n" + "\n".join(listing(finished(home))))
     dec = owner_decisions(home)
     print(f"\n## Left to the owner in the latest retro ({len(dec)})")
     for d in dec:
@@ -194,21 +308,67 @@ def self_test():
     w("pr-review-rounds/o__r__3.md", "# 2026-11-01 ccc\n- Still owed: the reply\n# 2026-11-02 ccc decision\n- posted it\n")
     w("projects/-Users-x-p/memory/a.md", "---\nname: a\n---\nA release note is owed for legacy formats.\n")
     w("projects/-Users-x-p/memory/b.md", "---\nname: b\n---\nNothing is owed by the author.\n")
-    w("projects/-Users-x-p/memory/MEMORY.md", "- owed index line\n")
+    w("projects/-Users-x-p/memory/MEMORY.md", "- owed index line\n- [d](d.md) — what it holds\n")
     w("projects/-Users-x-p/memory/pr-records-index.md", "- an index naming what is owed elsewhere\n")
+    w("projects/-Users-x-p/memory/es-index-prefix.md", "A release note is owed.\n")
     w("projects/-Users-x-p/memory/c.md", "---\nname: c\ndescription: \"a release note is owed\"\n---\n**Owed:**\n- the 2.9.x backport\n")
     w("pr-review-rounds/o__r__4.md", "# 2026-11-03 ddd\n## Owed\n- a reply to the reviewer\n")
     w("skill-lessons/REJECTED.md", "**Left to the owner:**\n- old item; is the owner's call\n\n**Settled.** old item.\n\n**Still the owner's:**\n- whether to push the hook;\n- the CI half, and\n  its install guard.\n\nlater text\n")
+    today, q = datetime.date.today(), "projects/-Users-x-Projects-q/"
+    for d in ("memory", "s3/subagents", "../-Users-x-Projects-q--claude-worktrees-w", "../../memory-archive"):
+        os.makedirs(os.path.join(c, q, d))
+    listed = {"relist": 200, "old": 45, "longago": 44, "own": 43, "made": 42, "lost_index_on_restart": 41, "second": 39}
+    names = {**listed, "young": 29, "owing": 40, "kept": 40, "cut": 40, "twice": 40, "rule": 40, "read": 40, "beside": 40,
+             "var-2.9": 40, "loop": 40, "agent": 40, "index_x": 40, "x-index": 40}
+    w(q + "memory/MEMORY.md", "".join(f"- [{n}]({n}.md) — what it holds\n" for n in [*names, "gone"] if n != "second") + "- [old](old.md); [second](second.md)\n- [wide](wide.md) — " + "x" * 300 + "\n")
+    w("projects/-Users-x-p/memory/d.md", "---\nname: d\ntype: project\n---\nDone.\n")
+    os.utime(os.path.join(c, "projects/-Users-x-p/memory/d.md"), (time.time() - 41 * 86400,) * 2)
+    for n, days in names.items():
+        w(q + f"memory/{n}.md", f"---\nname: n\nmetadata:\n  type: {'feedback' if n == 'rule' else 'project'}\n---\n" + ("A release note is still owed.\n" if n == "owing" else "Done.\n"))
+        os.utime(os.path.join(c, q, f"memory/{n}.md"), (time.time() - days * 86400 - 60,) * 2)
+    w("memory-archive/LOG.md", f"- {today - datetime.timedelta(days=89)} q/kept.md: kept, still true\n- {today} q/cut.md: shortened, the rest is in the ADR\n- {today} q/twice.md: kept\n"
+      f"- {today - datetime.timedelta(days=91)} q/twice.md: kept\n- {today - datetime.timedelta(days=91)} q/relist.md: kept\n- {today} q/old.md: archived\n"
+      "- 2026-02-30 q/old.md: kept, on a day that never was\n")
+    use = lambda tool, days=0, **k: json.dumps({"timestamp": (today - datetime.timedelta(days=days)).isoformat() + "T12:00:00.000Z",
+                                                "message": {"content": [{"type": "tool_use", "name": tool, "input": k}]}}) + "\n"
+    m = f"{t}/.claude/{q}memory"
+    w(q + "s1.jsonl", use("Read", file_path=f"{m}/read.md") + use("Read", 40, file_path=f"{m}/longago.md") + "not json /memory \"tool_use\"\n"
+      + use("Bash", command=f"cd {m} && cat beside.md") + use("Bash", command=f"M={m}; cat $M/var-2.9.md") + use("Bash", command="cat /x/memory-archive/q/old.md")
+      + use("Bash", command=f"for f in a loop; do cat {m}/$f.md; done") + '{"message": {"content": [{"type": "tool_use", "input": "/memory/old.md"}]}}\n')
+    undated = json.loads(use("Read", 40, file_path=f"{m}/longago.md"))
+    del undated["timestamp"]
+    w(q + "s4.jsonl", json.dumps(undated) + "\n" + json.dumps({**undated, "timestamp": 1}) + "\n")
+    w(q + "s2.jsonl", use("Read", file_path=f"{m}/own.md") + use("Edit", file_path=f"{m}/own.md") + use("Read", file_path=f"{m}/made.md") + use("Write", file_path=f"{m}/made.md"))
+    w(q + "s3/subagents/agent-1.jsonl", use("Read", file_path=f"{m}/agent.md"))
+    for f in (q + "s3", q + "past", "projects/-Users-x-Projects-q--claude-worktrees-w/s5", *(f"projects/-Users-x-p/s{i}" for i in range(4))):
+        w(f + ".jsonl", "{}\n")
+    os.utime(os.path.join(c, q, "past.jsonl"), (time.time() - 31 * 86400,) * 2)
+    os.symlink("/nowhere", os.path.join(c, q, "deleted.jsonl"))
+    os.makedirs(os.path.join(c, "projects/-Users-x-r/memory"))
+    os.symlink("/nowhere", os.path.join(c, "projects/-Users-x-r/memory/MEMORY.md"))
+    fin = {f["project"]: f for f in finished(t)}
+    lines = listing(fin.values())
+    os.remove(os.path.join(c, "memory-archive/LOG.md"))
     checks = [
+        ("an old project note is listed, also one read long ago, or only by the session that wrote it, or logged 91 days ago; nothing else is",
+         [n["file"][:-3] for n in fin["q"]["notes"]] == list(listed)),
+        ("without a log, a note it kept back is listed", "kept.md" in [n["file"] for f in finished(t) if f["project"] == "q" for n in f["notes"]]),
+        ("a project with 4 sessions is counted, not listed", [x.split(":")[0] for x in lines if x.startswith("- ")] == ["- q"]
+         and lines[-1].startswith("Not listed: 1 in 1 project(s)")),
+        ("the index's size is given against what loads, and an overlong line counted", " of 25 KB, " in lines[1] and " (1 over 300 characters), 5 sessions" in lines[1]),
+        ("a worktree's session counts for its repo's index; one older than 30 days, or deleted, doesn't", fin["q"]["sessions"] == 5),
+        ("a transcript deleted after it was found is passed over", opened(["/nowhere/s.jsonl"], 30) == set()),
         ("an owing latest entry is listed", [r["pr"] for r in rounds(t)] == [("o", "r", "1"), ("o", "r", "4")]),
         ("'Owed: nothing' and a decided record are skipped", len(rounds(t)) == 2),
-        ("a memory owing something is listed; 'nothing is owed', MEMORY.md and an index are not", [m["file"] for m in memories(t)] == ["p/a.md", "p/c.md"]),
+        ("a memory owing something is listed, one about an index too; 'nothing is owed', MEMORY.md and a history index are not",
+         [m["file"] for m in memories(t)] == ["q/owing.md", "p/a.md", "p/c.md", "p/es-index-prefix.md"]),
         ("only the latest owner list is read, a wrapped bullet whole; a settled older one is not",
          owner_decisions(t) == ["whether to push the hook;", "the CI half, and its install guard."]),
         ("a bare 'Owed' heading shows what follows it", any("the 2.9.x backport" in m["line"] for m in memories(t)) and any("a reply to the reviewer" in l for r in rounds(t) for l in r["lines"])),
         ("a paginated count is summed", total("0\n0") == 0 and total("1\n0") == 1 and total(None) == 0),
         ("a round record's age is its latest entry's", rounds(t)[0]["age"] == (datetime.date.today() - datetime.date(2026, 11, 1)).days),
     ]
+    shutil.rmtree(t)
     failed = [n for n, ok in checks if not ok]
     for n in failed:
         print("FAIL", n)
