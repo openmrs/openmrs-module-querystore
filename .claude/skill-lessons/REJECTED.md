@@ -12291,3 +12291,206 @@ naming that section; its pr-review line numbers are still 0.49.0's)
   check covers, three needless refusals, and a server class whose jar is not on disk being let through. Each is listed
   with its fix in `~/.claude/blind-runs/inputs/2026-12-22-r50-stage/rounds-extra/` (`answers-br11.md`,
   `answers-s11.md`, `answers-hooks13.md`), kept local as Step 6 keeps `~/.claude/blind-runs/`.
+
+## 2026-12-25 (fifth owner-directed pass: six of the owner's open items, put to blind refutation) — pr-review 0.54.0: a private-list check and a test-run guard in the review hooks, `posting.md`'s payload bullet, the session-end cleanup hook pushed fixed, and two self-test checks that flaked under load; 16 refutation runs ($36.64) to the owner's stop rule; no run record since the section above
+
+**The owner's words.** Asked "Anything else for improving the pr-review skill?" on 2026-12-24, the session proposed six
+changes from the owner's open items, the *Still the owner's:* list restated in the section above. The owner answered "do
+the blind refutation for them". Asked whether to push and install pr-review 0.54.0, the owner answered "Push and install
+(Recommended)". Each change is owner-directed in that sense, and each carries the open item it answers.
+
+**APPLIED · pr-review 0.54.0.** The version: another session pushed 0.51.0 to 0.53.0 while this pass ran, so `SKILL.md`
+changes only in its version line.
+- **`hooks/review-anchor-check.py`, a private-list check.** It answers the item on a listed PR's name in posts, from the
+  2026-12-22 section's *A listed PR named in a public post* (:10749-10753). Before the anchor check, it refuses a write
+  of text to a pull request or an issue whose text names a PR on `confidential/PRS` or that PR's key. Writes are a `gh
+  api` POST, PATCH or PUT to a PR's or an issue's endpoints, a graphql mutation or a graphql query in a file, a `gh pr`
+  or `gh issue` comment, review, edit, create or close, and a `gh pr merge`. On the listed PR itself only its key
+  counts, and a bare `#n` only where the write goes to that PR's repository or to one it cannot tell. Texts a variable
+  or a command gives, files a substitution or a loop's variable names, and payloads the command writes in a way it
+  cannot read are read in the whole command, less the addresses its own writes go to. Its header lists the spellings it
+  reads and what it does not see. A list it cannot read, or a crash, lets the call through. With the real list, over
+  34,296 recorded `gh` commands, it refuses 7 in 5 sessions; 6 of the 7 are in reviews of listed PRs. Two are edits by
+  comment id whose text links the listed PR's own discussion: an edit by comment id names no PR, so it is judged as one
+  on another PR of that repository (the owner's list, A14, gives a fix).
+- **`posting.md:28`.** It answers the anchor half of the item on the review hooks' two gaps. Each file a post reads, a
+  `.md` body among them, is now written in a Bash call before the one that posts it, so both checks can read it. Of the
+  103 review posts the anchor check could not check on 2026-12-23, 98 came after a `python3` run in the posting command,
+  the way the bullet had a payload built.
+- **`hooks/review-guards.py`, test runs.** It answers the same item's test-run half. It refuses a Maven build or test
+  run (a phase from compile on, or a surefire or failsafe goal) in an OpenMRS project that names no data directory or
+  `user.home` where a test JVM it forks gets it: its arguments, `MAVEN_ARGS`, the nearest `.mvn/maven.config` or a Java
+  option variable. `MAVEN_OPTS` and `jvm.config` do not count: a forked surefire 3.2.5 test did not see them (measured
+  2026-12-24). Builds and test runs without one rolled the shared `~/.OpenMRS/openmrs.log` on 2026-11-02, 11-03, 11-10
+  and 11-24. Replayed over the review commands since 2026-11-22, it would have refused at most 80 of the 881 commands it
+  could read as builds, in at most 14 of 127 sessions. The README's "Test runs are left alone" is deleted.
+- **`hooks/kill-session-scratchpad-procs.sh`, pushed fixed.** It answers the push-or-remove item (:6077-6088). The
+  2026-11-05 condition for a fixed draft, that sessions are never sent to the background, holds: 0 of 726 main
+  transcripts since 2026-11-05 typed `/background`, against `/effort` in 444.
+  - It acts on the SessionEnd reasons measured on 2.1.358: `/exit`, logout, `/clear` and an interactive session's closed
+    terminal. It never acts at a headless run's end, which pool-run and blind-run resume.
+  - A process is the session's by `/<session id>/scratchpad` in its command line, or by a scratchpad there and the
+    session's id in its environment. Where macOS hides that environment, it is the session's by the session's own
+    `scratchpad_dir`. A `claude` process, a blind-run and a pool-run are never stopped.
+  - Its log moves to `~/.claude/logs/`, out of `hooks/` (the drift at :6077-6081). The working-directory match a
+    2026-11-22 pass dropped (:7296-7298) stays out.
+  - It is new in the repo, 100755, with a test that runs it on real processes.
+- **`bin/blind-run`'s self-test.** It answers the load flake among the 2026-12-24 tooling loops' made-up cases. The
+  SIGQUIT check waits 60 s, not 20, and runs with `--deadline 150`, so a run that acts on SIGQUIT only at its deadline
+  still fails it. The stand-in writes its pid once its SIGTERM handler is in place.
+- **`bin/omrs-rig`'s self-test.** It answers the scripts' load flake. The "exit 3 within 4 s" check gets one more run
+  when it fails, rather than a longer limit: the 4 s is what catches a connect with no timeout, and that control mutant
+  fails both runs.
+
+**Budgets:** `posting.md` 2310 to 2343 (+33), with its `raises` entry. `SKILL.md` keeps 11894.
+
+**Refutation.** Each round was one `blind-run` over a package of the change: the code and its tests, the diffs, the
+evidence, the skill text and the owner's words, without the session's argument. Groups and costs:
+- the private-list check, 6 rounds ($14.14);
+- the test-run guard, 5 ($12.01);
+- the cleanup hook, 3 ($5.67);
+- the self-tests, 2 ($4.81).
+That makes 16 runs, 20 legs with the four round-1 runs resumed after a usage limit. Each group stopped at the owner's
+stop rule of 2026-12-23: nothing blocking and nothing on record, then made-up cases to the owner.
+- **The private-list check:** a blocking miss on record in each of rounds 1 to 5, each fixed:
+  - round 1: bodies a heredoc or a file gave through `$(...)`, and a repository a variable gave (a graphql query in a
+    file blocked as a false claim of the docstring, not on record);
+  - round 2: bodies a function or a variable gave, files in another substitution, commands it could not split;
+  - round 3: a posted file named through a variable (10 recorded) and an unsplittable command's posted files (8);
+  - round 4: a body `$(cat $S/f.md)` gave, and a posted file a program may write first;
+  - round 5: a file a heredoc writes and a loop then posts under its variable (one recorded, a second found by replay).
+  Round 6 found none. Its three wording items and two test gaps were applied; the hook's verdicts were measured
+  unchanged: 530 of 2,439 planted, 7 of 34,296 with the real list.
+- **The test-run guard:** wording in rounds 1 and 2, and none blocking in rounds 3 and 4. After round 3, the session's
+  own probe of the shared command reader found one review command on record that the guard let through only because
+  the reader could not split it, and the reader changed. Round 4's private
+  round found 10 recorded heredoc texts the changed reader refused as test runs, fixed in the shared reader. Round 5
+  found none.
+- **The cleanup hook:** round 1 blocking (platform binaries, the session's own blind runs and `claude` children,
+  headless runs); round 2 on record (its test failed with `TMPDIR` outside `/private`, and its first settle waited 10
+  s); round 3 found none.
+- **The self-tests:** round 1 blocking (a deadline of 30 s under the 60 s waits); round 2 found none.
+- **Mutation on the final code:** the private-list check 101 of 101, the test-run guard 34 of 34 and the cleanup hook
+  33 of 33 fail; each control passes.
+- **Packages:** no private-list spelling, by a scan whose controls gave 1 and 0. A refuter's report cited a session that
+  reviewed a listed PR as on record, and later packages copied it until 2026-12-25. Since then the package builder
+  redacts such sessions and refuses a package that still names one. No file meant for the repo names one.
+
+**Observed, not built:** Step 6's `grep` runs in the session's locale. In this machine's UTF-8 locale BSD grep 2.6.0
+misses a match that follows an invalid byte on its line, even with `-a`, and exits 1 with no error; the C locale finds
+it (measured 2026-12-25). No staged diff on record holds such a byte. **REOPEN ON:** the owner's direction, or a
+Step 6 check that misses.
+
+**Step 6, before the commit.** The private-list check, as Step 6 spells it but with its `grep` run under `LC_ALL=C`
+(*Observed, not built*, above), ran on this message and the staged diff after planted controls showed it finds a listed
+PR and passes an unlisted one, and printed nothing. A second check, for the locators and sha prefixes of sessions that
+reviewed listed PRs, private keys' shapes, the private ticket, session paths and uuids, each with its planted control,
+found only the hook tests' fake fixtures, a citation of a core note that `mine.py` on origin/main already names, and
+this message's attribution line. No record was added, so none moved under `confidential/`.
+
+**Still the owner's:** (the list of the section above restated, its pr-review line numbers still 0.49.0's. Taken out,
+as this pass applies them: the cleanup hook's push-or-remove, and the review hooks' two gaps. Narrowed: the listed
+PR's name, to what the private-list check does not reach, and the tooling loops' made-up cases, less the two load
+flakes. Added: this pass's own made-up cases, and Step 6's grep locale. In the growth item, "the section above's
+line" is now "0.53.0's line")
+- whether to run the replay of the sibling rule (the PARKED entry at :9508) on core #6801 alone, or leave it parked. Its
+  count is now 0 (*Two parked counts corrected*, above), so nothing on record supports it; the owner's 2026-12-06 go
+  included it on #85's job flags too, and that case is not in the code a round reviewed;
+- the 2026-12-06 mining run's machinery list, `~/.claude/pr-review-mining/2026-12-06/final/machinery/report.md`: its
+  scripts (S1, S3, S6, S7, H3), hooks (H1, H2, S10), S2-A's brief sentence, S2-B's cap (whose reopen condition
+  the load records do not meet) and its recipe additions; of its memory corrections, M4 (whether the PR in the
+  memory it links belongs on the private list) and M6 (the owner's 2026-07-20 direction to bring a PR's title,
+  description, comments and linked issues back in line without asking, against pr-review SKILL:203's "any other
+  write needs its own ask"); and whether the fhir2 `chartsearchai-pr617-state` call stands against SKILL:176;
+- the skill-text list's change 1 beyond the auditor's #1: its watch also posting on a thread that asks whether the PR
+  can merge;
+- the anonymous-Jira captcha (catalog #26), now that REST answered on 2026-12-06;
+- whether `--no-blind` should also stop pr-review's Step 3 blind readers, of a finding and of a fix the review
+  recommends;
+- whether to direct a change to pr-review :176's reach clause now, on one measurement, instead of waiting for its
+  REOPEN ON;
+- whether "push the fix" also replies in that comment's thread;
+- the ninth pass's posting on their own PRs, the CI half of the exploit rule, its `~/.m2` install guard and per-PR
+  claim note, and the Action's "post nothing" when an author has asked a question;
+- whether a load threshold read from `blind-run-load.tsv` makes an agent owed, once Q1's records show the load at which
+  agents lose their runs;
+- whether the reading of "a defect" the first 2026-11-26 measurement used becomes part of 0.39.0's amended REVERT ON,
+  and whether it also governs 0.40.0's (:7782-7784); and whether, under 0.43.0, a criterion miss an agent reported and
+  the round posted counts as a defect for both;
+- whether a ticket whose only criteria are an "Expected" section lists acceptance criteria, for pr-review's
+  per-criterion agents, for 0.43.0's criterion sentence and for 0.39.0's REVERT ON (O3-6248, O3-6261);
+- whether a design verdict that agrees with the PR is posted on it (:85, "an approach you agree with earns no
+  comment");
+- whether, on the user's own PR, the list apart also proposes a separate ticket. The memory's rule says so, and the
+  owner asked for separate tickets on the PR behind it. Against that stands the 2026-09-23 direction that review
+  residues are not filed or offered as follow-up issues (:3791). With it goes where the findings the user leaves are
+  recorded, which all nine of the 2026-12-03 pass's rounds raised. The 2026-09-23 feedback memory says "What is not done
+  goes in the PR description, one line each" and "Out-of-scope suggestions are declined and listed in the PR, not
+  built", as pr-harden's FINISH (pr-harden SKILL.md:430-434) and resolve-ticket's "Don't widen scope" (:672-675) do;
+  today only the round record keeps them (:201);
+- which findings outside the memory's two classes are listed apart on the user's own PR. Under 0.47.0, a non-blocking
+  defect the PR's own lines introduce, on a case the ticket never reported, is listed (the 2026-12-03 pass's rounds 4, 6
+  and 8 would build it); a refactor, rename or polish of the PR's own lines is built (round 4's N1 would list it); and
+  two fall either way: a criterion corner in code the base does not have (round 5's B3; round 8's B1 removed the clause
+  that listed it), and a config knob a bot suggests on the PR's own lines (round 9's N1; pr-harden's step-3 fixer
+  declines "behaviour the ticket did not ask for", pr-harden SKILL.md:295-297);
+- the readings the 2026-12-03 pass made, named under its APPLIED, each the owner's to keep or reverse;
+- whether pr-harden's full rounds 1 to 3, whose fixer "implements the non-blocking findings too" (pr-harden
+  SKILL.md:175-177), should hold the same line on the user's own PRs;
+- 0.46.0's wording, which the #77 record measured at 0/5 on its own case, and the choice between the measured wordings
+  that record put to the owner on 2026-12-02. The 2026-12-22 pass measured three more, E7 to E9, and none met its
+  readings (the 2026-12-22 section, B), so a design-first wording now ships only on the owner's choice of one at its
+  measured cost;
+- whether to direct any other parked text of the 2026-12-13 pass's item 4 despite its measured cost. kV, applied in
+  0.49.0 (the 2026-12-22 section), carries the example and the first split into rounds (3 of 3 each, V3), the second
+  split in 2 of 3 and the link in 1 of 3. The drift sentence carries the link: rounds carrying it posted the link in 18
+  of 21, beside the export recipe that round 5 on o3-docs #20 set aside, posted in 20 of 21, and M3's code-PR check
+  failed. The example clause carries the example: 7 of 9 agent runs raised it with kP and 2 of 3 with kQ, against a
+  README-PR cost in M22 and M23. The insertion clause carries both splits: the first in 3 of 3 agent runs with kS
+  against 0 of 5 without it, at 1.17 fewer core findings a run on #65 in M28, whose controls came from wave 8;
+- whether to fund the measurements that could still settle round 4's misses on o3-docs #20 in every mode. Only the cost
+  of new runs makes this the owner's: proposing-fixes.md asks for an untried shape to be tested rather than put to the
+  owner, which is why the 2026-12-13 pass's rounds 10 and 11 removed such items. The owner approved finishing the
+  2026-12-13 pass at about $25, at 14:06 UTC, after waves 11 to 13 and half of wave 14 had run. Two shapes would run
+  with `--no-blind`, under pr-harden and in CI: items 1 to 3 together, which carried the link in 3 of 3 `--no-blind`
+  rounds (kA) against 0 of 3 for the current text run beside them, 0 of 3 for the list alone and 0 of 3 for the
+  dimension alone, which posted the export recipe that #20's round 5 set aside in one of those three, and whose cost on
+  #65 and on openmrs-core #6533 was never measured; and the mechanical list *Scope*'s REOPEN ON names, never built. Each
+  would be measured as its REOPEN ON says, at waves 11 to 14's costs per run (*Their cost*). kV is a blind agent, so it
+  reaches none of these modes.
+- whether to direct a change for the set-aside class, which now holds 8 sightings in 6 PRs. The measurement its REOPEN
+  ON named (:10257) ran as A1 (the 2026-12-22 section) and failed: RIGHT 1 and WRONG 5, against 0.49.0's 0 and 6, where
+  at least 4 more RIGHT were registered. A second mechanism, pstack's evidence ladder, showed no gain on the same batch
+  in runs that could not take a proof further (the 2026-12-25 section on pstack, *Measured and not applied*). A change
+  now rests on the owner's direction, or on another mechanism measured the same way;
+- whether pr-review's Step 1 (:15), which checks only the PR under review, should also keep out of posts the review
+  comments of a listed PR the reviewed one replaces: at max, replays of 0.50.0 read such threads unasked and quote
+  them. The private-list check this pass adds refuses a post that names a listed PR or its key, not one that quotes
+  its comments without naming it;
+- whether to make the auditor's edit 1, which would have the effort bullet also post a question where the deciding
+  experiment could not run: dropped in round 1 because it changes what the default effort posts, against the owner's
+  2026-12-09 answer "High effort only" (:10504-10507), though the digest listed it among cuts of duplicated text (the
+  2026-12-24 section, *Dropped or not applied*);
+- whether to keep pr-review `SKILL.md`'s growth, 11370 to 11683 words, then 11750 with PIH's two sentences, 11823 with
+  pstack's rule and 11894 with 0.53.0's line, against the digest's "about 70 words shorter", or to direct prunes that
+  pay for it (the 2026-12-24 section, *Budgets*);
+- whether to direct the machinery list's speed change 1 (thread text in the refuter's brief, replacement text from the
+  agent), which the digest did not show (the 2026-12-24 section, *Dropped or not applied*);
+- whether to fix the cases the confirming round of each tooling loop made up, which the owner's stop rule sends here and
+  not to another round (the 2026-12-24 section, *Refutation*): for `blind-run`, a relaunch that can erase an earlier
+  stream it cannot read, a second launch beside the first after an agent removes `log/`, two docstring sentences that
+  fail in made-up cases, five behaviours no check covers, and writes under `log/` that follow links; for the scripts, a
+  deleted working directory, input that is not UTF-8 or paths under an ASCII locale, and five behaviours no check
+  covers; for the hooks, `$((cmd); …)` read as arithmetic, eight behaviours and one known survivor no check covers,
+  three needless refusals, and a server class whose jar is not on disk being let through. Each is listed with its fix in
+  `~/.claude/blind-runs/inputs/2026-12-22-r50-stage/rounds-extra/` (`answers-br11.md`, `answers-s11.md`,
+  `answers-hooks13.md`), kept local as Step 6 keeps `~/.claude/blind-runs/`;
+- whether to fix the cases this pass's rounds made up, which the stop rule sends here: 29 for the private-list check
+  (spellings and forms it does not read, wrong-repository and needless-refusal shapes, and slow inputs, one of
+  them, A20, with a measured fix that loses no recorded refusal), 6 for the cleanup hook, 11 for the test-run guard
+  and 2 for `blind-run`'s self-test. Each is listed with its fix, and a pick where one was measured, in
+  `~/.claude/blind-runs/inputs/2026-12-24-r51-stage/owner-cases-r51.md`, kept local as Step 6 keeps
+  `~/.claude/blind-runs/`;
+- whether Step 6's private-list check runs its `grep` as `LC_ALL=C grep`: in this machine's UTF-8 locale BSD grep
+  2.6.0 misses a match that follows an invalid byte on its line, even with `-a`, and exits 1 with no error (measured
+  2026-12-25; *Observed, not built*, above).

@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """PreToolUse(Bash) hook for pr-review sessions, with two rules, both added 2026-12-22 from that day's mining of 74
-pr-review sessions. Each refuses one shape of command and says how to run it instead. Neither applies in a session
-whose transcript does not show pr-review launched in it: a user message, or the entry that lists a session's invoked
-skills, whose text opens with that skill's "Base directory for this skill" line. A review started another way, as
-one handed the skill as a GitHub link was (2026-12-22 mining), shows no such line and is not recognised. A review's
-subagents are held to both rules, since Claude Code hands the hook the session's own transcript for a subagent's Bash
-call too, and so is a subagent that launches pr-review where the session's shows none, read from its own transcript: the
-transcript_path minus .jsonl, then subagents/agent-<agent_id>.jsonl (a probe with Claude Code 2.1.356, 2026-12-23).
+pr-review sessions, and rule 1's builds and test runs on 2026-12-24. Each refuses one shape of command and says how to
+run it instead. Neither applies in a session whose transcript does not show pr-review launched in it: a user message, or
+the entry that lists a session's invoked skills, whose text opens with that skill's "Base directory for this skill"
+line. A review started another way, as one handed the skill as a GitHub link was (2026-12-22 mining), shows no such line
+and is not recognised. A review's subagents are held to both rules, since Claude Code hands the hook the session's own
+transcript for a subagent's Bash call too, and so is a subagent that launches pr-review where the session's shows none,
+read from its own transcript: the transcript_path minus .jsonl, then subagents/agent-<agent_id>.jsonl (a probe with
+Claude Code 2.1.356, 2026-12-23).
 
-1. An OpenMRS server started with no data directory of its own. Such a server logs to ~/.OpenMRS/openmrs.log, which the
-   user's own servers write, and rolls the file when it starts: on 2026-12-12 (UTC) a review's rig, a copy of a 3.7.0
-   standalone started with `java -jar openmrs-standalone.jar`, did that, and the openmrs.1.log it replaced was lost.
+1. An OpenMRS server, or a Maven build of an OpenMRS project, started with no data directory of its own. Such a server
+   logs to ~/.OpenMRS/openmrs.log, which the user's own servers write, and rolls the file when it starts: on
+   2026-12-12 (UTC) a review's rig, a copy of a 3.7.0 standalone started with `java -jar openmrs-standalone.jar`, did
+   that, and the openmrs.1.log it replaced was lost.
    Core's OpenmrsUtil.getApplicationDataDirectoryAsFile reads the system property and, when that is blank, the
    application_data_directory runtime property, never an environment variable of that name; that rig's
    openmrs-runtime.properties set the runtime property to appdata, as the 3.7.0 standalone's own does, and it logged
@@ -62,7 +64,24 @@ transcript_path minus .jsonl, then subagents/agent-<agent_id>.jsonl (a probe wit
      own holding a .mvn, pins 3.9 or later in its distributionUrl, a comment naming another aside (appointments pins
      3.8.4; hooks round 12). A wrapper whose properties are not on disk, one the same command clones included, is
      taken as not reading it. A container Cargo starts in a JVM of its own, an installed one, does not get Maven's
-     properties, yet a -D on Maven passes it too.
+     properties, yet a -D on Maven passes it too;
+   - an `mvn`, `mvnw` or `mvnDebug` with a goal that builds or tests the project (a lifecycle phase from compile on,
+     test, package, verify, install and deploy among them, or a surefire or failsafe goal, by prefix or by coordinates)
+     in a project whose pom names openmrs, as for a Maven server, unless the run defines the property or user.home where
+     a test JVM it forks gets it (reaches_tests): its command line, MAVEN_ARGS where its Maven reads it, the nearest
+     .mvn's maven.config, or a Java option variable (JDK_JAVA_OPTIONS only from Java 9 on). A forked test saw each from
+     every one of those places and from neither MAVEN_OPTS nor jvm.config, which give only Maven's own JVM (surefire
+     3.2.5, Maven 3.9.10, 2026-12-24). Builds and test runs with no flag rolled ~/.OpenMRS/openmrs.log on 2026-11-02,
+     2026-11-03, 2026-11-10 and 2026-11-24 (core/probes-write-to-dot-openmrs, as hooks round 7 relayed it). It is judged
+     after rule 2, so an install naming neither is refused for its repository. Not covered: a build whose pom is not on
+     disk when the hook reads the command, as in a worktree or clone the same command makes, or whose folder is named
+     through a variable the hook cannot resolve, a loop's among them (both on record, 2026-12-24); and goals outside
+     that list that may start OpenMRS code (openmrs-sdk:build, site, exec:java, liquibase:update, compiler:compile,
+     pitest's, the phases before compile). Refused all the same: a run that gives its tests the directory another way
+     (-DargLine, a pom's systemPropertyVariables or argLine, forkCount=0 with MAVEN_OPTS), or that builds nothing
+     (failsafe:verify, mvn -v test or mvn test --help). A build that runs no tests (a compile, -DskipTests) is
+     refused too, as pr-review's build bullet asks for the flag on every mvn; hooks round 7 relayed that the log was
+     rolled at compile time too, which was not checked here.
    Naming any directory passes, ~/.OpenMRS included, and a blank one names none: core took a blank property as unset
    (isNotBlank, read 2026-12-23), so `-DOPENMRS_APPLICATION_DATA_DIRECTORY=` is refused. Any user.home passes,
    blank or $HOME's alike: core makes <user.home>/.OpenMRS its data directory, and the current folder's .OpenMRS for a
@@ -73,13 +92,15 @@ transcript_path minus .jsonl, then subagents/agent-<agent_id>.jsonl (a probe wit
      the server class  its JVM options before the class, and the Java option variables
      a Maven server    its arguments, MAVEN_OPTS, MAVEN_ARGS where its Maven reads it, the Java option variables, and
                        the nearest .mvn's maven.config and jvm.config
+     a Maven build     its arguments, MAVEN_ARGS where its Maven reads it, the Java option variables, and the nearest
+                       .mvn's maven.config; not MAVEN_OPTS or jvm.config
    A bare -D is
    blank where a JVM reads it (a java's options, vm_arguments, MAVEN_OPTS, the Java option variables, jvm.config) and
    "true", a directory, where Maven does (its arguments, MAVEN_ARGS, maven.config), as Java and Maven 3.9.10 took them
    (2026-12-23). Of two in one of those places the last counts, as both took it; where the property is named in more
    than one, a directory named in any passes. Servers that Tomcat's scripts, Docker or the OpenMRS SDK (openmrs-sdk:run)
    start are not covered, though reviews on record start all three. Nor is a jetty:run-forked server, in a JVM of its
-   own. Test runs are left alone. Outside a review, a server on ~/.OpenMRS is the owner's own setup: on 2026-12-23 the
+   own. Outside a review, a server on ~/.OpenMRS is the owner's own setup: on 2026-12-23 the
    Maven starts on record that this rule would refuse elsewhere were 7, from three openmrs-core development sessions.
 2. A review's `mvn install` into the shared repository. pr-review builds with -Dmaven.repo.local=<scratch>, since a
    SNAPSHOT another build installed makes a result say nothing about the PR; until now that rule was prose only. It
@@ -111,7 +132,8 @@ keyword (`then M=x`), and what export, declare, typeset, readonly and, in a comm
 assign; split an unquoted word that is exactly $NAME or ${NAME}, where the command assigned NAME, into the words of its
 value, as bash does (`M="-o -Dmaven.repo.local=/s"; mvn $M install` names the repository, and
 `MVN='mvn -o'; $MVN install` runs mvn); and read as commands `sh -c` strings, heredocs fed to a shell (to `bash -s` too,
-whose operands are then its arguments), a command substituted with an unquoted $(...) or backquotes, run before the
+whose operands are then its arguments), a command substituted with $(...) or backquotes (inside double quotes, one
+that ends on its line, and none after one that does not), run before the
 command whose word holds it and not ending it, with the command's variables, exported or not, and arrays, as bash's
 subshell has them, and the script a shell runs: `bash FILE` or `sh FILE`, each o or O in its options taking a value as
 bash's do (`bash -euo pipefail FILE`), or FILE run by its path when it is executable and its #! names sh, bash, zsh,
@@ -122,8 +144,9 @@ reviews on record ran 30 installs through such scripts (2026-12-23). That text i
 unquoted heredoc's unexpanded, though bash expands its variables and backslashes as it writes the file: a line there
 ending in two backslashes, which bash writes as one that continues the line, ends the command, so an install continued
 that way is not seen, nor a repository named that way (43 review commands on record held such a line in an unquoted
-heredoc, and halving its backslashes, as bash writes them, changes the verdict on none; 2026-12-23). A variable inside a
-longer word, or one the command did not assign, stays one word. A substitution that does not end on its line, holds a
+heredoc, and halving its backslashes, as bash writes them, changed the verdict on none under the rules of 2026-12-23;
+the build rule refuses one of them though it names the data directory). A variable inside a longer word, or one the
+command did not assign, stays one word. A substitution that does not end on its line, holds a
 heredoc or nests more than 20 deep is read as a subshell that ends the command holding it. A shell the command starts
 does not get the command's variables as bash's does: a `sh -c` string is expanded with every variable the command
 assigned, where a single-quoted one in bash sees only those it exported, and a heredoc or a script a shell runs with
@@ -135,15 +158,16 @@ complete list: a variable taken away by `unset`, `env -u` or `env -i` still coun
 are misread (`env -iu X mvn install` runs X for them); `$'...'` and `$"..."` are read as written (below); and a cd is
 taken as done where it is written, even one that fails, runs in the background or a pipe, or sits in a function not
 called. Of the commands on record that reach one of these, 464 in reviews and 69 their subagents ran, a copy reading
-each as bash does changes the verdict on none, whether or not the session's own MAVEN_ARGS, MAVEN_OPTS or
-JAVA_TOOL_OPTIONS names the repository and the data directory, nor the posts review-anchor-check.py finds (2026-12-23,
-hooks round 10; three of the 464 in reviews that subagents launched).
+each as bash does changed the verdict on none under the rules of 2026-12-23, whether or not the session's own
+MAVEN_ARGS, MAVEN_OPTS or JAVA_TOOL_OPTIONS names the repository and the data directory, nor the posts
+review-anchor-check.py finds (2026-12-23, hooks round 10; three of the 464 in reviews that subagents launched).
 Neither sees a command in a script it does not read (one sourced, fed on standard input, written or appended to another
 way, made executable by the command, gone from disk, or over 1 MiB), a path built from a variable the command does not
 assign, a loop's among them (`for d in rig; do (cd $d && java -jar openmrs-standalone.jar); done`), a command
-substituted inside double quotes, a program, goal or option a substitution prints, or a path one prints in whole or in
-part (`D=$(pwd)/rig; cd "$D" && java -jar openmrs-standalone.jar`), the
-arguments a function is called with or a script is run with (`"$@"`, `$1`: a function's body is read
+substituted inside double quotes across lines, around a heredoc or after either, a program, goal or option a
+substitution prints, or a path one prints in whole or in part
+(`D=$(pwd)/rig; cd "$D" && java -jar openmrs-standalone.jar`), the arguments a function is called with or a script is
+run with (`"$@"`, `$1`: a function's body is read
 where it is defined and a script's from its file, both without them), a command run through eval, builtin, trap, bash
 4's coproc or another builtin or keyword that runs a command it is given, command, exec and time aside
 (`builtin command mvn install`, `trap 'mvn install' EXIT`), through xargs, by mvnd, or by a shell other than those five
@@ -152,8 +176,11 @@ where it is defined and a script's from its file, both without them), a command 
 script the command writes that a script it runs runs in turn (a script is read as the command wrote
 it only where the command itself runs it, and one run from another script is read from disk), one more than three
 shells, scripts or substitutions deep, or a command it cannot split, and both let through anything else they cannot
-read (a settings file aside: rule 2), a rig created and started in one command included. So a Maven run with a word in a
-goal's place that is wholly an unquoted substitution, one that `MAVEN_ARGS=$(...)` gives included, is let through: a
+read (a settings file aside: rule 2), a rig created and started in one command included. And text in a heredoc
+inside a double-quoted $(...) may be read as commands where it holds a double quote, so a comment saying
+`"run `mvn test` first"` there is refused as a test run. So a Maven run with a word in a
+goal's place that is wholly an unquoted substitution, one that `MAVEN_ARGS=$(...)` gives included (or
+`MAVEN_ARGS="$(...)"`: bin/mvn splits the value either way), is let through: a
 review's build named its repository only in options a sourced function printed, and over every command in this machine's
 transcripts the change let through two commands it refused before, both from blind runs (2026-12-23). Such a word in
 double quotes, a `"$@"` or a variable the command does not assign is taken as a goal, so
@@ -163,7 +190,8 @@ launched in a session pool-run started, whose own MAVEN_ARGS named the repositor
 refuses none of them (2026-12-23). The hook gets the session's environment: on Claude Code 2.1.356 two other
 hooks, pipeline-rm-shape.py and gh-run-wait-guard.py, carried the session's MAVEN_ARGS (hooks round 12). Both read a
 command's words as they stand where the shell would expand
-them further than the $NAME, ${NAME}, ~, arrays and substitutions above: a parameter expansion with an operator
+them further than the $NAME, ${NAME}, ${NAME:?...} and ${NAME?...} (the last two never split into words), ~, arrays
+and substitutions above: a parameter expansion with another operator
 (`${NAME:-x}`, `${NAME:+x}` and their kin), a brace expansion, a glob, a `$'...'` or `$"..."` string, read as a `$`
 before a quoted one, or a process substitution, which ends the command
 where it stands. So `MVN=${MVN:-mvn}; $MVN install` runs no mvn for them, `mvn {clean,install}` and
@@ -246,11 +274,17 @@ READS_ONLY = {"echo", "printf", "grep", "egrep", "fgrep", "rg", "ag", "pgrep", "
 # A launch opens a text with this line; a mention inside other text does not count.
 REVIEW = re.compile(rb'"(?:text|content)":"Base directory for this skill: [^"\\]*/skills/pr-review\\n')
 LAUNCH = re.compile(r"Base directory for this skill: [^\n]*/skills/pr-review\n")
+# The goals that run a project's code in Maven's JVM or in a test JVM it forks: a lifecycle phase from compile on,
+# test, package, verify, install and deploy among them, and the surefire and failsafe goals, by prefix or coordinates
+BUILD = re.compile(r"^(?:compile|process-classes|test-compile|process-test-classes|test|prepare-package|package"
+                   r"|pre-integration-test|integration-test|post-integration-test|verify|install|deploy)" + EXECUTION
+                   + r"|^(?:[^:]+:)?(?:maven-)?(?:surefire|failsafe)(?:-plugin)?(?::[^:]+)?:(?:test|integration-test"
+                   + r"|verify)" + EXECUTION)
 
 # ---- Reading a Bash command: the same text is in review-anchor-check.py and review-guards.py; change both. ----
 PUNCT = ";&|()\n"
 ASSIGN = re.compile(r"^([A-Za-z_]\w*)(\+?)=(.*)$", re.S)  # NAME=VALUE, or NAME+=VALUE, which appends
-VAR = re.compile(r"\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))")
+VAR = re.compile(r"\$(?:\{([A-Za-z_]\w*)(?::?\?[^}]*)?\}|([A-Za-z_]\w*))")
 ARRAY = re.compile(r"\$\{([A-Za-z_]\w*)\[[@*]\]\}")  # a whole array, "${NAME[@]}"
 HEREDOC = re.compile(r"<<(-?)[ \t]*((?=['\"\\A-Za-z_])(?:'[^'\n]*'|\"[^\"\n]*\"|\\[^\n]|[^\s;&|()<>'\"\\])+)")
 DUP = "\x01"  # stands for the & of 2>&1 or &>file, which would otherwise end the command
@@ -259,7 +293,8 @@ DOC = re.compile(r"^__HEREDOC_(\d+)__$")
 SPLIT = "\x02"  # marks an unquoted word that is exactly $NAME or ${NAME}, which the shell splits into words
 WHOLE = re.compile(r"\$(?:\{[A-Za-z_]\w*\}|[A-Za-z_]\w*)(?=[ \t\n;&|()<>]|\\\n|$)")
 SUBST = "\x03"  # brackets a command substituted into a word, its text in hex: the shell runs it before the command
-SUBSTS = re.compile("\x03([0-9a-f]*)\x03")
+QUOTED = "\x04"  # brackets one substituted inside double quotes, whose output stays one word
+SUBSTS = re.compile("[\x03\x04]([0-9a-f]*)[\x03\x04]")
 DECLARES = ("export", "declare", "typeset", "readonly", "local")  # builtins that assign, or export, in the shell
 FUNCTION = re.compile(r"(?:^|[\s;&|(){}])(?:function\s+[\w\-]+|[A-Za-z_][\w\-]*\s*\(\s*\))\s*[{(]")
 KEYWORDS = {"if", "then", "else", "elif", "do", "while", "until", "!", "{", "}", "fi", "done", "esac"}
@@ -284,11 +319,13 @@ def unquote(word):
 def scan(command):
     """(the command as the shell reads it: continued lines joined, comments dropped, each >| written >, each heredoc's
     operator replaced by the word __HEREDOC_<k>__ and its body cut out, SPLIT put before each unquoted word that is
-    exactly $NAME or ${NAME}, a redirection's target excepted, and each unquoted $(...) or `...` that closes() ends on
-    its line replaced by its text in hex between two SUBSTs, a $((...)) by none; each heredoc as (quoted, body), in
-    order)."""
+    exactly $NAME or ${NAME}, a redirection's target excepted, and each $(...) or `...` outside single quotes that
+    closes() ends on its line replaced by its text in hex between two SUBSTs, or two QUOTEDs inside double quotes (none
+    there after one there it cannot end), a $((...)) by none, and a SUBST or QUOTED an outer shell left in the command
+    (`sh -c "$(...)"`) made one as the double quotes around it here say, and left as it is inside single quotes;
+    each heredoc as (quoted, body), in order)."""
     out, docs, pending = [], [], []
-    i, n, quote, start = 0, len(command), None, True
+    i, n, quote, start, lost = 0, len(command), None, True, False
     while i < n:
         ch = command[i]
         if quote == "'":
@@ -302,6 +339,22 @@ def scan(command):
                 start = False
             i += 2
             continue
+        if ch in (SUBST, QUOTED):  # an outer shell's substitution (`sh -c "..."`): split as this shell's quotes say
+            out.append(QUOTED if quote else SUBST)
+            start, i = False, i + 1
+            continue
+        opens = ch == "`" or command.startswith("$(", i)
+        j = closes(command, i) if opens and not (quote and lost) else -1
+        # past a double-quoted one it cannot end may come a heredoc's text, where a backquote is text: read none there
+        lost = lost or (opens and quote == '"' and j < 0)
+        if j > 0:  # a substitution that ends on its line: its text, to run before the command, and no word break
+            body = "" if command.startswith("$((", i) else command[i + 2:j - 1] if ch == "$" else command[i + 1:j - 1]
+            # in a backquote \\, \` and \$ stand for the character, and \" too inside double quotes (bash 5.3.20)
+            body = re.sub(r'\\([\\`$"])' if quote else r"\\([\\`$])", r"\1", body) if ch == "`" else body
+            mark = QUOTED if quote else SUBST
+            out.append(mark + body.encode().hex() + mark)
+            start, i = False, j
+            continue
         if quote == '"':
             out.append(ch)
             quote = None if ch == '"' else quote
@@ -314,13 +367,6 @@ def scan(command):
         if ch == "#" and start:
             j = command.find("\n", i)
             i = n if j < 0 else j
-            continue
-        j = closes(command, i) if ch == "`" or command.startswith("$(", i) else -1
-        if j > 0:  # a substitution that ends on its line: its text, to run before the command, and no word break
-            body = "" if command.startswith("$((", i) else command[i + 2:j - 1] if ch == "$" else command[i + 1:j - 1]
-            body = re.sub(r"\\([\\`$])", r"\1", body) if ch == "`" else body
-            out.append(SUBST + body.encode().hex() + SUBST)
-            start, i = False, j
             continue
         if ch == "`":
             out.append(" ; ")
@@ -432,13 +478,21 @@ def tokens(text):
 
 
 def expand(word, st):
-    """The word with $NAME and ${NAME} replaced where the command assigned NAME, $HOME, $PWD and $OLDPWD too, and a
-    leading ~ expanded."""
+    """The word with $NAME, ${NAME}, ${NAME:?...} and ${NAME?...} replaced where the command assigned NAME, $HOME, $PWD
+    and $OLDPWD too, in the text of each command substituted into it as well, which the shell runs with them then (the
+    file `"$(cat $S/body.md)"` reads), and a leading ~ expanded."""
     def value(m):
         name = m.group(1) or m.group(2)
         known = {"HOME": os.path.expanduser("~"), "PWD": st["here"], "OLDPWD": st["prev"]}
         return st["assigned"].get(name, known.get(name, m.group(0)))
-    word = VAR.sub(value, word)
+
+    def inner(m):
+        try:
+            body = bytes.fromhex(m.group(1)).decode()
+        except ValueError:
+            return m.group(0)
+        return m.group(0)[0] + VAR.sub(value, body).encode().hex() + m.group(0)[-1]
+    word = VAR.sub(value, SUBSTS.sub(inner, word))
     return os.path.expanduser(word) if word.startswith("~") else word
 
 
@@ -647,11 +701,13 @@ def shell(text, here, env, depth):
 
 
 def assignment(word, st):
-    """(NAME, value) for a word that assigns NAME=VALUE, or NAME+=VALUE onto what the command gave NAME; else None."""
+    """(NAME, value) for a word that assigns NAME=VALUE, or NAME+=VALUE onto what the command gave NAME; else None. A
+    substitution in the value is bracketed as one outside double quotes: an assignment splits neither kind, so
+    `X="$(c)"` gives what `X=$(c)` does, and the expansion that later reads the value decides how it splits."""
     m = ASSIGN.match(word)
     if m is None:
         return None
-    value = expand(m.group(3), st)
+    value = expand(m.group(3), st).replace(QUOTED, SUBST)
     return m.group(1), (st["assigned"].get(m.group(1), "") + value if m.group(2) else value)
 
 
@@ -782,9 +838,10 @@ def maven_runs(runs):
 
 
 def printed(goals):
-    """Whether a word Maven takes as a goal is wholly what a substituted command prints, which may be options neither
-    rule sees, the repository's or the data directory's among them (hooks round 3: a review's build did that)."""
-    return any(SUBSTS.fullmatch(g) for g in goals)
+    """Whether a word Maven takes as a goal is wholly what a command substituted outside double quotes prints, which
+    may be options neither rule sees, the repository's or the data directory's among them (hooks round 3: a review's
+    build did that)."""
+    return any(SUBSTS.fullmatch(g) and g[0] == SUBST for g in goals)
 
 
 def shown(words):
@@ -919,6 +976,16 @@ def named(name, r):
     variables = MAVEN_VARS if reads_maven_args(r) else tuple(v for v in MAVEN_VARS if v != "MAVEN_ARGS")
     return (name in defines(r["args"]) or in_vars(name, r, variables)
             or configured(r, name, ("maven.config", "jvm.config")))
+
+
+def reaches_tests(name, r):
+    """Whether this Maven run defines `name` where a test JVM it forks gets it too: on its command line, in MAVEN_ARGS
+    where its Maven reads it, in its .mvn's maven.config, or in a Java option variable, which every JVM it starts
+    reads (JDK_JAVA_OPTIONS only from Java 9 on). MAVEN_OPTS and jvm.config give only Maven's own JVM: a forked test
+    saw the property from each of the first four and from neither of those two (surefire 3.2.5, Maven 3.9.10,
+    2026-12-24)."""
+    variables = tuple(v for v in MAVEN_VARS if v != "MAVEN_OPTS" and (v != "MAVEN_ARGS" or reads_maven_args(r)))
+    return name in defines(r["args"]) or in_vars(name, r, variables) or configured(r, name, ("maven.config",))
 
 
 def standalone_starts(runs):
@@ -1213,8 +1280,9 @@ def a_review(transcript, agent=None):
             and shows_launch(os.path.join(transcript[:-len(".jsonl")], "subagents", f"agent-{agent}.jsonl")))
 
 
-LOST = ("so it would log to ~/.OpenMRS/openmrs.log, which the user's own servers write, and roll that file when it "
+ROLLS = ("would log to ~/.OpenMRS/openmrs.log, which the user's own servers write, and roll that file when it "
         "starts (a review's rig did on 2026-12-12, and the openmrs.1.log it replaced was lost)")
+LOST = "so it " + ROLLS
 
 
 def standalone_refusal(r, jar, options, server):
@@ -1303,9 +1371,26 @@ def install_refusal(runs):
     return None
 
 
+def build_refusal(runs):
+    for r, pom, goals in maven_runs(runs):
+        built = [g for g in goals if BUILD.search(g)]
+        if not built or printed(goals):
+            continue
+        text, project = pom_of(r["here"], pom)
+        if text is None or "openmrs" not in text.lower() or reaches_tests(DATA_DIR, r) or reaches_tests(HOME, r):
+            continue
+        return (f"Refused: `{shown(built)}` builds or tests {project}, an OpenMRS project, with no data directory "
+                f"named where its test JVM gets it: a test of it that starts OpenMRS {ROLLS}. pr-review's build "
+                f"bullet asks for the flag on every mvn, a build that runs no tests included. Add "
+                f"-D{DATA_DIR}=<scratch>/ -Dlog4j2.configurationFile=<scratch>/log4j2.xml to the command: a -D there "
+                f"reaches a forked test JVM, one in MAVEN_OPTS or .mvn/jvm.config does not. To use the user's own "
+                f"data on purpose, name it: -D{DATA_DIR}=$HOME/.OpenMRS/.")
+    return None
+
+
 def refusal(command, cwd, env, transcript, agent=None):
     runs = walk(command, cwd, env)
-    reason = (server_refusal(runs) or install_refusal(runs)) if runs else None
+    reason = (server_refusal(runs) or install_refusal(runs) or build_refusal(runs)) if runs else None
     return reason if reason and a_review(transcript, agent) else None
 
 

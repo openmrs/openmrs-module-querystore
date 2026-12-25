@@ -1386,21 +1386,26 @@ def run_checks(checks, t, war, rest, legacy, extra, fake_log, new, go, events, f
     go("stop", os.path.join(t, "headdrip"))
     checks.append(("headers that drip in a byte at a time, each inside any socket timeout, do not hold start past its "
                    "deadline", rc == 3 and took < 15))
-    with contextlib.suppress(FileNotFoundError):
-        os.remove(fake_log + ".full")
-    t0w, t0 = time.time(), time.monotonic()
-    rc, out, err = new("backlog", free_port(), mode="backlog", deadline=str(EVERY + 1), timeout=40)
-    took = time.monotonic() - t0
-    go("stop", os.path.join(t, "backlog"))
-    full = None
-    with contextlib.suppress(OSError):
-        full = os.path.getmtime(fake_log + ".full") - t0w
+    def backlog(name):
+        with contextlib.suppress(FileNotFoundError):
+            os.remove(fake_log + ".full")
+        t0w, t0 = time.time(), time.monotonic()
+        rc, out, err = new(name, free_port(), mode="backlog", deadline=str(EVERY + 1), timeout=40)
+        took = time.monotonic() - t0
+        go("stop", os.path.join(t, name))
+        full = None
+        with contextlib.suppress(OSError):
+            full = os.path.getmtime(fake_log + ".full") - t0w
+        return rc == 3 and took < EVERY + 1 + 4 and full is not None and full < EVERY
+
     # A connect with no timeout to a full queue gives up after about 7.8 s here (ETIMEDOUT), so a start whose connect
     # had no deadline ended near 11 s, inside the 15 s this allowed; and a queue full only after the second look, EVERY
-    # s in, would meet no look at all (2026-12-23)
+    # s in, would meet no look at all (2026-12-23). This check also went red on a start that does time its connect
+    # out, at load averages of 45 to 95 (2026-12-23), so a failed run gets one more: a connect with no deadline fails
+    # both
     checks.append(("a server whose port takes no more connections (its queue full, so a connect to it waits) does not "
                    "hold start past its deadline: exit 3 within 4 s of it, the queue full by start's second look",
-                   rc == 3 and took < EVERY + 1 + 4 and full is not None and full < EVERY))
+                   backlog("backlog") or backlog("backlog2")))
     bad = [go("start", os.path.join(t, f"port{i}"), "--war", war, "--port", v, "--db-url",
               "jdbc:mysql://127.0.0.1:3306/scratch?autoReconnect=true", "--db-user", "root", "--rest", rest,
               "--legacyui", legacy) for i, v in enumerate(("0", "70000", "-1", "65536"))]

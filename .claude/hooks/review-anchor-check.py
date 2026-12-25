@@ -8,6 +8,56 @@ day's mining of 74 pr-review sessions. posting.md's Anchoring bullet says which 
 and the bullet after it that a span must fall inside a single diff hunk; this hook checks each anchor against the hunks
 GitHub shows.
 
+Before that, and before any other text this reads the command writing to a pull request or an issue on GitHub, it
+refuses a write whose text names a PR on the private list (~/.claude/skill-lessons/confidential/PRS, or the file
+REVIEW_PRIVATE_LIST names: one line per PR whose ticket is private, its address, then that ticket's key or advisory id),
+or that PR's key. pr-review's Step 1 keeps a listed PR's tickets out of what is posted and says nothing of its name;
+this does, since on 2026-12-22 three measurement runs drafted a post naming one. The writes: a `gh api` POST, PATCH or
+PUT (POST where it gives fields or --input and no method, as gh does) to repos/<owner>/<repo>/pulls or /issues, with or
+without a number and a path after it, or to graphql where a field holds "mutation" or the query is in a file, its text
+being its field values, each `-F x=@file`'s file and its --input; and `gh pr` or `gh issue` comment, review, edit,
+create (or new) or close, or `gh pr merge`, their text being --body, --title, --subject, close's --comment and
+--body-file. A payload or body file is read as the anchor check reads a payload, and as it is now where the anchor
+check leaves it alone as one the command may write first in a way this cannot read, and a JSON one by its strings, as
+GitHub shows them; only a regular file is opened, and one whose name holds a variable or a command this cannot resolve
+(a loop's `reply-$n.json`) is read as each file of its folder the name could be; the --input or --body-file, or
+without an --input the first @file, is then read in the whole command too, which may write it first under a name of
+its own (2026-12-25: two recorded posts wrote their file with a heredoc under the name a loop's variable gave it,
+which went unread). A text holding a $ or a backquote (a
+variable, a function's argument, a substitution) is also read in the whole command, and so is each regular file a word
+after its first $( or backquote names, as the command reader cannot tell what a variable holds and takes a quote inside
+$(...) for the text's end (2026-12-24: a key planted in 31 of the 34 bodies on record given by $(cat <<'EOF' ...) went
+unread; 2026-12-25: so did one planted in recorded posts whose body a shell function's argument, $(cat FILE; printf ...)
+or $(jq -r .body FILE) gave); a command that cannot be split into words is read whole where it holds a gh command that
+may post text, with each regular file a word after --input, --body-file, -F or =@ names (a variable in it read as the
+literal the command last assigned it), its repository taken as one this cannot tell (2026-12-25: a key planted in the
+files of recorded posts that a loop's variable or ${NAME:?} named, or that a command the reader could not split posted,
+went unread). A payload the command writes in a way this cannot read (a heredoc that expands, a file a program such as
+python3 writes) is read in the whole command too (2026-12-25: a key planted in recorded posts written so went unread),
+and as the file is now (2026-12-25: a key planted in the files of 423 recorded posts whose command could write them
+first, python3's and mvn's among them, went unread without it); in a command it can split, the whole command is read
+less the addresses its own writes go to. Its key counts anywhere,
+the PR itself included. Its address, owner/repo#n and repo#n (the repository's name with openmrs- or openmrs-module-
+taken off counting too, the owner before it or not, and PR or pull request for the #) count on any other PR or issue;
+#n, GH-n, PR n, PRs n, pull request n, prn, pr-n and pull/n only where the write goes to the listed PR's repository, or
+to one this cannot tell, a repository spelled through a variable or a command this cannot resolve among them,
+`{owner}/{repo}` resolving to the GH_REPO the command gives the write, else the session's. An edit by comment id names
+no PR, so one on the listed PR itself is judged as one on another of its repository's, and so is a post on it by a
+command that names no repository. Neither check sees a write to anything else (a gist, a release, a pushed commit), nor,
+beyond the command's own words, a text written in a way this cannot read (below; what a command substituted into a text
+prints, as `$(gh pr view ...)` or `$(python3 -c ...)` does; a file named through a variable or a command this cannot
+resolve in a folder's place or as its whole name; what cp or another program copies into a payload before the post, the
+file being read as it was), nor a text piped to the write, given with `<<<` or read from `<(...)`, the command's own
+words holding it included, nor a file the command writes and posts under names this cannot match: written under a name
+it cannot resolve and posted under one it can (`cat > n$n.md` in a loop, then `--body-file n1.md`), written and posted
+under two spellings of its path (`/tmp/x.md`, `/private/tmp/x.md`), or posted through a glob (`n*.md`), the command's
+own words holding its text included, nor a write substituted inside double quotes after one there that spans lines
+(`U="$(gh pr comment ...)"`), nor a GraphQL mutation a field gets from `$(cat FILE)` or from a variable a multi-line
+`$(cat <<'EOF' ...)` or `read` set, nor a file a substitution reads through another one's output or after a cd
+(`B="$(cat k.md)"; ... --body "$(printf '%s' "$B")"`, `"$(cd sub && cat k.md)"`), nor a gh flag given before the
+subcommand (`gh pr -R o/r comment`), nor other spellings (`PR: n`, `../pull/n`, `issues/n`, `#n of repo`, `KEY_n`,
+`x-KEY`); a list this cannot read checks nothing.
+
 Per comment in the payload's `comments` (one without a `line`, or with `subject_type` file, is left alone):
 - `path` is a file of the PR by its new name, and a renamed file's old name is named as such;
 - `line` on `side` (RIGHT unless LEFT is given) falls inside one of the file's hunks: RIGHT in the new-file range of a
@@ -40,17 +90,19 @@ build tool, a script this hook does not read) unless a heredoc writes it after t
 write it without naming it. A payload piped in is not checked. The command is read as review-guards.py reads it (the
 shared text below): wrappers, continued lines, comments, subshells, a word a redirection ends (`--input p.json>out`),
 the assignments it makes (export, declare and the like included, and after a keyword), an unquoted $NAME it assigned
-split into words, `sh -c` strings, heredocs fed to a shell, the commands substituted with an unquoted $(...) or
-backquotes (not those inside double quotes), and the scripts a shell runs, whose commands, a post among them, count as
-the command's own. A word holding a variable the command does not assign, a loop's among them, is read as written, so a
-post to `pulls/$n/reviews` in `for n in 7 8; do …; done` is none it sees: no post on record had such a number, nor sat
-inside a double-quoted $(...) (2026-12-23). A script run again does again what it did, in its place, so the payload
+split into words, `sh -c` strings, heredocs fed to a shell, the commands substituted with $(...) or backquotes (inside
+double quotes, those that end on their line, and none after one that does not), and the scripts a shell runs, whose
+commands, a post among them, count as the command's own. A word holding a variable the command does not assign, a loop's
+among them, is read as written, so a
+post to `pulls/$n/reviews` in `for n in 7 8; do …; done` is none it sees: no post on record had such a number
+(2026-12-23). A script run again does again what it did, in its place, so the payload
 is the one the command leaves at each post, and a post a script makes again is checked as the payload then is, each text
 it runs gone through once (hooks round 5: round 4's reading listed a text read again once and lost the order of its
 writes). Anything it cannot read, the files GitHub gives included (within REVIEW_ANCHOR_CHECK_TIMEOUT seconds,
-default 30, shared by every post in the command), lets the post through.
+default 30, shared by every post in the command), lets the post through, and so does a failure of either check.
 Tests: review-anchor-check-test.py beside this file.
 """
+import glob
 import json
 import os
 import re
@@ -79,11 +131,41 @@ RANGES = 6  # ranges a refusal shows per comment
 # GitHub lists at most this many of a PR's files ("Responses include a maximum of 3000 files": its REST docs, List
 # pull requests files, read 2026-12-22)
 LISTED = 3000
+# The private list: one line per PR whose ticket is private, its address then its ticket's key (or advisory id)
+PRIVATE = os.path.expanduser("~/.claude/skill-lessons/confidential/PRS")
+# A write to a PR's or an issue's text: a review, a comment, a reply, a comment's or a review's edit, the PR itself
+# (a repository a variable or a command gives may be one part of the path, and so may a number)
+WRITE_ENDPOINT = re.compile(
+    r"^(?:https://api\.github\.com)?/?(repos(?:/(?:\$\([^()]*\)|[^/\s])+){1,2})/(?:pulls|issues)(?:/(\d+))?"
+    r"(?:[/?].*)?$", re.S)
+GRAPHQL = re.compile(r"^(?:https://api\.github\.com)?/?graphql/?(?:\?\S*)?$")
+# The gh commands that post text, and the flags they take a value for
+TEXT_COMMANDS = {("pr", "comment"), ("pr", "review"), ("pr", "edit"), ("pr", "create"), ("pr", "new"), ("pr", "close"),
+                 ("pr", "merge"), ("issue", "comment"), ("issue", "edit"), ("issue", "create"), ("issue", "new"),
+                 ("issue", "close")}
+TEXT_VALUED = {"-b", "--body", "-F", "--body-file", "-t", "--title", "-R", "--repo", "-B", "--base", "-H", "--head",
+               "-a", "--assignee", "-l", "--label", "-m", "--milestone", "-p", "--project", "-r", "--reviewer", "-T",
+               "--template", "--add-assignee", "--remove-assignee", "--add-label", "--remove-label", "--add-project",
+               "--remove-project", "--add-reviewer", "--remove-reviewer", "--recover", "--type", "--subject", "-A",
+               "--author-email", "--match-head-commit", "--reason", "--duplicate-of"}
+TEXT_SAID = {"-b", "--body", "-t", "--title", "--subject"}  # the flags whose value is posted, close's -c aside
+FLAG_ONLY = {"review": {"-a", "-r"}, "merge": {"-m", "-r"}}  # --approve, --request-changes; --merge, --rebase
+# A command that may post text, read in its raw form where it cannot be split into words
+POSTS = re.compile(r"\bgh\s+(?:(?:" + "|".join(rf"{a}\s+{b}" for a, b in sorted(TEXT_COMMANDS)) +
+                   r")\b|api\b.*\s(?:-[fF]|--(?:raw-)?field|--input))", re.S)
+UNKNOWN = re.compile("[$`\x03\x04]")  # a repository or a text given through a variable or a command this cannot read
+# a variable or a command in a file's name, each read as any text there (a loop's `reply-$n.json`)
+PIECE = re.compile(r"\$\{[^}]*\}|\$\((?:[^()]|\([^()]*\))*\)|\$(?:[A-Za-z_]\w*|[0-9@*#?$!-])|`[^`]*`"
+                   r"|[\x03\x04][0-9a-f]*[\x03\x04]")
+# the file a command this cannot split into words posts: --input, --body-file, -F FILE or -F NAME=@FILE
+FILE_FLAG = re.compile(r"(?:=@|(?<![\w-])(?:--input|--body-file)(?:=|\s+)|(?<![\w-])-F\s*(?![\"']?[\w\[\].-]+=))"
+                       r"((?:\"[^\"\n]*\"|'[^'\n]*'|[^\s\"';|&()<>])+)")
+RAW_ASSIGN = re.compile(r"(?<![^\s;&|(])([A-Za-z_]\w*)=(\"[^\"$`\\]*\"|'[^']*'|[^\s;&|()<>\"'$`\\]+)")  # NAME=literal
 
 # ---- Reading a Bash command: the same text is in review-anchor-check.py and review-guards.py; change both. ----
 PUNCT = ";&|()\n"
 ASSIGN = re.compile(r"^([A-Za-z_]\w*)(\+?)=(.*)$", re.S)  # NAME=VALUE, or NAME+=VALUE, which appends
-VAR = re.compile(r"\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))")
+VAR = re.compile(r"\$(?:\{([A-Za-z_]\w*)(?::?\?[^}]*)?\}|([A-Za-z_]\w*))")
 ARRAY = re.compile(r"\$\{([A-Za-z_]\w*)\[[@*]\]\}")  # a whole array, "${NAME[@]}"
 HEREDOC = re.compile(r"<<(-?)[ \t]*((?=['\"\\A-Za-z_])(?:'[^'\n]*'|\"[^\"\n]*\"|\\[^\n]|[^\s;&|()<>'\"\\])+)")
 DUP = "\x01"  # stands for the & of 2>&1 or &>file, which would otherwise end the command
@@ -92,7 +174,8 @@ DOC = re.compile(r"^__HEREDOC_(\d+)__$")
 SPLIT = "\x02"  # marks an unquoted word that is exactly $NAME or ${NAME}, which the shell splits into words
 WHOLE = re.compile(r"\$(?:\{[A-Za-z_]\w*\}|[A-Za-z_]\w*)(?=[ \t\n;&|()<>]|\\\n|$)")
 SUBST = "\x03"  # brackets a command substituted into a word, its text in hex: the shell runs it before the command
-SUBSTS = re.compile("\x03([0-9a-f]*)\x03")
+QUOTED = "\x04"  # brackets one substituted inside double quotes, whose output stays one word
+SUBSTS = re.compile("[\x03\x04]([0-9a-f]*)[\x03\x04]")
 DECLARES = ("export", "declare", "typeset", "readonly", "local")  # builtins that assign, or export, in the shell
 FUNCTION = re.compile(r"(?:^|[\s;&|(){}])(?:function\s+[\w\-]+|[A-Za-z_][\w\-]*\s*\(\s*\))\s*[{(]")
 KEYWORDS = {"if", "then", "else", "elif", "do", "while", "until", "!", "{", "}", "fi", "done", "esac"}
@@ -117,11 +200,13 @@ def unquote(word):
 def scan(command):
     """(the command as the shell reads it: continued lines joined, comments dropped, each >| written >, each heredoc's
     operator replaced by the word __HEREDOC_<k>__ and its body cut out, SPLIT put before each unquoted word that is
-    exactly $NAME or ${NAME}, a redirection's target excepted, and each unquoted $(...) or `...` that closes() ends on
-    its line replaced by its text in hex between two SUBSTs, a $((...)) by none; each heredoc as (quoted, body), in
-    order)."""
+    exactly $NAME or ${NAME}, a redirection's target excepted, and each $(...) or `...` outside single quotes that
+    closes() ends on its line replaced by its text in hex between two SUBSTs, or two QUOTEDs inside double quotes (none
+    there after one there it cannot end), a $((...)) by none, and a SUBST or QUOTED an outer shell left in the command
+    (`sh -c "$(...)"`) made one as the double quotes around it here say, and left as it is inside single quotes;
+    each heredoc as (quoted, body), in order)."""
     out, docs, pending = [], [], []
-    i, n, quote, start = 0, len(command), None, True
+    i, n, quote, start, lost = 0, len(command), None, True, False
     while i < n:
         ch = command[i]
         if quote == "'":
@@ -135,6 +220,22 @@ def scan(command):
                 start = False
             i += 2
             continue
+        if ch in (SUBST, QUOTED):  # an outer shell's substitution (`sh -c "..."`): split as this shell's quotes say
+            out.append(QUOTED if quote else SUBST)
+            start, i = False, i + 1
+            continue
+        opens = ch == "`" or command.startswith("$(", i)
+        j = closes(command, i) if opens and not (quote and lost) else -1
+        # past a double-quoted one it cannot end may come a heredoc's text, where a backquote is text: read none there
+        lost = lost or (opens and quote == '"' and j < 0)
+        if j > 0:  # a substitution that ends on its line: its text, to run before the command, and no word break
+            body = "" if command.startswith("$((", i) else command[i + 2:j - 1] if ch == "$" else command[i + 1:j - 1]
+            # in a backquote \\, \` and \$ stand for the character, and \" too inside double quotes (bash 5.3.20)
+            body = re.sub(r'\\([\\`$"])' if quote else r"\\([\\`$])", r"\1", body) if ch == "`" else body
+            mark = QUOTED if quote else SUBST
+            out.append(mark + body.encode().hex() + mark)
+            start, i = False, j
+            continue
         if quote == '"':
             out.append(ch)
             quote = None if ch == '"' else quote
@@ -147,13 +248,6 @@ def scan(command):
         if ch == "#" and start:
             j = command.find("\n", i)
             i = n if j < 0 else j
-            continue
-        j = closes(command, i) if ch == "`" or command.startswith("$(", i) else -1
-        if j > 0:  # a substitution that ends on its line: its text, to run before the command, and no word break
-            body = "" if command.startswith("$((", i) else command[i + 2:j - 1] if ch == "$" else command[i + 1:j - 1]
-            body = re.sub(r"\\([\\`$])", r"\1", body) if ch == "`" else body
-            out.append(SUBST + body.encode().hex() + SUBST)
-            start, i = False, j
             continue
         if ch == "`":
             out.append(" ; ")
@@ -265,13 +359,21 @@ def tokens(text):
 
 
 def expand(word, st):
-    """The word with $NAME and ${NAME} replaced where the command assigned NAME, $HOME, $PWD and $OLDPWD too, and a
-    leading ~ expanded."""
+    """The word with $NAME, ${NAME}, ${NAME:?...} and ${NAME?...} replaced where the command assigned NAME, $HOME, $PWD
+    and $OLDPWD too, in the text of each command substituted into it as well, which the shell runs with them then (the
+    file `"$(cat $S/body.md)"` reads), and a leading ~ expanded."""
     def value(m):
         name = m.group(1) or m.group(2)
         known = {"HOME": os.path.expanduser("~"), "PWD": st["here"], "OLDPWD": st["prev"]}
         return st["assigned"].get(name, known.get(name, m.group(0)))
-    word = VAR.sub(value, word)
+
+    def inner(m):
+        try:
+            body = bytes.fromhex(m.group(1)).decode()
+        except ValueError:
+            return m.group(0)
+        return m.group(0)[0] + VAR.sub(value, body).encode().hex() + m.group(0)[-1]
+    word = VAR.sub(value, SUBSTS.sub(inner, word))
     return os.path.expanduser(word) if word.startswith("~") else word
 
 
@@ -480,11 +582,13 @@ def shell(text, here, env, depth):
 
 
 def assignment(word, st):
-    """(NAME, value) for a word that assigns NAME=VALUE, or NAME+=VALUE onto what the command gave NAME; else None."""
+    """(NAME, value) for a word that assigns NAME=VALUE, or NAME+=VALUE onto what the command gave NAME; else None. A
+    substitution in the value is bracketed as one outside double quotes: an assignment splits neither kind, so
+    `X="$(c)"` gives what `X=$(c)` does, and the expansion that later reads the value decides how it splits."""
     m = ASSIGN.match(word)
     if m is None:
         return None
-    value = expand(m.group(3), st)
+    value = expand(m.group(3), st).replace(QUOTED, SUBST)
     return m.group(1), (st["assigned"].get(m.group(1), "") + value if m.group(2) else value)
 
 
@@ -603,20 +707,21 @@ def opaque(r):
     return bool(name) and not r["read"] and name not in READERS and name not in WRITERS
 
 
-def in_order(runs, paths, memo):
+def in_order(runs, paths, memo, of=None):
     """(the posts `runs` makes, in the order they run, each once, as post_of() gives them with each file's state filled
     in; the state `runs` leaves the payloads at `paths` in, as (that of each it does not write after its last opaque
     run, those it does by path)). A state is (the text a heredoc wrote the payload from, or None for the file; whether
     it is written in a way this hook cannot read), or None where `runs` leaves the state it found. A run standing for a
     text read again (`again`) does what that text's runs do, in its place, each list gone through once (memo), so the
     order of writes is kept for what reading each text once costs (hooks round 5)."""
+    of = of or post_of  # what counts as a post: a review's create here, any text written to GitHub for the private list
     if id(runs) in memo:
         return memo[id(runs)]
     found, every, states = {}, None, {}
     for r in runs:
-        post = None if "again" in r else post_of(r)
-        inner, (in_every, in_states) = in_order(r["again"], paths, memo) if "again" in r else ([post] if post else [],
-                                                                                            (None, {}))
+        post = None if "again" in r else of(r)
+        inner, (in_every, in_states) = in_order(r["again"], paths, memo, of) if "again" in r else ([post] if post else
+                                                                                                [], (None, {}))
         for p in inner:  # a file's state as this point leaves it, unless the runs before it within `again` wrote it
             found.setdefault(p if p[4] is not None else p[:4] + (states.get(p[3], every),) + p[5:])
         if "again" in r:
@@ -836,12 +941,326 @@ def refusal(command, cwd):
     return None
 
 
+# ---------------------------------------------------------------- the private list's names
+def private_list():
+    """[(owner, repo, number, key or None)] for each line of the private list, lowercased; [] when it cannot be read."""
+    entries = []
+    try:
+        with open(os.environ.get("REVIEW_PRIVATE_LIST") or PRIVATE) as f:
+            lines = f.read().splitlines()
+    except (OSError, ValueError):
+        return entries
+    for line in lines:
+        words = line.split()
+        m = re.search(r"github\.com/([^/\s]+)/([^/\s]+)/pull/(\d+)", words[-2] if len(words) >= 2 else "")
+        if m:
+            entries.append((m.group(1).lower(), m.group(2).lower(), m.group(3), words[-1].lower() or None))
+    return entries
+
+
+def stdin_source(r):
+    """For a run reading its text from stdin: (path, None) for a redirected file, (None, (text, unread)) for a heredoc,
+    or None when it is piped in."""
+    sources = [t for op, t, dup in r["redirects"] if op == "<" and not dup]
+    if sources:
+        return os.path.normpath(os.path.join(r["here"], sources[-1])), None
+    if r["docs"]:
+        quoted, body = r["docs"][-1]
+        unread = not quoted and EXPANDS.search(body) is not None
+        return None, (None if unread else body, unread)
+    return None
+
+
+def unbracketed(text):
+    """The text with each command substituted into it put back as that command's own text."""
+    def one(m):
+        try:
+            return bytes.fromhex(m.group(1)).decode()
+        except ValueError:
+            return m.group(0)
+    return SUBSTS.sub(one, text)
+
+
+def write_of(r):
+    """(directory, repo part or None, PR or issue number or None, file path or None, that file's state or None, the
+    GH_REPO the command gives the write, the texts the command line gives it, what it is, the other files it reads, the
+    word naming where it goes or None) when run r writes text to GitHub with gh; else None. A state is (a heredoc's
+    text, or None when it expands; whether it is unread)."""
+    if os.path.basename(r["prog"]) != "gh":
+        return None
+    a = r["args"]
+    gh_repo = r["env"]["GH_REPO"] if "GH_REPO" in r["env"] else os.environ.get("GH_REPO")  # the command's, else ours
+    texts, path, state, repo, number, files, address = [], None, None, None, None, [], None
+    if a[:1] == ["api"]:
+        endpoint, method, payload, host, fields, j, args = None, None, None, None, [], 1, gh_args(a)
+        while j < len(args):
+            x = args[j]
+            if x in VALUED and j + 1 < len(args):
+                v = args[j + 1]
+                if x in ("-X", "--method"):
+                    method = v.upper()
+                elif x == "--input":
+                    payload = v
+                elif x == "--hostname":
+                    host = v
+                elif x in ("-f", "--raw-field", "-F", "--field"):
+                    fields.append((x, v))
+                j += 2
+                continue
+            flag, eq, v = x.partition("=")
+            if x.startswith("--") and eq:
+                if flag == "--method":
+                    method = v.upper()
+                elif flag == "--hostname":
+                    host = v
+                elif flag == "--input":
+                    payload = v
+                elif flag in ("--raw-field", "--field"):
+                    fields.append((flag, v))
+            elif not x.startswith("-") and endpoint is None:
+                endpoint = x
+            j += 1
+        method = method or ("POST" if fields or payload is not None else "GET")  # gh's own default
+        host = r["env"].get("GH_HOST") if host is None else host
+        if method not in ("POST", "PATCH", "PUT") or (
+                host is not None and host.lower() != (os.environ.get("GH_HOST") or "github.com").lower()):
+            return None
+        for flag, v in fields:
+            value = v.partition("=")[2]
+            if flag in ("-F", "--field") and value.startswith("@"):  # gh reads the value from that file, or stdin
+                if payload is None:
+                    payload = value[1:]
+                elif value != "@-":
+                    files.append(os.path.normpath(os.path.join(r["here"], value[1:])))
+            else:
+                texts.append(value)
+        address, m = endpoint, WRITE_ENDPOINT.match(endpoint or "")
+        if m:
+            repo, number = m.group(1), m.group(2)
+        elif not (GRAPHQL.match(endpoint or "") and (
+                payload is not None or any("mutation" in unbracketed(t) for t in texts))):
+            return None  # a GraphQL query whose text is in a file may be a mutation: it counts as one
+        what = "gh api write"
+    elif len(a) >= 2 and (a[0], a[1]) in TEXT_COMMANDS:
+        payload, rest, j = None, a[2:], 0
+        said = TEXT_SAID | ({"-c", "--comment"} if a[1] == "close" else set())
+        valued = (TEXT_VALUED | said) - FLAG_ONLY.get(a[1], set())
+        while j < len(rest):
+            x = rest[j]
+            flag, eq, v = x.partition("=")
+            if x.startswith("--") and eq:
+                step = 1
+            elif x in valued and j + 1 < len(rest):
+                flag, v, step = x, rest[j + 1], 2
+            elif len(x) > 2 and x[0] == "-" and x[1] != "-" and "-" + x[1] in valued:
+                flag, v, step = "-" + x[1], x[2:], 1
+            else:
+                if not x.startswith("-") and number is None:
+                    m = re.match(r"^(?:https://github\.com/([^/\s]+/[^/\s]+)/(?:pull|issues)/)?#?(\d+)(?:[/?#]\S*)?$",
+                                 x)
+                    if m:
+                        number, repo, address = m.group(2), ("repos/" + m.group(1) if m.group(1) else repo), x
+                j += 1
+                continue
+            if flag in said:
+                texts.append(v)
+            elif flag in ("-F", "--body-file"):
+                payload = v
+            elif flag in ("-R", "--repo"):
+                repo = "repos/" + "/".join(v.split("/")[-2:])
+            j += step
+        what = f"gh {a[0]} {a[1]}"
+    else:
+        return None
+    if payload == "-":
+        got = stdin_source(r)
+        if got is None:
+            return None if not (texts or files) else (r["here"], repo, number, None, ("", False), gh_repo,
+                                                      tuple(texts), what, tuple(files), address)
+        path, state = got
+    elif payload is not None:
+        path = os.path.normpath(os.path.join(r["here"], payload))
+    else:
+        state = ("", False)  # no file: the command line's texts are all it writes
+    return r["here"], repo, number, path, state, gh_repo, tuple(texts), what, tuple(files), address
+
+
+def strings(value):
+    """Every string a JSON value holds, its keys included."""
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for k, v in value.items():
+            yield k
+            yield from strings(v)
+    elif isinstance(value, list):
+        for v in value:
+            yield from strings(v)
+
+
+def spelled(entry, same, own):
+    """The ways a text names a listed PR: its address, owner/repo#n, repo#n or its short name's (each with or without
+    the owner, and with PR or pull request for the #), and its key; where the text is posted to the PR's own
+    repository, or to one this cannot tell, #n, GH-n, PR n, PRs n, pull request n, prn, pr-n and pull/n too; on the PR
+    itself, its key alone."""
+    owner, repo, n, key = entry
+    o, r, short = re.escape(owner), re.escape(repo), re.escape(re.sub(r"^openmrs-(?:module-)?", "", repo))
+    found = [rf"(?<![A-Za-z0-9-]){re.escape(key)}(?![A-Za-z0-9])"] if key else []
+    if own:
+        return re.compile("|".join(found), re.I) if found else None
+    found += [rf"(?<![\w.-]){o}/{r}/(?:pulls?|issues)/{n}(?!\d)", rf"(?<![\w./-]){o}/{r}#{n}(?!\d)",
+              rf"(?<![\w./-])(?:{o}/)?(?:{r}|{short})(?:\s*#|\s+(?:PR|pull request)\s*#?\s*){n}(?!\d)"]
+    if same:
+        found += [rf"(?<![A-Za-z0-9#&])#{n}(?![A-Za-z0-9])", rf"(?<![\w-])GH-{n}(?!\w)",
+                  rf"\b(?:PRs?|pull requests?)\s*#?\s*{n}(?!\d)", rf"\bpr-?{n}(?!\d)", rf"(?<![\w/])pulls?/{n}(?!\d)"]
+    return re.compile("|".join(found), re.I)
+
+
+def named(texts, entries, repo, number):
+    """The first spelling of a listed PR, or of its key, the texts hold, as written; None when they hold none. `repo` is
+    the "owner/repo" written to, None when this cannot tell, and `number` the PR or issue, None likewise."""
+    pats = [spelled(e, repo is None or repo == f"{e[0]}/{e[1]}",
+                    repo == f"{e[0]}/{e[1]}" and number == e[2]) for e in entries]
+    for text in texts:
+        try:
+            parts = list(strings(json.loads(text)))  # a JSON payload: its strings, as GitHub will show them
+        except (ValueError, TypeError, RecursionError):
+            parts = [re.sub(r"\\[nrt]", " ", text)]  # a line break a GraphQL string or $'...' spells as \n
+        for part in parts:
+            for p in pats:
+                m = p.search(part) if p else None
+                if m:
+                    return m.group(0)
+    return None
+
+
+def substituted_files(text, here):
+    """Each word after a text's first $( or backquote, and each word of a command the command reader leaves bracketed
+    in SUBST or QUOTED, as a path under the directory `here`: the files its substitutions may read
+    (`cat FILE; printf ...`, `<FILE`, `jq -r .body FILE`), and words that name none."""
+    starts = [i for i in (text.find("$("), text.find("`")) if i >= 0]
+    found = [text[min(starts):]] if starts else []
+    for m in SUBSTS.finditer(text):
+        try:
+            found.append(bytes.fromhex(m.group(1)).decode())
+        except ValueError:
+            pass
+    return [os.path.normpath(os.path.join(here, os.path.expanduser(w))) for b in found
+            for w in re.split(r"[\s'\"()<>;&|`]+", b) if w]
+
+
+def refused(what, hit, where):
+    return (f"Refused: this {what} names {hit!r}{where}, which the private list "
+            f"(~/.claude/skill-lessons/confidential/PRS) holds: a PR whose ticket is private, or that ticket. "
+            f"pr-review's Step 1 keeps a listed PR's tickets, quotes, links and what its code let an attacker "
+            f"do out of what is posted, and a post on another PR that names it points readers at it. Say what "
+            f"it showed without naming it. Where naming it is meant (on that PR itself, which this hook cannot tell "
+            f"from an edit by comment id, nor from a command that names no repository or cannot be split into "
+            f"words), the user can post it themselves.")
+
+
+def matching(path):
+    """The files a path may name: itself, or where its name holds a variable or a command this cannot resolve, each
+    file of its directory the name could be, each such part read as any text; none where one is in a directory's place
+    or is the whole name."""
+    if not UNKNOWN.search(path):
+        return [path]
+    head, name = os.path.split(path)
+    pattern = PIECE.sub("\0", name)
+    if UNKNOWN.search(head) or UNKNOWN.search(pattern) or not pattern.strip("\0"):
+        return []
+    return glob.glob(os.path.join(glob.escape(head), glob.escape(pattern).replace("\0", "*")))
+
+
+def contents(paths):
+    """The text of each regular file among `paths`: a named pipe would hold the hook until its timeout."""
+    found = []
+    for f in paths:
+        if os.path.isfile(f):
+            try:
+                with open(f, errors="replace") as fh:
+                    found.append(fh.read())
+            except OSError:
+                pass
+    return found
+
+
+def posted_files(command, here):
+    """The files a command this cannot split into words may post: each word after --input, --body-file, -F or =@, a
+    variable in it read as the literal the command last assigned it before that word, $HOME as the user's home, and a
+    relative name under `here`."""
+    found = []
+    for m in FILE_FLAG.finditer(command):
+        said = {"HOME": os.path.expanduser("~")}
+        said.update((k, v.strip("\"'")) for k, v in RAW_ASSIGN.findall(command[:m.start()]))
+        word = "".join(q or s or w for q, s, w in re.findall(r"\"([^\"]*)\"|'([^']*)'|([^\"']+)", m.group(1)))
+        word = VAR.sub(lambda v: said.get(v.group(1) or v.group(2), v.group(0)), word)
+        found += matching(os.path.normpath(os.path.join(here, os.path.expanduser(word))))
+    return found
+
+
+def private_refusal(command, cwd):
+    entries = private_list()
+    if not entries:
+        return None
+    runs = walk(command, cwd, {})
+    if runs is None:  # one that cannot be split into words is read whole where it may post text, and its files
+        if not POSTS.search(command):
+            return None
+        hit, where = named([command], entries, None, None), " (in the whole command, which cannot be split into words)"
+        if not hit:
+            hit, where = (named(contents(posted_files(command, cwd)), entries, None, None),
+                          " (in a file it posts; the command cannot be split into words)")
+        return refused("command", hit, where) if hit else None
+    paths = {w[3] for w in map(write_of, runs) if w and w[3]}
+    rest = command  # the whole command, less the addresses its own writes go to: where they go, not what they say
+    for a in {w[9] for w in map(write_of, runs) if w and w[9] and "/" in w[9]}:
+        rest = re.sub(r"(?<![^\s'\"=])" + re.escape(a) + r"(?![^\s'\";&|)])", " ", rest)
+    for here, part, number, path, state, gh_repo, texts, what, files, _ in in_order(runs, paths, {}, write_of)[0]:
+        text, unread = state or (None, False)
+        # a file named through a variable this cannot resolve: the command may write it first under a name of its own
+        named_unresolved = path is not None and UNKNOWN.search(path) is not None
+        whole = (" (in the whole command, which writes its text in a way this cannot read)" if unread else
+                 " (in the whole command, which names its file through a variable or a command)"
+                 if named_unresolved else "")
+        bodies, files = list(texts), list(files)
+        if text:
+            bodies.append(text)
+        elif path and text is None:  # as it is now too, where the command may write it first in a way this cannot read
+            files.insert(0, path)
+        for t in texts:  # a variable's or a command's: the command reader cannot tell what it holds, and may cut
+            if UNKNOWN.search(t):  # $(...) short at a quote inside it
+                files += substituted_files(t, here)
+                whole = " (in the whole command: a variable or a command gives its text)"
+        bodies += contents(m for f in files for m in matching(f))
+        repo, gh = None, ("/".join(gh_repo.lower().split("/")[-2:]) if gh_repo and not UNKNOWN.search(gh_repo)
+                          else None)
+        if part is None:
+            repo = gh if what != "gh api write" else None
+        elif not UNKNOWN.search(part):  # {owner}/{repo} resolve to GH_REPO, as gh does; [HOST/]OWNER/REPO
+            repo = part[len("repos/"):].lower() if "{" not in part else gh
+        hit, where = named(bodies, entries, repo, number), ""
+        if not hit and whole:
+            hit, where = named([rest], entries, repo, number), whole
+        if hit:
+            return refused(what, hit, where)
+    return None
+
+
 def main():
     try:
         data = json.load(sys.stdin)
-        reason = refusal(data["tool_input"]["command"], data.get("cwd") or os.getcwd())
+        command, cwd = data["tool_input"]["command"], data.get("cwd") or os.getcwd()
     except Exception:  # a hook that fails closed stops every Bash call
         return 0
+    reason = None
+    for check in (private_refusal, refusal):  # each fails open on its own
+        try:
+            reason = check(command, cwd)
+        except Exception:
+            reason = None
+        if reason:
+            break
     if reason:
         json.dump({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
                                           "permissionDecisionReason": reason}}, sys.stdout)

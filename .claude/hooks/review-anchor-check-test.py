@@ -95,7 +95,8 @@ def main():
         """The hook's refusal and the gh calls it made; an env value of None unsets that variable, and `clock` runs the
         hook with its clock moved that many seconds on once it has set its deadline (CLOCK)."""
         e = dict(os.environ, PATH=f"{t}/bin:" + os.environ["PATH"], FAKE_GH_FILES=files, FAKE_GH_LOG=log,
-                 REVIEW_ANCHOR_CHECK_TIMEOUT="3", FAKE_GH_OTHER=other, GH_REPO=None)
+                 REVIEW_ANCHOR_CHECK_TIMEOUT="3", FAKE_GH_OTHER=other, GH_REPO=None,
+                 REVIEW_PRIVATE_LIST=f"{t}/no-private-list")
         e.update(env or {})
         e = {k: v for k, v in e.items() if v is not None}
         open(log, "w").close()
@@ -359,6 +360,10 @@ def main():
          f" --input {t}/bad1.json", "src/Mod.java:18", True),
         ("a post inside a $(...) whose payload path uses a variable the command assigned",
          f"T={t}; R=$(gh api repos/o/r/pulls/7/reviews --input $T/bad1.json --jq .id)", "src/Mod.java:18", True),
+        ("a post inside a double-quoted $(...)",
+         f"T={t}; R=\"$(gh api repos/o/r/pulls/7/reviews --input $T/bad1.json --jq .id)\"", "src/Mod.java:18", True),
+        ("a post inside a double-quoted backquote, its \\\" read as bash reads it",
+         f"R=\"`gh api repos/o/r/pulls/7/reviews --input \\\"{t}/bad1.json\\\" --jq .id`\"", "src/Mod.java:18", True),
         # a redirection ends the word before it, as in bash (hooks round 3)
         ("a post whose output is redirected with no blank before >", f"gh api repos/o/r/pulls/7/reviews --input "
          f"{t}/bad1.json>{t}/out.txt", "src/Mod.java:18", True),
@@ -609,7 +614,362 @@ def main():
             print(f"     {ex}")
         failed += not ok
         print(f"{'ok  ' if ok else 'FAIL'} {name}: nothing, exit 0")
-    total = len(cases) + len(extra) + 20
+    # The private list (REVIEW_PRIVATE_LIST): a write whose text names a listed PR, or its key, is refused; a bare
+    # number is read against the repository written to, and on the listed PR itself only its key is refused
+    plist = write(f"{t}/PRS", "https://github.com/o/r/pull/901 SEC-9\n"
+                              "https://github.com/o/openmrs-module-secret/pull/77 GHSA-ab12-cd34-ef56\n"
+                              "https://github.com/o/openmrs-thing/pull/66 SEC-66\n")
+    pe = {"REVIEW_PRIVATE_LIST": plist}
+    note = write(f"{t}/note.md", "Same as pr901, which fixed it.\n")
+    reply1 = write(f"{t}/reply1.json", json.dumps({"body": "Same as pr901."}))
+    repo_file = write(f"{t}/repo.txt", "o/other\n")
+    write(f"{t}/p901.json", json.dumps({"event": "COMMENT", "body": "As #901 does.", "comments": []}))
+    reviews = "gh api repos/{}/pulls/{}/reviews --input " + f"{t}/{{}}.json"
+    gq = write(f"{t}/gq.json", json.dumps({"query": 'mutation{addComment(input:{subjectId:"X",body:"#901"})'
+                                                    '{clientMutationId}}'}))
+    mg = write(f"{t}/m.graphql", "mutation($b:String!){x(b:$b){y}}")
+    r3, r3c, r3w = (os.path.dirname(write(f"{t}/{d}/body.md", body)) for d, body in (
+        ("r3", "Tracked in SEC-9.\n"), ("r3c", "Done.\n"), ("r3w", "Same as pr901.\n")))
+    write(f"{r3}/reply-1.json", json.dumps({"body": "Same as pr901."}))
+    write(f"{r3}/reply-2.json", json.dumps({"body": "Done."}))
+    write(f"{r3}/b.json", json.dumps({"body": "As #901 does."}))
+    for n in (1, 2):
+        write(f"{r3c}/reply-{n}.json", json.dumps({"body": "Done."}))
+    write(f"{r3w}/x.json", json.dumps({"body": "Same as pr901."}))
+    write(f"{r3}/key.json", json.dumps({"pr901": "x"}))
+    with open(f"{r3}/latin1.md", "wb") as f:
+        f.write("Caf\u00e9: tracked in SEC-9.\n".encode("latin-1"))  # no UTF-8
+    odd = "x=\"$(cat <<'EOF'\none \" quote\nEOF\n)\"; "  # a command the reader cannot split into words
+    badlist = f"{t}/bad-list"
+    with open(badlist, "wb") as f:
+        f.write(b"\xff\xfe https://github.com/o/r/pull/901 SEC-9\n")  # no UTF-8
+    private = [
+        ("a review on o/r naming #901", reviews.format("o/r", 7, "p901"), {}, "'#901'"),
+        ("the same review on o/other, where #901 is o/other's", reviews.format("o/other", 7, "p901"), {}, None),
+        ("a review on o/other naming o/r#901",
+         reviews.format("o/other", 7, write(f"{t}/x1.json", json.dumps({"body": "As o/r#901 does."}))[:-5]
+                        .rsplit("/", 1)[1]), {}, "'o/r#901'"),
+        ("an inline comment on o/other with o/r's address for 901",
+         reviews.format("o/other", 7, write(f"{t}/x2.json", json.dumps({"body": "", "comments": [dict(
+             c("src/Other.java", 2), body="See https://github.com/o/r/pull/901/files")]}))[:-5].rsplit("/", 1)[1]),
+         {}, "o/r/pull/901"),
+        ("a reply naming the key SEC-9", "gh api repos/o/r/pulls/7/comments/55/replies -f body='Tracked in SEC-9.'",
+         {}, "'SEC-9'"),
+        ("a reply naming SEC-90, which is not listed",
+         "gh api repos/o/r/pulls/7/comments/55/replies -f body='Tracked in SEC-90.'", {}, None),
+        ("an edit naming the advisory id, in lower case",
+         "gh api -X PATCH repos/o/other/pulls/comments/5 -f body='see ghsa-ab12-cd34-ef56'", {}, "ghsa-ab12"),
+        ("a review on PR 901 itself naming #901", reviews.format("o/r", 901, "p901"), {}, None),
+        ("a reply on PR 901 itself naming its key",
+         "gh api repos/o/r/pulls/901/comments/3/replies -f body='Fixes SEC-9'", {}, "'SEC-9'"),
+        ("a review on o/r naming secret#77, the listed PR's short repository name",
+         reviews.format("o/r", 7, write(f"{t}/x3.json", json.dumps({"body": "like secret#77"}))[:-5]
+                        .rsplit("/", 1)[1]), {}, "secret#77"),
+        ("a review on o/r naming #77, which is o/r's own 77", reviews.format("o/r", 7, write(
+            f"{t}/x4.json", json.dumps({"body": "like #77"}))[:-5].rsplit("/", 1)[1]), {}, None),
+        ("a payload whose #901 follows a newline, escaped in its JSON", reviews.format("o/r", 7, write(
+            f"{t}/x5.json", json.dumps({"body": "first\n#901 too"}))[:-5].rsplit("/", 1)[1]), {}, "'#901'"),
+        ("gh pr comment with -R and a body naming PR 901",
+         "gh pr comment 7 -R o/r --body 'PR 901 does the same'", {}, "PR 901"),
+        ("gh pr comment with a body file naming pr901, its repository unknown", f"gh pr comment 7 --body-file {note}",
+         {}, "pr901"),
+        ("the same with GH_REPO o/other", f"gh pr comment 7 --body-file {note}", {"GH_REPO": "o/other"}, None),
+        ("a read of PR 901", "gh api repos/o/r/pulls/901 --jq .title", {}, None),
+        ("a payload file python3 may rewrite in the same command is read as it is now too",
+         f"cd {t} && python3 make.py && " + reviews.format("o/r", 7, "p901"), {}, "'#901'"),
+        ("a body file posted after mvn ran in the same command, read as it is now",
+         f"cd {t} && mvn -q test && gh pr comment 7 -R o/r --body-file {note}", {}, "'pr901'"),
+        ("a body a double-quoted $(cat $S/FILE) gives, S assigned",
+         f'S={r3}; gh pr comment 7 -R o/r --body "$(cat $S/body.md)"', {}, "'SEC-9'"),
+        ("a body file under ${S?}, S assigned", f'S={r3}; gh pr comment 7 -R o/r --body-file "${{S?}}/body.md"', {},
+         "'SEC-9'"),
+        ("a payload a function's argument names",
+         f"post() {{ gh api repos/o/r/pulls/7/comments/55/replies --input {r3}/reply-$1.json; }}; post 1", {},
+         "'pr901'"),
+        ("the same where that file names nothing listed",
+         f'S={r3c}; gh pr comment 7 -R o/r --body "$(cat $S/body.md)"', {}, None),
+        ("a body an unquoted $(cat $S/FILE) gives, S assigned",
+         f"S={r3}; gh pr comment 7 -R o/r --body $(cat $S/body.md)", {}, "'SEC-9'"),
+        ("a body a variable holds that a double-quoted $(cat \"$S/FILE\") gave",
+         f'S={r3}; B="$(cat "$S/body.md")"; gh pr comment 7 -R o/r --body "$B"', {}, "'SEC-9'"),
+        ("S given another folder after B took its body: the file read is the one S named then",
+         f'S={r3}; B="$(cat $S/body.md)"; S={r3c}; gh pr comment 7 -R o/r --body "$B"', {}, "'SEC-9'"),
+        ("an sh -c string's $(cat $S/FILE), S the outer shell's",
+         f'S={r3}; bash -c "gh pr comment 7 -R o/r --body \\"$(cat $S/body.md)\\""', {}, "'SEC-9'"),
+        ("a GraphQL mutation a double-quoted $(printf ...) gives",
+         "gh api graphql -f query=\"$(printf 'mutation{a(b:SEC-9)}')\"", {}, "'SEC-9'"),
+        ("a GraphQL query a double-quoted $(printf ...) gives is no write",
+         "gh api graphql -f query=\"$(printf 'query{a(b:SEC-9)}')\"", {}, None),
+        ("a GraphQL mutation naming #901, its repository unknown",
+         "gh api graphql -f query='mutation($b:String!){addComment(input:{subjectId:\"X\",body:$b}){clientMutationId}}'"
+         " -f b='#901 again'", {}, "'#901'"),
+        ("a GraphQL query naming #901", "gh api graphql -f query='{search(query:\"repo:o/r #901\", type:ISSUE, "
+                                        "first:1){issueCount}}'", {}, None),
+        ("no private list: nothing refused", reviews.format("o/r", 7, "p901"),
+         {"REVIEW_PRIVATE_LIST": f"{t}/missing"}, None),
+        ("an issue comment naming #901", "gh api repos/o/r/issues/7/comments -f body='see #901'", {}, "'#901'"),
+        ("a heredoc payload naming #901",
+         "gh api repos/o/r/pulls/7/reviews --input - <<'EOF'\n{\"body\": \"#901\"}\nEOF", {}, "'#901'"),
+        ("a title naming #901", "gh pr create -R o/r --title 'Port of #901' --body x", {}, "'#901'"),
+        ("#9010 and x#901 are no name of 901", "gh api repos/o/r/issues/7/comments -f body='#9010 and x#901'", {},
+         None),
+        # round 1 of 2026-12-24's refutation: the forms of body on record that went unread, and the rest of the reach
+        ("a body $(cat <<'EOF' ...) gives, a quoted phrase in it, naming #901",
+         "gh pr comment 7 -R o/r --body \"$(cat <<'EOF'\nIt says \"two words\", as #901 did.\nEOF\n)\"", {},
+         "'#901' (in the whole command"),
+        ("the same naming nothing", "gh pr comment 7 -R o/r --body \"$(cat <<'EOF'\nIt says \"done\".\nEOF\n)\"",
+         {}, None),
+        ("--body \"$(cat FILE)\", the file naming pr901", f"gh pr comment 7 -R o/r --body \"$(cat {note})\"", {},
+         "'pr901'"),
+        ("-f body=\"$(cat FILE)\"", f"gh api repos/o/r/issues/7/comments -f body=\"$(cat {note})\"", {}, "'pr901'"),
+        ("--body \"$(<FILE)\"", f"gh pr comment 7 -R o/r --body \"$(<{note})\"", {}, "'pr901'"),
+        ("--body $(cat FILE), unquoted", f"gh pr comment 7 -R o/r --body $(cat {note})", {}, "'pr901'"),
+        ("a repository in variables the command does not set", "gh api repos/$O/$R/issues/7/comments -f body='#901'",
+         {}, "'#901'"),
+        ("-R \"$REPO\", not set by the command", "gh pr comment 7 -R \"$REPO\" --body 'see #901'", {}, "'#901'"),
+        ("GH_REPO set by the command from a variable it does not set", "GH_REPO=$X gh pr comment 7 --body 'see #901'",
+         {"GH_REPO": "o/other"}, "'#901'"),
+        ("a repository in variables the command sets to o/other",
+         "O=o R=other; gh api repos/$O/$R/issues/7/comments -f body='#901'", {}, None),
+        ("a GraphQL mutation whose query is its --input file", f"gh api graphql --input {gq}", {}, "'#901'"),
+        ("a GraphQL query read from a file, with a field naming #901",
+         f"gh api graphql -F query=@{mg} -f b='#901 again'", {}, "'#901'"),
+        ("a second @file field naming pr901", f"gh api graphql -F query=@{mg} -F b=@{note}", {}, "'pr901'"),
+        ("gh pr review -a, which takes no value, then -b naming #901",
+         "gh pr review 7 -R o/r -a -b 'LGTM, as #901'", {}, "'#901'"),
+        ("gh pr review -r, then -b naming #901", "gh pr review 7 -R o/r -r -b 'see #901'", {}, "'#901'"),
+        ("on o/other, o/r #901 with a space", "gh api repos/o/other/issues/7/comments -f body='as o/r #901 did'", {},
+         "'o/r #901'"),
+        ("on o/other, o/r PR 901", "gh api repos/o/other/issues/7/comments -f body='as o/r PR 901 did'", {},
+         "'o/r PR 901'"),
+        ("a line break a GraphQL string spells as \\n before #901",
+         "gh api graphql -f query='mutation{addComment(input:{subjectId:\"X\",body:\"first\\n#901\"})"
+         "{clientMutationId}}'",
+         {}, "'#901'"),
+        ("the colour #901abc is no name of 901", "gh api repos/o/r/issues/7/comments -f body='color #901abc'", {},
+         None),
+        ("gh pr close --comment naming #901", "gh pr close 7 -R o/r --comment 'superseded by #901'", {}, "'#901'"),
+        ("gh issue close -c naming #901", "gh issue close 7 -R o/r -c 'dup of #901'", {}, "'#901'"),
+        ("gh pr merge -m, which takes no value, then -b naming #901", "gh pr merge 7 -R o/r -m -b 'as #901'", {},
+         "'#901'"),
+        ("GH-901", "gh api repos/o/r/issues/7/comments -f body='see GH-901'", {}, "'GH-901'"),
+        ("PRs 901", "gh api repos/o/r/issues/7/comments -f body='PRs 901 and 902'", {}, "'PRs 901'"),
+        ("pull request 901", "gh api repos/o/r/issues/7/comments -f body='pull request 901'", {}, "'pull request 901'"),
+        ("pr-901", "gh api repos/o/r/issues/7/comments -f body='branch pr-901'", {}, "'pr-901'"),
+        ("pull/901", "gh api repos/o/r/issues/7/comments -f body='see pull/901'", {}, "'pull/901'"),
+        ("a PUT", "gh api -X PUT repos/o/r/pulls/7/reviews/3 -f body='as #901'", {}, "'#901'"),
+        ("{owner}/{repo} with GH_REPO o/r", "gh api repos/{owner}/{repo}/issues/7/comments -f body='#901'",
+         {"GH_REPO": "o/r"}, "'#901'"),
+        ("{owner}/{repo} with GH_REPO o/other", "gh api repos/{owner}/{repo}/issues/7/comments -f body='#901'",
+         {"GH_REPO": "o/other"}, None),
+        ("the command's own GH_REPO o/r", f"GH_REPO=o/r gh pr comment 7 --body-file {note}", {"GH_REPO": "o/other"},
+         "'pr901'"),
+        ("the command's own GH_REPO o/other", f"GH_REPO=o/other gh pr comment 7 --body-file {note}", {}, None),
+        ("gh pr comment given o/other's address", "gh pr comment https://github.com/o/other/pull/7 --body 'see #901'",
+         {}, None),
+        ("gh pr comment given o/r's address", "gh pr comment https://github.com/o/r/pull/7 --body 'see #901'", {},
+         "'#901'"),
+        ("gh issue comment", "gh issue comment 7 -R o/r -b 'see #901'", {}, "'#901'"),
+        ("gh pr edit", "gh pr edit 7 -R o/r --body 'see #901'", {}, "'#901'"),
+        ("-F body=@FILE on a REST write", f"gh api repos/o/r/issues/7/comments -F body=@{note}", {}, "'pr901'"),
+        ("--field=body=...", "gh api repos/o/r/issues/7/comments --field=body='#901'", {}, "'#901'"),
+        ("--input - < FILE", f"gh api repos/o/r/pulls/7/reviews --input - < {t}/p901.json", {}, "'#901'"),
+        ("a heredoc that expands is read in the whole command",
+         "gh api repos/o/r/pulls/7/reviews --input - <<EOF\n{\"body\": \"#901 $X\"}\nEOF", {},
+         "'#901' (in the whole command, which writes its text"),
+        ("a payload a python3 heredoc writes in the same command is read in the whole command",
+         f"python3 - <<'EOF'\nimport json\njson.dump({{\"body\": \"see #901\"}}, open(\"{t}/py.json\", \"w\"))\nEOF\n"
+         f"gh api repos/o/r/issues/7/comments --input {t}/py.json", {}, "'#901' (in the whole command, which writes"),
+        ("a post on PR 901 itself and one python3 writes for o/other: the first's address is no text of either",
+         f"gh api repos/o/r/pulls/901/comments -f body='ok'; python3 - <<'EOF'\nimport json\njson.dump({{\"body\": "
+         f"\"done\"}}, open(\"{t}/py2.json\", \"w\"))\nEOF\ngh api repos/o/other/issues/7/comments --input {t}/py2.json",
+         {}, None),
+        ("the same python3 heredoc naming nothing",
+         f"python3 - <<'EOF'\nimport json\njson.dump({{\"body\": \"done\"}}, open(\"{t}/py.json\", \"w\"))\nEOF\n"
+         f"gh api repos/o/r/issues/7/comments --input {t}/py.json", {}, None),
+        ("a write to another host", "gh api --hostname ghe.example.com repos/o/r/issues/7/comments -f body='#901'", {},
+         None),
+        ("a read of PR 901 with a field naming #901", "gh api repos/o/r/pulls/901 -X GET -f q='#901'", {}, None),
+        ("an edit by comment id names the PR it is on nowhere: #901 is refused on o/r",
+         "gh api -X PATCH repos/o/r/issues/comments/5 -f body='#901'", {}, "'#901'"),
+        # round 2: the forms on record that still went unread, the repository or number a variable or a command gives,
+        # and what no check reached
+        ("a shell function's argument as the body, naming #901",
+         "reply() { gh api repos/o/r/pulls/7/comments/$1/replies -f body=\"$2\"; }; reply 55 'see #901'", {},
+         "'#901' (in the whole command"),
+        ("the same function naming nothing",
+         "reply() { gh api repos/o/r/pulls/7/comments/$1/replies -f body=\"$2\"; }; reply 55 'done'", {}, None),
+        ("a body read into a variable with read -d ''",
+         "read -r -d '' BODY <<'EOF'\nsee #901\nEOF\ngh pr comment 7 -R o/r --body \"$BODY\"", {},
+         "'#901' (in the whole command"),
+        ("a $ in a body, and #901 nowhere", "gh api repos/o/r/issues/7/comments -f body='costs $5'", {}, None),
+        ("--body \"$(cat FILE; printf ...)\", the file naming pr901",
+         f"gh pr comment 7 -R o/r --body \"$(cat {note}; printf '\\n\\nThanks')\"", {}, "'pr901'"),
+        ("-f body=\"$(jq -r .body FILE)\", the file naming pr901",
+         f"gh api repos/o/r/pulls/7/comments/55/replies -f body=\"$(jq -r .body {reply1})\"", {}, "'pr901'"),
+        ("--body \"`cat FILE`\", the file naming pr901", f"gh pr comment 7 -R o/r --body \"`cat {note}`\"", {},
+         "'pr901'"),
+        ("a backquote in --body that the reader cannot end on its line, the file naming pr901",
+         f"gh pr comment 7 -R o/r --body \"`cat {note}\n`\"", {}, "'pr901', which"),
+        ("a repository in one variable the command does not set",
+         "gh api repos/$REPO/issues/7/comments -f body='#901'", {}, "'#901'"),
+        ("a number a command gives", "gh api \"repos/o/r/pulls/$(gh pr view 7 -R o/r --json number -q .number)/"
+                                     "reviews\" -f body='see #901' -f event=COMMENT", {}, "'#901'"),
+        ("a number a command gives that the reader cannot end on its line, spaces in the address",
+         "gh api \"repos/o/r/pulls/$(\ngh pr view 7 -R o/r --json number -q .number)/reviews\" -f body='see #901'"
+         " -f event=COMMENT", {}, "'#901'"),
+        ("an edit of PR 901 itself whose address carries a query after its number",
+         "gh api -X PATCH 'repos/o/r/issues/901?x=1' -f body='see #901'", {}, None),
+        ("a post on PR 901 by a command naming no repository is judged as one on another PR",
+         "gh pr comment 901 --body 'see #901'", {}, "'#901'"),
+        ("a repository a loop gives", "for R in r; do gh api repos/o/$R/issues/7/comments -f body='#901'; done", {},
+         "'#901'"),
+        ("a repository a command gives, unquoted", f"gh pr comment 7 -R $(cat {repo_file}) --body 'see #901'", {},
+         "'#901'"),
+        ("a command that cannot be split into words, naming #901",
+         "gh pr comment 7 -R o/r --body \"$(cat <<'EOF'\none \" quote, as #901\nEOF\n)\"", {},
+         "'#901' (in the whole command"),
+        ("an unsplittable gh api write, naming #901",
+         "gh api repos/o/r/issues/7/comments -f body=\"$(cat <<'EOF'\none \" quote, as #901\nEOF\n)\"", {},
+         "'#901' (in the whole command"),
+        ("a file a substitution names from ~", "gh pr comment 7 -R o/r --body \"$(cat ~/note.md; echo)\"",
+         {"HOME": t}, "'pr901'"),
+        ("the unsplittable command naming nothing",
+         "gh pr comment 7 -R o/r --body \"$(cat <<'EOF'\none \" quote, as done\nEOF\n)\"", {}, None),
+        ("an unsplittable command that only reads PR 901, by its address",
+         "x=\"$(cat <<'EOF'\none \" quote\nEOF\n)\"; gh api repos/o/r/pulls/901 --jq .title", {}, None),
+        # round 3: a posted file named through a loop's variable or ${NAME:?}, and the files an unsplittable command
+        # posts (both forms on record)
+        ("a file a loop's variable names, in a directory the command assigned",
+         f"D={r3}; for n in 1 2; do gh api repos/o/r/issues/7/comments --input \"$D/reply-$n.json\"; done", {},
+         "'pr901'"),
+        ("the same loop over files naming nothing",
+         f"D={r3c}; for n in 1 2; do gh api repos/o/r/issues/7/comments --input \"$D/reply-$n.json\"; done", {}, None),
+        ("a relative file a loop's variable names",
+         f"cd {r3} && for id in 1 2; do gh api repos/o/r/pulls/7/comments/$id/replies --input reply-$id.json; done",
+         {}, "'pr901'"),
+        # round 5: a file the command itself writes, posted under a loop's variable, is not on disk when the hook runs
+        # (on record: a heredoc writes 539-aff.md, the loop posts $n-aff.md)
+        ("a file a heredoc writes, posted under a loop's variable",
+         f"D={t}/r5; cat > $D/539-aff.md <<'EOF'\nTracked in SEC-9.\nEOF\n"
+         f"for n in 539; do gh issue comment $n -R o/r --body-file $D/$n-aff.md; done", {},
+         "'SEC-9' (in the whole command, which names its file through a variable or a command)"),
+        ("the same where the heredoc names nothing listed",
+         f"D={t}/r5; cat > $D/539-aff.md <<'EOF'\nDone.\nEOF\n"
+         f"for n in 539; do gh issue comment $n -R o/r --body-file $D/$n-aff.md; done", {}, None),
+        ("a file python3 writes, posted under a loop's variable",
+         f"D={t}/r5; python3 - <<'EOF'\nopen('{t}/r5/539.md', 'w').write('Tracked in SEC-9.')\nEOF\n"
+         f"for n in 539; do gh pr comment $n -R o/r --body-file \"$D/$n.md\"; done", {},
+         "'SEC-9' (in the whole command, which writes its text in a way this cannot read)"),
+        ("a clean file the command names in full, posted beside a heredoc that writes another naming the key",
+         f"cat > {t}/r5-notes.md <<'EOF'\nTracked in SEC-9.\nEOF\ngh pr comment 7 -R o/r --body-file {r3c}/body.md", {},
+         None),
+        # round 6: the rest of a posted name the reader cannot resolve, a folder a loop gives or a part $(...) gives
+        ("a file a heredoc writes, posted with a loop's variable for its folder",
+         f"D={t}/r6; mkdir -p $D/a; cat > $D/a/r.md <<'EOF'\nTracked in SEC-9.\nEOF\n"
+         f"for d in a; do gh pr comment 7 -R o/r --body-file $D/$d/r.md; done", {},
+         "'SEC-9' (in the whole command, which names its file through a variable or a command)"),
+        ("a file a heredoc writes, posted under a name $(...) gives in part",
+         f"D={t}/r6; cat > $D/r-5.md <<'EOF'\nTracked in SEC-9.\nEOF\n"
+         f"gh pr comment 7 -R o/r --body-file $D/r-$(echo 5).md", {},
+         "'SEC-9' (in the whole command, which names its file through a variable or a command)"),
+        ("a file named through ${S:?}, S assigned",
+         f"S={r3}; gh api repos/o/r/issues/7/comments --input \"${{S:?}}/reply-1.json\"", {}, "'pr901'"),
+        ("a file whose whole name a variable gives is not guessed at",
+         f"cd {r3w} && gh api repos/o/r/issues/7/comments --input \"$f\"", {}, None),
+        ("a file whose directory a variable the command does not set gives is not guessed at",
+         f"cd {t} && gh api repos/o/r/issues/7/comments --input \"$X/reply-1.json\"", {"X": r3}, None),
+        ("an unsplittable command's --body-file, naming the key",
+         f"{odd}gh pr comment 7 -R o/r --body-file \"{r3}/body.md\"", {}, "'SEC-9' (in a file it posts"),
+        ("an unsplittable command's --input through a variable it assigned",
+         f"S={r3}; {odd}gh api repos/o/r/issues/7/comments --input $S/b.json", {}, "'#901' (in a file it posts"),
+        ("an unsplittable command's -F body=@FILE", f"{odd}gh api repos/o/r/issues/7/comments -F body=@{r3}/body.md",
+         {}, "'SEC-9' (in a file it posts"),
+        ("an unsplittable command's -F FILE, after a clean -F body=@FILE",
+         f"{odd}gh api repos/o/r/issues/7/comments -F body=@{r3c}/body.md; gh pr comment 7 -R o/r -F {r3}/body.md",
+         {}, "'SEC-9' (in a file it posts"),
+        ("a double-quoted $(...) holding a single-quoted quote, then a --body-file naming the key",
+         f"echo \"$(grep -o '(a|b)=\"[^\"]*\"' {note})\"; gh pr edit 7 -R o/r --body-file={r3}/body.md", {},
+         "'SEC-9', which"),
+        ("a post inside a double-quoted $(...) naming a listed PR",
+         "x=\"$(gh pr comment 7 -R o/r --body 'see #901')\"", {}, "'#901', which"),
+        ("a post inside a double-quoted backquote, its \\\" read as bash reads it",
+         'x="`gh pr comment 7 -R o/r --body \\"see #901\\"`"', {}, "'#901', which"),
+        ("a double-quoted $(...) in the name of a posted file",
+         f"gh pr comment 7 -R o/r --body-file \"{r3}/reply-$(echo 1).json\"", {}, "'pr901', which"),
+        ("an unsplittable command's --input, its folder the value the variable last took before it",
+         f"S={t}/nowhere; S={r3}; {odd}gh api repos/o/r/issues/7/comments --input $S/b.json; S={r3c}", {},
+         "'#901' (in a file it posts"),
+        ("an unsplittable command's --body-file under $HOME",
+         f"{odd}gh pr comment 7 -R o/r --body-file $HOME/r3/body.md", {"HOME": t}, "'SEC-9' (in a file it posts"),
+        ("an unsplittable command's relative --body-file", f"{odd}gh pr comment 7 -R o/r --body-file r3/body.md", {},
+         "'SEC-9' (in a file it posts"),
+        ("a file named through a substitution in its name",
+         f"cd {r3} && gh api repos/o/r/issues/7/comments --input reply-$(echo 1).json", {}, "'pr901'"),
+        ("an unsplittable command posting a file naming nothing",
+         f"{odd}gh pr comment 7 -R o/r --body-file {r3c}/body.md", {}, None),
+        # round 3's refuter's own mutants that no check reached
+        ("--repo=o/other: #901 there is o/other's", "gh pr comment 7 --repo=o/other --body 'see #901'", {}, None),
+        ("-R HOST/o/r is o/r", "gh pr comment 7 -R github.com/o/r --body 'see #901'", {}, "'#901'"),
+        ("a comment on PR 901 by its address with /files names it there", f"gh pr comment https://github.com/o/r/pull/"
+         "901/files --body 'see #901'", {}, None),
+        ("&#901 is an HTML entity", "gh api repos/o/r/issues/7/comments -f body='see &#901;'", {}, None),
+        ("a body file that is no UTF-8, naming the key", f"gh pr comment 7 -R o/r --body-file {r3}/latin1.md", {},
+         "'SEC-9'"),
+        ("xGH-901 is no GH-901", "gh api repos/o/r/issues/7/comments -f body='see xGH-901'", {}, None),
+        ("GH_REPO as HOST/o/r is o/r", "gh pr comment 7 --body 'see #901'", {"GH_REPO": "github.com/o/r"}, "'#901'"),
+        ("--input=FILE", f"gh api repos/o/r/issues/7/comments --input={reply1}", {}, "'pr901'"),
+        ("gh issue create", "gh issue create -R o/r --title x --body 'see #901'", {}, "'#901'"),
+        ("gh issue edit", "gh issue edit 7 -R o/r --body 'see #901'", {}, "'#901'"),
+        ("gh issue new", "gh issue new -R o/r --title x --body 'see #901'", {}, "'#901'"),
+        ("SEC-9a is no name of the key", "gh api repos/o/r/issues/7/comments -f body='see SEC-9a'", {}, None),
+        ("a JSON key naming pr901", f"gh api repos/o/r/issues/7/comments --input {r3}/key.json", {}, "'pr901'"),
+        ("--method=GET with a field is a read", "gh api --method=GET repos/o/r/issues/7/comments -f q='#901'", {},
+         None),
+        ("o/r's /issues/ address for 901 on o/other",
+         "gh api repos/o/other/issues/7/comments -f body='see o/r/issues/901'", {}, "o/r/issues/901"),
+        ("an upper-case repository is the same one", "gh api repos/O/R/issues/7/comments -f body='see #901'", {},
+         "'#901'"),
+        ("-t is the title", "gh pr create -R o/r -t 'Fix for #901' -b x", {}, "'#901'"),
+        ("#900/#901", "gh api repos/o/r/issues/7/comments -f body='see #900/#901'", {}, "'#901'"),
+        ("_See #901_", "gh api repos/o/r/issues/7/comments -f body='_See #901_'", {}, "'#901'"),
+        ("x-SEC-9 is no name of the key", "gh api repos/o/r/issues/7/comments -f body='see x-SEC-9'", {}, None),
+        ("o/r's address for 9012 is no name of 901",
+         "gh api repos/o/other/issues/7/comments -f body='see https://github.com/o/r/pull/9012'", {}, None),
+        ("thing#66, the short name of a repository with openmrs- alone taken off",
+         "gh api repos/o/other/issues/7/comments -f body='like thing#66'", {}, "'thing#66'"),
+        ("a REST write by its full address", "gh api https://api.github.com/repos/o/r/issues/7/comments "
+                                             "-f body='#901'", {}, "'#901'"),
+        ("a GraphQL mutation by its full address", "gh api https://api.github.com/graphql -f query='mutation{"
+                                                   "addComment(input:{subjectId:\"X\",body:\"#901\"}){clientMutationId}}'",
+         {}, "'#901'"),
+        ("a write to the host GH_HOST names", "GH_HOST=ghe.example.com gh api repos/o/r/issues/7/comments "
+                                              "-f body='#901'", {}, None),
+        ("gh pr merge --subject naming #901", "gh pr merge 7 -R o/r --subject 'as #901'", {}, "'#901'"),
+        ("gh pr new", "gh pr new -R o/r --title 'Port of #901' --body x", {}, "'#901'"),
+        ("a body joined to its flag", "gh pr comment 7 -R o/r -b'see #901'", {}, "'#901'"),
+        ("a payload a heredoc writes in the same command",
+         f"cat > {t}/h.json <<'EOF'\n{{\"body\": \"#901\"}}\nEOF\ngh api repos/o/r/pulls/7/reviews --input {t}/h.json",
+         {}, "'#901'"),
+        ("the whole command read against the repository written to: o/other's #901",
+         "gh api repos/o/other/issues/7/comments -f body=\"$(cat <<'EOF'\nIt says \"two words\", as #901 did.\nEOF\n"
+         ")\"", {}, None),
+        ("a list that cannot be read checks nothing, and the anchor check still runs", post.format(f"{t}/bad1.json"),
+         {"REVIEW_PRIVATE_LIST": badlist}, "Line could not be resolved"),
+    ]
+    fifo = f"{t}/fifo"
+    os.mkfifo(fifo)
+    private.append(("a body file that is a named pipe is not opened", f"gh pr comment 7 -R o/r --body-file {fifo}", {},
+                    None))
+    for name, command, env, words in private:
+        try:
+            got, _ = hook(command, env={**pe, **env})
+            ok = (got is None) if words is None else (got is not None and words in got)
+            detail = f"got {got and got[:120]!r}"
+        except Exception as ex:
+            ok, detail = False, str(ex)
+        failed += check(f"private list: {name}: " + ("nothing" if words is None else "refused"), ok, detail)
+    total = len(cases) + len(extra) + 20 + len(private)
     if len(sys.argv) < 2:
         total += 1
         failed += check("the shared command-reading text is the same in both review hooks", shared("review-guards.py")

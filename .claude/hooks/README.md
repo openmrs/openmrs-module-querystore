@@ -70,13 +70,21 @@ gate running old logic, which is why `skill-retro` Step 6 requires `cmp` across 
   `localRepository` is neither commented out nor blank (one it cannot read, missing or written by the same command,
   names none), which puts a PR head's SNAPSHOT where later builds resolve it. Another plugin's goal of such a name
   (`openmrs-sdk:deploy`) is none,
-  and an install or deploy phase that sets `maven.install.skip` true passes. A Maven run with a goal that is wholly a
-  command's substituted output is let through: that output may name the repository or the data directory. It reads a
+  and an install or deploy phase that sets `maven.install.skip` true passes. And refuses a Maven build or test run (a
+  phase from compile on, or a surefire or failsafe goal) in an OpenMRS project that names no data directory or
+  `user.home` where a test JVM it forks gets it: its arguments, `MAVEN_ARGS` where its Maven reads it, the nearest
+  `.mvn/maven.config` or a Java option variable, and not `MAVEN_OPTS` or `jvm.config`, which a forked surefire 3.2.5
+  test did not see (2026-12-24). Builds and test runs with no flag rolled `~/.OpenMRS/openmrs.log` on 2026-11-02,
+  2026-11-03, 2026-11-10 and 2026-11-24, as the header relays it. Replayed on 2026-12-25 over the review commands since
+  2026-11-22, when pr-review's build bullet first asked for the data directory, it would have refused at most 80 of the
+  881 commands it could read as builds, in at most 14 of 127 sessions, their subagents' commands not counted, taking a
+  project since removed as an OpenMRS one. A Maven run with a goal that is wholly an
+  unquoted substitution's output is let through: that output may name the repository or the data directory. It reads a
   script a shell runs as commands, as a heredoc earlier in the command wrote it or else from disk, and a word as written
   where the shell would expand it further (`${NAME:-x}`, braces, globs, `$'...'` and `$"..."` strings, process
   substitution, arithmetic); its header lists what it does not see. Servers that Tomcat's scripts, Docker or the OpenMRS
-  SDK start are not covered, though reviews start all three, nor is a `jetty:run-forked` one. Test runs are left alone.
-  So are servers outside a review, with the measurement in its header. Read the header before widening it.
+  SDK start are not covered, though reviews start all three, nor is a `jetty:run-forked` one.
+  Servers outside a review are left alone, with the measurement in its header. Read the header before widening it.
   No skill-side copy.
 - `review-anchor-check.py` — PreToolUse(Bash). Before a `gh api …/pulls/<n>/reviews` post whose `--input` it can read (a
   file, a heredoc that wrote it, or stdin from either), checks each inline comment's path and lines against the PR's
@@ -89,22 +97,41 @@ gate running old logic, which is why `skill-retro` Step 6 requires `cmp` across 
   large, or renamed with no change) is not checked, and neither is a payload the command writes before the post in a way
   the hook cannot read, the rules for which are in its header: of the 647 review posts in this machine's session
   transcripts on 2026-12-23, blind runs' aside, that left 103 unchecked, 98 of them after a `python3` run, the way
-  `posting.md` has a payload built. Calibrated 2026-12-22 on 17 public PRs: the 88 comments GitHub had accepted on their
+  `posting.md` had a payload built. Calibrated 2026-12-22 on 17 public PRs: the 88 comments GitHub had accepted on their
   current heads, on files with a patch, pass (76 more, on files GitHub gives no patch for, were not checked), and each
   shifted (88) or cross-hunk (43) anchor made from them is refused, as is the one old-path anchor the sample allowed.
   Lets the post through when `gh` fails or takes longer than `REVIEW_ANCHOR_CHECK_TIMEOUT` (30 s by default, shared by
-  the command's posts). No skill-side copy.
+  the command's posts). Before that, it refuses a write of text to a pull request or an issue (a `gh api` POST, PATCH
+  or PUT to a PR's or an issue's endpoints, a graphql mutation or a graphql query in a file, a `gh pr` or `gh issue`
+  comment, review, edit, create or close, or a `gh pr merge`) whose text names a PR on the private list
+  (`~/.claude/skill-lessons/confidential/PRS`) or that PR's key; on the listed PR itself only its key counts, and a
+  bare `#n` only where the write goes to that PR's repository or to one it cannot tell. A text holding `$` or a
+  backquote is also read in the whole command, with each file a substitution in it names; a file whose name a loop's
+  variable gives is read as each file the name could be, and, as the --input or --body-file (else the first @file), in
+  the whole command; and a command it cannot split into words is read whole, with the files it posts. A payload the
+  command writes in a way the hook cannot read is looked for in the whole command too, less the addresses the command's
+  own writes go to, and in the file as it is now. Three measurement runs drafted such a post on 2026-12-22.
+  Its header lists the spellings and what it does not see. No skill-side copy.
 - `round-record-after-compact.py` — SessionStart, matcher `compact`. After a compaction, prints back the last entry of
   the pr-review round record (`~/.claude/pr-review-rounds/`) the session appended to last with `>>`, so the session
   resumes from the record (an append a comment or a heredoc's body only quotes is none, a heredoc's word opening with
   a letter, _, a quote or a backslash, and one a quoted string holds counts); an entry over 8,000 characters is printed
   as its first 2,000 and its newest part, from a dated `#` or `##` line in its last 6,000. Silent when the session
   appended to none. No skill-side copy.
+- `kill-session-scratchpad-procs.sh` — SessionEnd. Stops the processes a session left running out of a scratchpad (a
+  throwaway mysqld, mariadbd, Tomcat or llama-server) when the user leaves it (`/exit` or logout), clears it, or closes
+  an interactive session's terminal, and never at a headless run's end, which pool-run and blind-run resume. A process
+  is the session's by `/<session id>/scratchpad` in its command line, the layout scratchpads had until December, or by a
+  scratchpad in its command line and the session's `CLAUDE_CODE_SESSION_ID` in its environment, or, where macOS hides
+  that environment, by the session's own `scratchpad_dir` in its command line, whoever started it. A `claude` process, a
+  blind-run and a pool-run are never stopped themselves. Its header gives the end reasons as measured, and what it
+  cannot stop. Logs to `~/.claude/logs/`. No skill-side copy.
 
 Registration lives in the user's own `~/.claude/settings.json` (`Stop` for the two gates and the unchecked-items gate,
 `PreToolUse` matcher `Bash` for the rm-shape guard, the backup, the run-wait guard, the review guards and the anchor
-check, whose `gh` call needs a registration timeout above its own 30 s, matcher `Agent` for the model guard, and
-`SessionStart` matcher `compact` for the round-record hook) and is not vendored — it is user configuration, not
+check, whose `gh` call needs a registration timeout above its own 30 s, matcher `Agent` for the model guard,
+`SessionStart` matcher `compact` for the round-record hook, and `SessionEnd` for the cleanup hook, whose 5 s wait, with
+the `ps` calls around it, needs a registration timeout above 5 s) and is not vendored — it is user configuration, not
 pipeline code.
 
 Tests: `bash .claude/skills/harden/gate-test.sh .claude/hooks/harden-cycle-gate.sh` and the pr-harden
@@ -115,9 +142,10 @@ guard's rules reddens it. `python3 .claude/hooks/unchecked-items-gate-test.py`
 and `python3 .claude/hooks/gh-run-wait-guard-test.py` drive their hooks the same way, with measured cases in both
 directions; dropping any one rule of either reddens its test. `review-guards-test.py`,
 `review-anchor-check-test.py`, which puts a stand-in `gh` on the path, and `round-record-after-compact-test.py`
-drive theirs the same way. The guards' test also fails unless each refusal gives its tool's usage as that tool's header
-does, read from the `bin/` beside this folder; and run with no argument, the first two check that the command-reading
-text the two hooks share is the same in both.
+drive theirs the same way, and `kill-session-scratchpad-procs-test.py` runs its hook on real processes. The guards'
+test also fails unless each refusal gives its tool's usage as that tool's header does, read from the `bin/` beside
+this folder; and run with no argument, the first two check that the command-reading text the two hooks share is the
+same in both.
 
 `git-restore-backup.sh` has no tests, and that is a gap rather than a property of the script. It looks
 like a fail-open `cp`, but it decides which commands are destructive, and review measured that decision

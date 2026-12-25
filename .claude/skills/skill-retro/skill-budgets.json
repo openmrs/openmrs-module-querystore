@@ -38,9 +38,9 @@
       "why": "Owner-directed on 2026-12-25 (\"ok\", to the offer to add it, then \"if you have proved that it improves the pr-review skill, then also push it to main\"): one line in Step 3, from mattpocock/skills, greps the added Java for wildcard imports, bodies without braces and new files without the licence header (+71). The last sentence is 15 words longer than the one the owner first okayed, which let the nit out on code the same review questions in 4 of 8 replays; this one did in 1 of 14, and the owner answered \"ok\". Maintainers had asked for each on code we had already reviewed: core #6230, authentication #53 and stockmanagement #85. It takes the place of no existing rule: \"Read each added line\" asks what a line does, and the bullet on convention claims drops such a point as soon as one older file does the same."
     },
     "pr-review/posting.md": {
-      "from": 2266,
-      "to": 2310,
-      "why": "Owner-directed on 2026-12-22, as the SKILL.md entry: C5's clause in the state sentence (an unmet acceptance criterion with no reply or user decision is not 'none', +25), C8's broken PR tests in the comment's catch (+10), the auditor's edit 14 (the one review stands beside blockers Step 1's watch bullet posted early, +8), and M5's wait for a check to have ended (+1)."
+      "from": 2310,
+      "to": 2343,
+      "why": "Proposed on 2026-12-24 among the owner's open items and put to blind refutation at the owner's word (\"do the blind refutation for them\"): the payload bullet has each file a post reads, a .md body among them, written in a Bash call before the one that posts it, since review-anchor-check.py cannot read a file the posting call's own python3 writes, and of the 103 review posts it could not check on 2026-12-23, 98 came after such a python3 run, the way the bullet had a payload built (+33)."
     },
     "pr-review/blind-agents.md": {
       "from": 409,
@@ -82,7 +82,7 @@
     "pr-harden/reviewer.md": 542,
     "pr-harden/verifier.md": 1736,
     "pr-review": 11894,
-    "pr-review/posting.md": 2310,
+    "pr-review/posting.md": 2343,
     "pr-review/blind-agents.md": 413,
     "resolve-ticket": 8028,
     "resolve-ticket/refuter.md": 601,
