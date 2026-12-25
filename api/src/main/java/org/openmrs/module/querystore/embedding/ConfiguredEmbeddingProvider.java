@@ -14,6 +14,7 @@ import java.util.List;
 import org.apache.commons.lang3.StringUtils;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.querystore.QueryStoreConstants;
+import org.openmrs.module.querystore.SafeLog;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -85,9 +86,8 @@ public class ConfiguredEmbeddingProvider implements EmbeddingProvider {
 			}
 		}
 		catch (RuntimeException e) {
-			log.warn("Failed to read {}, falling back to default '{}': {}",
-					QueryStoreConstants.GP_EMBEDDING_PROVIDER_BEAN,
-					QueryStoreConstants.DEFAULT_EMBEDDING_PROVIDER_BEAN, e.getMessage());
+			SafeLog.warn(ConfiguredEmbeddingProvider.class, "Failed to read " + QueryStoreConstants.GP_EMBEDDING_PROVIDER_BEAN
+			        + ", falling back to default '" + QueryStoreConstants.DEFAULT_EMBEDDING_PROVIDER_BEAN + "'", e);
 		}
 		return QueryStoreConstants.DEFAULT_EMBEDDING_PROVIDER_BEAN;
 	}

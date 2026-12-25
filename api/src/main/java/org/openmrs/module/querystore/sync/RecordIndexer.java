@@ -63,6 +63,10 @@ public class RecordIndexer {
 			// Grep-able by the [querystore-skip] tag SkipLogFormat owns. Same shape as the bootstrap
 			// path so an operator's grok pattern catches both layers with one rule.
 			log.warn(SkipLogFormat.format("sync", result.getFailure()));
+			if (result.getFailure() != null) {
+				log.debug("The backend refused " + doc.getResourceType() + "/" + doc.getResourceUuid() + ": "
+				        + result.getFailure().getErrorMessage());
+			}
 		}
 	}
 

@@ -92,10 +92,16 @@
             ServiceContext.getService() blocks while refresh is still in progress (issue #10).
         -->
         <property name="embeddingProvider" ref="querystore.embedding.dispatcher"/>
+        <property name="bootstrapLauncher" ref="querystore.bootstrap.launcher"/>
     </bean>
 
     <bean id="querystore.bootstrap.progressDao"
           class="org.openmrs.module.querystore.bootstrap.BootstrapProgressDao">
+        <constructor-arg ref="dbSessionFactory"/>
+    </bean>
+
+    <bean id="querystore.bootstrap.patientProjectionDao"
+          class="org.openmrs.module.querystore.bootstrap.PatientProjectionDao">
         <constructor-arg ref="dbSessionFactory"/>
     </bean>
 
@@ -201,6 +207,7 @@
     <bean id="bootstrapService"
           class="org.openmrs.module.querystore.bootstrap.BootstrapServiceImpl">
         <property name="progressDao" ref="querystore.bootstrap.progressDao"/>
+        <property name="patientProjectionDao" ref="querystore.bootstrap.patientProjectionDao"/>
         <property name="queryStoreService" ref="queryStoreService"/>
         <property name="embeddingProvider" ref="querystore.embedding.dispatcher"/>
         <property name="backendSelector" ref="querystore.backend.selector"/>
