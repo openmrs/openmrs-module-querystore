@@ -2,7 +2,7 @@
 name: skill-retro
 description: Turn the run records the pipeline skills leave behind into skill improvements — read the accumulated evidence, propose edits where a lesson is corroborated or the owner directs one, have every proposal refuted by a fresh agent, prune as much as you add, then version-bump and push. Also runs the mechanical self-contradiction linter over the skill files. Use when asked to improve the skills from what recent runs learned, or on a cadence. Trigger phrases include "improve the skills", "add this to the skill", "mine the review sessions", "run the retro", "what did the last runs teach us", "skill-retro".
 argument-hint: "[mine] [--since <date>] [--lint-only] [--dry-run]"
-version: 0.10.2
+version: 0.10.3
 ---
 
 # Skill retro — evidence in, governance change out
@@ -200,7 +200,7 @@ or PR `PRS` lists moves under `confidential/` first, and its copy in the repo, i
 one, goes with `git rm -f`; say in the report that the repo's history still holds that copy. Before `git commit -F <message-file>`, with the message already in that file,
 this lists what the message and the staged diff, deletions left out, name of one — no output, or `awk`'s *can't open file*, for an empty or missing `PRS`, which the test
 skips because this shell's `grep` reads an empty pattern list as matching everything:
-`[ -n "$(awk NF ~/.claude/skill-lessons/confidential/PRS)" ] && { cat <message-file>; git diff --cached --diff-filter=d; } | grep -anwiF -f <(awk 'NF {print $NF; split($(NF-1), p, "/"); print "pull/" p[7]; print "pulls/" p[7]; print "#" p[7]; print "PR " p[7]; print p[5] "#" p[7]; s = p[5]; sub(/^openmrs-(module-)?/, "", s); print s "#" p[7]; print "pr" p[7]; print "pr-" p[7]}' ~/.claude/skill-lessons/confidential/PRS)`
+`[ -n "$(awk NF ~/.claude/skill-lessons/confidential/PRS)" ] && { cat <message-file>; git diff --cached --diff-filter=d; } | LC_ALL=C grep -anwiF -f <(awk 'NF {print $NF; split($(NF-1), p, "/"); print "pull/" p[7]; print "pulls/" p[7]; print "#" p[7]; print "PR " p[7]; print p[5] "#" p[7]; s = p[5]; sub(/^openmrs-(module-)?/, "", s); print s "#" p[7]; print "pr" p[7]; print "pr-" p[7]}' ~/.claude/skill-lessons/confidential/PRS)`
 — `awk` spelling each PR the ways records name one. Resolve every line it prints, a hit's record
 being the nearest `diff --git` line above it, and a hit with none above it the message's; one naming another repository's issue or PR
 of the same number neither moves a record nor blocks the commit.

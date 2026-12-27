@@ -12494,3 +12494,179 @@ line" is now "0.53.0's line")
 - whether Step 6's private-list check runs its `grep` as `LC_ALL=C grep`: in this machine's UTF-8 locale BSD grep
   2.6.0 misses a match that follows an invalid byte on its line, even with `-a`, and exits 1 with no error (measured
   2026-12-25; *Observed, not built*, above).
+
+## 2026-12-27 (owner-directed pass: the owner's answers on the items still theirs, and Step 6's grep in the C locale) — 1 applied, owner-directed: Step 6's private-list check runs its `grep` as `LC_ALL=C grep`; of the 27 items the section above left to the owner, 20 settled on the owner's "as recommended, go" and part of a 21st, A20 among them parked; 8 refutation runs ($11.79) to the owner's stop rule; no run record since the section above; linter 18 files, 0 findings; **skill-retro 0.10.3**
+
+**The owner's words.** The section above left 27 items to the owner. On 2026-12-24 (Nairobi), in two answers, to "about
+the items that are mine to decide, what would be your recommendation?" (08:03 UTC) and to "Anything else for improving
+the pr-review skill?" (13:34 UTC), the session gave picks for 18 of them and left six to the owner. Asked "Anything
+else?" on 2026-12-25, it gave picks for the three items new since then, and said one "as recommended" would leave six.
+It leaves seven: no answer settled item 10's 0.43.0 question (below). Asked early on 2026-12-27 to "talk more about 4",
+the follow-up that would ship two of those picks, it changed one: A20, the review hooks' slow expansion, is parked
+rather than fixed (*A20*, below). The owner answered "as recommended, go" (2026-12-27, 14:43 UTC). The change below and
+each answer after it are owner-directed on those words (Step 3). The change still went through Step 4's prune question
+and Step 5's refutation of its exact text.
+
+**APPLIED · skill-retro 0.10.3.** Step 6's private-list check runs its `grep` as `LC_ALL=C grep`: the section above's
+*Observed, not built*.
+- **What it catches.** Step 6's command was driven as each `SKILL.md` spells it, with a fake list and a scratch
+  repository. In the session's locale (`LC_CTYPE=UTF-8`), BSD grep 2.6.0 printed the two clean lines naming the listed
+  PR and missed the two that also hold a byte invalid in UTF-8: the PR after the byte, in the message, and the key
+  before it, in the staged diff. Under `LC_ALL=C` it printed all four, and neither form printed an unlisted PR. Four
+  spellings, each before and after such a byte on a line of its own, were missed in all eight cases and found in the C
+  locale. A spelling was missed whenever the byte came before it or within one character after it, and found with two
+  characters or more between, so the section above's "a match that follows an invalid byte" is narrower than what
+  Step 6's flags miss.
+- **What it costs.** Over every file under `.claude` at 9c29df75 (2,188 files), with five public PRs as the list, both
+  locales printed the same 128 lines. With a line naming one of them after an invalid byte planted, the C locale
+  printed it and the session's locale did not. None of those files holds a byte invalid in UTF-8: the change is a
+  guard, worth having whatever way such a byte would reach a commit (Step 3).
+- **Budget:** `skill-retro` 3162 to 3163, the word `LC_ALL=C`, with its `raises` entry. It retires no rule.
+- The scripts and their output are in `~/.claude/blind-runs/inputs/2026-12-27-retro-lcall/evidence/`, kept local as
+  Step 6 keeps `~/.claude/blind-runs/`.
+
+**The owner's answers**, item by item in the order of the section above's *Still the owner's* list. pr-review line
+numbers here are 0.54.0's.
+1. The sibling rule's replay on core #6801 (the PARKED entry at :9508): **parked**; its count is 0.
+2. The 2026-12-06 machinery list: **narrowed**, and still the owner's (below). pr-review 0.50.0 shipped `pr-watch` (S3),
+   `mutate-one` (S6), `scratch-m2` (S7), the hook that puts the round record back after a compaction (S10),
+   `review-guards.py`'s `~/.m2` install refusal (H1) and its refusal of a server started without a data directory, part
+   of H2, to which 0.54.0 added Maven builds and test runs, and `blind-run`'s usage-limit exit, the first half of S1.
+   S3's sentence for `posting.md`, the rest of H2, the recipe additions and the fhir2 call, which the 2026-12-24
+   answer's list of what was left did not name, stay with the rest.
+3. The watch also posting on a thread that asks whether the PR can merge: **declined**. A post under the user's name
+   needs its own ask (:210, "any other write needs its own ask").
+4. The anonymous-Jira captcha: **closed**. :18 reads a ticket without auth through Jira's REST API, which answered on
+   2026-12-06.
+5. Whether `--no-blind` also stops Step 3's blind readers: **no**. :10 keeps them running.
+6. Directing :183's reach clause now: **parked** on its REOPEN ON, with its one measurement.
+7. Whether "push the fix" also replies in that comment's thread: **declined**, as item 3.
+8. The ninth pass's bundle: its `~/.m2` install guard (in `review-guards.py` since 0.50.0) and the CI half of the
+   exploit rule (:184) **closed**; posting reviews on the user's own PRs (:6923) **joins** the own-PR items below; the
+   per-PR claim note and the Action's "post nothing" when an author has asked a question **parked**.
+9. A load threshold from `blind-run-load.tsv`: **parked** until Q1's records show the load at which agents lose their
+   runs.
+10. "A defect": **the first 2026-11-26 measurement's reading** (:8109-8124) becomes part of 0.39.0's amended REVERT ON
+    and governs 0.40.0's (:7782-7784). The item's 0.43.0 question, whether a criterion miss a round posts counts as a
+    defect for both, that reading does not decide (:8466-8468) and no answer settled: it stays the owner's (below).
+11. A ticket whose only criteria are an "Expected" section: **that section lists its acceptance criteria**, for the
+    per-criterion agents, 0.43.0's criterion sentence and 0.39.0's REVERT ON (O3-6248, O3-6261).
+12. A design verdict that agrees with the PR: **not posted**. :90, "an approach you agree with earns no comment".
+13. to 16. The user's own PRs: still the owner's (below).
+17. The design-first wording: still the owner's (below).
+18. The 2026-12-13 pass's other parked text: **parked**. kV, in 0.49.0, carries the example and the first split.
+19. The measurements that could settle round 4's misses on o3-docs #20: **not funded**; parked.
+20. The set-aside class: **parked**. A1 measured RIGHT 1 and WRONG 5.
+21. Step 1 and a listed PR the reviewed one replaces: **parked**. Its only evidence is replays of 0.50.0 at max effort,
+    which post nothing.
+22. The auditor's edit 1: **declined**, on the owner's 2026-12-09 "High effort only" (:10504-10507).
+23. `SKILL.md`'s growth: **kept**; no prune directed.
+24. Speed change 1: **declined for now**. The agent's replacement text would be posted unchanged under the user's
+    name, which the voice rule (:192) forbids unless the agent's brief carries the voice file. **REOPEN ON:** the next
+    mining run finding review rounds still spent on wording alone.
+25. The 2026-12-24 tooling loops' made-up cases: **parked**, in `rounds-extra/`.
+26. The section above's made-up cases: **parked**, A20 included (below).
+27. Step 6's grep locale: **applied** (above).
+
+**A20.** The section above gave A20 "a measured fix that loses no recorded refusal". Re-measured on 2026-12-27 against
+the pushed hooks (`a20-recheck/RESULTS.txt` in that section's stage, kept local), that fix and the 64 KiB cap measured
+beside it bring the build guard from 17.8 s on a 251-character command, past its 10 s timeout, to 0.04 s. On a crafted
+command of 281 characters they took 16.9 s and 19.7 s in the private-list check, as the hook does without them, and the
+hook took 87 s on the 303-character form of it, past its 45 s timeout, after which Claude Code runs the command
+unchecked. A cap on each value stops that shape but took 74 s on another crafted command, of 602 characters. A budget on
+what one command may fill in held every shape measured under 0.5 s with both hooks' tests passing. Replayed over 336,603
+recorded Bash commands, it ran out on 77, each while reading a script the command runs, and changed no verdict; its
+sizing is a design change. Parked, in both hooks: they guard against accidents, the slowest recorded command took 0.05 s
+(A20's entry in that stage's `owner-cases-r51.md`), and the private-list check reads only `gh` writes
+(`review-anchor-check.py`'s `write_of`), so a deliberate leak needs no crafted command. **REOPEN ON:** a recorded
+command, not one made up, near either hook's timeout; or the owner's direction that the hooks hold against deliberate
+leaks, which would also need writes other than `gh`'s read.
+
+**Observed, not built** (count 1). The sentence before Step 6's check says this shell's `grep` "reads an empty pattern
+list as matching everything" (skill-retro 0.6.0, 2026-10-21). Measured on 2026-12-27, BSD grep 2.6.0 matched nothing
+from an empty pattern list, given as an empty file, a missing one read through `awk`, or `/dev/null`, in both locales,
+and for an empty file from zsh too, so the `[ -n "$(awk NF …)" ] &&` before the check changes no output with that grep.
+**REOPEN ON:** a second record of it, or a grep that reads an empty list as matching everything.
+
+**Refutation.** Each round was one `blind-run` over a package of the change, this section's draft, the evidence, the
+owner's words and the four answers, and from round 2 on the earlier rounds' reports and what was done with each. The
+answers carry the session's reasons for its picks.
+- Round 1 ($1.44): nothing blocking, and eight wording faults, four of them checkable against the record: a stale
+  pr-review line number, "a pick for each item" where 18 had one, an item called new that the pstack section's list
+  already held, and A20's timings credited to the wrong fixes. The `raises` entry also said more than its evidence. Each
+  was corrected, and evidence was added for what the round could not check.
+- Round 2 ($1.41): nothing blocking. A sentence round 1's correction had introduced was false, and is deleted rather
+  than reworded, as is an inference the round showed to be wider than its evidence (Step 4). Item 2 of the answers
+  now says what it keeps beyond the list in the answer.
+- Both rounds also found the published command missing a spelling glued to a letter outside ASCII, which `-w` reads
+  in UTF-8 as part of a word, and the C locale finding it; re-measured by the session.
+- Round 3 ($1.20): one blocking. Item 10 drew from :8118 an answer to its 0.43.0 question that :8466-8468 records
+  :8118 does not give, and rounds 1 and 2 had let it stand. The sentence is deleted and the question stays the
+  owner's. The round also asked the *Budget* bullet to give Step 4's answer.
+- Round 4 ($1.31): nothing blocking. Item 2 had 0.50.0 ship all of H2, which it shipped in part; the rest stays with
+  the owner. The commit message, new in the package, repeated two faults round 1 had found in the draft. A probe for
+  the one-character rule joined the evidence.
+- Round 5 ($1.84): nothing blocking. Item 2's list of what H2 leaves missed the Maven goals and the servers the guard
+  does not cover, which its own docstring names; the list is deleted, and "the rest of H2" stays. A line range starting
+  a line early, round 3's, is corrected, and so are an unnamed commit and an ambiguous section in the commit message.
+  Rounds 1 to 5 each made up cases that Step 6's check misses with or without this change; none is on record, and they
+  go to the owner (the last item below).
+- Round 6 ($1.59): nothing blocking. The sentence above said the packages held none of the session's argument, but
+  the answers carry its reasons for its picks; it now says so. The last item's NUL byte is narrowed to a file git takes
+  as binary for one.
+- Round 7 ($1.60): nothing blocking. The bullet on round 1 had 0.54.0 move a pr-review line, but 0.54.0 changed
+  `SKILL.md` only in its version line (:12302-12303). *A20* gave the build guard's figure after the fix and not before
+  it, and two descriptions of A20 named one hook where its entry names both.
+- Round 8 ($1.40): nothing blocking, and two wording items it called optional: the commit message said the section
+  records each item's answer, where five items have none, and the last item credited to round 5 alone a case round 7
+  widened. Both are applied, without a ninth round.
+
+**Step 6, before the commit.** The private-list check, as skill-retro 0.10.3 spells it, ran on this message and the
+staged diff after planted controls, generated in a pipe, showed it finds a listed PR, one after a byte invalid in UTF-8
+among them, and passes an unlisted one, and printed nothing. A second check, for the locators and sha prefixes of
+sessions that reviewed listed PRs, private keys' shapes, the private ticket, paths into `confidential/`, session paths,
+uuids and e-mail addresses, each kind with its planted control, found only this message's attribution line and, in the
+skill's diff, Step 6's own command, which names the private list's path as the published skill does. No record was
+added, so none moved under `confidential/`.
+
+**Still the owner's:** (the list of the section above, less the 20 items the owner settled above; its pr-review line
+numbers still 0.49.0's. Narrowed: the 2026-12-06 machinery list, to what 0.50.0 and 0.54.0 did not ship, and the reading
+of "a defect", to its 0.43.0 question. Joined: the ninth pass's posting on the user's own PRs, to the first own-PR item.
+Added: the cases this section's refutation made up, the last item)
+- the 2026-12-06 mining run's machinery list, `~/.claude/pr-review-mining/2026-12-06/final/machinery/report.md`, less
+  what pr-review 0.50.0 and 0.54.0 shipped (this section's answers, item 2): S1's relaunch after a usage limit, S3's
+  sentence for `posting.md`, the rest of H2, H3 (`blind-run` still gives agents `~/.m2` as a fallback repository),
+  S2-A's brief sentence, S2-B's cap (whose reopen condition the load records do not meet) and its recipe additions; of
+  its memory corrections, M4 (whether the PR in the memory it links belongs on the private list) and M6 (the owner's
+  2026-07-20 direction to bring a PR's title, description, comments and linked issues back in line without asking,
+  against pr-review SKILL:203's "any other write needs its own ask"); and whether the fhir2 `chartsearchai-pr617-state`
+  call stands against SKILL:176;
+- whether, under 0.43.0, a criterion miss an agent reported and the round posted counts as a defect for 0.39.0's
+  amended REVERT ON and for 0.40.0's (:7782-7784), both now read by the first 2026-11-26 measurement's reading, which
+  does not decide it (:8464-8468);
+- whether to stop posting reviews on the user's own PRs (the ninth pass's item, :6923); and whether, on the user's own
+  PR, the list apart also proposes a separate ticket. The memory's rule says so, and the owner asked for separate
+  tickets on the PR behind it. Against that stands the 2026-09-23 direction that review residues are not filed or
+  offered as follow-up issues (:3791). With it goes where the findings the user leaves are recorded, which all nine of
+  the 2026-12-03 pass's rounds raised. The 2026-09-23 feedback memory says "What is not done goes in the PR
+  description, one line each" and "Out-of-scope suggestions are declined and listed in the PR, not built", as
+  pr-harden's FINISH (pr-harden SKILL.md:430-434) and resolve-ticket's "Don't widen scope" (:672-675) do; today only
+  the round record keeps them (:201);
+- which findings outside the memory's two classes are listed apart on the user's own PR. Under 0.47.0, a non-blocking
+  defect the PR's own lines introduce, on a case the ticket never reported, is listed (the 2026-12-03 pass's rounds 4, 6
+  and 8 would build it); a refactor, rename or polish of the PR's own lines is built (round 4's N1 would list it); and
+  two fall either way: a criterion corner in code the base does not have (round 5's B3; round 8's B1 removed the clause
+  that listed it), and a config knob a bot suggests on the PR's own lines (round 9's N1; pr-harden's step-3 fixer
+  declines "behaviour the ticket did not ask for", pr-harden SKILL.md:295-297);
+- the readings the 2026-12-03 pass made, named under its APPLIED, each the owner's to keep or reverse;
+- whether pr-harden's full rounds 1 to 3, whose fixer "implements the non-blocking findings too" (pr-harden
+  SKILL.md:175-177), should hold the same line on the user's own PRs;
+- 0.46.0's wording, which the #77 record measured at 0/5 on its own case, and the choice between the measured wordings
+  that record put to the owner on 2026-12-02. The 2026-12-22 pass measured three more, E7 to E9, and none met its
+  readings (the 2026-12-22 section, B), so a design-first wording now ships only on the owner's choice of one at its
+  measured cost.
+- the cases this section's refutation rounds made up, none on record, in which Step 6's check misses a listed PR or key
+  with or without `LC_ALL=C`: a staged file in UTF-16, or one git takes as binary for a NUL byte; a no-break space
+  inside `PR 901`; a key with a letter outside ASCII that folds to one of its own (`ſEC-9`); and a key or PR that ends a
+  message file with no final newline, which the staged diff's first line then joins (rounds 5 and 7; round 5's fix is an
+  `echo;` after `cat <message-file>;`, one more word).

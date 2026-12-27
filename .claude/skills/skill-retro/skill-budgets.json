@@ -3,9 +3,9 @@
   "raise": "only in the commit that needs it, recorded in `raises` as {\"from\": <old>, \"to\": <new>, \"why\": \"<the sentence skill-retro Step 4 asks for>\"}; `skill-lint.py --against <ref>` fails a rise without one",
   "raises": {
     "skill-retro": {
-      "from": 3044,
-      "to": 3162,
-      "why": "Owner-directed, 2026-11-20 retro: Step 5's refuter runs through bin/blind-run because an Agent-tool subagent carries this folder's memory index; the mining paragraph names the one-time --memories-since backfill and its cost; the report ends with bin/owed's list and restates every decision still the owner's, which bin/owed reads; the local-files list names ~/.claude/blind-runs/."
+      "from": 3162,
+      "to": 3163,
+      "why": "Owner-directed (\"as recommended, go\", 2026-12-27): Step 6's private-list check runs its grep as `LC_ALL=C grep`, because in this machine's UTF-8 locale BSD grep 2.6.0, given Step 6's flags, can miss a listed PR on a line that holds a byte invalid in UTF-8 and exit 1 with no error; the C locale finds it (measured 2026-12-25 and 2026-12-27)."
     },
     "pr-harden": {
       "from": 10625,
@@ -86,7 +86,7 @@
     "pr-review/blind-agents.md": 413,
     "resolve-ticket": 8028,
     "resolve-ticket/refuter.md": 601,
-    "skill-retro": 3162,
+    "skill-retro": 3163,
     "ticket-pool": 5111,
     "ticket-pool/by-hand.md": 1889,
     "ticket-pool/pausing.md": 1755,
