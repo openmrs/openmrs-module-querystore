@@ -59,17 +59,35 @@ public class AfterCommitDispatcher {
 	}
 
 	public void dispatch(Runnable task) {
-		Runnable guarded = wrap(task);
+		dispatch(null, task);
+	}
+
+	/**
+	 * Submits {@code task} to {@link SyncExecutor} under {@code orderingKey} after the active
+	 * transaction commits, preserving FIFO execution order among tasks sharing that key.
+	 */
+	public void dispatch(String orderingKey, Runnable task) {
 		if (TransactionSynchronizationManager.isSynchronizationActive()) {
+			Runnable guarded = wrap(task);
 			TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
 				@Override
 				public void afterCommit() {
-					executor.submit(guarded);
+					submitToExecutor(orderingKey, guarded);
 				}
 			});
 		} else {
-			executor.submit(guarded);
+			dispatchAfterCommit(orderingKey, task);
 		}
+	}
+
+	/**
+	 * Submits {@code task} directly to {@link SyncExecutor} under {@code orderingKey} without
+	 * registering a transaction synchronization. Use only when the caller is already executing
+	 * after commit (for example, from inside a {@link #dispatchPrepared} callback, while Spring's
+	 * synchronization is still active until cleanup).
+	 */
+	public void dispatchAfterCommit(String orderingKey, Runnable task) {
+		submitToExecutor(orderingKey, wrap(task));
 	}
 
 	/**
@@ -80,21 +98,37 @@ public class AfterCommitDispatcher {
 	 * prepare} runs at once.
 	 */
 	public void dispatchPrepared(Supplier<Runnable> prepare) {
+		dispatchPrepared(null, prepare);
+	}
+
+	/**
+	 * Keyed variant of {@link #dispatchPrepared(Supplier)} whose prepared task runs sequentially
+	 * with other tasks sharing {@code orderingKey}.
+	 */
+	public void dispatchPrepared(String orderingKey, Supplier<Runnable> prepare) {
 		if (TransactionSynchronizationManager.isSynchronizationActive()) {
 			TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
 				@Override
 				public void afterCommit() {
 					Runnable task = prepared(prepare);
 					if (task != null) {
-						executor.submit(wrap(task));
+						dispatchAfterCommit(orderingKey, task);
 					}
 				}
 			});
 		} else {
 			Runnable task = prepared(prepare);
 			if (task != null) {
-				dispatch(task);
+				dispatch(orderingKey, task);
 			}
+		}
+	}
+
+	private void submitToExecutor(String orderingKey, Runnable guarded) {
+		if (orderingKey == null) {
+			executor.submit(guarded);
+		} else {
+			executor.submit(orderingKey, guarded);
 		}
 	}
 
