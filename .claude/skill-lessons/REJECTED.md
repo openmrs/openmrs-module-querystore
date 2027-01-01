@@ -12864,3 +12864,124 @@ and one item added, the last; its pr-review line numbers are still 0.49.0's)
   screenshots show was raised in 0 of 8 replays of the text as it is and in 14 of 16 with such a bullet; the gain is
   measured on that PR alone, and on two others the live text found by itself the fault their pictures show.
   `~/.claude/blind-runs/inputs/2026-12-31-facto/` (`texts/S4`, `PROTOCOL.md`)
+
+## 2027-01-01 (second owner-directed pass: one line learned from facto, the author's pictures are opened) — 1 rule applied, owner-directed, on two recorded misses; two other ideas of facto's not applied; no run record since the section above; two blind readers on this change; linter 21 files, 0 findings; **pr-review 0.55.0**
+
+**The owner's words.** On 2026-12-31 the owner asked "ultrathink are there things that my pr-review skill can copy or
+learn from this? https://github.com/carllelandtaylor/facto". The answer began "Yes, one thing: have pr-review open the
+screenshots an author attaches", and gave the line word for word with its figures and limits. On 2027-01-01 the owner
+asked "What do u recommend about the screenshot line?". The answer was "Add it, in the other session's exact wording",
+with the line again, its figures counted afresh, and the limit that the gain shows on one pull request. The owner
+answered "Add it".
+
+**APPLIED · pr-review 0.55.0**, owner-directed: **the author's pictures are opened** (:26, after the bullet on the
+existing conversation), and the ticket request at :18 asks for `attachment`, since a ticket's text names its pictures
+and gives no address (62 tickets read, 26 with files, an address in none). facto (436e2b60, 27 skills, none of them for
+reviewing someone else's pull request) gave the idea only loosely: its review-loop-design-impl does not accept "looks
+right" without a screenshot.
+- **The misses behind it** are in 2026-12-31-pr-review-openmrs-esm-patient-chart-3524.md. On patient-chart #3524 the
+  author's own pictures show units as `U&#x2F;L`; our review did not say so, and another person did 2 h 22 min after
+  it. On medication-side-effects #1 three of our rounds passed over two names that the description's pictures show cut
+  off, and the fourth saw them.
+- **What real sessions do.** Of the 20 frontend PRs typed into pr-review since 2026-11-18, 11 had pictures in the
+  description, and the session opened them on 3. Two scripts written apart give the same count.
+- **Replays** on claude-opus-5-6 at max effort, one reviewer alone on Steps 1 to 4, each mark written before its runs:
+  - #3524, with the pictures at their GitHub addresses: the units are raised in 0 of 8 runs without a bullet and in 14
+    of 16 with one, in four wordings, 4 of 4 in the applied one. With the network open it is 0 of 4 against 8 of 8. The
+    two misses with a bullet took the pictures for closed, since their brief said that parts of the network were. One
+    of the eight without opened them after the Stop hook had sent it back, saw the units, and ran out of time before it
+    could report them; two of the 14 also opened them only then.
+  - Posted items a run there, with the network open: 26.0 without, 26.5 with the applied words. Over all 16 runs with a
+    bullet it was 28.3 (28.3, 31.5, 27.0 and 26.5 by wording), against 26.0 in the eight without. A run cost $6.72
+    without (three runs), and $6.12 in the applied words and $8.33 in the wording before them (three each); one run of
+    each four reached its 45 minutes and left no cost.
+  - Three other PRs, under earlier wordings, show no gain: on medication-side-effects #1 both texts raise the cut names
+    in 3 of 3, and posted items a run are 15.3 and 14.7 there, 4.5 and 5.5 on patient-chart #3901 (4.0 in the next
+    wording), 2.0 and 0.5 on #3591. On #3591 a panel overrun its pictures show, noted but not counted, was posted in 2
+    of 2 without and 1 of 2 with.
+  - In the runs with a bullet, each fault that a posted item takes from a picture is real and lies in what the PR
+    changed. The session that ran them recorded this for the three other PRs and for #3524 with the network open; for
+    the other 13 finished runs there, the 57 posted items that name a picture were checked for this section against the
+    pictures, the recording and the head. A few get a detail of a picture wrong, such as saying that the dialog shows
+    `3 U&#x2F;L`, where only its range line is escaped.
+- **The first test had said no.** With the pictures on a local server that the brief named, the text as it was opened
+  them and raised the units in 3 of 3, as the bullet did, and by its plan nothing was to be recommended. Since real
+  sessions had opened them on 3 of 11, the session took the setup to be the cause and ran it again with GitHub's
+  addresses, the new mark written first.
+- **What this does not show.** The gain is measured on one PR, the one the line was first written from, and the applied
+  words ran on that one alone. Not tested: the `@claude review` bot, which gets the line with the push (its workflow
+  allows `curl` and `Read`; its runner lists no `ffmpeg`, hence "where `ffmpeg` is installed"), and a model other than
+  Opus 5.6.
+- **Three blind checkers** tried earlier wordings on 11, 13 and 33 PRs, and each said to keep the line with a change.
+  From them come the file's name and place, `-f` and `-S`, the clause on `ffmpeg`, "something other than the head" and
+  `attachment`. Left out: how to cut a recording, where two of them asked for opposite ways and each had a recording
+  that the other's way loses; animated GIFs, of which `Read` shows the first frame (2 of 572 files); a file that does
+  not open, since `Read` says so; a limit to new pictures on a later round, since reopening them costs time only; and
+  words inside a picture that address the reviewer, a gap that descriptions and comments have too.
+- **No prune goes with it:** nothing in the text spoke of a picture. The budget goes from 11894 to 11952. The 362
+  characters it adds are 362 more that a compaction cuts off the end (the section above).
+
+56 replays, three of them stopped unread, and the three checkers: $312 at list prices, without seven runs that left no
+cost. All of it is local, in `~/.claude/blind-runs/inputs/2026-12-31-facto/` (`PROTOCOL.md`; `texts/S4` is the applied
+text). pr-review-short stays the text that was measured and does not get the line. **REVERT ON:** two reviews with a
+posted comment that rests on a picture and is wrong, because the picture shows another build than the head or something
+the PR did not change.
+
+**Not applied from facto.**
+- **A rule to render the change in a browser.** On esm-core #1820, where a maintainer raised an uneven dot after our
+  review (2026-12-31-pr-review-openmrs-esm-core-1820.md), 4 of 4 replays opened a browser and raised it, two of them
+  without such a rule. **REOPEN ON:** a second record of a fault that only the rendered page shows.
+- **Comparing the page with a design mock,** as review-loop-design-impl does: none of 207 later comments by other
+  reviewers asks for it.
+
+**Refutation.** Two blind readers, and neither found a fault in the skill's text. The first had the exact change, the
+owner's words and the records ($0.91), the second the corrected text, the pictures, the recording, the 81 posted items
+that name a picture (24 of them from the applied words) and the head ($1.29). What blocked was in this section: the
+gain given over four wordings beside the added comments of the applied one only, sentences on the posted items that
+were wider than their record, and a false reason for where the fault shows. The last is deleted, the others are
+corrected above, and their wording points are taken, but for the commit's session line, which earlier commits carry.
+The first also ran the line's commands against a local server: a dead link leaves no file and says why, and a recording
+saved as `.png` still cuts into frames.
+
+**Step 6, before the commit.** The private-list check, as skill-retro spells it, ran on this message and the staged
+diff after planted controls showed that it finds a listed PR and passes an unlisted one, and printed nothing.
+
+**Still the owner's:** (the list of the section above, less its last item, which is applied here; its pr-review line
+numbers are still 0.49.0's)
+- the 2026-12-06 mining run's machinery list, `~/.claude/pr-review-mining/2026-12-06/final/machinery/report.md`, less
+  what pr-review 0.50.0 and 0.54.0 shipped (the 2026-12-27 section's answers, item 2): S1's relaunch after a usage
+  limit, S3's sentence for `posting.md`, the rest of H2, H3 (`blind-run` still gives agents `~/.m2` as a fallback
+  repository), S2-A's brief sentence, S2-B's cap (whose reopen condition the load records do not meet) and its recipe
+  additions; of its memory corrections, M4 (whether the PR in the memory it links belongs on the private list) and M6
+  (the owner's 2026-07-20 direction to bring a PR's title, description, comments and linked issues back in line without
+  asking, against pr-review SKILL:203's "any other write needs its own ask"); and whether the fhir2
+  `chartsearchai-pr617-state` call stands against SKILL:176;
+- whether, under 0.43.0, a criterion miss an agent reported and the round posted counts as a defect for 0.39.0's
+  amended REVERT ON and for 0.40.0's (:7782-7784), both now read by the first 2026-11-26 measurement's reading, which
+  does not decide it (:8464-8468);
+- whether to stop posting reviews on the user's own PRs (the ninth pass's item, :6923); and whether, on the user's own
+  PR, the list apart also proposes a separate ticket. The memory's rule says so, and the owner asked for separate
+  tickets on the PR behind it. Against that stands the 2026-09-23 direction that review residues are not filed or
+  offered as follow-up issues (:3791). With it goes where the findings the user leaves are recorded, which all nine of
+  the 2026-12-03 pass's rounds raised. The 2026-09-23 feedback memory says "What is not done goes in the PR
+  description, one line each" and "Out-of-scope suggestions are declined and listed in the PR, not built", as
+  pr-harden's FINISH (pr-harden SKILL.md:430-434) and resolve-ticket's "Don't widen scope" (:672-675) do; today only
+  the round record keeps them (:201);
+- which findings outside the memory's two classes are listed apart on the user's own PR. Under 0.47.0, a non-blocking
+  defect the PR's own lines introduce, on a case the ticket never reported, is listed (the 2026-12-03 pass's rounds 4,
+  6 and 8 would build it); a refactor, rename or polish of the PR's own lines is built (round 4's N1 would list it);
+  and two fall either way: a criterion corner in code the base does not have (round 5's B3; round 8's B1 removed the
+  clause that listed it), and a config knob a bot suggests on the PR's own lines (round 9's N1; pr-harden's step-3
+  fixer declines "behaviour the ticket did not ask for", pr-harden SKILL.md:295-297);
+- the readings the 2026-12-03 pass made, named under its APPLIED, each the owner's to keep or reverse;
+- whether pr-harden's full rounds 1 to 3, whose fixer "implements the non-blocking findings too" (pr-harden
+  SKILL.md:175-177), should hold the same line on the user's own PRs;
+- 0.46.0's wording, which the #77 record measured at 0/5 on its own case, and the choice between the measured wordings
+  that record put to the owner on 2026-12-02. The 2026-12-22 pass measured three more, E7 to E9, and none met its
+  readings (the 2026-12-22 section, B), so a design-first wording now ships only on the owner's choice of one at its
+  measured cost.
+- the cases the 2026-12-27 section's refutation rounds made up, none on record, in which Step 6's check misses a listed
+  PR or key with or without `LC_ALL=C`: a staged file in UTF-16, or one git takes as binary for a NUL byte; a no-break
+  space inside `PR 901`; a key with a letter outside ASCII that folds to one of its own (`ſEC-9`); and a key or PR that
+  ends a message file with no final newline, which the staged diff's first line then joins (rounds 5 and 7; round 5's
+  fix is an `echo;` after `cat <message-file>;`, one more word).
