@@ -250,6 +250,8 @@ def main():
               f"{v}-bin.zip\n")
     review = write(f"{t}/review.jsonl", '{"type":"user","message":{"content":"hi"}}\n' + LAUNCH)
     resumed = write(f"{t}/resumed.jsonl", RESUMED)
+    short = write(f"{t}/short.jsonl", LAUNCH.replace("skills/pr-review", "skills/pr-review-short"))
+    shortresumed = write(f"{t}/shortresumed.jsonl", RESUMED.replace("skills/pr-review", "skills/pr-review-short"))
     other = write(f"{t}/other.jsonl", '{"type":"user","message":{"content":"hi"}}\n' + MENTION + QUOTED + OTHER + RESULT
                   + WRITTEN + PASTED + SAID + LISTED)
     plainlog = write(f"{t}/plain.jsonl", '{"type":"user","message":{"content":"hi"}}\n')
@@ -442,6 +444,8 @@ def main():
         ("a review's verify", "mvn verify", om, R, None, "builds or tests"),
         ("an install outside a review", "mvn clean install", om, plainlog, None, None),
         ("a session resumed from a review", "mvn install", om, resumed, None, "pr-review session"),
+        ("a pr-review-short session's install", "mvn install", om, short, None, "pr-review session"),
+        ("a session resumed from pr-review-short", "mvn install", om, shortresumed, None, "pr-review session"),
         ("a session that only mentions the header", "mvn install", om, other, None, None),
         ("a launch past the first read", "mvn install", om, big, None, "pr-review session"),
         ("no transcript", "mvn install", om, f"{t}/missing.jsonl", None, None),

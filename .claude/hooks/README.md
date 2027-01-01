@@ -50,8 +50,8 @@ gate running old logic, which is why `skill-retro` Step 6 requires `cmp` across 
 - `git-restore-backup.sh` — PreToolUse(Bash). Copies modified tracked files aside before a
   `git checkout -- <path>` / `git restore <path>` runs. Vendored here 2026-08-27; it had existed only on
   one machine, which is what `21b0e7e` fixed for two skills. It has no skill-side copy.
-- `review-guards.py` — PreToolUse(Bash), in a session whose transcript shows pr-review launched in it, and in a
-  subagent whose own transcript does, and no other.
+- `review-guards.py` — PreToolUse(Bash), in a session whose transcript shows pr-review or pr-review-short launched in
+  it, and in a subagent whose own transcript does, and no other.
   Refuses an OpenMRS server started with no data directory of its own, which logs to `~/.OpenMRS/openmrs.log` and rolls
   it: on 2026-12-12 a review's copy of a standalone did, and the user's `openmrs.1.log` was lost. It reads a standalone
   as the standalone's own code does: the runtime properties named after its WAR, taken from the folder the command

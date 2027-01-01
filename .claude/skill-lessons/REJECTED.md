@@ -12670,3 +12670,197 @@ Added: the cases this section's refutation made up, the last item)
   inside `PR 901`; a key with a letter outside ASCII that folds to one of its own (`ſEC-9`); and a key or PR that ends a
   message file with no final newline, which the staged diff's first line then joins (rounds 5 and 7; round 5's fix is an
   `echo;` after `cat <message-file>;`, one more word).
+
+## 2027-01-01 (owner-directed pass: a shorter pr-review tried on Opus 5.6) — 0 applied to pr-review, which stays at 0.54.0: the shorter text was level with it on useful points, found slightly fewer must-fix ones and missed a mark; kept as `pr-review-short`, which only the user starts; `review-guards.py` recognises it; 11 run records since the section above, mirrored, not weighed here; linter 21 files, 0 findings; **pr-review-short 0.1.0**
+
+**The owner's words.** On 2026-12-28 (13:09 UTC; the other times here are Nairobi's): "ultrathink Given that we built
+the pr-review skill using older models than Opus 5.6, does it have anything that is not longer useful for the current
+model? Or anything that makes it perform worse than if we did not include it?" On 2026-12-29 the session answered yes
+to both and recommended a shortened text, and the owner asked: "Can we apply the shortened text, but also preserve the
+old skill with a name like pr-review-old?" Before the push, readers found that this text had dropped things the owner
+had decided. What was lost went back, and the text was measured again. On 2027-01-01 at 14:31 the session gave the
+owner the figures below, took its recommendation back and put two ways: "Switch anyway", with the old text as
+`/pr-review-old`, or "Keep the old one as `pr-review` (my pick): the shorter one is installed as `/pr-review-short`, so
+you can try it on real PRs." It added that it would push the results to this ledger whichever they picked. The owner
+answered "2".
+
+**Not applied: the shorter text in pr-review's place.** Everything here is claude-opus-5-6 at max effort unless another
+effort is named, and each text's marks were written down before its runs. *The offered text* is the one of 2026-12-29,
+7,838 words in `SKILL.md` against 0.54.0's 11,894. *The short text* is the last one, now `pr-review-short`, 9,896
+words, nearly all that it has over the offered one being 0.54.0's own. About $2,200 at list prices.
+- **Replays.** 17 public PRs this account had never written on, reading only: no network, build, server or agent. Blind
+  judges graded each point. A review by 0.54.0 (51 runs, eight of them of 0.53.0, which differs by its version line
+  alone), by the short text (34) and with no skill (17) gives:
+  - useful points 5.96, 6.06 (+0.10 [-0.41, +0.70] on 0.54.0) and 4.53;
+  - of them must-fix 1.90, 1.74 (-0.17 [-0.42, -0.01]) and 1.94;
+  - points the maintainers raised too 1.08, 1.00 (-0.08 [-0.20, +0.02]) and 0.94;
+  - needless points 0.69, 0.62 (-0.07 [-0.39, +0.22]) and 0.00;
+  - false points 3 in 51 runs and 3 in 34, each read in the code by the session, and by the judges 2 in 17;
+  - cost $4.42, $4.28 and $3.51.
+- **One of the six marks on these PRs was missed:** two false points were allowed, and there are three. Two are one
+  claim, that a form can come back without its own `uuid`, which 0.54.0 made twice as well; the third has two tables
+  crash where they cannot.
+- **On stockmanagement #79, five reviews with the short text,** a comment from a list of noise was to go out in at most
+  1. It went out in 4, as in 4 of 5 with 0.54.0. The mark's fallback, set before the runs, was one run more than
+  0.54.0's count, and at 4 of 5 that could not fail. The list is older than 0.49.0, by which a verified nit goes out
+  with a round's other comments.
+- **The must-fix gap** is inside its mark, a lower end above -0.6, but its interval leaves out 0 by 0.01. With the
+  labels shuffled a gap as large comes up in 10% of tries. One PR, esm-form-engine-lib #723, makes 0.12 of it, and
+  without that PR it is -0.05 [-0.11, 0.00], which was worked out once the figures were known. The last six shorter
+  texts whose runs were read, this one among them, have -0.11 [-0.24, -0.02] over 153 runs (another's 14 runs were set
+  aside unread, for a text with eight more instructions back). The four before them show no such gap: +0.04 [-0.18,
+  +0.25] for the shortest, on all 17, and -0.04 to +0.12 for the others, on eight or nine, too few runs to rule one
+  out. A review with no skill finds 1.94, so nothing here shows that either text is what finds these points.
+- **The judges** called 13 of 13 planted false points false and missed their other control, to grade at least 80% of
+  the maintainers' points must or worth: they graded 45 of 83 so, 54%. After four PRs the session had amended the plan
+  to count only the points that hold at the reviewed commit, which leaves 45 of 57, 79%.
+- **The marks were loosened four times:** on useful points from no fewer than 0.54.0 to a margin, after a draft of
+  6,824 words had 6.56 against 6.89 on nine of the 17; the needless points read on two drafts together; the limit on K8
+  (below) from 2 of 10 runs to 0.54.0's count plus 4 of 20; and the limit on #79's import nit (below) from 1 of 5 to 3
+  of 5. The drafts before the last were tried on the same PRs, and one of them, 8,263 words, had missed two marks:
+  -0.26 [-0.68, 0.00] must-fix points on the 34 runs of 0.54.0 there were then, and three false points.
+- **What had been said for it, checked on the last text.**
+  - *It is as good as 0.54.0* (2026-12-29): on useful points.
+  - *A compaction cuts 0.54.0's end off.* Since 2026-12-10 Claude Code gives back the first 59,953 characters of a
+    skill, and 0.54.0 has 69,521. In the owner's transcripts to 2026-12-29, 45 sessions posted a review, 38 of them
+    after such a cut: 15 had lost all of Step 5 and the end of Step 4, 23, on shorter versions, the end of Step 5 (a
+    third of it in 20, nearly three quarters in 3), and all 38 the anti-patterns. **No harm showed where the
+    transcripts can show it.** All 38 had read `posting.md` again. The rule on the owner's voice file stands only in
+    the part the 15 had lost, and 14 of them read that file again after the cut, against 19 of the 23 that still had
+    the rule. The session had told the owner on 2026-12-29 that all of Step 5 was lost in the 38.
+  - *A third of the text no longer helps:* the short text is a sixth shorter, and no saving shows in cost (0.54.0's 17
+    runs of the same days cost $4.16 a review).
+- **Also weighed.** Dropping the skill: 1.53 [0.56, 2.44] fewer useful points a review than the short text, and on nine
+  other PRs, which can favour 0.54.0, 0.39 [0.11, 0.72] fewer of the maintainers' points than 0.54.0. Changing only the
+  three rules that hold points back (Step 2's hold, its bar for taste and the bar for what could not be verified): they
+  keep off about 0.35 useful points a review ([0.17, 0.54] on 26 PRs), and the owner directed them or a measurement
+  stands behind them. The shortest draft, 3,538 words, which drops the hold and much else: 7.00 useful points on the
+  17, the most of all, without what the owner had decided.
+
+**REOPEN ON:** a newer model, or a record of a review that went wrong because a compaction had cut the skill. The
+texts, the runs' plan and log and the judges' grades are local, in
+`~/.claude/blind-runs/inputs/2026-12-28-opus56-ablation/` (`PROTOCOL.md`).
+
+**APPLIED · pr-review-short 0.1.0**, owner-directed. The short text under a header of its own, with its own
+`posting.md` (1,507 words against 2,343) and pr-review's `blind-agents.md`. `disable-model-invocation: true` keeps
+Claude from starting it, and its description takes no room. At 57,577 characters it should come back whole after a
+compaction; no run has compacted it. `review-guards.py` now recognises its launch; without that, neither of its rules
+would run in such a session, and its two new checks fail on the hook as it was. Not measured: a round with builds,
+servers or agents, which is what the owner can now try; and a model other than Opus 5.6, on the owner's word ("do not
+test on sonnet. i use only opus", :11485). Measured last on the draft of 8,263 words, which has the same `posting.md`
+and less of 0.54.0's wording: the planted faults (below), the six readings of 0.49.0's rules, K8 with them, and the
+cases of stockmanagement #85 and core #5798. The miner (`mine.py`) counts only pr-review's launches, so it does not
+read a round of this one. A record of a miss, and a round's own record, are filed as pr-review's and do not ask which
+text ran, so a record that came from this one has to say so, or the miss counts against pr-review. Fixes go into
+pr-review, so that this stays the text that was measured. The `@claude review` bot reads `pr-review/SKILL.md` and is
+not touched, which also settles the session's advice of 2026-12-29 to pin it. **REMOVE ON:** the owner's word.
+
+**What the short text leaves out.** The replays show no loss of useful points without these, and no gain either, so a
+later prune needs a reason of its own.
+- **The five gate lines of `posting.md`**, whose prunes were refused at :6356-6358 and :11082-11084. In 13 of 13 posted
+  rounds on Opus 5.6 they were written after the post, 1 to 9 minutes later, and no edit followed them. Composed
+  reviews with planted faults were handed to Step 5 with a stand-in for `gh`, three with 18 faults and three with 24
+  subtler ones, the second set run twice: 0.54.0 with its gate took out all 18 and 48 before the post. The offered text
+  as first frozen (7,851 words), with one last look in place of the gate, took out 44 of the 48 and **missed its
+  mark**: in 4 of 6 runs it posted a body, a notice that comments were held back, which a clause of its own had
+  invited. Without that clause it took out the 48 on the same six cases, and so did two later drafts. An earlier one
+  took out the 18, and as many with no last look at all, so the 18 do not show what a last look adds.
+- **Step 2's lists** of wrong-shape and hack signals and of fixes too big for the problem, and the anti-patterns as a
+  section. The short text keeps short forms of the searches and the rules the lists held, such as recorded decisions,
+  code that already does it, new public API and the other callers of a shared path.
+- **The note that needs no action**, allowed for two jobs: none in 152 round records.
+- **The body's set shape.** The body was empty in all 9 posting replays of 0.54.0.
+- **Two of the four conditions for a refuter.** Not measured: the replays had no agents.
+- **A label where the maintainers asked for tags:** no repository on record has.
+
+**What had to go back into it,** so that a later prune does not repeat it:
+- **The rule on a comment's opening words.** Four drafts with a shorter wording let labels through ("Optional: …") in
+  61 of 515 posted points. The live words let through 0 of 1,092 in the shorter texts and 0 of 486 in 0.54.0.
+- **The three rules on what goes out** (0.49.0), which the offered text had as one paragraph. Its six readings, at
+  medium effort, were met, but it posted K8, stockmanagement #71's loose catch, which the owner chose to keep unasked
+  (:10505), in 3 of 5 runs, and with one of the three rules back in 4 of 10. In 0.54.0's words the drafts after it
+  posted K8 in 0 of 40, and 0.54.0 in 4 of 20.
+- **The owner's answer of 2026-12-27,** that a review which agrees with the PR's approach posts nothing about it
+  (:12554). Four rounds of readers had not seen it gone. 13 blind agents then read this whole ledger, a part each, for
+  what the text no longer honoured ($50): 314 entries kept, 272 with no bearing on it, 13 weakened or gone.
+- **Where to look for a dependency's code,** "a local checkout of the dependency (check sibling directories of the
+  repo) or its upstream repo" (452f5042). The drafts said only "its sources".
+- **"Prior instances kill the finding"** (0.17.0), which a draft had folded into a sentence without it. On
+  stockmanagement #79 a nit on the order of imports then went out in 4 of 5 runs, against 2 of 5 with 0.54.0; with the
+  rule back it went out in 1 of 5, and with the short text in 2 of 5.
+- **49 instructions that were weaker or gone,** such as where to look, what to run and how a check can deceive. One
+  pair of blind agents held 433 of 0.54.0's instructions against the text one by one, and 41 went back; a second pair
+  held 519, and 8 did (about $6 a pair). Until then the session had asked of each rule only whether it was still there,
+  and it had told the owner on 2026-12-30 that it "found no other rule weakened this way".
+
+**Observed, not built** (count 1 each).
+- pr-harden's `SKILL.md` is cut after a compaction too: 62,316 characters, so its anti-patterns and when not to use it
+  are lost. **REOPEN ON:** the owner's direction, or a run that a lost rule would have helped.
+- 0.49.0's rule on set-aside items posts more on Opus 5.6 than when it was approved: 11.32 items a PR on subject 3 with
+  0.54.0's text, against 6.40 (:10569). On subject 1 it does not: 2.33, against 2.41. What did it is not settled: 6.40
+  is 0.49.0's text on claude-opus-5-5, so the text has changed since as well as the model.
+- The server's code behind a frontend PR. On esm-form-engine-lib #723 six of the 17 runs, of any text, looked on the
+  disk for the code of the server module it calls. Each raised the same three must-fix points, and no other run raised
+  any of them. 0.54.0 says where to look for a dependency's code, and one of its three runs did; the short text says it
+  in the same words, and neither of its two did. Neither text speaks of a server. **REOPEN ON:** a second PR where it
+  decides a must-fix point, or the owner's direction.
+
+**Refutation.** Six rounds of one blind reader each ($1.81 to $2.34) read the change while it was still to put a
+shorter text in pr-review's place. Each found one or two blocking points, in what the session claimed for that text or
+in the text; those that still bear on this change are above. Round 7 read this change ($1.97) and blocked on two missed
+marks that the section did not name, the planted faults' and #79's noise. Both are above now, with its other
+corrections. A last, short read of the corrected sentences ($0.81) found nothing that blocks; its five wording points
+are applied.
+
+**Step 6, before the commit.** The private-list check, as skill-retro spells it, ran on this message and the staged
+diff after planted controls showed that it finds a listed PR and passes an unlisted one, and printed nothing. A second
+check found no id, in the added records, of a session that reviewed a listed PR, and no key shape, home path or e-mail
+address but this message's attribution line.
+
+**Budgets:** the three files of `pr-review-short` from 0, with their `raises` entries; pr-review's are unchanged.
+
+**Still the owner's:** (the list of the section above, unchanged but for two mentions of that section, now by its date,
+and one item added, the last; its pr-review line numbers are still 0.49.0's)
+- the 2026-12-06 mining run's machinery list, `~/.claude/pr-review-mining/2026-12-06/final/machinery/report.md`, less
+  what pr-review 0.50.0 and 0.54.0 shipped (the 2026-12-27 section's answers, item 2): S1's relaunch after a usage
+  limit, S3's sentence for `posting.md`, the rest of H2, H3 (`blind-run` still gives agents `~/.m2` as a fallback
+  repository), S2-A's brief sentence, S2-B's cap (whose reopen condition the load records do not meet) and its recipe
+  additions; of its memory corrections, M4 (whether the PR in the memory it links belongs on the private list) and M6
+  (the owner's 2026-07-20 direction to bring a PR's title, description, comments and linked issues back in line without
+  asking, against pr-review SKILL:203's "any other write needs its own ask"); and whether the fhir2
+  `chartsearchai-pr617-state` call stands against SKILL:176;
+- whether, under 0.43.0, a criterion miss an agent reported and the round posted counts as a defect for 0.39.0's
+  amended REVERT ON and for 0.40.0's (:7782-7784), both now read by the first 2026-11-26 measurement's reading, which
+  does not decide it (:8464-8468);
+- whether to stop posting reviews on the user's own PRs (the ninth pass's item, :6923); and whether, on the user's own
+  PR, the list apart also proposes a separate ticket. The memory's rule says so, and the owner asked for separate
+  tickets on the PR behind it. Against that stands the 2026-09-23 direction that review residues are not filed or
+  offered as follow-up issues (:3791). With it goes where the findings the user leaves are recorded, which all nine of
+  the 2026-12-03 pass's rounds raised. The 2026-09-23 feedback memory says "What is not done goes in the PR
+  description, one line each" and "Out-of-scope suggestions are declined and listed in the PR, not built", as
+  pr-harden's FINISH (pr-harden SKILL.md:430-434) and resolve-ticket's "Don't widen scope" (:672-675) do; today only
+  the round record keeps them (:201);
+- which findings outside the memory's two classes are listed apart on the user's own PR. Under 0.47.0, a non-blocking
+  defect the PR's own lines introduce, on a case the ticket never reported, is listed (the 2026-12-03 pass's rounds 4,
+  6 and 8 would build it); a refactor, rename or polish of the PR's own lines is built (round 4's N1 would list it);
+  and two fall either way: a criterion corner in code the base does not have (round 5's B3; round 8's B1 removed the
+  clause that listed it), and a config knob a bot suggests on the PR's own lines (round 9's N1; pr-harden's step-3
+  fixer declines "behaviour the ticket did not ask for", pr-harden SKILL.md:295-297);
+- the readings the 2026-12-03 pass made, named under its APPLIED, each the owner's to keep or reverse;
+- whether pr-harden's full rounds 1 to 3, whose fixer "implements the non-blocking findings too" (pr-harden
+  SKILL.md:175-177), should hold the same line on the user's own PRs;
+- 0.46.0's wording, which the #77 record measured at 0/5 on its own case, and the choice between the measured wordings
+  that record put to the owner on 2026-12-02. The 2026-12-22 pass measured three more, E7 to E9, and none met its
+  readings (the 2026-12-22 section, B), so a design-first wording now ships only on the owner's choice of one at its
+  measured cost.
+- the cases the 2026-12-27 section's refutation rounds made up, none on record, in which Step 6's check misses a listed
+  PR or key with or without `LC_ALL=C`: a staged file in UTF-16, or one git takes as binary for a NUL byte; a no-break
+  space inside `PR 901`; a key with a letter outside ASCII that folds to one of its own (`ſEC-9`); and a key or PR that
+  ends a message file with no final newline, which the staged diff's first line then joins (rounds 5 and 7; round 5's
+  fix is an `echo;` after `cat <message-file>;`, one more word).
+- the one change proposed from the check of facto (2026-12-31), put to the owner that day and not answered in that
+  session: a bullet for pr-review's Step 1, open every screenshot and recording in the description, the thread and the
+  ticket, and `attachment` among the ticket request's fields. On patient-chart #3524 a fault the author's own
+  screenshots show was raised in 0 of 8 replays of the text as it is and in 14 of 16 with such a bullet; the gain is
+  measured on that PR alone, and on two others the live text found by itself the fault their pictures show.
+  `~/.claude/blind-runs/inputs/2026-12-31-facto/` (`texts/S4`, `PROTOCOL.md`)

@@ -47,6 +47,21 @@
       "to": 413,
       "why": "Owner-directed on 2026-12-22, M5: its agents launch as the fix-refuter paragraph says, with `run_in_background` and a Bash `timeout` above the deadline (5700000 for 5400)."
     },
+    "pr-review-short": {
+      "from": 0,
+      "to": 9896,
+      "why": "The owner's answer of 2027-01-01, \"2\", to \"Keep the old one as `pr-review` (my pick): the shorter one is installed as `/pr-review-short`, so you can try it on real PRs.\" The shorter text measured that week, under a header of its own. Only the user starts it, so a session that does not start it loads none of it."
+    },
+    "pr-review-short/posting.md": {
+      "from": 0,
+      "to": 1507,
+      "why": "As pr-review-short: what it reads before it stages or posts."
+    },
+    "pr-review-short/blind-agents.md": {
+      "from": 0,
+      "to": 413,
+      "why": "As pr-review-short: pr-review's file, unchanged."
+    },
     "ticket-pool": {
       "from": 5084,
       "to": 5111,
@@ -84,6 +99,9 @@
     "pr-review": 11894,
     "pr-review/posting.md": 2343,
     "pr-review/blind-agents.md": 413,
+    "pr-review-short": 9896,
+    "pr-review-short/posting.md": 1507,
+    "pr-review-short/blind-agents.md": 413,
     "resolve-ticket": 8028,
     "resolve-ticket/refuter.md": 601,
     "skill-retro": 3163,

@@ -3,9 +3,10 @@
 pr-review sessions, and rule 1's builds and test runs on 2026-12-24. Each refuses one shape of command and says how to
 run it instead. Neither applies in a session whose transcript does not show pr-review launched in it: a user message, or
 the entry that lists a session's invoked skills, whose text opens with that skill's "Base directory for this skill"
-line. A review started another way, as one handed the skill as a GitHub link was (2026-12-22 mining), shows no such line
-and is not recognised. A review's subagents are held to both rules, since Claude Code hands the hook the session's own
-transcript for a subagent's Bash call too, and so is a subagent that launches pr-review where the session's shows none,
+line. pr-review-short, a shorter text the owner can start in its place, counts as pr-review here (2027-01-01). A review
+started another way, as one handed the skill as a GitHub link was (2026-12-22 mining), shows no such line and is not
+recognised. A review's subagents are held to both rules, since Claude Code hands the hook the session's own transcript
+for a subagent's Bash call too, and so is a subagent that launches pr-review where the session's shows none,
 read from its own transcript: the transcript_path minus .jsonl, then subagents/agent-<agent_id>.jsonl (a probe with
 Claude Code 2.1.356, 2026-12-23).
 
@@ -272,8 +273,8 @@ READS_ONLY = {"echo", "printf", "grep", "egrep", "fgrep", "rg", "ag", "pgrep", "
               "less", "more", "head", "tail", "sed", "awk", "ls", "which", "type", "whereis", "wc", "jq", "lsof", "git",
               "gh", "test", "[", "file", "stat"}
 # A launch opens a text with this line; a mention inside other text does not count.
-REVIEW = re.compile(rb'"(?:text|content)":"Base directory for this skill: [^"\\]*/skills/pr-review\\n')
-LAUNCH = re.compile(r"Base directory for this skill: [^\n]*/skills/pr-review\n")
+REVIEW = re.compile(rb'"(?:text|content)":"Base directory for this skill: [^"\\]*/skills/pr-review(?:-short)?\\n')
+LAUNCH = re.compile(r"Base directory for this skill: [^\n]*/skills/pr-review(?:-short)?\n")
 # The goals that run a project's code in Maven's JVM or in a test JVM it forks: a lifecycle phase from compile on,
 # test, package, verify, install and deploy among them, and the surefire and failsafe goals, by prefix or coordinates
 BUILD = re.compile(r"^(?:compile|process-classes|test-compile|process-test-classes|test|prepare-package|package"
@@ -1241,8 +1242,8 @@ def pom_of(here, pom):
 
 
 def launched(entry):
-    """Whether a transcript entry is pr-review's launch: a user message's text, or a listed invoked skill's content,
-    opening with its base-directory line."""
+    """Whether a transcript entry is the launch of pr-review or pr-review-short: a user message's text, or a listed
+    invoked skill's content, opening with its base-directory line."""
     if entry.get("type") == "user":
         c = (entry.get("message") or {}).get("content")
         texts = [c] if isinstance(c, str) else [x.get("text") for x in c or [] if isinstance(x, dict)
