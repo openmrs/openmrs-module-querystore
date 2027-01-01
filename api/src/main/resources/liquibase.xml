@@ -7,8 +7,9 @@
 
     <!--
         Document storage lives in the backend selected by querystore.backend (Decision 3). The
-        only table this changelog creates is the bookkeeping state for the bootstrap path: the
-        per-type cursor and counters used to checkpoint and resume backfill scans.
+        tables this changelog creates are bookkeeping for the bootstrap path: the per-type cursor
+        and counters used to checkpoint and resume backfill scans, and the per-patient record of a
+        completed per-patient projection.
     -->
 
     <changeSet id="querystore-bootstrap-progress-1" author="dkayiwa">
@@ -42,6 +43,30 @@
         <addColumn tableName="querystore_bootstrap_progress">
             <column name="backend" type="VARCHAR(32)"/>
         </addColumn>
+    </changeSet>
+
+    <!--
+        A row per patient whose per-patient projection (ensureIndexed, reindexPatient) completed:
+        the backend it wrote to and the resource types it covered. A patient whose records reached
+        the store only through event sync has documents but no row, so a patient read does not take
+        those documents for the whole chart (ADR "Consumer query API and REST surface", Cold patients).
+    -->
+    <changeSet id="querystore-patient-projection-1" author="dkayiwa">
+        <comment>Record each patient whose per-patient projection completed.</comment>
+        <createTable tableName="querystore_patient_projection">
+            <column name="patient_uuid" type="CHAR(38)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="backend" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="resource_types" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="completed_at" type="DATETIME(3)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
     </changeSet>
 
 </databaseChangeLog>

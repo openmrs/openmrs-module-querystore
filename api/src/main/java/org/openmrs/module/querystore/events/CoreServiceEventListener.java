@@ -21,6 +21,7 @@ import org.openmrs.aop.event.UnvoidServiceEvent;
 import org.openmrs.aop.event.VoidServiceEvent;
 import org.openmrs.api.context.Context;
 import org.openmrs.person.PersonMergeLog;
+import org.openmrs.module.querystore.SafeLog;
 import org.openmrs.module.querystore.bootstrap.BootstrapService;
 import org.openmrs.module.querystore.sync.AfterCommitDispatcher;
 import org.openmrs.module.querystore.sync.RecordIndexer;
@@ -113,7 +114,7 @@ public class CoreServiceEventListener {
 		catch (RuntimeException e) {
 			// Best-effort per ADR Decision 12: a projection failure must not
 			// propagate back into the clinical transaction that published the event.
-			log.warn("Events consumer failed projecting " + data.getClass().getSimpleName()
+			SafeLog.warn(CoreServiceEventListener.class, "Events consumer failed projecting " + data.getClass().getSimpleName()
 			        + "; swallowing per ADR Decision 12", e);
 		}
 	}
